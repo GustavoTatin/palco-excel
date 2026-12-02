@@ -91,7 +91,7 @@ var NOMES = ["Ana", "Bruno", "Caio", "Duda", "Edu", "Fábio", "Gabi", "Hugo", "I
   "Rafa", "Sofia", "Téo", "Ugo", "Vivi", "Wesley", "Xande", "Yara", "Zeca", "Alice", "Bento", "Cecília", "Davi"];
 function lerRange(ws, end) { return ws.getRange(end).load("values,formulas"); }
 var MAGICAS = [
-  { t: "30 NÚMEROS EM 2 SEGUNDOS", antes: [["Nº", "NOME"], ["1", "Ana"], ["", "Bruno"], ["", "Caio"], ["", "..."]],
+  { fim: 34, t: "30 NÚMEROS EM 2 SEGUNDOS", antes: [["Nº", "NOME"], ["1", "Ana"], ["", "Bruno"], ["", "Caio"], ["", "..."]],
     depois: [["Nº", "NOME"], ["1", "Ana"], ["2", "Bruno"], ["3", "Caio"], ["...", "..."], ["30", "Davi"]],
     ops: ["Ele digitou muito rápido", "Alça de preenchimento com duplo clique", "Colou de outro arquivo"], certa: 1,
     keys: ["2 células", "Duplo clique na alça"],
@@ -99,7 +99,7 @@ var MAGICAS = [
     tarefa: "Numere de 1 a 30 a coluna Nº (B5:B34), ao lado dos nomes.",
     monta: function (ws) { ws.getRange("B4:C4").values = [["Nº", "NOME"]]; ws.getRange("B5").values = [[1]]; ws.getRange("C5:C34").values = NOMES.map(function (x) { return [x]; }); },
     confere: async function (ws, ctx) { var r = lerRange(ws, "B5:B34"); await ctx.sync(); return r.values.every(function (l, i) { return num(l[0]) === i + 1; }); } },
-  { t: "O CALENDÁRIO QUE PULA O FIM DE SEMANA", antes: [["PLANTÃO"], ["ter 01/12/2026"], [""], [""]],
+  { fim: 24, t: "O CALENDÁRIO QUE PULA O FIM DE SEMANA", antes: [["PLANTÃO"], ["ter 01/12/2026"], [""], [""]],
     depois: [["PLANTÃO"], ["ter 01/12/2026"], ["qua 02/12/2026"], ["qui 03/12/2026"], ["sex 04/12/2026"], ["seg 07/12/2026"], ["..."]],
     ops: ["Preencher > Série > Dia da semana", "Ele apagou sábados e domingos", "Classificar por data"], certa: 0,
     keys: ["Página Inicial", "Preencher", "Série", "Dia da semana"],
@@ -111,7 +111,7 @@ var MAGICAS = [
       var d = PALCO.serial(2026, 12, 1), ok = true;
       r.values.forEach(function (l) { while ([0, 6].indexOf(new Date(Date.UTC(1899, 11, 30) + d * 86400000).getUTCDay()) >= 0) d++; if (num(l[0]) !== d) ok = false; d++; });
       return ok; } },
-  { t: "SEG, TER, QUA... ATÉ O FIM", antes: [["DIA"], ["seg"], [""], [""]], depois: [["DIA"], ["seg"], ["ter"], ["qua"], ["..."], ["dom"], ["seg"]],
+  { fim: 18, t: "SEG, TER, QUA... ATÉ O FIM", antes: [["DIA"], ["seg"], [""], [""]], depois: [["DIA"], ["seg"], ["ter"], ["qua"], ["..."], ["dom"], ["seg"]],
     ops: ["Ctrl + Enter", "Lista personalizada + alça", "Fórmula DIA.DA.SEMANA"], certa: 1,
     keys: ["Arrastar a alça"],
     passos: ["Digite seg em B5 e arraste a alça até B18.", "O Excel conhece listas: dias, meses e as suas próprias.", "Crie a sua: Arquivo > Opções > Avançado > Editar Listas Personalizadas (ex.: Manhã, Tarde, Noite)."],
@@ -119,7 +119,7 @@ var MAGICAS = [
     monta: function (ws) { ws.getRange("B4").values = [["DIA"]]; ws.getRange("B5").values = [["seg"]]; },
     confere: async function (ws, ctx) { var r = lerRange(ws, "B5:B18"); await ctx.sync(); var D = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"];
       return r.values.every(function (l, i) { return semAcento(l[0]).slice(0, 3) === D[i % 7]; }); } },
-  { t: "A TABELA QUE DEITOU", antes: [["DIA", "seg", "ter", "qua", "qui", "sex"], ["ABRE", "9", "9", "10", "9", "13"]],
+  { fim: 13, t: "A TABELA QUE DEITOU", antes: [["DIA", "seg", "ter", "qua", "qui", "sex"], ["ABRE", "9", "9", "10", "9", "13"]],
     depois: [["DIA", "ABRE"], ["seg", "9"], ["ter", "9"], ["qua", "10"], ["qui", "9"], ["sex", "13"]],
     ops: ["Copiou e colou com Transpor", "Digitou de novo", "Classificou da esquerda para a direita"], certa: 0,
     keys: ["Ctrl", "C", "→", "Ctrl", "Alt", "V", "Transpor"],
@@ -129,7 +129,7 @@ var MAGICAS = [
     confere: async function (ws, ctx) { var r = lerRange(ws, "B8:C13"); await ctx.sync();
       var esp = [["DIA", "ABRE"], ["seg", 9], ["ter", 9], ["qua", 10], ["qui", 9], ["sex", 13]];
       return r.values.every(function (l, i) { return String(l[0]) === String(esp[i][0]) && String(l[1]) === String(esp[i][1]); }); } },
-  { t: "REAJUSTE DE 10% SEM NENHUMA FÓRMULA", antes: [["PREÇO"], ["120,00"], ["45,50"], ["..."]], depois: [["PREÇO"], ["132,00"], ["50,05"], ["..."]],
+  { fim: 12, t: "REAJUSTE DE 10% SEM NENHUMA FÓRMULA", antes: [["PREÇO"], ["120,00"], ["45,50"], ["..."]], depois: [["PREÇO"], ["132,00"], ["50,05"], ["..."]],
     ops: ["Fórmula =B5*1,1 e apagou a original", "Colar Especial > Multiplicar", "Formatação de número"], certa: 1,
     keys: ["Ctrl", "Alt", "V", "Multiplicar"],
     passos: ["Digite 1,1 numa célula vazia (ex.: E5) e copie (Ctrl+C).", "Selecione os preços B5:B12.", "Ctrl+Alt+V > operação MULTIPLICAR > OK.", "Apague o 1,1 depois."],
@@ -138,18 +138,18 @@ var MAGICAS = [
     monta: function (ws) { ws.getRange("B4").values = [["PREÇO"]]; ws.getRange("B5:B12").values = this.precos.map(function (p) { return [p]; }); ws.getRange("B5:B12").numberFormat = Array(8).fill(["#,##0.00"]); },
     confere: async function (ws, ctx) { var r = lerRange(ws, "B5:B12"); await ctx.sync(); var P = this.precos;
       return r.values.every(function (l, i) { return Math.abs(num(l[0]) - P[i] * 1.1) < 0.005; }) && r.formulas.every(function (l) { return String(l[0]).charAt(0) !== "="; }); } },
-  { t: "O RESULTADO QUE NÃO MUDA MAIS", antes: [["QTD", "PREÇO", "TOTAL"], ["3", "10", "=B5*C5"]], depois: [["QTD", "PREÇO", "TOTAL"], ["3", "10", "30 (valor fixo)"]],
+  { fim: 12, t: "O RESULTADO QUE NÃO MUDA MAIS", antes: [["QTD", "PREÇO", "TOTAL"], ["3", "10", "=B5*C5"]], depois: [["QTD", "PREÇO", "TOTAL"], ["3", "10", "30 (valor fixo)"]],
     ops: ["Colar Especial > Valores", "Apagou a fórmula e digitou", "Protegeu a planilha"], certa: 0,
     keys: ["Ctrl", "C", "Ctrl", "Alt", "V", "Valores"],
     passos: ["Selecione D5:D12 (as fórmulas) e copie.", "Sem mudar a seleção: Ctrl+Alt+V > VALORES > OK.", "Clique numa célula: a barra de fórmulas mostra só o número."],
     tarefa: "Congele a coluna TOTAL (D5:D12): troque as fórmulas pelos valores, no mesmo lugar.",
     monta: function (ws) {
       ws.getRange("B4:D4").values = [["QTD", "PREÇO", "TOTAL"]];
-      var f = []; for (var i = 0; i < 8; i++) f.push([i + 2, (i + 1) * 5, "=B" + (5 + i) + "*C" + (5 + i)]);
-      ws.getRange("B5:D12").formulas = f; },
+      var f = []; for (var i = 0; i < 8; i++) f.push([i + 2, (i + 1) * 5]);
+      ws.getRange("B5:C12").values = f; ws.getRange("D5:D12").formulasR1C1 = Array(8).fill(["=RC[-2]*RC[-1]"]); },
     confere: async function (ws, ctx) { var r = lerRange(ws, "D5:D12"); await ctx.sync();
       return r.formulas.every(function (l, i) { return String(l[0]).charAt(0) !== "=" && num(l[0]) === (i + 2) * (i + 1) * 5; }); } },
-  { t: "OS BURACOS QUE SE PREENCHERAM", antes: [["SALA", "PEÇA"], ["Egito", "Ânfora"], ["", "Lucerna"], ["Roma", "Busto"], ["", "Moeda"]],
+  { fim: 16, t: "OS BURACOS QUE SE PREENCHERAM", antes: [["SALA", "PEÇA"], ["Egito", "Ânfora"], ["", "Lucerna"], ["Roma", "Busto"], ["", "Moeda"]],
     depois: [["SALA", "PEÇA"], ["Egito", "Ânfora"], ["Egito", "Lucerna"], ["Roma", "Busto"], ["Roma", "Moeda"]],
     ops: ["Copiou e colou um por um", "F5 > Especial > Vazios + Ctrl+Enter", "Filtro"], certa: 1,
     keys: ["F5", "Especial", "Vazios", "=", "↑", "Ctrl", "Enter"],
@@ -160,7 +160,7 @@ var MAGICAS = [
       ws.getRange("B5:C16").values = this.salas.map(function (s, i) { return [s, NOMES[i]]; }); },
     confere: async function (ws, ctx) { var r = lerRange(ws, "B5:B16"); await ctx.sync(); var ult = "", S2 = this.salas;
       return r.values.every(function (l, i) { if (S2[i]) ult = S2[i]; return String(l[0]) === ult; }); } },
-  { t: "A FILA QUE SE ORGANIZOU SOZINHA", antes: [["NOME", "SETOR", "IDADE"], ["Hugo", "TI", "31"], ["Ana", "RH", "25"], ["Caio", "TI", "40"]],
+  { fim: 14, t: "A FILA QUE SE ORGANIZOU SOZINHA", antes: [["NOME", "SETOR", "IDADE"], ["Hugo", "TI", "31"], ["Ana", "RH", "25"], ["Caio", "TI", "40"]],
     depois: [["NOME", "SETOR", "IDADE"], ["Ana", "RH", "25"], ["Caio", "TI", "40"], ["Hugo", "TI", "31"]],
     ops: ["Classificar em dois níveis", "Recortou e colou as linhas", "Filtro"], certa: 0,
     keys: ["Dados", "Classificar", "Adicionar Nível"],
@@ -172,7 +172,7 @@ var MAGICAS = [
     confere: async function (ws, ctx) { var r = lerRange(ws, "B5:D14"); await ctx.sync();
       var esp = this.gente.slice().sort(function (a, b) { return a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : b[2] - a[2]; });
       return r.values.every(function (l, i) { return l[0] === esp[i][0] && num(l[2]) === esp[i][2]; }); } },
-  { t: "OS REPETIDOS SUMIRAM", antes: [["CÓDIGO", "PEÇA"], ["101", "Ânfora"], ["102", "Busto"], ["101", "Ânfora"]], depois: [["CÓDIGO", "PEÇA"], ["101", "Ânfora"], ["102", "Busto"]],
+  { fim: 16, t: "OS REPETIDOS SUMIRAM", antes: [["CÓDIGO", "PEÇA"], ["101", "Ânfora"], ["102", "Busto"], ["101", "Ânfora"]], depois: [["CÓDIGO", "PEÇA"], ["101", "Ânfora"], ["102", "Busto"]],
     ops: ["Remover Duplicatas", "Apagou na mão", "Classificar"], certa: 0,
     keys: ["Dados", "Remover Duplicatas"],
     passos: ["Clique dentro da tabela.", "Dados > Remover Duplicatas.", "Deixe as colunas marcadas > OK. O Excel diz quantos saíram."],
@@ -183,7 +183,7 @@ var MAGICAS = [
     confere: async function (ws, ctx) { var r = lerRange(ws, "B5:B16"); await ctx.sync();
       var v = r.values.map(function (l) { return l[0]; }).filter(function (x) { return x !== ""; });
       return v.length === 8 && new Set(v.map(String)).size === 8; } },
-  { t: "SÓ O QUE INTERESSA", antes: [["PEÇA", "SALA"], ["Ânfora", "Egito"], ["Busto", "Roma"], ["Máscara", "Egito"]], depois: [["PEÇA", "SALA"], ["Ânfora", "Egito"], ["Máscara", "Egito"]],
+  { fim: 16, t: "SÓ O QUE INTERESSA", antes: [["PEÇA", "SALA"], ["Ânfora", "Egito"], ["Busto", "Roma"], ["Máscara", "Egito"]], depois: [["PEÇA", "SALA"], ["Ânfora", "Egito"], ["Máscara", "Egito"]],
     ops: ["Apagou as outras linhas", "Filtro (Ctrl+Shift+L)", "Ocultou as linhas uma por uma"], certa: 1,
     keys: ["Ctrl", "Shift", "L", "Alt", "↓"],
     passos: ["Clique na tabela e aperte Ctrl+Shift+L (liga o filtro).", "No cabeçalho SALA, Alt+↓ abre a lista.", "Desmarque tudo e marque só Egito > OK. Nada foi apagado: só escondido!"],
@@ -197,8 +197,16 @@ var MAGICAS = [
       return linhas.every(function (x, i) { return x.rowHidden === (r.values[i][0] !== "Egito"); }); } }
 ];
 
+// desloca endereços A1 ("B5:C16", "5:5") para o bloco da mágica atual
+function desloca(a, off) {
+  return String(a).replace(/([A-Z]+)(\d+)/g, function (m, col, lin) { return col + (+lin + off); })
+    .replace(/^(\d+):(\d+)$/, function (m, x, y) { return (+x + off) + ":" + (+y + off); });
+}
+function bloco(ws, off) { return { getRange: function (a) { return ws.getRange(desloca(a, off)); } }; }
+
 function comando(c) {
   var k = 0, est = 0, t0 = performance.now(), acertou = false, tSua = 0;
+  var prox = 4, off = 0, criada = false; // a aba COMANDO cresce de cima para baixo: um bloco por mágica
   function mostra() {
     PALCO.paraTudo(); relogio(t0);
     var M = MAGICAS[k];
@@ -233,20 +241,39 @@ function comando(c) {
   }
   async function suaVez(M) {
     try {
-      await PALCO.aba("COMANDO");
+      if (!criada) { await PALCO.aba("COMANDO"); criada = true; }
       await Excel.run(async function (ctx) {
         var ws = ctx.workbook.worksheets.getItem("COMANDO");
-        ws.getRange("B2").values = [["MÁGICA " + (k + 1) + " · " + M.tarefa]];
-        ws.getRange("B2").format.font.bold = true; ws.getRange("B2").format.font.color = "#A0442F";
-        M.monta(ws);
-        ws.getRange("B4:G4").format.font.bold = true;
-        ws.getRange("B:G").format.columnWidth = 95;
+        ws.activate();
+        if (prox === 4) {
+          var t = ws.getRange("B2"); t.values = [["MÁGICA OU TRUQUE · seu resumo de comandos"]];
+          t.format.font.bold = true; t.format.font.size = 16; t.format.font.color = "#A0442F";
+          ws.getRange("B:G").format.columnWidth = 95;
+        }
+        var base = prox, P = M.passos.length;
+        var tit = ws.getRange("B" + base + ":G" + base);
+        tit.values = [["MÁGICA " + (k + 1) + " · " + M.t, "", "", "", "", ""]];
+        tit.format.fill.color = "#001838"; tit.format.font.color = "#FFFFFF"; tit.format.font.bold = true;
+        ws.getRange("B" + (base + 1)).values = [["TAREFA: " + M.tarefa]];
+        ws.getRange("B" + (base + 1)).format.font.color = "#A0442F"; ws.getRange("B" + (base + 1)).format.font.bold = true;
+        ws.getRange("B" + (base + 2)).values = [["TECLAS: " + M.keys.join(" + ")]];
+        ws.getRange("B" + (base + 2)).format.font.italic = true;
+        ws.getRange("B" + (base + 3) + ":B" + (base + 2 + P)).values = M.passos.map(function (p, i) { return [(i + 1) + ". " + p]; });
+        ws.getRange("B" + (base + 3) + ":B" + (base + 2 + P)).format.font.color = "#4F6228";
+        // tabela começa depois de uma linha em branco (para Classificar/Filtro/Remover duplicatas acharem só ela)
+        off = base + P + 4 - 4;
+        M.base = base;
+        var W = bloco(ws, off);
+        M.monta(W);
+        var cab = W.getRange("B4:G4"); cab.format.font.bold = true;
+        prox = M.fim + off + 3;
+        W.getRange("B4").select();
         await ctx.sync();
       });
     } catch (e) { alertaErro(e); return; }
     var z = document.getElementById("zona");
     z.innerHTML = '<div class="etiq">Sua vez</div><div class="tarefa" style="font-size:16px">' + esc(M.tarefa) + '</div><div class="teclas" id="tec"></div>' +
-      '<div class="dica">A aba COMANDO foi preparada. Faça lá; eu confiro sozinho.</div>';
+      '<div class="dica">Na aba COMANDO, o bloco da mágica ' + (k + 1) + ' foi montado embaixo dos anteriores, com o passo a passo. Faça lá; eu confiro sozinho. No fim, a aba vira o seu resumo de comandos.</div>';
     PALCO.teclas(document.getElementById("tec"), M.keys, 1);
     tSua = performance.now();
     var feito = false;
@@ -254,8 +281,11 @@ function comando(c) {
       if (feito) return;
       await Excel.run(async function (ctx) {
         var ws = ctx.workbook.worksheets.getItem("COMANDO");
-        if (await M.confere.call(M, ws, ctx)) {
+        if (await M.confere.call(M, bloco(ws, off), ctx)) {
           feito = true;
+          var tt = ws.getRange("B" + M.base + ":G" + M.base);
+          tt.format.fill.color = "#2E9E5B"; ws.getRange("G" + M.base).values = [["✔ FEITO"]];
+          await ctx.sync();
           var e = 1 + (acertou ? 1 : 0) + (performance.now() - tSua < 60000 ? 1 : 0);
           est += e; PALCO.som("ok");
           PALCO.celebra(document.getElementById("est"), "⭐".repeat(e), 900);
@@ -273,7 +303,7 @@ function comando(c) {
       '<div class="msg" id="m">Gravando...</div><div class="linha"><button id="btV">VOLTAR À AULA</button></div></div>';
     PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
     var ok = await PALCO.registra(c, "comando", { concluida: true, estrelas: est, tempo_s: Math.round(tempo), detalhes: {} });
-    document.getElementById("m").textContent = ok ? "Gravado! Agora a rodada 2 do Humano x Alça está liberada." : "Guardado para enviar depois.";
+    document.getElementById("m").textContent = (ok ? "Gravado! Agora a rodada 2 do Humano x Alça está liberada." : "Guardado para enviar depois.") + " Sua aba COMANDO virou um resumo dos 10 comandos: salve a pasta para consultar depois.";
   }
   mostra();
 }
