@@ -318,7 +318,7 @@ function comando(c) {
 // ======================================================================= REFLEXÃO
 function reflexao(c) {
   var perg = ["Qual a diferença entre o VALOR de uma célula e a APARÊNCIA dela? Dê um exemplo de hoje.", "Em que momento um formato te enganou (ou poderia enganar alguém)?",
-    "No Reproduza o Layout, o que você observou primeiro no modelo? Por quê?", "Qual formatação você quer treinar mais?"];
+    "No Painel da Estação, em qual nível o VALOR e a APARÊNCIA mais te enganaram? Por quê?", "Qual formatação você quer treinar mais?"];
   var h = PALCO.topo("REFLEXÃO") + '<div class="caixa entra">';
   perg.forEach(function (p, i) { h += "<label>" + esc(p) + '</label><textarea id="r' + i + '"></textarea>'; });
   h += '<div class="linha"><button id="btOk">ENVIAR</button><button class="sec" id="btV">VOLTAR</button></div><div id="m" class="msg" style="display:none"></div></div>';
@@ -353,6 +353,6 @@ PALCO.modulos[4] = {
     { id: "comando", ic: "🎭", t: "Valor x Aparência", d: "10 mágicas: adivinhe, veja o truque e faça você", min: 35, abrir: comando },
     { id: "aquec2", ic: "🔥", t: "Dedo Rápido (rodada 2)", d: "Os mesmos 12, agora de cabeça", min: 5, abrir: function (c) { rodada(c, "aquec2", 2); } },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Formatação", d: "24 obstáculos, 3 por comando", min: 45, abrir: extra("e04_pista.js", "PISTA <span>NINJA</span>") },
-    { id: "layout", ic: "🎨", t: "Desafio REPRODUZA O LAYOUT", d: "3 modelos para copiar pixel a pixel, ao vivo", min: 70, abrir: extra("e04_layout.js", "REPRODUZA <span>O LAYOUT</span>") },
+    { id: "layout", ic: "💡", t: "Desafio O PAINEL DA ESTAÇÃO", d: "7 níveis · 18 letreiros de LED para decifrar só com FORMATO", min: 70, abrir: extra("e04_painel.js", "O PAINEL <span>DA ESTAÇÃO</span>") },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: reflexao }]
 };
