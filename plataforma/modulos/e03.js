@@ -203,10 +203,13 @@ function desloca(a, off) {
     .replace(/^(\d+):(\d+)$/, function (m, x, y) { return (+x + off) + ":" + (+y + off); });
 }
 function bloco(ws, off) { return { getRange: function (a) { return ws.getRange(desloca(a, off)); } }; }
+// desloca os endereços citados nos textos (B5:B24, E5...); a coluna F fica de fora por causa da tecla F5
+function dTxt(t, off) { return String(t).replace(/\b([B-EG])(\d+)\b/g, function (m, c, l) { return c + (+l + off); }); }
 
 function comando(c) {
   var k = 0, est = 0, t0 = performance.now(), acertou = false, tSua = 0;
   var prox = 4, off = 0, criada = false; // a aba COMANDO cresce de cima para baixo: um bloco por mágica
+  function offDe(M) { return prox + M.passos.length; }
   function mostra() {
     PALCO.paraTudo(); relogio(t0);
     var M = MAGICAS[k];
@@ -234,7 +237,7 @@ function comando(c) {
   function revela(M) {
     var z = document.getElementById("zona");
     z.insertAdjacentHTML("beforeend", '<div class="entra" style="margin-top:12px"><div class="etiq">' + (acertou ? "Acertou! É truque:" : "Era truque:") + '</div>' +
-      '<div class="teclas" id="tec"></div><ol class="passos">' + M.passos.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" +
+      '<div class="teclas" id="tec"></div><ol class="passos">' + M.passos.map(function (p) { return "<li>" + esc(dTxt(p, offDe(M))) + "</li>"; }).join("") + "</ol>" +
       '<div class="linha"><button id="btSua">SUA VEZ ▶ fazer na planilha</button></div></div>');
     PALCO.teclas(document.getElementById("tec"), M.keys, 0);
     document.getElementById("btSua").onclick = function () { suaVez(M); };
@@ -250,18 +253,17 @@ function comando(c) {
           t.format.font.bold = true; t.format.font.size = 16; t.format.font.color = "#A0442F";
           ws.getRange("B:G").format.columnWidth = 95;
         }
-        var base = prox, P = M.passos.length;
+        var base = prox, P = M.passos.length; off = offDe(M);
         var tit = ws.getRange("B" + base + ":G" + base);
         tit.values = [["MÁGICA " + (k + 1) + " · " + M.t, "", "", "", "", ""]];
         tit.format.fill.color = "#001838"; tit.format.font.color = "#FFFFFF"; tit.format.font.bold = true;
-        ws.getRange("B" + (base + 1)).values = [["TAREFA: " + M.tarefa]];
+        ws.getRange("B" + (base + 1)).values = [["TAREFA: " + dTxt(M.tarefa, off)]];
         ws.getRange("B" + (base + 1)).format.font.color = "#A0442F"; ws.getRange("B" + (base + 1)).format.font.bold = true;
         ws.getRange("B" + (base + 2)).values = [["TECLAS: " + M.keys.join(" + ")]];
         ws.getRange("B" + (base + 2)).format.font.italic = true;
-        ws.getRange("B" + (base + 3) + ":B" + (base + 2 + P)).values = M.passos.map(function (p, i) { return [(i + 1) + ". " + p]; });
+        ws.getRange("B" + (base + 3) + ":B" + (base + 2 + P)).values = M.passos.map(function (p, i) { return [(i + 1) + ". " + dTxt(p, off)]; });
         ws.getRange("B" + (base + 3) + ":B" + (base + 2 + P)).format.font.color = "#4F6228";
         // tabela começa depois de uma linha em branco (para Classificar/Filtro/Remover duplicatas acharem só ela)
-        off = base + P + 4 - 4;
         M.base = base;
         var W = bloco(ws, off);
         M.monta(W);
@@ -272,7 +274,7 @@ function comando(c) {
       });
     } catch (e) { alertaErro(e); return; }
     var z = document.getElementById("zona");
-    z.innerHTML = '<div class="etiq">Sua vez</div><div class="tarefa" style="font-size:16px">' + esc(M.tarefa) + '</div><div class="teclas" id="tec"></div>' +
+    z.innerHTML = '<div class="etiq">Sua vez</div><div class="tarefa" style="font-size:16px">' + esc(dTxt(M.tarefa, off)) + '</div><div class="teclas" id="tec"></div>' +
       '<div class="dica">Na aba COMANDO, o bloco da mágica ' + (k + 1) + ' foi montado embaixo dos anteriores, com o passo a passo. Faça lá; eu confiro sozinho. No fim, a aba vira o seu resumo de comandos.</div>';
     PALCO.teclas(document.getElementById("tec"), M.keys, 1);
     tSua = performance.now();
