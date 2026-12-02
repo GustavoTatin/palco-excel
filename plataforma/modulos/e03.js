@@ -14,7 +14,9 @@ function rodada(c, id, n) {
   var regra = n === 1 ? "Proibido: alça, Ctrl+C / Ctrl+V, Ctrl+Enter e Ctrl+D. Digite TUDO, célula por célula."
     : "Agora vale tudo: alça, duplo clique, Preencher > Série, listas, Ctrl+Enter. Seja um ninja!";
   var COLS = [["Nº de 1 a 30", 30], ["MESES (janeiro a dezembro)", 12], ["TURNOS (Manhã, Tarde, Noite × 4)", 12], ["DATAS (01/12/2026 a 15/12/2026)", 15]];
-  var t1 = (PALCO.S.prog[c + "/aquec1"] || {}).tempo_s;
+  var CR1 = "palco_r1_" + PALCO.S.usuario, t1 = null;
+  try { t1 = +localStorage.getItem(CR1) || null; } catch (e) {}
+  t1 = t1 || +(PALCO.S.prog[c + "/aquec1"] || {}).tempo_s || null;
   R.innerHTML = topoEtapa("HUMANO <span>x ALÇA " + n + "</span>", true) +
     '<div class="caixa entra"><div class="etiq">Rodada ' + n + (n === 2 && t1 ? " · sua rodada 1: " + fmt(t1 * 1000) : "") + '</div><div class="tarefa" style="font-size:16px">' + esc(regra) + "</div>" +
     '<div id="cols"></div><div class="estrelas" id="est"></div></div>' +
@@ -40,6 +42,13 @@ function rodada(c, id, n) {
     document.getElementById("btP").style.display = "none";
     var ok = await PALCO.registra(c, id, { concluida: true, estrelas: est, tempo_s: Math.round(tempo * 10) / 10, detalhes: { completo: completo, certos: certos } });
     m.textContent = m.textContent.replace("Gravando...", ok ? "Gravado! ⭐ " + est : "Guardado para enviar depois.");
+    if (n === 1) { try { localStorage.setItem(CR1, String(tempo)); } catch (e) {} }
+    var cx = R.querySelector(".caixa");
+    if (cx) cx.insertAdjacentHTML("beforeend", '<div class="placar entra" style="margin-top:12px">' +
+      (n === 2 ? '<div><b>' + (t1 ? fmt(t1 * 1000) : "--") + '</b><small>RODADA 1 · À MÃO</small></div><div><b>' + fmt(tempo * 1000) + '</b><small>RODADA 2 · NINJA</small></div><div><b>' +
+        (t1 ? (t1 / tempo).toFixed(1).replace(".", ",") + "×" : "?") + '</b><small>MAIS RÁPIDO</small></div>'
+      : '<div><b>' + fmt(tempo * 1000) + '</b><small>SEU TEMPO</small></div><div><b>' + certos + '/69</b><small>ITENS</small></div><div><b>' + "⭐".repeat(est) + '</b><small>ESTRELAS</small></div>') + "</div>" +
+      (n === 2 && !t1 ? '<div class="dica" style="margin-top:8px">Não achei o tempo da rodada 1 neste computador; faça a rodada 1 aqui para comparar.</div>' : ""));
   }
   document.getElementById("btC").onclick = async function () {
     try {
