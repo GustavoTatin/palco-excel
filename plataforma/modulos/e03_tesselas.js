@@ -120,7 +120,7 @@ return function tesselas(c) {
   function resta() { return st.inicio ? DURACAO - (Date.now() - st.inicio) / 1000 : DURACAO; }
   function relogioTxt() { var r = resta(); return r > 0 ? "⏳ " + fmt(r * 1000).slice(0, 5) : "⏰ tempo esgotado"; }
   function feitos(k) { return MUSEU[k].filter(function (P, i) { return st.res[k + "-" + i] != null; }).length; }
-  function salaAberta(k) { return k === 1 || feitos(k - 1) > 0; }
+  function salaAberta(k) { return k === 1 || feitos(k - 1) > 0 || !!(PALCO.livre && PALCO.livre()); }
 
   // ============================================================ MAPA DO MUSEU
   function mapa() {
