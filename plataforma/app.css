@@ -63,3 +63,15 @@ button:hover:not(:disabled) { filter:brightness(1.15); }
 @keyframes aperta { 0%,70%,100% { transform:translateY(0); } 80% { transform:translateY(4px); box-shadow:0 1px 0 #8C7B66; } }
 @keyframes pisca { 50% { opacity:.45; } }
 @keyframes entra { from { transform:translateX(24px); opacity:0; } to { transform:none; opacity:1; } }
+.caixa { position:relative; }
+table.mini { border-collapse:collapse; font-size:11px; background:#fff; color:#1B1B1B; }
+table.mini th { background:#001838; color:#fff; padding:3px 6px; font-weight:700; }
+table.mini td { border:1px solid #C9C9C9; padding:3px 6px; min-width:34px; }
+.antesdepois { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.antesdepois small { display:block; font-size:10px; letter-spacing:2px; color:var(--ouro); margin-bottom:4px; }
+.antesdepois .seta { font-size:26px; color:var(--ouro); }
+.opcoes { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+.opcoes button { text-align:left; font-weight:600; letter-spacing:0; }
+.opcoes button.certo { background:var(--verde); opacity:1; }
+.opcoes button.errado { background:var(--verm); opacity:1; }
+ol.passos { margin:10px 0 0; padding-left:20px; font-size:13px; line-height:1.5; }
