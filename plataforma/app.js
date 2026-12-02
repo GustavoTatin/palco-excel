@@ -102,16 +102,16 @@
   }
   // cria (ou zera) uma aba e a deixa ativa
   async function aba(nome) {
+    // apaga a aba antiga (leva junto filtros, linhas ocultas e formatos) e cria de novo
+    try { await Excel.run(async function (ctx) { var v = ctx.workbook.worksheets.getItemOrNullObject(nome); await ctx.sync(); if (!v.isNullObject) { v.delete(); await ctx.sync(); } }); } catch (e) {}
     await Excel.run(async function (ctx) {
       var ws = ctx.workbook.worksheets.getItemOrNullObject(nome);
       await ctx.sync();
       if (ws.isNullObject) ws = ctx.workbook.worksheets.add(nome);
-      else { ws.getRange().clear(); ws.getRange().conditionalFormats.clearAll(); ws.getRange().rowHidden = false; }
+      else ws.getRange().clear();
       ws.activate();
-      ws.showGridlines = true;
       await ctx.sync();
     });
-    try { await Excel.run(async function (ctx) { ctx.workbook.worksheets.getItem(nome).autoFilter.remove(); await ctx.sync(); }); } catch (e) {}
   }
 
   var PALCO = window.PALCO = {
