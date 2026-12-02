@@ -220,10 +220,11 @@ function comando(c) {
       PALCO.tabelaHTML(M.depois, true) + "</div></div>" +
       '<div id="zona"><div class="dica">Como foi feito? Escolha antes de ver o truque:</div><div class="opcoes">' +
       M.ops.map(function (o, i) { return '<button class="sec op" data-i="' + i + '">' + esc(o) + "</button>"; }).join("") + "</div></div>" +
-      '<div class="estrelas" id="est"></div></div><div class="linha"><button class="sec" id="btV">VOLTAR</button></div>';
+      '<div class="estrelas" id="est"></div></div><div class="linha"><button class="sec" id="btV">VOLTAR</button><button class="sec" id="btPula">PULAR ▶</button></div>';
     PALCO.ligaSair();
     document.getElementById("subt").textContent = "⭐ " + est + " de " + MAGICAS.length * 3;
     document.getElementById("btV").onclick = PALCO.voltar;
+    document.getElementById("btPula").onclick = avanca;
     R.querySelectorAll(".op").forEach(function (b) {
       b.onclick = function () {
         acertou = +b.dataset.i === M.certa;
@@ -244,7 +245,8 @@ function comando(c) {
   }
   async function suaVez(M) {
     try {
-      if (!criada) { await PALCO.aba("COMANDO"); criada = true; }
+      if (!criada) { await PALCO.aba("COMANDO"); criada = true; prox = 4; }
+      else await Excel.run(async function (ctx) { var v = ctx.workbook.worksheets.getItemOrNullObject("COMANDO"); await ctx.sync(); if (v.isNullObject) { ctx.workbook.worksheets.add("COMANDO"); prox = 4; await ctx.sync(); } });
       await Excel.run(async function (ctx) {
         var ws = ctx.workbook.worksheets.getItem("COMANDO");
         ws.activate();
@@ -291,14 +293,14 @@ function comando(c) {
           var e = 1 + (acertou ? 1 : 0) + (performance.now() - tSua < 60000 ? 1 : 0);
           est += e; PALCO.som("ok");
           PALCO.celebra(document.getElementById("est"), "⭐".repeat(e), 900);
-          setTimeout(function () { k++; if (k < MAGICAS.length) mostra(); else fim(); }, 1100);
+          setTimeout(avanca, 1100);
         }
       });
     }, 700);
   }
   function alertaErro(e) { var z = document.getElementById("zona"); if (z) z.insertAdjacentHTML("beforeend", '<div class="msg erro">Erro no Excel: ' + esc(e.message) + "</div>"); }
   async function fim() {
-    PALCO.paraTudo(); PALCO.som("fim");
+    PALCO.paraTudo(); PALCO.som("fim"); apagaPonto();
     var tempo = (performance.now() - t0) / 1000;
     R.innerHTML = PALCO.topo("MÁGICAS <span>REVELADAS</span>") + '<div class="caixa entra"><div class="placar"><div><b>' + fmt(tempo * 1000) +
       '</b><small>TEMPO</small></div><div><b>' + est + "/" + MAGICAS.length * 3 + '</b><small>ESTRELAS</small></div><div><b>10/10</b><small>MÁGICAS</small></div></div>' +
@@ -307,7 +309,22 @@ function comando(c) {
     var ok = await PALCO.registra(c, "comando", { concluida: true, estrelas: est, tempo_s: Math.round(tempo), detalhes: {} });
     document.getElementById("m").textContent = (ok ? "Gravado! Agora a rodada 2 do Humano x Alça está liberada." : "Guardado para enviar depois.") + " Sua aba COMANDO virou um resumo dos 10 comandos: salve a pasta para consultar depois.";
   }
-  mostra();
+  // ponto de parada: quem sai no meio continua de onde parou
+  var CH = "palco_cmd_" + PALCO.S.usuario;
+  function salvaPonto() { try { localStorage.setItem(CH, JSON.stringify({ k: k, est: est, prox: prox })); } catch (e) {} }
+  function apagaPonto() { try { localStorage.removeItem(CH); } catch (e) {} }
+  function avanca() { k++; salvaPonto(); if (k < MAGICAS.length) mostra(); else fim(); }
+  var ck = null; try { ck = JSON.parse(localStorage.getItem(CH) || "null"); } catch (e) {}
+  if (ck && ck.k > 0 && ck.k < MAGICAS.length) {
+    R.innerHTML = PALCO.topo("MÁGICA <span>OU TRUQUE?</span>") + '<div class="caixa entra"><div class="etiq">Você parou na mágica ' + (ck.k + 1) + ' de ' + MAGICAS.length + '</div>' +
+      '<div class="tarefa" style="font-size:16px">⭐ ' + ck.est + ' estrelas até aqui. Quer continuar de onde parou?</div>' +
+      '<div class="dica" style="margin-top:8px">Continuar mantém a aba COMANDO com os blocos já feitos. Recomeçar apaga a aba e volta para a mágica 1.</div>' +
+      '<div class="linha"><button id="btCont">CONTINUAR ▶</button><button class="sec" id="btZero">RECOMEÇAR</button></div></div>' +
+      '<div class="linha"><button class="sec" id="btV">VOLTAR</button></div>';
+    PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
+    document.getElementById("btCont").onclick = function () { k = ck.k; est = ck.est; prox = ck.prox; criada = true; mostra(); };
+    document.getElementById("btZero").onclick = function () { apagaPonto(); mostra(); };
+  } else mostra();
 }
 
 // ======================================================================= REFLEXÃO
