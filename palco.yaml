@@ -1,0 +1,33 @@
+name: PALCO EXCEL
+description: Plataforma do curso Excel Completo (Prof. Gustavo Tatin Vlatkovic). Desencaixe o painel para ele flutuar sobre a planilha.
+host: EXCEL
+api_set: {}
+script:
+  content: |
+    const BASE = "https://gustavotatin.github.io/palco-excel/plataforma/";
+    (async () => {
+      const app = document.getElementById("app");
+      try {
+        const v = "?v=" + Date.now();
+        const css = await fetch(BASE + "app.css" + v).then((r) => r.text());
+        const st = document.createElement("style");
+        st.textContent = css;
+        document.head.appendChild(st);
+        const js = await fetch(BASE + "app.js" + v).then((r) => r.text());
+        new Function(js)();
+      } catch (e) {
+        app.innerHTML = "<p style='padding:16px'>Não consegui carregar a plataforma. Verifique a internet e clique em Run de novo.<br><small>" + e + "</small></p>";
+      }
+    })();
+  language: typescript
+template:
+  content: |
+    <div id="app" style="padding:16px;font-family:Segoe UI,Arial;color:#F3E9D2;background:#001838;min-height:100vh">Carregando o PALCO EXCEL...</div>
+  language: html
+style:
+  content: |
+    body { margin: 0; background: #001838; }
+  language: css
+libraries: |
+  https://appsforoffice.microsoft.com/lib/1/hosted/office.js
+  @types/office-js
