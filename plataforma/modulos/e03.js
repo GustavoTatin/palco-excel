@@ -366,12 +366,22 @@ function abrePista(c) {
     .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar a pista: ' + esc(e.message) + "</div>"; });
 }
 
+// o Desafio TESSELAS também mora em arquivo próprio (e03_tesselas.js)
+var tessFn = null;
+function abreTesselas(c) {
+  if (tessFn) { tessFn(c); return; }
+  R.innerHTML = PALCO.topo("TESSELAS") + '<div class="msg">Abrindo o museu...</div>';
+  fetch("https://gustavotatin.github.io/palco-excel/plataforma/modulos/e03_tesselas.js?v=" + Date.now()).then(function (r) { return r.text(); })
+    .then(function (js) { tessFn = new Function("PALCO", js)(PALCO); tessFn(c); })
+    .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui abrir o desafio: ' + esc(e.message) + "</div>"; });
+}
+
 PALCO.modulos[3] = {
   etapas: [
     { id: "aquec1", ic: "⏱️", t: "Aquecimento · Humano x Alça (rodada 1)", d: "69 itens à mão, contra o relógio", min: 15, abrir: function (c) { rodada(c, "aquec1", 1); } },
     { id: "comando", ic: "🎩", t: "Mágica ou Truque?", d: "10 mágicas: adivinhe, veja o truque e faça você", min: 35, abrir: comando },
     { id: "aquec2", ic: "⚡", t: "Humano x Alça (rodada 2)", d: "A mesma tarefa, agora com os truques", min: 5, abrir: function (c) { rodada(c, "aquec2", 2); } },
     { id: "pista", ic: "🥷", t: "Pista Ninja", d: "24 obstáculos, 3 por comando", min: 45, abrir: abrePista },
-    { id: "tesselas", ic: "🧩", t: "Desafio TESSELAS", d: "7 salas do museu para restaurar", min: 70 },
+    { id: "tesselas", ic: "🧩", t: "Desafio TESSELAS", d: "7 salas do museu para restaurar", min: 70, abrir: abreTesselas },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: reflexao }]
 };
