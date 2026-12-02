@@ -318,7 +318,7 @@ function comando(c) {
 // ======================================================================= REFLEXÃO
 function reflexao(c) {
   var perg = ["Qual a diferença entre o VALOR de uma célula e a APARÊNCIA dela? Dê um exemplo de hoje.", "Em que momento um formato te enganou (ou poderia enganar alguém)?",
-    "Na Estrada de Tijolos Amarelos, em que terra a APARÊNCIA quase te fez pisar errado? Por quê?", "Qual formatação você quer treinar mais?"];
+    "No Baile de Máscaras, qual máscara quase te enganou? Como você percebeu que a aparência mentia?", "Qual formatação você quer treinar mais?"];
   var h = PALCO.topo("REFLEXÃO") + '<div class="caixa entra">';
   perg.forEach(function (p, i) { h += "<label>" + esc(p) + '</label><textarea id="r' + i + '"></textarea>'; });
   h += '<div class="linha"><button id="btOk">ENVIAR</button><button class="sec" id="btV">VOLTAR</button></div><div id="m" class="msg" style="display:none"></div></div>';
@@ -353,6 +353,6 @@ PALCO.modulos[4] = {
     { id: "comando", ic: "🎭", t: "Valor x Aparência", d: "10 mágicas: adivinhe, veja o truque e faça você", min: 35, abrir: comando },
     { id: "aquec2", ic: "🔥", t: "Dedo Rápido (rodada 2)", d: "Os mesmos 12, agora de cabeça", min: 5, abrir: function (c) { rodada(c, "aquec2", 2); } },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Formatação", d: "24 obstáculos, 3 por comando", min: 45, abrir: extra("e04_pista.js", "PISTA <span>NINJA</span>") },
-    { id: "layout", ic: "🌪️", t: "Desafio A ESTRADA DE TIJOLOS AMARELOS", d: "7 terras de Oz · pinte o caminho mais curto sem cair nas armadilhas da formatação", min: 70, abrir: extra("e04_oz.js", "A ESTRADA <span>DE TIJOLOS AMARELOS</span>") },
+    { id: "layout", ic: "🕵️", t: "Desafio O BAILE DE MÁSCARAS", d: "7 noites · 70 dossiês · descubra quem mente usando os formatos como lentes", min: 70, abrir: extra("e04_baile.js", "O BAILE <span>DE MÁSCARAS</span>") },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: reflexao }]
 };
