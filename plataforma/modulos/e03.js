@@ -356,12 +356,22 @@ function reflexao(c) {
   };
 }
 
+// a Pista Ninja mora em outro arquivo (e03_pista.js), carregado só quando o aluno entra nela
+var pistaFn = null;
+function abrePista(c) {
+  if (pistaFn) { pistaFn(c); return; }
+  R.innerHTML = PALCO.topo("PISTA <span>NINJA</span>") + '<div class="msg">Carregando a pista...</div>';
+  fetch("https://gustavotatin.github.io/palco-excel/plataforma/modulos/e03_pista.js?v=" + Date.now()).then(function (r) { return r.text(); })
+    .then(function (js) { pistaFn = new Function("PALCO", js)(PALCO); pistaFn(c); })
+    .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar a pista: ' + esc(e.message) + "</div>"; });
+}
+
 PALCO.modulos[3] = {
   etapas: [
     { id: "aquec1", ic: "⏱️", t: "Aquecimento · Humano x Alça (rodada 1)", d: "69 itens à mão, contra o relógio", min: 15, abrir: function (c) { rodada(c, "aquec1", 1); } },
     { id: "comando", ic: "🎩", t: "Mágica ou Truque?", d: "10 mágicas: adivinhe, veja o truque e faça você", min: 35, abrir: comando },
     { id: "aquec2", ic: "⚡", t: "Humano x Alça (rodada 2)", d: "A mesma tarefa, agora com os truques", min: 5, abrir: function (c) { rodada(c, "aquec2", 2); } },
-    { id: "pista", ic: "🥷", t: "Pista Ninja", d: "24 obstáculos, 3 por comando", min: 45 },
+    { id: "pista", ic: "🥷", t: "Pista Ninja", d: "24 obstáculos, 3 por comando", min: 45, abrir: abrePista },
     { id: "tesselas", ic: "🧩", t: "Desafio TESSELAS", d: "7 salas do museu para restaurar", min: 70 },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: reflexao }]
 };
