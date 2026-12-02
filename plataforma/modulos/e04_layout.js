@@ -187,7 +187,7 @@ return function layout(c) {
         '<ol class="passos"><li>Cada nível tem 20 critérios escondidos: o painel conta quantos você já acertou, ao vivo.</li><li>Observe o modelo com atenção: cor, tamanho, alinhamento, bordas, formatos de número.</li>' +
         '<li>💡 revela um critério que falta, mas custa 1 ponto.</li><li>Medalhas: 🥉 30 · 🥈 42 · 🥇 54 pontos. Você tem 60 minutos.</li></ol></div>') + '<div class="etapas">';
     for (var k = 1; k <= 3; k++) {
-      var N = NIVEIS[k], ab = k === 1 || (st.best[k - 1] || 0) >= 10;
+      var N = NIVEIS[k], ab = k === 1 || (st.best[k - 1] || 0) >= 10 || !!(PALCO.livre && PALCO.livre());
       h += '<div class="etapa ' + ((st.best[k] || 0) === NCRIT ? "feita" : ab ? "atual" : "bloq") + '" data-k="' + k + '" style="border-left:6px solid ' + N.cor + '"><div class="ic">' + (ab ? "🎨" : "🔒") + "</div>" +
         '<div class="tx"><b>NÍVEL ' + k + " · " + N.nome + "</b><small>" + (ab ? "melhor: " + (st.best[k] || 0) + "/20" + (st.dicas[k] ? " · −" + st.dicas[k] + " de dicas" : "") : "abre com 10 critérios no nível anterior") + "</small></div>" +
         '<div class="estado">' + pts(k) + " pts</div></div>";
