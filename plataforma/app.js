@@ -114,9 +114,13 @@
     });
   }
 
+  // contas com acesso livre a todas as etapas (professor / testes)
+  var LIVRES = ["zruela"];
+  function livre() { return LIVRES.indexOf(S.usuario) >= 0; }
+
   var PALCO = window.PALCO = {
     R: R, S: S, esc: esc, fmt: fmt, som: som, topo: topo, ligaSair: ligaSair, registra: registra, vigia: vigia, paraTudo: paraTudo,
-    teclas: teclas, celebra: celebra, serial: serial, tabelaHTML: tabelaHTML, aba: aba, modulos: {},
+    teclas: teclas, celebra: celebra, serial: serial, tabelaHTML: tabelaHTML, aba: aba, livre: livre, modulos: {},
     voltar: function () { paraTudo(); telaAula(aulaAtual); }
   };
 
@@ -174,7 +178,7 @@
   // ------------------------------------------------------------------ AULA
   var aulaAtual = 3;
   function liberada(c, etapas, i) {
-    if (i === 0) return true;
+    if (i === 0 || livre()) return true;
     return !!((S.prog[c + "/" + etapas[i - 1].id] || {}).concluida || (S.prog[c + "/" + etapas[i].id] || {}).liberada);
   }
   async function telaAula(n) {
