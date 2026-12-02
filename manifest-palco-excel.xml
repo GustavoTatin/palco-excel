@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:type="ContentApp">
+  <Id>3f09776b-8613-4518-a5ef-ce0d9e929940</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Prof. Gustavo Tatin Vlatkovic</ProviderName>
+  <DefaultLocale>pt-BR</DefaultLocale>
+  <DisplayName DefaultValue="Palco Excel"/>
+  <Description DefaultValue="Jogos e treinos interativos do curso Excel Completo, dentro da planilha."/>
+  <SupportUrl DefaultValue="https://gustavotatin.github.io/palco-excel/"/>
+  <AppDomains>
+    <AppDomain>https://gustavotatin.github.io</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Workbook"/>
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://gustavotatin.github.io/palco-excel/index.html"/>
+    <RequestedWidth>460</RequestedWidth>
+    <RequestedHeight>600</RequestedHeight>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <AllowSnapshot>true</AllowSnapshot>
+</OfficeApp>
