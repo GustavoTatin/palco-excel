@@ -88,7 +88,7 @@ var SALAS = [null,
   { nome: "A COPIADORA MALUCA", pts: 8, np: 2, txt: "Algumas tiras foram registradas duas vezes, com FOTOs diferentes. Um painel tem 11 tiras, cada uma uma vez só.",
     dica: "Duas linhas são \"iguais\" se a FOTO é diferente? Quais colunas definem que é a mesma tira?" },
   { nome: "TESSELAS DESBOTADAS", pts: 9, np: 2, txt: "LAUDO D = desbotada (sinal trocado, aparece CINZA). LAUDO E = estourada (10 vezes maior, aparece BRANCA). Conserte sem fórmula.",
-    dica: "Que operação desfaz o sinal trocado? E o ×10? Como aplicar só nas tiras D (ou só nas E) de uma vez?" },
+    dica: "Que operação desfaz o sinal trocado? E o ×10? Como aplicar só nas tiras D (ou só nas E) de uma vez? E repare: o Colar Especial cola só o VALOR ou cola tudo?" },
   { nome: "O GRANDE PAINEL", pts: 11, np: 1, txt: "Tudo ao mesmo tempo: caixas por mês, tiras repetidas e laudos D e E. Pense na ORDEM em que vai consertar.",
     dica: "A TIRA recomeça em cada caixa: a tira 2 de jan e a tira 2 de abr são a mesma? Quais colunas, juntas, dizem que é repetida?" }];
 var COR_SALA = ["", "#1F3A5F", "#0B6E6E", "#A0442F", "#5B2C83", "#7A1F2B", "#4F6228", "#B5651D"];
@@ -218,6 +218,18 @@ return function tesselas(c) {
     });
   }
 
+  // refaz a pintura das tesselas da sala (o mosaico nunca "quebra" na planilha)
+  function repinta(k) {
+    return Excel.run(async function (ctx) {
+      var ws = ctx.workbook.worksheets.getItem("SALA " + k);
+      MUSEU[k].forEach(function (P) {
+        var areas = k === 4 ? ["F" + (P.deitado + 1) + ":P" + (P.deitado + 23), "F" + P.alvo + ":AB" + (P.alvo + 10)] : ["F" + P.alvo + ":AB" + (P.alvo + P.rows.length - 1)];
+        areas.forEach(function (a) { ws.getRange(a).conditionalFormats.clearAll(); pinta(ws, a); });
+      });
+      await ctx.sync();
+    }).catch(function () {});
+  }
+
   // ============================================================ TELA DA SALA (mosaico ao vivo)
   function lugar(P, rows) { var n = 0; for (var i = 0; i < 11; i++) { var r = rows[i] || []; if (P.g[i].every(function (v, j) { return Number(r[j]) === v; })) n++; } return n; }
   function desenha(cv, rows) {
@@ -258,7 +270,7 @@ return function tesselas(c) {
     document.getElementById("btM").onclick = mapa;
     document.getElementById("btD").onclick = function () { st.dicas[k] = 1; salva(); document.getElementById("dz").style.display = ""; this.disabled = true; };
     document.getElementById("btR").onclick = async function () { this.disabled = true; this.textContent = "remontando..."; await montaSala(k); abreSala(k); };
-    var leitura = MUSEU[k].map(function () { return [] });
+    var leitura = MUSEU[k].map(function () { return [] }), assinatura = null;
     MUSEU[k].forEach(function (P, i) {
       document.getElementById("go" + i).onclick = function () { Excel.run(async function (ctx) { var ws = ctx.workbook.worksheets.getItem("SALA " + k); ws.activate(); ws.getRange("B" + P.base).select(); await ctx.sync(); }); };
       var bt = document.getElementById("bt" + i); if (!bt) return;
@@ -288,6 +300,10 @@ return function tesselas(c) {
           rs.push([a, d]);
         });
         await ctx.sync();
+        // mudou alguma coisa? repinta: um Colar Especial com "Tudo" apaga a formatação condicional das tesselas
+        var sig = JSON.stringify(rs.map(function (x) { return [x[0].values, x[1] ? x[1].values : null]; }));
+        if (assinatura !== null && sig !== assinatura) repinta(k);
+        assinatura = sig;
         MUSEU[k].forEach(function (P, i) {
           var rows = rs[i][0].values;
           if (k === 4) { // vale montar em pé na área dourada OU classificar o deitado da esquerda para a direita
