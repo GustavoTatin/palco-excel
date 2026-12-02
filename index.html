@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palco Excel</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+  :root { --navy:#001838; --navy2:#0B2A4A; --azul:#2E4A6B; --ouro:#D9A441; --terra:#A0442F; --creme:#F3E9D2; --verde:#2E9E5B; --verm:#BC1F36; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--navy); color:var(--creme); font-family:"Segoe UI", Arial, sans-serif; overflow:hidden; }
+  .tela { display:none; height:100%; padding:14px 16px; flex-direction:column; gap:10px; }
+  .tela.ativa { display:flex; }
+  h1 { margin:0; font-size:22px; letter-spacing:3px; color:var(--ouro); }
+  h1 span { color:var(--creme); font-weight:300; }
+  .sub { font-size:12px; opacity:.85; margin-top:-6px; }
+  .cards { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .card { background:var(--navy2); border:1px solid var(--azul); border-radius:10px; padding:12px; cursor:pointer; transition:transform .15s, border-color .15s; }
+  .card:hover { transform:translateY(-3px); border-color:var(--ouro); }
+  .card b { display:block; color:var(--ouro); font-size:15px; margin:6px 0 4px; }
+  .card small { font-size:11px; opacity:.8; line-height:1.35; display:block; }
+  .card.off { opacity:.45; cursor:default; }
+  .card .emo { font-size:26px; }
+  .topo { display:flex; justify-content:space-between; align-items:center; }
+  .relogio { font-size:28px; font-weight:800; color:var(--ouro); font-variant-numeric:tabular-nums; }
+  .trilha { display:flex; gap:4px; }
+  .trilha i { flex:1; height:8px; border-radius:4px; background:var(--azul); transition:background .3s; }
+  .trilha i.feito { background:var(--verde); }
+  .trilha i.atual { background:var(--ouro); animation:pisca 1s infinite; }
+  .obst { background:var(--navy2); border-radius:12px; padding:16px; border:1px solid var(--azul); flex:1; display:flex; flex-direction:column; gap:12px; position:relative; overflow:hidden; }
+  .etiqueta { font-size:11px; letter-spacing:2px; color:var(--ouro); text-transform:uppercase; }
+  .tarefa { font-size:20px; font-weight:700; line-height:1.3; }
+  .teclas { display:flex; gap:8px; align-items:center; flex-wrap:wrap; min-height:62px; }
+  .tecla { min-width:56px; height:56px; padding:0 12px; border-radius:8px; background:linear-gradient(#F7F1E3,#D8CCB0); color:#1B1B1B; font-weight:800; font-size:17px; display:flex; align-items:center; justify-content:center; box-shadow:0 5px 0 #8C7B66, 0 7px 12px rgba(0,0,0,.4); animation:aperta 1.6s infinite; }
+  .tecla.oculta { background:var(--azul); color:var(--creme); box-shadow:0 5px 0 #1A2E45; }
+  .mais { font-size:22px; font-weight:800; color:var(--ouro); }
+  .dica { font-size:12px; opacity:.8; }
+  .estrelas { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:54px; background:rgba(0,24,56,.85); opacity:0; pointer-events:none; transition:opacity .2s; }
+  .estrelas.mostra { opacity:1; }
+  .linha { display:flex; gap:8px; }
+  button { flex:1; padding:11px; border:0; border-radius:8px; background:var(--terra); color:#fff; font-weight:800; letter-spacing:1px; cursor:pointer; font-size:14px; }
+  button.sec { background:var(--azul); }
+  button:hover { filter:brightness(1.15); }
+  .placar { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; }
+  .placar div { background:var(--navy2); border-radius:8px; padding:8px; }
+  .placar b { display:block; font-size:22px; color:var(--ouro); }
+  .placar small { font-size:10px; letter-spacing:1px; opacity:.8; }
+  input { width:100%; padding:10px; border-radius:8px; border:1px solid var(--azul); background:var(--navy2); color:var(--creme); font-size:14px; }
+  .msg { font-size:12px; padding:8px; border-radius:6px; background:rgba(255,255,255,.06); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td { padding:5px 6px; border-bottom:1px solid var(--azul); }
+  @keyframes aperta { 0%,70%,100% { transform:translateY(0); } 80% { transform:translateY(4px); box-shadow:0 1px 0 #8C7B66; } }
+  @keyframes pisca { 50% { opacity:.45; } }
+  @keyframes entra { from { transform:translateX(30px); opacity:0; } to { transform:none; opacity:1; } }
+  .entra { animation:entra .35s ease-out; }
+</style>
+</head>
+<body>
+
+<section id="menu" class="tela ativa">
+  <h1>PALCO <span>EXCEL</span></h1>
+  <div class="sub">Excel Completo · Prof. Gustavo Tatin Vlatkovic · SENAI</div>
+  <div class="cards">
+    <div class="card" onclick="abrirPista()"><div class="emo">🥷</div><b>Pista Ninja</b><small>Navegação e seleção só com o teclado. 15 obstáculos, cronômetro e estrelas.</small></div>
+    <div class="card off"><div class="emo">🧩</div><b>Tesselas</b><small>Em breve: restaure o mosaico com classificar, colar especial e duplicatas.</small></div>
+    <div class="card off"><div class="emo">⌨️</div><b>Atalho Relâmpago</b><small>Em breve: o atalho aparece, você executa na planilha.</small></div>
+    <div class="card off"><div class="emo">🏆</div><b>Ranking da turma</b><small>Em breve: placar geral de todos os jogos.</small></div>
+  </div>
+  <div id="aviso" class="msg">Conectando ao Excel...</div>
+</section>
+
+<section id="pista" class="tela">
+  <div class="topo"><h1>PISTA <span>NINJA</span></h1><div class="relogio" id="relogio">00:00.0</div></div>
+  <div class="trilha" id="trilha"></div>
+  <div class="obst" id="cartao">
+    <div class="etiqueta" id="etiqueta">Prepare-se</div>
+    <div class="tarefa" id="tarefa">Clique em COMEÇAR. A aba PISTA será criada com o inventário da reserva técnica. Use só o teclado!</div>
+    <div class="teclas" id="teclas"></div>
+    <div class="dica" id="dica"></div>
+    <div class="estrelas" id="estrelas"></div>
+  </div>
+  <div class="linha"><button id="btComecar" onclick="comecar()">COMEÇAR</button><button class="sec" onclick="voltarMenu()">MENU</button></div>
+  <div class="msg" id="msgPista">Dica: deixe este painel ao lado da tabela, sem cobrir as colunas B a I.</div>
+</section>
+
+<section id="fim" class="tela">
+  <h1>PISTA <span>CONCLUÍDA</span></h1>
+  <div class="placar">
+    <div><b id="fTempo">--</b><small>TEMPO</small></div>
+    <div><b id="fEstrelas">--</b><small>ESTRELAS</small></div>
+    <div><b id="fMedia">--</b><small>MÉDIA/OBST.</small></div>
+  </div>
+  <div class="msg" id="fLenta"></div>
+  <input id="nome" maxlength="24" placeholder="Seu nome para o ranking">
+  <div class="linha"><button onclick="salvarRanking()">SALVAR NO RANKING</button><button class="sec" onclick="abrirPista()">JOGAR DE NOVO</button></div>
+  <table id="ranking"></table>
+</section>
+
+<script>
+const OBST = [
+  { g: "Ctrl + Home e Ctrl + End", t: "Vá para a célula A1", k: ["Ctrl", "Home"], alvo: "A1" },
+  { g: "Ctrl + Home e Ctrl + End", t: "Vá para a última célula da tabela (canto inferior direito)", k: ["Ctrl", "End"], alvo: "I204" },
+  { g: "Ctrl + Home e Ctrl + End", t: "Volte para a célula A1", k: ["Ctrl", "Home"], alvo: "A1" },
+  { g: "Ctrl + setas", t: "Clique em B5 e desça até a última linha da coluna TOMBO", k: ["Ctrl", "↓"], alvo: "B204" },
+  { g: "Ctrl + setas", t: "Agora vá até a última coluna desta linha", k: ["Ctrl", "→"], alvo: "I204" },
+  { g: "Ctrl + setas", t: "Suba até o cabeçalho desta coluna", k: ["Ctrl", "↑"], alvo: "I4" },
+  { g: "Ctrl + Shift + setas", t: "Selecione a coluna STATUS, do cabeçalho até o fim", k: ["Ctrl", "Shift", "↓"], alvo: "I4:I204" },
+  { g: "Ctrl + Shift + setas", t: "Clique em I4 e selecione o cabeçalho inteiro (até TOMBO)", k: ["Ctrl", "Shift", "←"], alvo: "B4:I4" },
+  { g: "Ctrl + Shift + setas", t: "Selecione a tabela inteira", k: ["Ctrl", "A"], alvo: "B4:I204" },
+  { g: "Ir para", t: "Vá para a célula F150", k: ["Ctrl", "G"], alvo: "F150" },
+  { g: "Ir para", t: "Vá para a célula H77", k: ["F5"], alvo: "H77" },
+  { g: "Ir para", t: "Vá para a célula C190", k: ["Ctrl", "G"], alvo: "C190" },
+  { g: "Linhas e colunas inteiras", t: "Selecione a linha inteira desta célula", k: ["Shift", "Espaço"], alvo: "190:190" },
+  { g: "Linhas e colunas inteiras", t: "Clique em D10 e selecione a coluna D inteira", k: ["Ctrl", "Espaço"], alvo: "D:D" },
+  { g: "Final", t: "Volte para A1 e cruze a linha de chegada!", k: ["Ctrl", "Home"], alvo: "A1" }
+];
+const NIVEL = ["com dica", "meia dica", "sem dica"];
+let pronto = false, ligado = false, atual = -1, t0 = 0, tObst = 0, tempos = [], timer = null, rodando = false;
+let audio = null;
+
+Office.onReady((info) => {
+  if (info.host === Office.HostType.Excel) { pronto = true; aviso("Conectado ao Excel. Escolha um jogo."); }
+  else aviso("Abra este painel dentro do Excel (Inserir > Suplementos).");
+});
+
+function aviso(t) { document.getElementById("aviso").textContent = t; }
+function mostra(id) { document.querySelectorAll(".tela").forEach(s => s.classList.remove("ativa")); document.getElementById(id).classList.add("ativa"); }
+function voltarMenu() { rodando = false; clearInterval(timer); mostra("menu"); }
+function norm(a) { a = String(a || ""); if (a.includes("!")) a = a.split("!").pop(); return a.split("$").join("").replace(/'/g, "").toUpperCase(); }
+function fmt(ms) { const s = ms / 1000; const m = Math.floor(s / 60); return String(m).padStart(2, "0") + ":" + (s % 60).toFixed(1).padStart(4, "0"); }
+
+function som(tipo) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const notas = tipo === "fim" ? [523, 659, 784, 1047] : [660, 880];
+    notas.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = "triangle"; o.frequency.value = f; o.connect(g); g.connect(audio.destination);
+      const t = audio.currentTime + i * 0.09; g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.start(t); o.stop(t + 0.2);
+    });
+  } catch (e) {}
+}
+
+function abrirPista() {
+  mostra("pista"); atual = -1; rodando = false; tempos = [];
+  document.getElementById("relogio").textContent = "00:00.0";
+  document.getElementById("btComecar").style.display = "";
+  const tr = document.getElementById("trilha"); tr.innerHTML = "";
+  OBST.forEach(() => tr.appendChild(document.createElement("i")));
+  document.getElementById("etiqueta").textContent = "Prepare-se";
+  document.getElementById("tarefa").textContent = "Clique em COMEÇAR. A aba PISTA será criada com o inventário da reserva técnica. Use só o teclado!";
+  document.getElementById("teclas").innerHTML = ""; document.getElementById("dica").textContent = "";
+}
+
+async function comecar() {
+  if (!pronto) { document.getElementById("msgPista").textContent = "Este painel precisa estar aberto dentro do Excel."; return; }
+  try {
+    await prepararAba();
+    document.getElementById("btComecar").style.display = "none";
+    rodando = true; t0 = performance.now(); atual = -1; tempos = [];
+    clearInterval(timer);
+    timer = setInterval(() => { if (rodando) document.getElementById("relogio").textContent = fmt(performance.now() - t0); }, 100);
+    proximo();
+  } catch (e) { document.getElementById("msgPista").textContent = "Erro: " + e.message; }
+}
+
+async function prepararAba() {
+  const salas = ["Egito", "Grécia", "Roma", "Pérsia"], mats = ["Cerâmica", "Bronze", "Ouro", "Mármore"];
+  const pecas = ["Ânfora", "Lucerna", "Estátua", "Moeda", "Vaso", "Mosaico", "Fíbula", "Busto", "Taça", "Colar", "Espelho", "Urna"];
+  const st = ["Exposto", "Reserva", "Restauro", "Empréstimo"];
+  const dados = [["TOMBO", "PEÇA", "SALA", "MATERIAL", "ANO", "VALOR", "PESO (g)", "STATUS"]];
+  for (let i = 0; i < 200; i++) dados.push([1001 + i, pecas[i % 12], salas[(i * 7) % 4], mats[(i * 3) % 4], -500 + ((i * 37) % 900), 500 + ((i * 7919) % 99000), 50 + ((i * 131) % 9000), st[(i * 5) % 4]]);
+  await Excel.run(async (ctx) => {
+    let ws = ctx.workbook.worksheets.getItemOrNullObject("PISTA");
+    await ctx.sync();
+    if (ws.isNullObject) ws = ctx.workbook.worksheets.add("PISTA");
+    ws.getRange("A1:J210").clear();
+    ws.getRange("B2").values = [["RESERVA TÉCNICA · inventário (vale só o teclado!)"]];
+    ws.getRange("B2").format.font.bold = true; ws.getRange("B2").format.font.size = 14; ws.getRange("B2").format.font.color = "#A0442F";
+    ws.getRange("B4:I204").values = dados;
+    const cab = ws.getRange("B4:I4");
+    cab.format.fill.color = "#001838"; cab.format.font.color = "#FFFFFF"; cab.format.font.bold = true;
+    ws.getRange("B4:I204").format.horizontalAlignment = "Center";
+    ws.getRange("G5:G204").numberFormat = [["#,##0"]];
+    ws.getRange("B:I").format.columnWidth = 70;
+    ws.activate();
+    ws.getRange("E100").select();
+    if (!ligado) { ws.onSelectionChanged.add(aoSelecionar); ligado = true; }
+    await ctx.sync();
+  });
+}
+
+async function marcarAlvo(alvo, ligar) {
+  if (!alvo || alvo.includes(":")) return;
+  await Excel.run(async (ctx) => {
+    const r = ctx.workbook.worksheets.getItem("PISTA").getRange(alvo);
+    if (ligar) { r.format.fill.color = "#FFE08A"; r.format.font.bold = true; }
+    else { r.format.fill.clear(); }
+    await ctx.sync();
+  });
+}
+
+function proximo() {
+  atual++;
+  const tr = document.querySelectorAll("#trilha i");
+  tr.forEach((el, i) => { el.className = i < atual ? "feito" : (i === atual ? "atual" : ""); });
+  if (atual >= OBST.length) { terminar(); return; }
+  const o = OBST[atual], nivel = atual === OBST.length - 1 ? 0 : atual % 3;
+  document.getElementById("etiqueta").textContent = "Obstáculo " + (atual + 1) + " de " + OBST.length + " · " + o.g + " · " + NIVEL[nivel];
+  const tf = document.getElementById("tarefa"); tf.textContent = o.t; tf.classList.remove("entra"); void tf.offsetWidth; tf.classList.add("entra");
+  const tk = document.getElementById("teclas"); tk.innerHTML = "";
+  o.k.forEach((k, i) => {
+    if (i > 0) { const m = document.createElement("span"); m.className = "mais"; m.textContent = "+"; tk.appendChild(m); }
+    const d = document.createElement("div");
+    const ve = nivel === 0 || (nivel === 1 && i === 0);
+    d.className = "tecla" + (ve ? "" : " oculta"); d.textContent = ve ? k : "?";
+    d.style.animationDelay = (i * 0.15) + "s"; tk.appendChild(d);
+  });
+  document.getElementById("dica").textContent = nivel === 2 ? "Agora sem dica: você já sabe!" : (nivel === 1 ? "Meia dica: qual é a outra tecla?" : "Aperte as teclas juntas, na ordem.");
+  tObst = performance.now();
+  marcarAlvo(o.alvo, true).catch(() => {});
+}
+
+async function aoSelecionar(ev) {
+  if (!rodando || atual < 0 || atual >= OBST.length) return;
+  const o = OBST[atual];
+  if (norm(ev.address) !== norm(o.alvo)) return;
+  const dt = performance.now() - tObst; tempos.push(dt);
+  marcarAlvo(o.alvo, false).catch(() => {});
+  const est = dt < 4000 ? "⭐⭐⭐" : dt < 8000 ? "⭐⭐" : "⭐";
+  const e = document.getElementById("estrelas"); e.textContent = est; e.classList.add("mostra");
+  som("ok");
+  setTimeout(() => { e.classList.remove("mostra"); proximo(); }, 650);
+}
+
+function terminar() {
+  rodando = false; clearInterval(timer); som("fim");
+  const total = performance.now() - t0;
+  const estrelas = tempos.reduce((s, dt) => s + (dt < 4000 ? 3 : dt < 8000 ? 2 : 1), 0);
+  document.getElementById("fTempo").textContent = fmt(total);
+  document.getElementById("fEstrelas").textContent = estrelas + "/" + OBST.length * 3;
+  document.getElementById("fMedia").textContent = (total / OBST.length / 1000).toFixed(1) + "s";
+  let pior = 0; tempos.forEach((t, i) => { if (t > tempos[pior]) pior = i; });
+  document.getElementById("fLenta").textContent = "Obstáculo mais lento: " + (pior + 1) + " (" + OBST[pior].g + ", " + (tempos[pior] / 1000).toFixed(1) + " s). Treine esse atalho!";
+  window._ultimo = { total, estrelas };
+  mostra("fim"); carregarRanking();
+}
+
+async function salvarRanking() {
+  const nome = (document.getElementById("nome").value || "Anônimo").trim();
+  if (!window._ultimo) return;
+  await Excel.run(async (ctx) => {
+    let ws = ctx.workbook.worksheets.getItemOrNullObject("RANKING PISTA");
+    await ctx.sync();
+    if (ws.isNullObject) {
+      ws = ctx.workbook.worksheets.add("RANKING PISTA");
+      ws.getRange("A1:C1").values = [["NOME", "TEMPO (s)", "ESTRELAS"]];
+      ws.getRange("A1:C1").format.fill.color = "#A0442F"; ws.getRange("A1:C1").format.font.color = "#FFFFFF"; ws.getRange("A1:C1").format.font.bold = true;
+      ws.getRange("A:A").format.columnWidth = 140;
+    }
+    const r = ws.getRange("A2:C21").load("values"); await ctx.sync();
+    const lista = r.values.filter(l => l[0] !== "").map(l => [l[0], Number(l[1]), Number(l[2])]);
+    lista.push([nome, Math.round(window._ultimo.total / 100) / 10, window._ultimo.estrelas]);
+    lista.sort((a, b) => b[2] - a[2] || a[1] - b[1]);
+    const out = []; for (let i = 0; i < 20; i++) out.push(i < lista.length ? lista[i] : ["", "", ""]);
+    r.values = out;
+    await ctx.sync();
+  });
+  window._ultimo = null;
+  carregarRanking();
+}
+
+async function carregarRanking() {
+  try {
+    await Excel.run(async (ctx) => {
+      const ws = ctx.workbook.worksheets.getItemOrNullObject("RANKING PISTA"); await ctx.sync(); if (ws.isNullObject) return;
+      const r = ws.getRange("A2:C11").load("values"); await ctx.sync();
+      const med = ["🥇", "🥈", "🥉"];
+      document.getElementById("ranking").innerHTML = r.values.filter(l => l[0] !== "").map((l, i) =>
+        "<tr><td>" + (med[i] || (i + 1) + "º") + "</td><td>" + l[0] + "</td><td>" + l[1] + " s</td><td>" + l[2] + " ⭐</td></tr>").join("");
+    });
+  } catch (e) {}
+}
+</script>
+</body>
+</html>
