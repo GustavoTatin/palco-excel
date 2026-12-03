@@ -1,5 +1,5 @@
 // PALCO EXCEL · Encontro 05 · Fórmulas e operadores
-// Etapas: Conta Relâmpago (rodada 1) · O que o Excel calcula? (10 mágicas) · Conta Relâmpago (rodada 2) · Pista Ninja · O PLACAR APAGOU · Reflexão
+// Etapas: Conta Relâmpago (rodada 1) · O que o Excel calcula? (10 mágicas) · Conta Relâmpago (rodada 2) · Pista Ninja · BATALHA NAVAL DO SONAR · Reflexão
 var R = PALCO.R, esc = PALCO.esc, fmt = PALCO.fmt;
 function semAcento(t) { return String(t == null ? "" : t).normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase(); }
 function topoEtapa(t, rel) {
@@ -357,7 +357,7 @@ function comando(c) {
 // ======================================================================= REFLEXÃO
 function reflexao(c) {
   var perg = ["Qual a diferença entre digitar um número e escrever uma fórmula? Por que o placar só aceitou fórmulas?", "Em que momento os parênteses mudaram o resultado hoje?",
-    "No PLACAR APAGOU, qual armadilha quase te pegou (unidade, tempo guardado como hora, cronômetro manual, potência, conta ao contrário)? Como você percebeu?", "Qual atalho de hoje você mais vai usar, e para quê?"];
+    "Na BATALHA NAVAL, qual leitura do sonar quase te enganou (ida e volta do som, seta que é número, bússola com sinal escondido, nós, o & do código, o contra-ataque ao contrário)? Como você percebeu?", "Qual atalho de hoje você mais vai usar, e para quê?"];
   var h = PALCO.topo("REFLEXÃO") + '<div class="caixa entra">';
   perg.forEach(function (p, i) { h += "<label>" + esc(p) + '</label><textarea id="r' + i + '"></textarea>'; });
   h += '<div class="linha"><button id="btOk">ENVIAR</button><button class="sec" id="btV">VOLTAR</button></div><div id="m" class="msg" style="display:none"></div></div>';
@@ -394,6 +394,6 @@ PALCO.modulos[5] = {
     { id: "comando", ic: "🧮", t: "O que o Excel calcula?", d: "10 mágicas: adivinhe, veja o truque e faça você", min: 35, abrir: comando },
     { id: "aquec2", ic: "🔥", t: "Conta Relâmpago (rodada 2)", d: "12 contas gêmeas, agora sem cola", min: 5, abrir: function (c) { rodada(c, "aquec2", 2); } },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Fórmulas", d: "24 obstáculos, 3 por comando", min: 45, abrir: extra("e05_pista.js", "PISTA <span>NINJA</span>") },
-    { id: "desafio", ic: "🏟️", t: "Desafio O PLACAR APAGOU", d: "7 níveis · 80 jogos · remonte o placar do decatlo com fórmulas", min: 70, abrir: extra("e05_placar.js", "O PLACAR <span>APAGOU</span>") },
+    { id: "desafio", ic: "🌊", t: "Desafio BATALHA NAVAL DO SONAR", d: "7 rodadas · duelo por turnos contra o Almirante Névoa · pelo link ou em VBA", min: 70, abrir: extra("e05_sonar.js", "BATALHA NAVAL <span>DO SONAR</span>") },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: reflexao }]
 };
