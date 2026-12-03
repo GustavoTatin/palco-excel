@@ -347,7 +347,7 @@ return function pista(c) {
       '<div class="msg" id="m">Gravando...</div><div class="linha"><button id="btV">VOLTAR À AULA</button></div></div>';
     PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
     var ok = await PALCO.registra(c, "pista", { concluida: true, estrelas: est, tempo_s: Math.round(total()), detalhes: { tempos: tempos, lenta: lenta[0] } });
-    document.getElementById("m").textContent = ok ? "Gravado! O Desafio A ESTRADA DE TIJOLOS AMARELOS está liberado." : "Guardado para enviar depois.";
+    document.getElementById("m").textContent = ok ? "Gravado! O Desafio O BAILE DE MÁSCARAS está liberado." : "Guardado para enviar depois.";
   }
 
   var ck = null; try { ck = JSON.parse(localStorage.getItem(CH) || "null"); } catch (e) {}

@@ -10,7 +10,7 @@
   var CURSO = [
     { n: 1, t: "Ambiente e navegação" }, { n: 2, t: "Seleção, edição e estrutura" },
     { n: 3, t: "Preenchimento, colar especial, classificação e filtro", mod: "e03.js" },
-    { n: 4, t: "Formatação de células e formatos numéricos", mod: "e04.js" }, { n: 5, t: "Fórmulas e operadores" }, { n: 6, t: "Referências e vínculos" },
+    { n: 4, t: "Formatação de células e formatos numéricos", mod: "e04.js" }, { n: 5, t: "Fórmulas e operadores", mod: "e05.js" }, { n: 6, t: "Referências e vínculos" },
     { n: 7, t: "Funções matemáticas e estatísticas" }, { n: 8, t: "SE e operadores lógicos" },
     { n: 9, t: "SOMASE, CONT.SE e formatação condicional" }, { n: 10, t: "Datas e horas" },
     { n: 11, t: "PROCV, PROCH e validação" }, { n: 12, t: "Gráficos e minigráficos" }];
