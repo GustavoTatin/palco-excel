@@ -143,8 +143,12 @@ function pinEtapa(n, idE, tier, px, bloq) {
 
 // ------------------------------------------------------------------ Celo, a célula que virou gente
 var CORES_CELO = [
-  { id: "papel", n: "Papel", c: "#FFFDF6", r: 0 }, { id: "menta", n: "Menta", c: "#CBF1DA", r: 1 }, { id: "ceu", n: "Céu", c: "#CFE5FF", r: 2 },
-  { id: "pessego", n: "Pêssego", c: "#FFD9C2", r: 2 }, { id: "lavanda", n: "Lavanda", c: "#E2D7FF", r: 3 }, { id: "ouro", n: "Ouro", c: "#FFE28A", r: 4 }];
+  { id: "papel", n: "Verde Excel", c: "#3FD67A", g: ["#C8FFD9", "#3FD67A", "#0E6B39"], r: 0 },
+  { id: "menta", n: "Menta", c: "#4FE3C1", g: ["#D2FFF4", "#4FE3C1", "#0B6E5C"], r: 1 },
+  { id: "ceu", n: "Céu", c: "#5BB8FF", g: ["#DDF1FF", "#5BB8FF", "#145A99"], r: 2 },
+  { id: "pessego", n: "Pêssego", c: "#FF9F7A", g: ["#FFE5D8", "#FF9F7A", "#A8452A"], r: 2 },
+  { id: "lavanda", n: "Lavanda", c: "#A98BFF", g: ["#EDE6FF", "#A98BFF", "#4B2FA6"], r: 3 },
+  { id: "ouro", n: "Ouro", c: "#FFD04F", g: ["#FFF6CF", "#FFD04F", "#9C6B00"], r: 4 }];
 var ACESS = [
   { id: "nada", n: "Sem acessório" }, { id: "bone", n: "Boné do Palco", r: 1 },
   { id: "coroa", n: "Coroa de Tesselas", e: 3 }, { id: "mascara", n: "Máscara do Baile", e: 4 },
@@ -175,27 +179,31 @@ function acessorio(a) {
 }
 function celoSVG(cfg, px, humor) {
   cfg = cfg || {};
-  var cor = (CORES_CELO.filter(function (x) { return x.id === cfg.cor; })[0] || CORES_CELO[0]).c;
-  var ac = cfg.acess || "nada", k = 'stroke="' + INK + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
-  var boca = humor === "festa" ? '<path d="M56 96 Q70 116 84 96 Z" fill="#7A1F2E" ' + k + '/><path d="M63 104 Q70 112 77 104 Q70 100 63 104 Z" fill="#F07C7C"/>'
-    : '<path d="M58 97 Q70 109 82 97" fill="none" ' + k + "/>";
-  var olhos = ac === "mascara" ? "" : '<g class="celo-olhos"><ellipse cx="56" cy="74" rx="11" ry="13" fill="#fff" ' + k + '/><ellipse cx="84" cy="74" rx="11" ry="13" fill="#fff" ' + k + "/>" +
-    '<circle cx="58" cy="77" r="6" fill="' + INK + '"/><circle cx="86" cy="77" r="6" fill="' + INK + '"/><circle cx="60.5" cy="74" r="2.2" fill="#fff"/><circle cx="88.5" cy="74" r="2.2" fill="#fff"/></g>';
-  if (ac === "mascara") olhos = '<g class="celo-olhos"><ellipse cx="56" cy="74" rx="11" ry="12" fill="#fff"/><ellipse cx="84" cy="74" rx="11" ry="12" fill="#fff"/><circle cx="58" cy="77" r="6" fill="' + INK + '"/><circle cx="86" cy="77" r="6" fill="' + INK + '"/><circle cx="60.5" cy="74" r="2.2" fill="#fff"/><circle cx="88.5" cy="74" r="2.2" fill="#fff"/></g>';
+  var C = (CORES_CELO.filter(function (x) { return x.id === cfg.cor; })[0] || CORES_CELO[0]).g;   // [brilho, meio, borda]
+  var ac = cfg.acess || "nada", id = "cl" + (++uid), ln = C[2];
+  var k = 'stroke="' + ln + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+  var membro = function (d) { return '<path d="' + d + '" fill="none" stroke="' + ln + '" stroke-width="11" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="' + C[1] + '" stroke-width="6" stroke-linecap="round"/>'; };
+  var olhos = '<g class="celo-olhos"><ellipse cx="56" cy="76" rx="8" ry="10.5" fill="#0B2418"/><ellipse cx="84" cy="76" rx="8" ry="10.5" fill="#0B2418"/>' +
+    '<circle cx="59" cy="72" r="3.2" fill="#fff"/><circle cx="87" cy="72" r="3.2" fill="#fff"/><circle cx="54" cy="80" r="1.4" fill="#fff" opacity=".8"/><circle cx="82" cy="80" r="1.4" fill="#fff" opacity=".8"/></g>';
+  var boca = humor === "festa"
+    ? '<path d="M50 92 Q70 95 90 92 Q89 120 70 120 Q51 120 50 92 Z" fill="#0D3B24" ' + k + '/><path d="M58 113 Q70 104 82 113 Q76 119 70 119 Q64 119 58 113 Z" fill="#FF7B8E"/>'
+    : '<path d="M52 93 Q70 96 88 93 Q86 114 70 114 Q54 114 52 93 Z" fill="#0D3B24" ' + k + '/><path d="M59 108 Q70 101 81 108 Q76 113 70 113 Q64 113 59 108 Z" fill="#FF7B8E"/>';
+  var faisca = humor === "festa" && ac === "nada" ? '<g stroke="' + C[0] + '" stroke-width="4" stroke-linecap="round" class="celo-faisca"><path d="M70 10 V22"/><path d="M44 16 L50 26"/><path d="M96 16 L90 26"/></g>' : "";
   return '<svg class="celo' + (humor === "festa" ? " festa" : "") + '" viewBox="0 0 140 166" width="' + px + '" height="' + Math.round(px * 166 / 140) + '" role="img" aria-label="Celo, o mascote do PALCO">' +
-    '<ellipse cx="70" cy="158" rx="40" ry="6" fill="#000" opacity=".28"/>' +
-    '<g class="celo-pula"><g class="celo-resp">' +
-    '<rect x="50" y="128" width="11" height="20" rx="5" fill="#1E7145" ' + k + '/><rect x="79" y="128" width="11" height="20" rx="5" fill="#1E7145" ' + k + "/>" +
-    '<ellipse cx="54" cy="150" rx="13" ry="7" fill="#A0442F" ' + k + '/><ellipse cx="86" cy="150" rx="13" ry="7" fill="#A0442F" ' + k + "/>" +
-    '<path d="M28 94 Q14 100 12 114" fill="none" stroke="' + INK + '" stroke-width="9" stroke-linecap="round"/><path d="M28 94 Q14 100 12 114" fill="none" stroke="#1E7145" stroke-width="4.5" stroke-linecap="round"/><circle cx="12" cy="117" r="7.5" fill="' + cor + '" ' + k + "/>" +
-    '<g class="celo-acena"><path d="M112 90 Q128 82 130 64" fill="none" stroke="' + INK + '" stroke-width="9" stroke-linecap="round"/><path d="M112 90 Q128 82 130 64" fill="none" stroke="#1E7145" stroke-width="4.5" stroke-linecap="round"/><circle cx="130" cy="60" r="7.5" fill="' + cor + '" ' + k + "/></g>" +
-    '<rect x="26" y="36" width="88" height="96" rx="22" fill="' + INK + '"/>' +
-    '<rect x="30" y="40" width="80" height="88" rx="18" fill="' + cor + '" stroke="#1E7145" stroke-width="7"/>' +
-    '<path d="M40 52 Q44 45 54 44" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>' +
-    '<path d="M36 112 Q70 126 104 112 V118 Q104 124 98 124 H42 Q36 124 36 118 Z" fill="#000" opacity=".06"/>' +
-    '<rect x="102" y="116" width="17" height="17" rx="3" fill="#1E7145" stroke="#fff" stroke-width="3"/><rect x="100" y="114" width="21" height="21" rx="4" fill="none" stroke="' + INK + '" stroke-width="2"/>' +
-    '<path d="M46 58 Q55 53 64 58 M76 58 Q85 53 94 58" fill="none" ' + k + "/>" + olhos +
-    '<ellipse cx="44" cy="94" rx="7" ry="4.5" fill="#FF7E7E" opacity=".45"/><ellipse cx="96" cy="94" rx="7" ry="4.5" fill="#FF7E7E" opacity=".45"/>' + boca +
+    '<defs><radialGradient id="' + id + 'g" cx=".42" cy=".38" r=".75"><stop offset="0" stop-color="' + C[0] + '"/><stop offset=".55" stop-color="' + C[1] + '"/><stop offset="1" stop-color="' + C[2] + '"/></radialGradient>' +
+    '<radialGradient id="' + id + 'h"><stop offset="0" stop-color="' + C[1] + '" stop-opacity=".45"/><stop offset="1" stop-color="' + C[1] + '" stop-opacity="0"/></radialGradient></defs>' +
+    '<ellipse cx="70" cy="158" rx="38" ry="6" fill="#000" opacity=".3"/>' +
+    '<g class="celo-pula">' + faisca + '<g class="celo-resp">' +
+    '<circle cx="70" cy="84" r="66" fill="url(#' + id + 'h)"/>' +
+    membro("M55 126 V146") + membro("M85 126 V146") +
+    '<ellipse cx="53" cy="149" rx="11" ry="6.5" fill="' + C[1] + '" ' + k + '/><ellipse cx="87" cy="149" rx="11" ry="6.5" fill="' + C[1] + '" ' + k + "/>" +
+    membro("M30 96 Q18 102 15 114") + '<circle cx="14" cy="117" r="8" fill="' + C[1] + '" ' + k + "/>" +
+    '<g class="celo-acena">' + membro("M110 92 Q125 84 128 66") + '<circle cx="129" cy="61" r="8" fill="' + C[1] + '" ' + k + "/></g>" +
+    '<rect x="28" y="38" width="84" height="92" rx="26" fill="url(#' + id + 'g)" stroke="' + ln + '" stroke-width="4"/>' +
+    '<rect x="33" y="43" width="74" height="82" rx="21" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>' +
+    '<path d="M42 58 Q46 48 60 47" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/><circle cx="68" cy="47" r="2.6" fill="#fff" opacity=".75"/>' +
+    '<rect x="98" y="116" width="16" height="16" rx="3" fill="' + ln + '" stroke="#fff" stroke-width="3"/>' +
+    olhos + '<ellipse cx="44" cy="96" rx="7" ry="4.5" fill="#FF8FA3" opacity=".6"/><ellipse cx="96" cy="96" rx="7" ry="4.5" fill="#FF8FA3" opacity=".6"/>' + boca +
     acessorio(ac) + "</g></g></svg>";
 }
 
@@ -245,6 +253,7 @@ function css() {
     ".celo .celo-olhos{animation:celoPisca 4.6s infinite;transform-origin:70px 76px}",
     ".celo .celo-acena{transform-origin:112px 90px}",
     ".celo.festa .celo-pula{animation:celoPula .7s ease-in-out 3}",
+    ".celo .celo-faisca{animation:celoFai 1.2s ease-in-out infinite}","@keyframes celoFai{50%{opacity:.25}}",
     ".celo.festa .celo-acena,.cmr-celo:hover .celo-acena{animation:celoAcena .5s ease-in-out 4 alternate}",
     "@keyframes celoResp{50%{transform:scale(1.02,.98)}}",
     "@keyframes celoPisca{0%,92%,100%{transform:none}95%{transform:scaleY(.1)}}",
