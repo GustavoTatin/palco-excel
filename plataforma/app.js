@@ -51,6 +51,7 @@
   }
   async function registra(aula, etapa, dados) {
     var k = aula + "/" + etapa, ant = S.prog[k] || {};
+    if (dados.concluida && !ant.concluida) setTimeout(function () { avisaInsignia(aula, etapa); }, 2500);
     S.prog[k] = Object.assign({}, ant, { concluida: !!dados.concluida || !!ant.concluida, estrelas: Math.max(dados.estrelas || 0, ant.estrelas || 0) });
     var f = fila(); f.push(Object.assign({ aula: aula, etapa: etapa }, dados)); guardaFila(f);
     await enviaFila();
@@ -73,9 +74,30 @@
   function paraTudo() { vigias.forEach(function (p) { p(); }); vigias = []; }
 
   function topo(titulo) {
-    return '<div class="topo"><h1>' + titulo + '</h1><div class="quem">' + (S.usuario ? "👤 " + esc(S.usuario) + '<br><a id="lnkSair">sair</a>' : "") + "</div></div>";
+    var av = "";
+    if (S.usuario) { var f = avatar(); av = '<a id="lnkPerfil" class="avatar" title="Meu perfil e insígnias"' + (f ? ' style="background-image:url(' + f + ')"' : "") + ">" + (f ? "" : esc(S.usuario.slice(0, 1).toUpperCase())) + "</a>"; }
+    return '<div class="topo"><h1>' + titulo + '</h1><div class="quem">' + (S.usuario ? av + '<div><a id="lnkPerfil2">' + esc(S.usuario) + '</a><br><a id="lnkSair">sair</a></div>' : "") + "</div></div>";
   }
-  function ligaSair() { var a = document.getElementById("lnkSair"); if (a) a.onclick = sair; }
+  function ligaSair() {
+    var a = document.getElementById("lnkSair"); if (a) a.onclick = sair;
+    ["lnkPerfil", "lnkPerfil2"].forEach(function (id) { var b = document.getElementById(id); if (b) b.onclick = abreCamarim; });
+  }
+  function avatar() { try { return localStorage.getItem("palco_avatar_" + S.usuario) || ""; } catch (e) { return ""; } }
+  function guardaAvatar(pf) { try { localStorage.setItem("palco_avatar_" + S.usuario, (pf && pf.foto) || ""); } catch (e) {} }
+  async function abreCamarim() {
+    paraTudo();
+    try {
+      if (!PALCO.camarim) { var js = await fetch(BASE + "perfil.js?v=" + Date.now()).then(function (r) { return r.text(); }); new Function("PALCO", js)(PALCO); }
+      PALCO.camarim.abrir();
+    } catch (e) { R.innerHTML += '<div class="msg erro">Não consegui abrir o perfil: ' + esc(e.message) + "</div>"; }
+  }
+  // aviso de insígnia nova (aparece por alguns segundos, leva ao camarim)
+  function avisaInsignia(aula, etapa) {
+    var t = document.createElement("button"); t.className = "brinde";
+    t.innerHTML = "<b>Insígnia nova</b><span>" + esc(aula) + " · abra seu perfil para ver</span>";
+    t.onclick = function () { t.remove(); abreCamarim(); };
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 6500);
+  }
 
   // teclas animadas; nivel 0 = todas visíveis, 1 = só a primeira, 2 = nenhuma
   function teclas(el, lista, nivel) {
@@ -120,6 +142,7 @@
 
   var PALCO = window.PALCO = {
     R: R, S: S, esc: esc, fmt: fmt, som: som, topo: topo, ligaSair: ligaSair, registra: registra, vigia: vigia, paraTudo: paraTudo,
+    api: api, telaMapa: function () { telaMapa(); }, guardaAvatar: guardaAvatar, abreCamarim: abreCamarim, BASE: BASE,
     teclas: teclas, celebra: celebra, serial: serial, tabelaHTML: tabelaHTML, aba: aba, livre: livre, modulos: {},
     voltar: function () { paraTudo(); telaAula(aulaAtual); }
   };
@@ -164,7 +187,8 @@
   }
   function telaMapa() {
     paraTudo();
-    var h = topo('PALCO <span>EXCEL</span>') + '<div class="sub">Seu mapa do curso. Cada encontro destrava quando o professor libera.</div><div class="mapa">';
+    var h = topo('PALCO <span>EXCEL</span>') + '<div class="sub">Seu mapa do curso. Cada encontro destrava quando o professor libera.</div>' +
+      '<button class="camarim" id="btCamarim"><b>Meu perfil e insígnias</b><span>Veja sua evolução e poste suas conquistas no LinkedIn</span></button><div class="mapa">';
     CURSO.forEach(function (a) {
       var feitas = 0;
       Object.keys(S.prog).forEach(function (k) { if (k.indexOf(cod(a.n) + "/") === 0 && S.prog[k].concluida) feitas++; });
@@ -172,6 +196,7 @@
         (a.mod ? "<span>" + feitas + " etapas feitas</span>" : "") + "</div>";
     });
     R.innerHTML = h + "</div>"; ligaSair();
+    document.getElementById("btCamarim").onclick = abreCamarim;
     R.querySelectorAll(".aula.ativa").forEach(function (el) { el.onclick = function () { telaAula(+el.dataset.n); }; });
   }
 

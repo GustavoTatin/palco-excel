@@ -1,0 +1,692 @@
+// PALCO EXCEL · Camarim do aluno: perfil, insígnias, jornada e cartão para o LinkedIn.
+// Carregado sob demanda pelo app.js (e pela página pública conquistas.html, com PALCO.vitrine = true).
+var P = PALCO, esc = P.esc, S = P.S || {};
+var VITRINE = !!P.vitrine;
+var SITE = "https://gustavotatin.github.io/palco-excel/";
+
+// ------------------------------------------------------------------ catálogo
+var CAT = {
+  3: { t: "Preenchimento, colar especial, classificação e filtro", forma: "hex", cor: "#16807C", icone: "tesselas", des: "tesselas",
+       nomes: { tesselas: "Mestre das Tesselas" }, hab: "preenchimento inteligente, colar especial, classificação e filtros",
+       et: { aquec1: "Humano x Alça · rodada 1", comando: "Mágica ou Truque?", aquec2: "Humano x Alça · rodada 2", pista: "Pista Ninja", tesselas: "Desafio Tesselas", reflexao: "Reflexão" } },
+  4: { t: "Formatação de células e formatos numéricos", forma: "escudo", cor: "#A3245E", icone: "mascara", des: "layout",
+       nomes: { baile: "Detetive do Baile de Máscaras", oz: "Viajante da Estrada de Oz", painel: "Arquiteto do Painel", "": "Detetive do Baile de Máscaras" },
+       hab: "formatos numéricos personalizados, datas, horas e a diferença entre valor e aparência",
+       et: { aquec1: "Dedo Rápido · rodada 1", comando: "Valor x Aparência", aquec2: "Dedo Rápido · rodada 2", pista: "Pista Ninja · Formatação", layout: "Desafio O Baile de Máscaras", reflexao: "Reflexão" } },
+  5: { t: "Fórmulas e operadores", forma: "circulo", cor: "#1B58A0", icone: "sonar", des: "desafio",
+       nomes: { sonar: "Capitão do Sonar", placar: "Restaurador do Placar", "": "Capitão do Sonar" },
+       hab: "fórmulas, operadores e ordem de cálculo",
+       et: { aquec1: "Conta Relâmpago · rodada 1", comando: "O que o Excel calcula?", aquec2: "Conta Relâmpago · rodada 2", pista: "Pista Ninja · Fórmulas", desafio: "Desafio Batalha Naval do Sonar", reflexao: "Reflexão" } },
+  6: { t: "Referências e vínculos", forma: "torre", cor: "#C9601A", icone: "torre", des: "desafio",
+       nomes: { torre: "Eletricista da Torre Viva", "": "Eletricista da Torre Viva" },
+       hab: "referências relativas, absolutas e mistas, fórmulas entre abas, somas 3D, nomes definidos e vínculos entre arquivos",
+       et: { aquec1: "Cadeado Relâmpago · rodada 1", comando: "Para onde a fórmula olha?", aquec2: "Cadeado Relâmpago · rodada 2", pista: "Pista Ninja · Referências", desafio: "Desafio Torre Viva", reflexao: "Reflexão" } }
+};
+var TITULOS = { 1: "Ambiente e navegação", 2: "Seleção, edição e estrutura", 7: "Funções matemáticas e estatísticas", 8: "SE e operadores lógicos",
+  9: "SOMASE, CONT.SE e formatação condicional", 10: "Datas e horas", 11: "PROCV, PROCH e validação", 12: "Gráficos e minigráficos" };
+function tituloE(n) { return CAT[n] ? CAT[n].t : (TITULOS[n] || "Encontro " + n); }
+function codE(n) { return "E" + String(n).padStart(2, "0"); }
+function numE(c) { return parseInt(String(c).replace(/\D/g, ""), 10) || 0; }
+var ORDEM = ["aquec1", "comando", "aquec2", "pista", "*", "reflexao"];
+function tipoEtapa(id) { return /^aquec/.test(id) ? "raio" : id === "comando" ? "cartola" : id === "pista" ? "shuriken" : id === "reflexao" ? "lampada" : "desafio"; }
+function etapasDe(n) {
+  var c = CAT[n];
+  if (c) return Object.keys(c.et);
+  return ORDEM.map(function (x) { return x === "*" ? "desafio" : x; });
+}
+function nomeEtapa(n, id) { return (CAT[n] && CAT[n].et[id]) || ({ aquec1: "Aquecimento 1", comando: "Comando", aquec2: "Aquecimento 2", pista: "Pista Ninja", desafio: "Desafio", reflexao: "Reflexão" })[id] || id; }
+function nomeEmblema(n, des) { var c = CAT[n]; return c ? (c.nomes[des || ""] || c.nomes[Object.keys(c.nomes)[0]]) : "Desafio do " + codE(n); }
+
+var RANKS = [
+  { n: "Figurante", xp: 0, cor: "#8796AC" }, { n: "Ensaiador", xp: 400, cor: "#C07A3E" }, { n: "Coadjuvante", xp: 1200, cor: "#B9C4CE" },
+  { n: "Protagonista", xp: 2800, cor: "#E0B04F" }, { n: "Estrela do Palco", xp: 5500, cor: "#F7DA7E" }, { n: "Lenda do Palco", xp: 9000, cor: "#9FE3D2" }];
+var TIERS = { 3: { n: "Ouro", a: "#FFF1B8", b: "#E2B33C", c: "#8A5F10" }, 2: { n: "Prata", a: "#FFFFFF", b: "#B8C3CC", c: "#5E6B76" },
+  1: { n: "Bronze", a: "#F7C9A0", b: "#B8733A", c: "#5E3414" }, 0: { n: "Latão", a: "#EFE2B8", b: "#A8925A", c: "#5A4A22" } };
+
+// ------------------------------------------------------------------ contas
+function etapaDesafio(n, id) { return tipoEtapa(id) === "desafio"; }
+function xpEtapa(n, id, p) { if (!p || !p.concluida) return 0; return 50 + 25 * (Number(p.estrelas) || 0) + (etapaDesafio(n, id) ? Number(p.pontos) || 0 : 0); }
+function rankDe(xp) {
+  var i = 0; RANKS.forEach(function (r, k) { if (xp >= r.xp) i = k; });
+  var prox = RANKS[i + 1];
+  return { i: i, r: RANKS[i], prox: prox, pct: prox ? (xp - RANKS[i].xp) / (prox.xp - RANKS[i].xp) : 1 };
+}
+function calcula(prog) {
+  var o = { xp: 0, estrelas: 0, pins: [], emblemas: [], porE: {} };
+  Object.keys(prog || {}).forEach(function (k) {
+    var p = prog[k], a = k.split("/"), n = numE(a[0]), id = a[1];
+    if (!p || !p.concluida || !n) return;
+    var tier = Math.max(0, Math.min(3, Number(p.estrelas) || 0));
+    o.xp += xpEtapa(n, id, p); o.estrelas += Number(p.estrelas) || 0;
+    var pin = { k: k, n: n, id: id, tier: tier, concluida: true, estrelas: Number(p.estrelas) || 0, quando: p.quando, desafio: p.desafio, pontos: p.pontos };
+    o.pins.push(pin);
+    (o.porE[n] = o.porE[n] || {})[id] = pin;
+    if (etapaDesafio(n, id)) o.emblemas.push(pin);
+  });
+  o.emblemas.sort(function (a, b) { return a.n - b.n; });
+  o.rank = rankDe(o.xp);
+  return o;
+}
+
+// ------------------------------------------------------------------ arte (SVG)
+var uid = 0;
+var INK = "#14202E";
+function metalGrad(id, t) {
+  var m = TIERS[t];
+  return '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + m.a + '"/><stop offset=".45" stop-color="' + m.b +
+    '"/><stop offset=".7" stop-color="' + m.c + '"/><stop offset="1" stop-color="' + m.b + '"/></linearGradient>';
+}
+var FORMAS = {
+  hex: "M60 6 L106.8 33 V87 L60 114 L13.2 87 V33 Z",
+  escudo: "M60 7 L105 21 V58 C105 87 85 104 60 114 C35 104 15 87 15 58 V21 Z",
+  circulo: "M60 7 A53 53 0 1 1 59.9 7 Z",
+  torre: "M60 5 L101 32 V106 Q101 114 93 114 H27 Q19 114 19 106 V32 Z"
+};
+function icone(nome, cor) {
+  var cr = "#F6EEDB";
+  if (nome === "tesselas") return '<g stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"><path d="M60 30 L84 44 L60 58 L36 44 Z" fill="' + cr + '"/>' +
+    '<path d="M36 44 L60 58 V86 L36 72 Z" fill="#F0B84A"/><path d="M84 44 L60 58 V86 L84 72 Z" fill="#E0703A"/></g>';
+  if (nome === "mascara") return '<path fill-rule="evenodd" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round" fill="' + cr +
+    '" d="M26 50 Q60 36 94 50 Q98 70 82 74 Q70 76 60 66 Q50 76 38 74 Q22 70 26 50 Z M38 56 Q45 50 52 57 Q45 63 38 56 Z M68 57 Q75 50 82 56 Q75 63 68 57 Z"/>' +
+    '<path d="M94 50 Q104 46 108 54" fill="none" stroke="' + cr + '" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="86" r="4" fill="#F0B84A" stroke="' + INK + '" stroke-width="2"/>';
+  if (nome === "sonar") return '<g fill="none" stroke="' + cr + '" stroke-width="3"><circle cx="60" cy="60" r="30"/><circle cx="60" cy="60" r="18" opacity=".7"/></g>' +
+    '<path d="M60 60 L60 30 A30 30 0 0 1 86 45 Z" fill="' + cr + '" opacity=".35"/><path d="M30 60 H90 M60 30 V90" stroke="' + cr + '" stroke-width="1.5" opacity=".5"/>' +
+    '<circle cx="73" cy="44" r="5" fill="#F0B84A" stroke="' + INK + '" stroke-width="2"/><circle cx="60" cy="60" r="3.5" fill="' + cr + '"/>';
+  if (nome === "torre") {
+    var w = "";
+    for (var r = 0; r < 4; r++) for (var c = 0; c < 3; c++) w += '<rect x="' + (47 + c * 9) + '" y="' + (46 + r * 11) + '" width="6" height="7" rx="1" fill="' + ((r + c) % 3 ? "#F0B84A" : "#2A3B52") + '"/>';
+    return '<rect x="42" y="38" width="36" height="58" rx="3" fill="' + cr + '" stroke="' + INK + '" stroke-width="2.5"/>' + w +
+      '<path d="M78 24 L66 48 H75 L70 66 L88 38 H78 L84 24 Z" fill="#FFE27A" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>';
+  }
+  return '<text x="60" y="70" text-anchor="middle" font-family="Bricolage Grotesque,Segoe UI,Arial" font-weight="800" font-size="30" fill="' + cr + '">' + esc(nome) + "</text>";
+}
+// broche grande (emblema do encontro)
+function pinEmblema(n, tier, px, bloq) {
+  var c = CAT[n] || { forma: "circulo", cor: "#3A4D68", icone: codE(n) }, id = "pe" + (++uid), d = FORMAS[c.forma];
+  var cor = bloq ? "#1A2C47" : c.cor;
+  var s = '<svg class="pin" viewBox="0 0 120 120" width="' + px + '" height="' + px + '" role="img" aria-label="Insígnia ' + esc(nomeEmblema(n)) + '"><defs>' + metalGrad(id + "m", bloq ? 0 : tier) +
+    '<radialGradient id="' + id + 'e" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="' + cor + '" stop-opacity=".75"/><stop offset=".6" stop-color="' + cor + '"/></radialGradient>' +
+    '<clipPath id="' + id + 'c"><path d="' + d + '"/></clipPath></defs>';
+  if (bloq) return s + '<path d="' + d + '" fill="#132339" stroke="#2E4A6B" stroke-width="4" stroke-dasharray="7 6"/><g opacity=".22">' + icone(c.icone, cor) + "</g></svg>";
+  s += '<path d="' + d + '" fill="' + c.cor + '" transform="translate(0 4)" opacity=".0"/>';
+  s += '<path d="' + d + '" fill="url(#' + id + 'e)" stroke="url(#' + id + 'm)" stroke-width="9" stroke-linejoin="round"/>';
+  s += '<path d="' + d + '" fill="none" stroke="url(#' + id + 'm)" stroke-width="2.2" transform="translate(60 60) scale(.8) translate(-60 -60)" opacity=".9"/>';
+  s += '<g clip-path="url(#' + id + 'c)">' + icone(c.icone, cor) + '<path d="M-10 40 L70 -20 L95 -20 L5 60 Z" fill="#fff" opacity=".16"/></g>';
+  s += '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="1.5" opacity=".55"/>';
+  return s + "</svg>";
+}
+var COR_ETAPA = { raio: "#B83A26", cartola: "#55399A", shuriken: "#1E2A38", lampada: "#23804B", desafio: "#3A4D68" };
+function iconeEtapa(t) {
+  var cr = "#F6EEDB";
+  if (t === "raio") return '<path d="M36 10 L19 35 H30 L25 54 L45 26 H34 L40 10 Z" fill="#FFD25E" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/>';
+  if (t === "cartola") return '<g stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"><rect x="21" y="22" width="22" height="20" rx="2" fill="' + cr + '"/><rect x="21" y="35" width="22" height="4" fill="#C9452E"/><ellipse cx="32" cy="43" rx="17" ry="4.5" fill="' + cr + '"/></g>' +
+    '<path d="M47 13 L48.6 17.4 L53 19 L48.6 20.6 L47 25 L45.4 20.6 L41 19 L45.4 17.4 Z" fill="#FFD25E"/>';
+  if (t === "shuriken") return '<path d="M32 12 L36 28 L52 32 L36 36 L32 52 L28 36 L12 32 L28 28 Z" fill="' + cr + '" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round" transform="rotate(20 32 32)"/><circle cx="32" cy="32" r="3.5" fill="' + INK + '"/>';
+  if (t === "lampada") return '<g stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"><path d="M32 13 C22 13 17 21 20 29 C22 34 26 36 26 41 H38 C38 36 42 34 44 29 C47 21 42 13 32 13 Z" fill="#FFE27A"/><rect x="26" y="42" width="12" height="7" rx="2" fill="' + cr + '"/></g>' +
+    '<path d="M29 30 Q32 24 35 30" fill="none" stroke="#C9601A" stroke-width="2"/>';
+  return "";
+}
+// broche pequeno (etapa)
+function pinEtapa(n, idE, tier, px, bloq) {
+  var t = tipoEtapa(idE);
+  if (t === "desafio") return pinEmblema(n, tier, px, bloq);
+  var id = "ps" + (++uid), cor = bloq ? "#132339" : COR_ETAPA[t];
+  var s = '<svg class="pin" viewBox="0 0 64 64" width="' + px + '" height="' + px + '" role="img" aria-label="' + esc(nomeEtapa(n, idE)) + '"><defs>' + metalGrad(id, tier) +
+    '<clipPath id="' + id + 'c"><circle cx="32" cy="32" r="27"/></clipPath></defs>';
+  if (bloq) return s + '<circle cx="32" cy="32" r="27" fill="#132339" stroke="#2E4A6B" stroke-width="2.5" stroke-dasharray="5 4"/><g opacity=".2">' + iconeEtapa(t) + "</g></svg>";
+  s += '<circle cx="32" cy="32" r="27" fill="' + cor + '" stroke="url(#' + id + ')" stroke-width="5"/>';
+  s += '<g clip-path="url(#' + id + 'c)">' + iconeEtapa(t) + '<path d="M-6 26 L34 -6 L46 -6 L2 34 Z" fill="#fff" opacity=".15"/></g>';
+  var rod = /aquec(\d)/.exec(idE);
+  if (rod) s += '<circle cx="51" cy="51" r="9" fill="url(#' + id + ')" stroke="' + INK + '" stroke-width="1.5"/><text x="51" y="55.5" text-anchor="middle" font-family="Segoe UI,Arial" font-weight="800" font-size="12" fill="' + INK + '">' + rod[1] + "</text>";
+  return s + "</svg>";
+}
+
+// ------------------------------------------------------------------ Celo, a célula que virou gente
+var CORES_CELO = [
+  { id: "papel", n: "Papel", c: "#FFFDF6", r: 0 }, { id: "menta", n: "Menta", c: "#CBF1DA", r: 1 }, { id: "ceu", n: "Céu", c: "#CFE5FF", r: 2 },
+  { id: "pessego", n: "Pêssego", c: "#FFD9C2", r: 2 }, { id: "lavanda", n: "Lavanda", c: "#E2D7FF", r: 3 }, { id: "ouro", n: "Ouro", c: "#FFE28A", r: 4 }];
+var ACESS = [
+  { id: "nada", n: "Sem acessório" }, { id: "bone", n: "Boné do Palco", r: 1 },
+  { id: "coroa", n: "Coroa de Tesselas", e: 3 }, { id: "mascara", n: "Máscara do Baile", e: 4 },
+  { id: "fones", n: "Fones do Sonar", e: 5 }, { id: "capacete", n: "Capacete da Torre", e: 6 }];
+function liberadoCelo(item, calc) {
+  if (item.e) return !!(calc.porE[item.e] && Object.keys(calc.porE[item.e]).some(function (k) { return etapaDesafio(item.e, k); }));
+  return calc.rank.i >= (item.r || 0);
+}
+function celoPadrao(calc) {
+  var ac = "nada";
+  ACESS.forEach(function (a) { if (a.e && liberadoCelo(a, calc)) ac = a.id; });
+  if (ac === "nada" && calc.rank.i >= 1) ac = "bone";
+  return { cor: "papel", acess: ac };
+}
+function acessorio(a) {
+  var k = 'stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"';
+  if (a === "bone") return '<path d="M30 44 Q32 16 70 16 Q108 16 110 44 Z" fill="#0B2A4A" ' + k + '/><path d="M70 16 V44" stroke="#D9A441" stroke-width="3"/>' +
+    '<path d="M100 42 Q124 40 132 48 Q118 52 100 50 Z" fill="#D9A441" ' + k + '/><circle cx="70" cy="16" r="4" fill="#D9A441" ' + k + "/>";
+  if (a === "coroa") return '<g ' + k + '><path d="M36 40 L40 14 L56 30 L70 8 L84 30 L100 14 L104 40 Z" fill="#16807C"/><path d="M56 30 L70 8 L84 30 L70 38 Z" fill="#F6EEDB"/>' +
+    '<path d="M40 14 L56 30 L48 38 Z" fill="#F0B84A"/><path d="M100 14 L84 30 L92 38 Z" fill="#E0703A"/></g>';
+  if (a === "mascara") return '<path fill-rule="evenodd" fill="#A3245E" ' + k + ' d="M24 64 Q70 46 116 64 Q120 88 98 90 Q84 90 70 80 Q56 90 42 90 Q20 88 24 64 Z M44 74 A12 13 0 1 0 68 74 A12 13 0 1 0 44 74 Z M72 74 A12 13 0 1 0 96 74 A12 13 0 1 0 72 74 Z"/>' +
+    '<path d="M116 64 Q130 58 134 46" fill="none" stroke="#F0B84A" stroke-width="4" stroke-linecap="round"/>';
+  if (a === "fones") return '<path d="M24 74 Q24 22 70 22 Q116 22 116 74" fill="none" stroke="' + INK + '" stroke-width="11" stroke-linecap="round"/><path d="M24 74 Q24 22 70 22 Q116 22 116 74" fill="none" stroke="#1B58A0" stroke-width="6" stroke-linecap="round"/>' +
+    '<rect x="10" y="62" width="20" height="30" rx="8" fill="#1B58A0" ' + k + '/><rect x="110" y="62" width="20" height="30" rx="8" fill="#1B58A0" ' + k + '/><circle cx="120" cy="77" r="4" fill="#9FE3D2"/>';
+  if (a === "capacete") return '<path d="M26 46 Q26 12 70 12 Q114 12 114 46 Z" fill="#F2B705" ' + k + '/><path d="M18 46 H122 Q124 54 116 54 H24 Q16 54 18 46 Z" fill="#F2B705" ' + k + '/>' +
+    '<path d="M70 12 V46 M52 16 Q48 30 50 46 M88 16 Q92 30 90 46" fill="none" stroke="' + INK + '" stroke-width="2.5" opacity=".5"/><path d="M78 22 L68 36 H75 L71 46" fill="none" stroke="' + INK + '" stroke-width="2.5"/>';
+  return "";
+}
+function celoSVG(cfg, px, humor) {
+  cfg = cfg || {};
+  var cor = (CORES_CELO.filter(function (x) { return x.id === cfg.cor; })[0] || CORES_CELO[0]).c;
+  var ac = cfg.acess || "nada", k = 'stroke="' + INK + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+  var boca = humor === "festa" ? '<path d="M56 96 Q70 116 84 96 Z" fill="#7A1F2E" ' + k + '/><path d="M63 104 Q70 112 77 104 Q70 100 63 104 Z" fill="#F07C7C"/>'
+    : '<path d="M58 97 Q70 109 82 97" fill="none" ' + k + "/>";
+  var olhos = ac === "mascara" ? "" : '<g class="celo-olhos"><ellipse cx="56" cy="74" rx="11" ry="13" fill="#fff" ' + k + '/><ellipse cx="84" cy="74" rx="11" ry="13" fill="#fff" ' + k + "/>" +
+    '<circle cx="58" cy="77" r="6" fill="' + INK + '"/><circle cx="86" cy="77" r="6" fill="' + INK + '"/><circle cx="60.5" cy="74" r="2.2" fill="#fff"/><circle cx="88.5" cy="74" r="2.2" fill="#fff"/></g>';
+  if (ac === "mascara") olhos = '<g class="celo-olhos"><ellipse cx="56" cy="74" rx="11" ry="12" fill="#fff"/><ellipse cx="84" cy="74" rx="11" ry="12" fill="#fff"/><circle cx="58" cy="77" r="6" fill="' + INK + '"/><circle cx="86" cy="77" r="6" fill="' + INK + '"/><circle cx="60.5" cy="74" r="2.2" fill="#fff"/><circle cx="88.5" cy="74" r="2.2" fill="#fff"/></g>';
+  return '<svg class="celo' + (humor === "festa" ? " festa" : "") + '" viewBox="0 0 140 166" width="' + px + '" height="' + Math.round(px * 166 / 140) + '" role="img" aria-label="Celo, o mascote do PALCO">' +
+    '<ellipse cx="70" cy="158" rx="40" ry="6" fill="#000" opacity=".28"/>' +
+    '<g class="celo-pula"><g class="celo-resp">' +
+    '<rect x="50" y="128" width="11" height="20" rx="5" fill="#1E7145" ' + k + '/><rect x="79" y="128" width="11" height="20" rx="5" fill="#1E7145" ' + k + "/>" +
+    '<ellipse cx="54" cy="150" rx="13" ry="7" fill="#A0442F" ' + k + '/><ellipse cx="86" cy="150" rx="13" ry="7" fill="#A0442F" ' + k + "/>" +
+    '<path d="M28 94 Q14 100 12 114" fill="none" stroke="' + INK + '" stroke-width="9" stroke-linecap="round"/><path d="M28 94 Q14 100 12 114" fill="none" stroke="#1E7145" stroke-width="4.5" stroke-linecap="round"/><circle cx="12" cy="117" r="7.5" fill="' + cor + '" ' + k + "/>" +
+    '<g class="celo-acena"><path d="M112 90 Q128 82 130 64" fill="none" stroke="' + INK + '" stroke-width="9" stroke-linecap="round"/><path d="M112 90 Q128 82 130 64" fill="none" stroke="#1E7145" stroke-width="4.5" stroke-linecap="round"/><circle cx="130" cy="60" r="7.5" fill="' + cor + '" ' + k + "/></g>" +
+    '<rect x="26" y="36" width="88" height="96" rx="22" fill="' + INK + '"/>' +
+    '<rect x="30" y="40" width="80" height="88" rx="18" fill="' + cor + '" stroke="#1E7145" stroke-width="7"/>' +
+    '<path d="M40 52 Q44 45 54 44" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>' +
+    '<path d="M36 112 Q70 126 104 112 V118 Q104 124 98 124 H42 Q36 124 36 118 Z" fill="#000" opacity=".06"/>' +
+    '<rect x="102" y="116" width="17" height="17" rx="3" fill="#1E7145" stroke="#fff" stroke-width="3"/><rect x="100" y="114" width="21" height="21" rx="4" fill="none" stroke="' + INK + '" stroke-width="2"/>' +
+    '<path d="M46 58 Q55 53 64 58 M76 58 Q85 53 94 58" fill="none" ' + k + "/>" + olhos +
+    '<ellipse cx="44" cy="94" rx="7" ry="4.5" fill="#FF7E7E" opacity=".45"/><ellipse cx="96" cy="94" rx="7" ry="4.5" fill="#FF7E7E" opacity=".45"/>' + boca +
+    acessorio(ac) + "</g></g></svg>";
+}
+
+// ------------------------------------------------------------------ estilo
+function css() {
+  if (document.getElementById("cmr-css")) return;
+  var l = document.createElement("link"); l.rel = "stylesheet";
+  l.href = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap";
+  document.head.appendChild(l);
+  var st = document.createElement("style"); st.id = "cmr-css";
+  st.textContent = [
+    ".cmr{--tinta:#14202E;--feltro:#0A2140;--linha:#24476F;--suave:#9DB0C8;font-family:'Segoe UI',Arial,sans-serif}",
+    ".cmr .disp{font-family:'Bricolage Grotesque','Segoe UI',Arial,sans-serif;font-optical-sizing:auto}",
+    ".cmr-palco{position:relative;border-radius:18px 18px 6px 6px;padding:18px 16px 0;overflow:hidden;background:radial-gradient(120% 80% at 70% -10%,rgba(255,226,138,.22),transparent 55%),linear-gradient(#0D2D52,#071a33);border:1px solid var(--linha)}",
+    ".cmr-palco:after{content:'';position:absolute;left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(90deg,#5b3a22 0 46px,#6b4529 46px 92px);border-top:3px solid #D9A441}",
+    ".cmr-topo{display:flex;align-items:flex-end;gap:12px;position:relative;z-index:1}",
+    ".cmr-foto{width:84px;height:84px;border-radius:50%;padding:4px;flex:none;align-self:flex-start;background:conic-gradient(from 210deg,var(--rk) var(--pct),rgba(255,255,255,.12) 0)}",
+    ".cmr-foto>div{width:100%;height:100%;border-radius:50%;background:#16365e center/cover no-repeat;border:3px solid #071a33;display:flex;align-items:center;justify-content:center;font:800 30px 'Bricolage Grotesque','Segoe UI';color:#D9A441}",
+    ".cmr-quem{flex:1;min-width:0;padding-bottom:26px}",
+    ".cmr-quem h2{font:800 25px/1.05 'Bricolage Grotesque','Segoe UI';color:#FFF8E8;margin:0 0 4px;letter-spacing:-.01em;word-break:break-word}",
+    ".cmr-quem p{margin:0;font-size:12.5px;color:var(--suave);line-height:1.35}",
+    ".cmr-celo{flex:none;margin-bottom:6px;margin-right:-4px;cursor:pointer}",
+    ".cmr-rank{margin:12px 0 0;position:relative;z-index:1;padding-bottom:26px}",
+    ".cmr-rank b{font:800 15px 'Bricolage Grotesque','Segoe UI';color:var(--rk)}",
+    ".cmr-rank small{float:right;font-size:11.5px;color:var(--suave);margin-top:3px}",
+    ".cmr-trilho{height:10px;border-radius:6px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}",
+    ".cmr-trilho i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#A0442F,var(--rk));transition:width 1.1s cubic-bezier(.2,.8,.2,1)}",
+    ".cmr-nums{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0 12px;border:1px solid var(--linha);border-radius:12px;overflow:hidden}",
+    ".cmr-nums div{padding:9px 6px;text-align:center;background:#0B2340}.cmr-nums div+div{border-left:1px solid var(--linha)}",
+    ".cmr-nums b{display:block;font:800 21px 'Bricolage Grotesque','Segoe UI';color:#FFF8E8}.cmr-nums span{font-size:11px;color:var(--suave)}",
+    ".cmr-abas{display:flex;gap:4px;padding:4px;background:#071a33;border-radius:12px;margin-bottom:12px}",
+    ".cmr-abas button{flex:1;background:transparent;color:var(--suave);letter-spacing:0;font:600 13px 'Segoe UI';padding:9px 4px;border-radius:9px}",
+    ".cmr-abas button[aria-selected=true]{background:#F3E9D2;color:var(--tinta)}",
+    ".cmr button:focus-visible,.cmr [tabindex]:focus-visible,.cmr input:focus-visible,.cmr textarea:focus-visible{outline:3px solid #FFE27A;outline-offset:2px}",
+    ".cmr-vit{background:var(--feltro);background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px);background-size:7px 7px;border:1px solid var(--linha);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:center}",
+    ".cmr-vit .grande{flex:none;cursor:pointer;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}",
+    ".cmr-vit h3{margin:0;font:800 15px/1.15 'Bricolage Grotesque','Segoe UI';color:#FFF8E8}",
+    ".cmr-vit .cod{font-size:11px;color:#D9A441;font-weight:700}",
+    ".cmr-vit p{margin:2px 0 8px;font-size:12px;color:var(--suave)}",
+    ".cmr-fila{display:flex;flex-wrap:wrap;gap:4px}",
+    ".cmr-fila span{cursor:pointer;display:inline-flex;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}",
+    ".cmr .novo{animation:cmrCai .9s cubic-bezier(.3,1.5,.5,1) both}",
+    ".cmr .novo svg{animation:cmrBrilha 1.4s .9s ease-out}",
+    "@keyframes cmrCai{0%{transform:translateY(-60px) rotate(-25deg) scale(1.4);opacity:0}60%{opacity:1}100%{transform:none}}",
+    "@keyframes cmrBrilha{0%{filter:brightness(1)}30%{filter:brightness(1.8) drop-shadow(0 0 10px #FFE27A)}100%{filter:brightness(1)}}",
+    ".celo .celo-resp{animation:celoResp 3.2s ease-in-out infinite;transform-origin:70px 150px}",
+    ".celo .celo-olhos{animation:celoPisca 4.6s infinite;transform-origin:70px 76px}",
+    ".celo .celo-acena{transform-origin:112px 90px}",
+    ".celo.festa .celo-pula{animation:celoPula .7s ease-in-out 3}",
+    ".celo.festa .celo-acena,.cmr-celo:hover .celo-acena{animation:celoAcena .5s ease-in-out 4 alternate}",
+    "@keyframes celoResp{50%{transform:scale(1.02,.98)}}",
+    "@keyframes celoPisca{0%,92%,100%{transform:none}95%{transform:scaleY(.1)}}",
+    "@keyframes celoPula{50%{transform:translateY(-16px)}}",
+    "@keyframes celoAcena{to{transform:rotate(-22deg)}}",
+    ".cmr-grade{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px;background:#fff;color:var(--tinta);border-radius:8px;overflow:hidden}",
+    ".cmr-grade th{background:#E9EEF3;color:#44546A;font-weight:600;padding:4px 3px;border:1px solid #CBD3DC}",
+    ".cmr-grade td{border:1px solid #D6DCE3;height:24px;text-align:center;padding:0}",
+    ".cmr-grade td.rot{text-align:left;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:42%;background:#F6F8FA}",
+    ".cmr-grade td.t3{background:#F6D77A}.cmr-grade td.t2{background:#D5DDE4}.cmr-grade td.t1{background:#E8B489}.cmr-grade td.t0{background:#CDE8D5}",
+    ".cmr-grade tr.sel td.rot{box-shadow:inset 0 0 0 2px #1E7145}",
+    ".cmr-legenda{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--suave);margin:6px 0 14px}.cmr-legenda i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}",
+    ".cmr-h{font:800 15px 'Bricolage Grotesque','Segoe UI';color:#FFF8E8;margin:14px 0 6px}",
+    ".cmr-tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--linha)}",
+    ".cmr-tl li{position:relative;display:flex;gap:10px;align-items:center;padding:6px 0;font-size:12.5px}",
+    ".cmr-tl li:before{content:'';position:absolute;left:-20px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#071a33;border:2px solid #D9A441}",
+    ".cmr-tl .dia{font-weight:700;color:#D9A441;font-size:12px;padding:12px 0 2px}.cmr-tl .dia:before{display:none}",
+    ".cmr-tl em{font-style:normal;color:var(--suave);font-size:11.5px;display:block}",
+    ".cmr-tl .xp{margin-left:auto;font-weight:700;color:#9FE3D2;white-space:nowrap}",
+    ".cmr-curva{width:100%;height:auto;display:block;background:#071a33;border-radius:12px;border:1px solid var(--linha)}",
+    ".cmr-cartao canvas{width:100%;height:auto;border-radius:10px;display:block;box-shadow:0 10px 30px rgba(0,0,0,.45)}",
+    ".cmr select{width:100%;padding:10px;border-radius:8px;border:1px solid var(--linha);background:#071a33;color:#F3E9D2;font:14px 'Segoe UI';margin-bottom:10px}",
+    ".cmr .acoes{display:flex;flex-direction:column;gap:8px;margin-top:12px}",
+    ".cmr .acoes button{letter-spacing:0;font:700 14px 'Segoe UI';padding:12px;border-radius:10px}",
+    ".cmr button.li{background:#0A66C2}.cmr button.claro{background:#F3E9D2;color:#14202E}",
+    ".cmr .nota{font-size:11.5px;color:var(--suave);line-height:1.45;margin-top:8px}",
+    ".cmr .nota a{color:#FFE27A}",
+    ".cmr-folha{position:fixed;inset:0;background:rgba(3,12,26,.78);display:flex;align-items:flex-end;justify-content:center;z-index:50;animation:cmrFundo .2s}",
+    ".cmr-folha>div{background:#0B2340;border:1px solid var(--linha);border-radius:18px 18px 0 0;padding:20px 16px 18px;width:100%;max-width:520px;max-height:92vh;overflow:auto;animation:cmrSobe .28s cubic-bezier(.2,.9,.3,1)}",
+    "@keyframes cmrSobe{from{transform:translateY(40px);opacity:0}}@keyframes cmrFundo{from{opacity:0}}",
+    ".cmr-detalhe{text-align:center}.cmr-detalhe .pin{filter:drop-shadow(0 8px 0 rgba(0,0,0,.35))}",
+    ".cmr-detalhe h3{font:800 22px/1.1 'Bricolage Grotesque','Segoe UI';color:#FFF8E8;margin:10px 0 4px}",
+    ".cmr-detalhe p{margin:0;color:var(--suave);font-size:13px}",
+    ".cmr-tier{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;color:#14202E}",
+    ".cmr-form label{letter-spacing:0;font-size:12.5px;font-weight:600;opacity:1;color:#E6DCC4;margin:14px 0 5px}",
+    ".cmr-form .conta{float:right;font-weight:400;color:var(--suave)}",
+    ".cmr-fotoed{display:flex;gap:12px;align-items:center}.cmr-fotoed .cmr-foto{width:72px;height:72px}",
+    ".cmr-fotoed button{flex:none;width:auto;padding:9px 12px;letter-spacing:0;font:600 13px 'Segoe UI'}",
+    ".cmr-amostras{display:flex;gap:8px;flex-wrap:wrap}",
+    ".cmr-amostras button{flex:none;width:38px;height:38px;border-radius:10px;padding:0;border:3px solid transparent;position:relative}",
+    ".cmr-amostras button[aria-pressed=true]{border-color:#FFE27A}",
+    ".cmr-amostras button:disabled,.cmr-chips button:disabled{opacity:.35;cursor:not-allowed}",
+    ".cmr-chips{display:flex;gap:6px;flex-wrap:wrap}",
+    ".cmr-chips button{flex:none;width:auto;padding:7px 11px;border-radius:20px;background:#071a33;border:1px solid var(--linha);font:600 12.5px 'Segoe UI';letter-spacing:0;color:#F3E9D2}",
+    ".cmr-chips button[aria-pressed=true]{background:#F3E9D2;color:#14202E;border-color:#F3E9D2}",
+    ".cmr-check{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.4;margin-top:12px;color:#E6DCC4}",
+    ".cmr-check input{width:18px;height:18px;flex:none;margin-top:1px;accent-color:#2E9E5B}",
+    ".cmr-prev{display:flex;justify-content:center;background:radial-gradient(circle at 50% 30%,rgba(255,226,138,.18),transparent 70%);border-radius:14px;padding:8px 0}",
+    "@media (prefers-reduced-motion:reduce){.cmr *,.celo *{animation:none!important;transition:none!important}}"
+  ].join("\n");
+  document.head.appendChild(st);
+}
+
+// ------------------------------------------------------------------ utilidades de tela
+function data(d) { var x = new Date(d); return isNaN(x) ? null : x; }
+var MESES = ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."];
+function diaTxt(d) { d = data(d); return d ? d.getDate() + " de " + MESES[d.getMonth()] + " de " + d.getFullYear() : "Data não registrada"; }
+function mil(x) { return Math.round(x).toLocaleString("pt-BR"); }
+function iniciais(nome) { return String(nome || "?").trim().split(/\s+/).slice(0, 2).map(function (p) { return p[0] || ""; }).join("").toUpperCase(); }
+function fotoDiv(pf, calc) {
+  var rk = calc.rank, img = pf.foto ? ' style="background-image:url(' + pf.foto + ')"' : "";
+  return '<div class="cmr-foto" style="--rk:' + rk.r.cor + ";--pct:" + Math.round(rk.pct * 100) + '%"><div' + img + ">" + (pf.foto ? "" : esc(iniciais(pf.nome || S.usuario))) + "</div></div>";
+}
+function abreLink(url) {
+  try { if (window.Office && Office.context && Office.context.ui && Office.context.ui.openBrowserWindow) { Office.context.ui.openBrowserWindow(url); return; } } catch (e) {}
+  window.open(url, "_blank", "noopener");
+}
+function folha(html, liga) {
+  var f = document.createElement("div"); f.className = "cmr cmr-folha"; f.innerHTML = "<div role='dialog' aria-modal='true'>" + html + "</div>";
+  document.body.appendChild(f);
+  var fecha = function () { f.remove(); document.removeEventListener("keydown", tecla); };
+  var tecla = function (e) { if (e.key === "Escape") fecha(); };
+  document.addEventListener("keydown", tecla);
+  f.onclick = function (e) { if (e.target === f) fecha(); };
+  if (liga) liga(f.firstChild, fecha);
+  var b = f.querySelector("button"); if (b) b.focus();
+  return fecha;
+}
+function urlVitrine(pf) { return pf.publico && pf.codigo ? SITE + "conquistas.html?c=" + pf.codigo : ""; }
+function linkCertificado(pf, pin) {
+  var d = data(pin.quando) || new Date();
+  var q = { startTask: "CERTIFICATION_NAME", name: nomeEmblema(pin.n, pin.desafio) + " · Excel Completo (" + codE(pin.n) + ": " + tituloE(pin.n) + ")",
+    organizationName: "SENAI Suzano", issueYear: d.getFullYear(), issueMonth: d.getMonth() + 1 };
+  var u = urlVitrine(pf); if (u) { q.certUrl = u; q.certId = pf.codigo + "-" + codE(pin.n); }
+  return "https://www.linkedin.com/profile/add?" + Object.keys(q).map(function (k) { return k + "=" + encodeURIComponent(q[k]); }).join("&");
+}
+function textoPost(pf, calc, pin) {
+  if (pin) {
+    var c = CAT[pin.n];
+    return "Conquistei a insígnia " + nomeEmblema(pin.n, pin.desafio) + " (" + TIERS[pin.tier].n.toLowerCase() + ") no curso Excel Completo do SENAI Suzano, com o professor Gustavo Tatin Vlatkovic.\n\n" +
+      "No encontro " + pin.n + " eu pratiquei " + (c ? c.hab : tituloE(pin.n).toLowerCase()) + ", e fechei com um desafio no nível de competição." +
+      (pin.pontos ? " Fiz " + pin.pontos + " pontos." : "") + "\n\n#Excel #SENAI #Aprendizagem #PlanilhasEletronicas";
+  }
+  return "Minha jornada no curso Excel Completo do SENAI Suzano até aqui: " + mil(calc.xp) + " XP, " + calc.pins.length + " insígnias e o nível " + calc.rank.r.n + ".\n\n" +
+    (pf.objetivo ? "Meu objetivo: " + pf.objetivo + "\n\n" : "") + "Obrigado ao professor Gustavo Tatin Vlatkovic pelos desafios.\n\n#Excel #SENAI #Aprendizagem";
+}
+
+// ------------------------------------------------------------------ CARTÃO 1200×627
+function svgImg(svg) {
+  return new Promise(function (ok, falha) {
+    var i = new Image(); i.onload = function () { ok(i); }; i.onerror = falha;
+    i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
+  });
+}
+function urlImg(u) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = u; }); }
+function quebra(ctx, t, larg) {
+  var pal = String(t).split(" "), lin = [], at = "";
+  pal.forEach(function (p) { var tst = at ? at + " " + p : p; if (ctx.measureText(tst).width > larg && at) { lin.push(at); at = p; } else at = tst; });
+  if (at) lin.push(at); return lin;
+}
+async function desenhaCartao(cv, pf, calc, pin) {
+  var W = 1200, H = 627, x = cv.getContext("2d"), F = "'Bricolage Grotesque','Segoe UI',Arial,sans-serif";
+  cv.width = W; cv.height = H;
+  try { await Promise.all([document.fonts.load("800 50px 'Bricolage Grotesque'"), document.fonts.load("600 24px 'Bricolage Grotesque'")]); } catch (e) {}
+  var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0D2D52"); g.addColorStop(1, "#061730");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // grade de planilha ao fundo, com colunas e linhas
+  x.strokeStyle = "rgba(157,176,200,.09)"; x.lineWidth = 1;
+  for (var cx = 470; cx < W; cx += 104) { x.beginPath(); x.moveTo(cx + .5, 0); x.lineTo(cx + .5, H - 70); x.stroke(); }
+  for (var cy = 0; cy < H - 70; cy += 34) { x.beginPath(); x.moveTo(470, cy + .5); x.lineTo(W, cy + .5); x.stroke(); }
+  // palco à esquerda
+  var esp = x.createRadialGradient(235, 40, 10, 235, 260, 330); esp.addColorStop(0, "rgba(255,226,138,.42)"); esp.addColorStop(1, "rgba(255,226,138,0)");
+  x.fillStyle = "#081F3D"; x.fillRect(0, 0, 470, H - 70); x.fillStyle = esp; x.fillRect(0, 0, 470, H - 70);
+  x.fillStyle = "#5b3a22"; x.fillRect(0, H - 116, 470, 46); x.fillStyle = "#D9A441"; x.fillRect(0, H - 120, 470, 5);
+  for (var t = 0; t < 470; t += 94) { x.fillStyle = "#6b4529"; x.fillRect(t + 47, H - 115, 47, 45); }
+  var arte = pin ? pinEmblema(pin.n, pin.tier, 300) : celoSVG(pf.celo && pf.celo.cor ? pf.celo : celoPadrao(calc), 260, "festa");
+  var im = await svgImg(arte);
+  if (pin) { x.save(); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowOffsetY = 14; x.shadowBlur = 18; x.drawImage(im, 85, 90, 300, 300); x.restore(); }
+  else x.drawImage(im, 105, 92, 260, 308);
+  x.textAlign = "center"; x.fillStyle = "#FFF8E8"; x.font = "700 24px " + F;
+  x.fillText(pin ? "Nível " + TIERS[pin.tier].n + (pin.tier ? " · " + pin.tier + (pin.tier > 1 ? " estrelas" : " estrela") : "") : calc.rank.r.n, 235, 450);
+  // direita
+  x.textAlign = "left"; var X = 520, y = 92;
+  var foto = pf.foto ? await urlImg(pf.foto) : null;
+  x.save(); x.beginPath(); x.arc(X + 44, y, 44, 0, 7); x.closePath(); x.fillStyle = "#16365e"; x.fill(); x.clip();
+  if (foto) x.drawImage(foto, X, y - 44, 88, 88); else { x.fillStyle = "#D9A441"; x.font = "800 34px " + F; x.textAlign = "center"; x.fillText(iniciais(pf.nome || S.usuario), X + 44, y + 12); x.textAlign = "left"; }
+  x.restore();
+  x.lineWidth = 5; x.strokeStyle = calc.rank.r.cor; x.beginPath(); x.arc(X + 44, y, 47, 0, 7); x.stroke();
+  x.fillStyle = "#FFF8E8"; x.font = "800 40px " + F; x.fillText((pf.nome || S.usuario || "").slice(0, 34), X + 110, y + 4);
+  x.fillStyle = "#9DB0C8"; x.font = "500 22px " + F; x.fillText((pf.trabalho || "Aluno do curso Excel Completo").slice(0, 48), X + 110, y + 36);
+  y = 210;
+  x.fillStyle = "#E6DCC4"; x.font = "600 26px " + F; x.fillText(pin ? "Conquistei a insígnia" : "Minha jornada no Excel Completo", X, y);
+  x.font = "800 58px " + F; x.fillStyle = "#FFE27A";
+  var tit = pin ? nomeEmblema(pin.n, pin.desafio) : calc.rank.r.n, ls = quebra(x, tit, 640).slice(0, 2);
+  ls.forEach(function (l, i) { x.fillText(l, X, y + 66 + i * 62); });
+  y += 66 + (ls.length - 1) * 62 + 48;
+  x.fillStyle = "#9DB0C8"; x.font = "500 24px " + F;
+  x.fillText(pin ? "Encontro " + pin.n + ": " + tituloE(pin.n) : mil(calc.xp) + " XP   ·   " + calc.pins.length + " insígnias   ·   " + calc.estrelas + " estrelas", X, y);
+  // fileira de broches
+  var fila = pin ? etapasDe(pin.n).filter(function (id) { return calc.porE[pin.n] && calc.porE[pin.n][id] && !etapaDesafio(pin.n, id); }).map(function (id) { return pinEtapa(pin.n, id, calc.porE[pin.n][id].tier, 64); })
+    : calc.emblemas.slice(-8).map(function (e) { return pinEmblema(e.n, e.tier, 64); });
+  for (var i = 0; i < fila.length && i < 8; i++) { var ip = await svgImg(fila[i]); x.drawImage(ip, X + i * 74, y + 26, 64, 64); }
+  // célula selecionada com alça (a marca do Celo)
+  x.strokeStyle = "#1E7145"; x.lineWidth = 5; x.strokeRect(1094.5, 34.5, 70, 34); x.fillStyle = "#1E7145"; x.fillRect(1158, 62, 11, 11); x.strokeStyle = "#fff"; x.lineWidth = 2; x.strokeRect(1158, 62, 11, 11);
+  // rodapé
+  x.fillStyle = "#F3E9D2"; x.fillRect(0, H - 70, W, 70);
+  x.fillStyle = "#14202E"; x.font = "800 28px " + F; x.fillText("PALCO", 40, H - 26); var wl = x.measureText("PALCO ").width;
+  x.font = "400 28px " + F; x.fillText("EXCEL", 40 + wl, H - 26);
+  x.font = "500 20px " + F; x.fillStyle = "#44546A"; x.textAlign = "right";
+  x.fillText("Curso Excel Completo  ·  SENAI Suzano  ·  Prof. Gustavo Tatin Vlatkovic", W - 40, H - 28);
+  x.textAlign = "left";
+}
+
+// ------------------------------------------------------------------ dados do camarim
+var D = { pf: null, jor: [], prog: {}, aba: "ins", pinSel: null };
+function vistos() { try { return JSON.parse(localStorage.getItem("palco_pins_" + S.usuario) || "null"); } catch (e) { return null; } }
+function guardaVistos(l) { try { localStorage.setItem("palco_pins_" + S.usuario, JSON.stringify(l)); } catch (e) {} }
+
+// ------------------------------------------------------------------ TELAS
+async function abrir() {
+  css(); P.paraTudo();
+  P.R.innerHTML = P.topo("PALCO <span>EXCEL</span>") + '<div class="msg">Abrindo seu camarim...</div>';
+  P.ligaSair();
+  try {
+    var j = await P.api("perfil");
+    D.antigo = !j.ok && /inválida/.test(j.erro || "");
+    if (D.antigo) j = { ok: true, perfil: {}, jornada: [], progresso: S.prog };   // servidor ainda sem a atualização do perfil
+    if (!j.ok) { P.R.innerHTML += '<div class="msg erro">' + esc(j.erro || "Não deu para abrir o perfil.") + "</div>"; return; }
+    D.pf = j.perfil || {}; D.jor = j.jornada || []; D.prog = j.progresso || {}; S.prog = Object.assign({}, S.prog, D.prog);
+    P.guardaAvatar && P.guardaAvatar(D.pf);
+  } catch (e) { P.R.innerHTML += '<div class="msg erro">Sem conexão com o servidor da plataforma. (' + esc(e.message) + ")</div>"; return; }
+  desenha();
+}
+function desenha() {
+  var pf = D.pf, calc = calcula(D.prog), rk = calc.rank, cfg = pf.celo && pf.celo.cor ? pf.celo : celoPadrao(calc);
+  var vis = vistos(), novos = {};
+  calc.pins.forEach(function (p) { if (vis && vis.indexOf(p.k) < 0) novos[p.k] = 1; });
+  var temNovo = Object.keys(novos).length > 0;
+  var linha2 = [pf.trabalho, pf.descricao].filter(Boolean).map(esc).join("<br>") || "Conte quem você é em Editar perfil.";
+  var h = P.topo("PALCO <span>EXCEL</span>") + '<div class="cmr">' +
+    '<section class="cmr-palco"><div class="cmr-topo">' + fotoDiv(pf, calc) +
+    '<div class="cmr-quem"><h2 class="disp">' + esc(pf.nome || S.usuario) + "</h2><p>" + linha2 + "</p></div>" +
+    '<div class="cmr-celo" id="cmrCelo" title="Celo">' + celoSVG(cfg, 92, temNovo ? "festa" : "") + "</div></div>" +
+    '<div class="cmr-rank" style="--rk:' + rk.r.cor + '"><b>' + rk.r.n + "</b><small>" + (rk.prox ? mil(rk.prox.xp - calc.xp) + " XP para " + rk.prox.n : "Nível máximo") + "</small>" +
+    '<div class="cmr-trilho"><i id="cmrTr"></i></div></div></section>' +
+    '<div class="cmr-nums"><div><b>' + mil(calc.xp) + "</b><span>XP</span></div><div><b>" + calc.pins.length + "</b><span>insígnias</span></div><div><b>" + calc.estrelas + "</b><span>estrelas</span></div></div>" +
+    '<div class="cmr-abas" role="tablist">' + [["ins", "Insígnias"], ["jor", "Jornada"], ["car", "Postar"]].map(function (a) {
+      return '<button role="tab" data-a="' + a[0] + '" aria-selected="' + (D.aba === a[0]) + '">' + a[1] + "</button>"; }).join("") + "</div>" +
+    '<div id="cmrCorpo"></div><div class="acoes"><button class="claro" id="cmrEd">Editar perfil e o Celo</button><button class="sec" id="cmrMapa">Voltar ao mapa do curso</button></div></div>';
+  P.R.innerHTML = h; P.ligaSair();
+  setTimeout(function () { var t = document.getElementById("cmrTr"); if (t) t.style.width = Math.round(rk.pct * 100) + "%"; }, 60);
+  P.R.querySelectorAll(".cmr-abas button").forEach(function (b) { b.onclick = function () { D.aba = b.dataset.a; desenha(); }; });
+  document.getElementById("cmrEd").onclick = function () { editar(calc); };
+  document.getElementById("cmrMapa").onclick = function () { P.telaMapa(); };
+  document.getElementById("cmrCelo").onclick = function () { var c = this; c.innerHTML = celoSVG(cfg, 92, "festa"); P.som && P.som("ok"); };
+  var corpo = document.getElementById("cmrCorpo");
+  if (D.aba === "ins") abaInsignias(corpo, calc, novos);
+  else if (D.aba === "jor") abaJornada(corpo, calc);
+  else abaPostar(corpo, calc);
+  if (temNovo && D.aba === "ins" && P.som) setTimeout(function () { P.som("fim"); }, 500);
+  guardaVistos(calc.pins.map(function (p) { return p.k; }));
+}
+
+function abaInsignias(el, calc, novos) {
+  var ns = Object.keys(CAT).map(Number);
+  Object.keys(calc.porE).forEach(function (n) { n = +n; if (ns.indexOf(n) < 0) ns.push(n); });
+  ns.sort(function (a, b) { return a - b; });
+  var h = "", atraso = 0;
+  ns.forEach(function (n) {
+    var por = calc.porE[n] || {}, ids = etapasDe(n), desId = ids.filter(function (i) { return etapaDesafio(n, i); })[0];
+    var em = desId && por[desId], cls = function (k, base) { if (novos[k]) { atraso += Math.max(0.03, 0.14 - atraso / 12); return ' class="' + base + ' novo" style="animation-delay:' + atraso.toFixed(2) + 's"'; } return base ? ' class="' + base + '"' : ""; };
+    h += '<div class="cmr-vit"><span tabindex="0" data-k="' + (em ? em.k : "") + '"' + cls(em ? em.k : "", "grande") + ">" +
+      pinEmblema(n, em ? em.tier : 0, 84, !em) + '</span><div style="flex:1;min-width:0"><span class="cod">' + codE(n) + "</span><h3>" +
+      esc(em ? nomeEmblema(n, em.desafio) : tituloE(n)) + "</h3><p>" + (em ? esc(tituloE(n)) : "Vença o desafio do encontro para ganhar este broche.") + '</p><div class="cmr-fila">';
+    ids.forEach(function (id) {
+      if (etapaDesafio(n, id)) return;
+      var p = por[id];
+      h += '<span tabindex="0" data-k="' + (p ? p.k : "") + '" title="' + esc(nomeEtapa(n, id)) + '"' + (p ? cls(p.k, "") : "") + ">" + pinEtapa(n, id, p ? p.tier : 0, 38, !p) + "</span>";
+    });
+    h += "</div></div></div>";
+  });
+  el.innerHTML = h;
+  el.querySelectorAll("[data-k]").forEach(function (s) {
+    var abre = function () {
+      var k = s.dataset.k; if (!k) return;
+      var pin = calc.pins.filter(function (p) { return p.k === k; })[0]; if (pin) detalhe(pin, calc);
+    };
+    s.onclick = abre; s.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abre(); } };
+  });
+}
+function detalhe(pin, calc) {
+  var des = etapaDesafio(pin.n, pin.id), T = TIERS[pin.tier];
+  var nome = des ? nomeEmblema(pin.n, pin.desafio) : nomeEtapa(pin.n, pin.id);
+  folha('<div class="cmr-detalhe">' + (des ? pinEmblema(pin.n, pin.tier, 170) : pinEtapa(pin.n, pin.id, pin.tier, 130)) +
+    '<h3 class="disp">' + esc(nome) + "</h3><p>" + codE(pin.n) + ": " + esc(tituloE(pin.n)) + "</p>" +
+    '<span class="cmr-tier" style="background:linear-gradient(90deg,' + T.a + "," + T.b + ')">' + T.n + (pin.tier ? " · " + "★".repeat(pin.tier) : "") + "</span>" +
+    '<p style="margin-top:10px">Conquistada em ' + diaTxt(pin.quando) + (pin.pontos && des ? ", com " + pin.pontos + " pontos" : "") + ". Vale " + xpEtapa(pin.n, pin.id, pin) + " XP.</p>" +
+    '<div class="acoes">' + (des ? '<button class="claro" id="fdPost">Criar imagem para postar</button><button class="li" id="fdLi">Adicionar ao perfil do LinkedIn</button>' : "") +
+    '<button class="sec" id="fdFecha">Fechar</button></div>' + (des && !urlVitrine(D.pf) ? '<p class="nota">Para o LinkedIn mostrar um link de verificação, ligue a página pública em Editar perfil.</p>' : "") + "</div>",
+    function (f, fecha) {
+      f.querySelector("#fdFecha").onclick = fecha;
+      var a = f.querySelector("#fdPost"); if (a) a.onclick = function () { fecha(); D.aba = "car"; D.pinSel = pin.k; desenha(); };
+      var b = f.querySelector("#fdLi"); if (b) b.onclick = function () { abreLink(linkCertificado(D.pf, pin)); };
+    });
+}
+
+function abaJornada(el, calc) {
+  // curva de XP acumulado
+  var ev = D.jor.filter(function (e) { return data(e.quando); }), melhor = {}, pts = [], xp = 0;
+  ev.forEach(function (e) {
+    var k = e.aula + "/" + e.etapa, n = numE(e.aula), antes = melhor[k] || 0, agora = xpEtapa(n, e.etapa, e);
+    if (agora > antes) { xp += agora - antes; melhor[k] = agora; e._ganho = agora - antes; e._melhorou = antes > 0; } else e._ganho = 0;
+    pts.push({ t: data(e.quando).getTime(), xp: xp });
+  });
+  var h = '<div class="cmr-h disp">Sua curva de XP</div>';
+  if (pts.length > 1) {
+    var W = 340, H = 130, t0 = pts[0].t, t1 = pts[pts.length - 1].t || t0 + 1, mx = Math.max(xp, 1);
+    var X = function (t) { return 12 + (W - 24) * (t1 === t0 ? 1 : (t - t0) / (t1 - t0)); }, Y = function (v) { return H - 22 - (H - 40) * v / mx; };
+    var d = "M" + X(t0) + " " + Y(0) + pts.map(function (p) { return " L" + X(p.t).toFixed(1) + " " + Y(p.xp).toFixed(1); }).join("");
+    var rk = RANKS.filter(function (r) { return r.xp > 0 && r.xp <= mx * 1.05; }).map(function (r) {
+      return '<line x1="12" x2="' + (W - 12) + '" y1="' + Y(r.xp) + '" y2="' + Y(r.xp) + '" stroke="' + r.cor + '" stroke-dasharray="3 4" opacity=".55"/><text x="' + (W - 14) + '" y="' + (Y(r.xp) - 4) + '" text-anchor="end" font-size="9.5" fill="' + r.cor + '">' + r.n + "</text>"; }).join("");
+    h += '<svg class="cmr-curva" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="XP acumulado ao longo do curso: ' + mil(xp) + ' XP">' + rk +
+      '<path d="' + d + " L" + X(t1) + " " + Y(0) + ' Z" fill="rgba(217,164,65,.18)"/><path d="' + d + '" fill="none" stroke="#FFE27A" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<circle cx="' + X(t1) + '" cy="' + Y(xp) + '" r="4.5" fill="#FFE27A" stroke="#071a33" stroke-width="2"/>' +
+      '<text x="12" y="' + (H - 6) + '" font-size="10" fill="#9DB0C8">' + diaTxt(t0) + '</text><text x="' + (W - 12) + '" y="' + (H - 6) + '" font-size="10" fill="#9DB0C8" text-anchor="end">' + diaTxt(t1) + "</text></svg>";
+  } else h += '<p class="nota">A curva aparece depois das suas primeiras etapas.</p>';
+  // mapa de habilidades em forma de planilha
+  var ns = []; for (var n = 1; n <= 12; n++) ns.push(n);
+  h += '<div class="cmr-h disp">Mapa de habilidades</div><table class="cmr-grade"><tr><th></th><th title="Aquecimento 1">A1</th><th title="Comando">C</th><th title="Aquecimento 2">A2</th><th title="Pista Ninja">P</th><th title="Desafio">D</th><th title="Reflexão">R</th></tr>';
+  ns.forEach(function (n) {
+    var ids = etapasDe(n), por = calc.porE[n] || {};
+    h += "<tr" + (Object.keys(por).length ? ' class="sel"' : "") + '><td class="rot" title="' + esc(tituloE(n)) + '">' + codE(n) + " " + esc(tituloE(n)) + "</td>";
+    ids.forEach(function (id) { var p = por[id]; h += "<td" + (p ? ' class="t' + p.tier + '" title="' + esc(nomeEtapa(n, id)) + '"' : "") + ">" + (p && p.tier ? "★".repeat(p.tier) : p ? "✓" : "") + "</td>"; });
+    h += "</tr>";
+  });
+  h += '</table><div class="cmr-legenda"><span><i style="background:#F6D77A"></i>ouro</span><span><i style="background:#D5DDE4"></i>prata</span><span><i style="background:#E8B489"></i>bronze</span><span><i style="background:#CDE8D5"></i>concluída</span></div>';
+  // linha do tempo
+  h += '<div class="cmr-h disp">Linha do tempo</div>';
+  if (!ev.length) h += '<p class="nota">Nenhuma etapa concluída ainda. A primeira aparece aqui assim que você terminar.</p>';
+  else {
+    h += '<ul class="cmr-tl">'; var dia = "";
+    ev.slice().reverse().slice(0, 120).forEach(function (e) {
+      var dt = diaTxt(e.quando), n = numE(e.aula);
+      if (dt !== dia) { dia = dt; h += '<li class="dia">' + dt + "</li>"; }
+      var desc = e.concluida ? (e.estrelas ? "★".repeat(e.estrelas) : "Concluída") : "Tentativa";
+      if (e.pontos) desc += ", " + e.pontos + " pontos";
+      if (e._melhorou) desc += ", melhorou o recorde";
+      if (!e._ganho && e.concluida) desc += ", sem superar o recorde";
+      h += "<li>" + pinEtapa(n, e.etapa, Math.min(3, Number(e.estrelas) || 0), 28, !e.concluida) + "<div>" + esc(nomeEtapa(n, e.etapa)) + "<em>" + codE(n) + " · " + desc + "</em></div>" +
+        (e._ganho ? '<span class="xp">+' + mil(e._ganho) + " XP</span>" : "") + "</li>";
+    });
+    h += "</ul>";
+  }
+  el.innerHTML = h;
+}
+
+function abaPostar(el, calc) {
+  var pf = D.pf, op = '<option value="">Resumo da minha jornada</option>' + calc.emblemas.map(function (e) {
+    return '<option value="' + e.k + '"' + (D.pinSel === e.k ? " selected" : "") + ">" + esc(nomeEmblema(e.n, e.desafio)) + " (" + codE(e.n) + ")</option>"; }).join("");
+  var vit = urlVitrine(pf);
+  el.innerHTML = '<div class="cmr-cartao"><select id="cmrSel" aria-label="O que postar">' + op + '</select><canvas id="cmrCv" width="1200" height="627" role="img" aria-label="Imagem para o LinkedIn"></canvas>' +
+    '<div class="acoes"><button class="claro" id="cmrBx">Baixar imagem</button><button class="sec" id="cmrTx">Copiar texto do post</button>' +
+    '<button class="li" id="cmrLi">Adicionar ao perfil do LinkedIn</button>' + (vit ? '<button class="sec" id="cmrVi">Abrir minha página pública</button>' : "") + "</div>" +
+    '<p class="nota" id="cmrNota">No LinkedIn: comece uma publicação, anexe a imagem e cole o texto. ' +
+    (vit ? "Sua página pública serve de link de verificação." : "Para ter um link de verificação, ligue a página pública em Editar perfil.") + "</p></div>";
+  var sel = document.getElementById("cmrSel"), cv = document.getElementById("cmrCv"), nota = document.getElementById("cmrNota");
+  var pinAt = function () { return calc.emblemas.filter(function (e) { return e.k === sel.value; })[0] || null; };
+  var redesenha = function () { D.pinSel = sel.value; document.getElementById("cmrLi").disabled = !pinAt(); desenhaCartao(cv, pf, calc, pinAt()).catch(function () {}); };
+  sel.onchange = redesenha; redesenha();
+  document.getElementById("cmrBx").onclick = function () {
+    try {
+      cv.toBlob(function (b) {
+        var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "palco-excel-" + (pinAt() ? codE(pinAt().n).toLowerCase() : "jornada") + ".png";
+        document.body.appendChild(a); a.click(); a.remove();
+        nota.textContent = "Se o download não começar, clique com o botão direito na imagem e escolha Salvar imagem como." + (vit ? " Ou abra sua página pública e baixe por lá." : "");
+      }, "image/png");
+    } catch (e) { nota.textContent = "Não deu para baixar aqui. Clique com o botão direito na imagem e escolha Salvar imagem como."; }
+  };
+  document.getElementById("cmrTx").onclick = async function () {
+    var t = textoPost(pf, calc, pinAt());
+    try { await navigator.clipboard.writeText(t); nota.textContent = "Texto copiado. Cole na publicação do LinkedIn."; }
+    catch (e) { folha('<label style="margin-top:0">Selecione e copie o texto (Ctrl+C)</label><textarea style="min-height:200px">' + esc(t) + '</textarea><div class="acoes"><button class="sec">Fechar</button></div>',
+      function (f, fecha) { f.querySelector("button").onclick = fecha; var ta = f.querySelector("textarea"); ta.focus(); ta.select(); }); }
+  };
+  document.getElementById("cmrLi").onclick = function () { var p = pinAt(); if (p) abreLink(linkCertificado(pf, p)); };
+  var bv = document.getElementById("cmrVi"); if (bv) bv.onclick = function () { abreLink(vit); };
+}
+
+// ------------------------------------------------------------------ EDITAR PERFIL
+function reduzFoto(arq) {
+  return new Promise(function (ok, falha) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var L = 200, c = document.createElement("canvas"); c.width = L; c.height = L;
+        var lado = Math.min(im.width, im.height), sx = (im.width - lado) / 2, sy = (im.height - lado) / 2.6;
+        c.getContext("2d").drawImage(im, sx, Math.max(0, sy), lado, lado, 0, 0, L, L);
+        var q = .82, u = c.toDataURL("image/jpeg", q);
+        while (u.length > 40000 && q > .35) { q -= .1; u = c.toDataURL("image/jpeg", q); }
+        ok(u);
+      };
+      im.onerror = function () { falha(new Error("imagem")); };
+      im.src = fr.result;
+    };
+    fr.onerror = falha; fr.readAsDataURL(arq);
+  });
+}
+function editar(calc) {
+  if (D.antigo) { folha('<p class="nota" style="font-size:14px">A edição do perfil abre assim que o professor atualizar o servidor da plataforma.</p><div class="acoes"><button class="sec">Fechar</button></div>', function (f, fecha) { f.querySelector("button").onclick = fecha; }); return; }
+  var pf = D.pf, rascunho = { foto: pf.foto || "", celo: Object.assign({}, pf.celo && pf.celo.cor ? pf.celo : celoPadrao(calc)) };
+  var cores = CORES_CELO.map(function (c) {
+    var ok = liberadoCelo(c, calc);
+    return '<button type="button" data-cor="' + c.id + '" style="background:' + c.c + '" aria-pressed="' + (rascunho.celo.cor === c.id) + '"' + (ok ? "" : " disabled") +
+      ' title="' + esc(c.n + (ok ? "" : ": libera no nível " + RANKS[c.r].n)) + '" aria-label="' + esc(c.n) + '">' + (ok ? "" : "🔒") + "</button>"; }).join("");
+  var acs = ACESS.map(function (a) {
+    var ok = liberadoCelo(a, calc), req = a.e ? "vença o desafio do " + codE(a.e) : a.r ? "nível " + RANKS[a.r].n : "";
+    return '<button type="button" data-ac="' + a.id + '" aria-pressed="' + (rascunho.celo.acess === a.id) + '"' + (ok ? "" : " disabled") + ' title="' + esc(ok ? a.n : "Para liberar: " + req) + '">' + (ok ? "" : "🔒 ") + esc(a.n) + "</button>"; }).join("");
+  var campo = function (id, rot, val, max, area) {
+    return '<label for="' + id + '">' + rot + '<span class="conta" id="' + id + 'N"></span></label>' + (area ? '<textarea id="' + id + '" maxlength="' + max + '">' + esc(val) + "</textarea>"
+      : '<input id="' + id + '" maxlength="' + max + '" value="' + esc(val) + '">');
+  };
+  folha('<div class="cmr-form"><h3 class="disp" style="font:800 20px \'Bricolage Grotesque\',\'Segoe UI\';color:#FFF8E8;margin:0 0 6px">Editar perfil</h3>' +
+    '<label style="margin-top:6px">Foto</label><div class="cmr-fotoed"><div id="edFoto">' + fotoDiv({ foto: rascunho.foto, nome: pf.nome }, calc) + "</div>" +
+    '<button type="button" class="sec" id="edEsc">Escolher foto</button><button type="button" class="sec" id="edTira"' + (rascunho.foto ? "" : " hidden") + '>Remover</button>' +
+    '<input type="file" id="edArq" accept="image/*" hidden></div>' +
+    '<label class="cmr-check"><input type="checkbox" id="edCons"' + (pf.foto ? " checked" : "") + '><span>Autorizo guardar minha foto na planilha do curso. Ela aparece só para mim e para o professor, a menos que eu ligue a página pública.</span></label>' +
+    campo("edNome", "Nome que aparece no perfil", pf.nome || "", 40) +
+    campo("edTrab", "Onde trabalha ou estuda", pf.trabalho || "", 60) +
+    campo("edDesc", "Sobre você", pf.descricao || "", 160, true) +
+    campo("edObj", "Seu objetivo no curso", pf.objetivo || "", 160, true) +
+    '<label>Celo</label><div class="cmr-prev" id="edCelo">' + celoSVG(rascunho.celo, 110) + "</div>" +
+    '<label>Cor</label><div class="cmr-amostras">' + cores + '</div><label>Acessório</label><div class="cmr-chips">' + acs + "</div>" +
+    '<label class="cmr-check" style="margin-top:18px"><input type="checkbox" id="edPub"' + (pf.publico ? " checked" : "") + '><span>Ligar minha página pública de conquistas. Quem tiver o link vê meu nome, foto, descrição e insígnias. Se você tem menos de 18 anos, combine com seu responsável antes.</span></label>' +
+    '<div class="msg" id="edMsg" style="display:none"></div><div class="acoes"><button id="edSalva">Salvar perfil</button><button class="sec" id="edCancela">Cancelar</button></div></div>',
+    function (f, fecha) {
+      var $ = function (id) { return f.querySelector("#" + id); };
+      ["edNome", "edTrab", "edDesc", "edObj"].forEach(function (id) {
+        var e = $(id), n = $(id + "N"), at = function () { n.textContent = e.value.length + "/" + e.maxLength; }; e.oninput = at; at(); });
+      var pintaFoto = function () { $("edFoto").innerHTML = fotoDiv({ foto: rascunho.foto, nome: $("edNome").value }, calc); $("edTira").hidden = !rascunho.foto; };
+      $("edEsc").onclick = function () { $("edArq").click(); };
+      $("edTira").onclick = function () { rascunho.foto = ""; pintaFoto(); };
+      $("edArq").onchange = async function () {
+        var a = this.files && this.files[0]; if (!a) return;
+        try { rascunho.foto = await reduzFoto(a); $("edCons").checked = true; pintaFoto(); }
+        catch (e) { aviso("Não consegui ler essa imagem. Tente um arquivo JPG ou PNG.", "erro"); }
+      };
+      var celo = function () { $("edCelo").innerHTML = celoSVG(rascunho.celo, 110, "festa"); };
+      f.querySelectorAll("[data-cor]").forEach(function (b) { b.onclick = function () { rascunho.celo.cor = b.dataset.cor; f.querySelectorAll("[data-cor]").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); celo(); }; });
+      f.querySelectorAll("[data-ac]").forEach(function (b) { b.onclick = function () { rascunho.celo.acess = b.dataset.ac; f.querySelectorAll("[data-ac]").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); celo(); }; });
+      var aviso = function (t, c) { var m = $("edMsg"); m.style.display = ""; m.className = "msg " + (c || ""); m.textContent = t; };
+      $("edCancela").onclick = fecha;
+      $("edSalva").onclick = async function () {
+        if (rascunho.foto && !$("edCons").checked) { aviso("Marque a autorização da foto ou remova a foto para salvar.", "erro"); return; }
+        var novo = { nome: $("edNome").value.trim(), trabalho: $("edTrab").value.trim(), descricao: $("edDesc").value.trim(), objetivo: $("edObj").value.trim(),
+          foto: rascunho.foto, celo: rascunho.celo, publico: $("edPub").checked };
+        this.disabled = true; aviso("Salvando...");
+        try {
+          var j = await P.api("perfil_salvar", { perfil: novo });
+          if (!j.ok) { aviso(j.erro || "Não deu para salvar.", "erro"); this.disabled = false; return; }
+          D.pf = j.perfil; P.guardaAvatar && P.guardaAvatar(D.pf); fecha(); desenha();
+        } catch (e) { aviso("Sem conexão com o servidor. Tente de novo em instantes.", "erro"); this.disabled = false; }
+      };
+    });
+}
+
+// ------------------------------------------------------------------ PÁGINA PÚBLICA (conquistas.html)
+async function vitrine(el, codigo) {
+  css();
+  el.innerHTML = '<div class="cmr"><p class="nota">Carregando conquistas...</p></div>';
+  var j;
+  try { j = await P.api("vitrine", { codigo: codigo }); } catch (e) { j = { ok: false, erro: "Sem conexão com o servidor do curso." }; }
+  if (!j.ok) { el.innerHTML = '<div class="cmr"><section class="cmr-palco" style="padding-bottom:40px"><div class="cmr-quem"><h2 class="disp">Página não encontrada</h2><p>' + esc(j.erro || "") + "</p></div></section></div>"; return; }
+  var pf = j.perfil, calc = calcula(j.progresso), cfg = pf.celo && pf.celo.cor ? pf.celo : celoPadrao(calc);
+  S.usuario = pf.nome;
+  document.title = pf.nome + " · Conquistas no PALCO EXCEL";
+  var h = '<div class="cmr"><section class="cmr-palco"><div class="cmr-topo">' + fotoDiv(pf, calc) + '<div class="cmr-quem"><h2 class="disp">' + esc(pf.nome) + "</h2><p>" +
+    [pf.trabalho, pf.descricao].filter(Boolean).map(esc).join("<br>") + '</p></div><div class="cmr-celo">' + celoSVG(cfg, 110) + "</div></div>" +
+    '<div class="cmr-rank" style="--rk:' + calc.rank.r.cor + '"><b>' + calc.rank.r.n + "</b><small>" + mil(calc.xp) + ' XP</small><div class="cmr-trilho"><i style="width:' + Math.round(calc.rank.pct * 100) + '%"></i></div></div></section>' +
+    '<div class="cmr-nums"><div><b>' + mil(calc.xp) + "</b><span>XP</span></div><div><b>" + calc.pins.length + "</b><span>insígnias</span></div><div><b>" + calc.estrelas + "</b><span>estrelas</span></div></div>" +
+    (pf.objetivo ? '<p class="nota" style="font-size:14px;color:#E6DCC4">Objetivo no curso: ' + esc(pf.objetivo) + "</p>" : "") +
+    '<div id="vtIns"></div><div class="cmr-h disp">Imagem para compartilhar</div><div class="cmr-cartao"><select id="cmrSel">' +
+    '<option value="">Resumo da jornada</option>' + calc.emblemas.map(function (e) { return '<option value="' + e.k + '">' + esc(nomeEmblema(e.n, e.desafio)) + "</option>"; }).join("") +
+    '</select><canvas id="cmrCv"></canvas><div class="acoes"><button class="claro" id="cmrBx">Baixar imagem</button></div></div>' +
+    '<p class="nota">Insígnias emitidas pela plataforma PALCO EXCEL do curso Excel Completo, SENAI Suzano (CFP 1.24), Prof. Gustavo Tatin Vlatkovic. Código de verificação: ' + esc(pf.codigo) + ".</p></div>";
+  el.innerHTML = h;
+  abaInsignias(document.getElementById("vtIns"), calc, {});
+  document.querySelectorAll("#vtIns [data-k]").forEach(function (s) { s.onclick = null; s.removeAttribute("tabindex"); s.style.cursor = "default"; });
+  var sel = document.getElementById("cmrSel"), cv = document.getElementById("cmrCv");
+  var pinAt = function () { return calc.emblemas.filter(function (e) { return e.k === sel.value; })[0] || null; };
+  var rd = function () { desenhaCartao(cv, pf, calc, pinAt()); }; sel.onchange = rd; rd();
+  document.getElementById("cmrBx").onclick = function () { var a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "palco-excel-conquista.png"; a.click(); };
+}
+
+P.camarim = { abrir: abrir, vitrine: vitrine, calcula: calcula, celoSVG: celoSVG, pinEmblema: pinEmblema, pinEtapa: pinEtapa, desenhaCartao: desenhaCartao, css: css };

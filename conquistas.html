@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conquistas no PALCO EXCEL</title>
+<meta name="description" content="Insígnias do curso Excel Completo, SENAI Suzano.">
+<link rel="stylesheet" href="plataforma/app.css">
+<style>
+  body { background:#001838; }
+  #app { max-width:560px; margin:0 auto; padding:22px 16px 40px; }
+  .marca { font:800 18px 'Bricolage Grotesque','Segoe UI',Arial; color:#D9A441; letter-spacing:.02em; margin:0 0 14px; }
+  .marca span { color:#F3E9D2; font-weight:400; }
+</style>
+</head>
+<body>
+<div id="app"><p class="marca">PALCO <span>EXCEL</span></p><div id="vt"></div></div>
+<script>
+(async function () {
+  var API = "https://script.google.com/macros/s/AKfycbwxTpi01kn0F1HxbXeQBGO3S0alflDA9Rm-qo7KLeyiPh_9W78xmdslQiVI_IkbH1j3/exec";
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var PALCO = { vitrine: true, esc: esc, S: {},
+    api: async function (acao, dados) { var r = await fetch(API, { method: "POST", body: JSON.stringify(Object.assign({ acao: acao }, dados || {})) }); return r.json(); } };
+  var el = document.getElementById("vt");
+  var c = new URLSearchParams(location.search).get("c") || "";
+  try {
+    var js = await fetch("plataforma/perfil.js?v=" + Date.now()).then(function (r) { return r.text(); });
+    new Function("PALCO", js)(PALCO);
+    PALCO.camarim.vitrine(el, c);
+  } catch (e) { el.textContent = "Não deu para carregar a página. " + e.message; }
+})();
+</script>
+</body>
+</html>
