@@ -7,13 +7,16 @@
   var S = { token: null, usuario: null, prog: {} };
   try { var s0 = JSON.parse(localStorage.getItem("palco_sessao") || "null"); if (s0) { S.token = s0.token; S.usuario = s0.usuario; } } catch (e) {}
 
-  var CURSO = [
-    { n: 1, t: "Ambiente e navegação" }, { n: 2, t: "Seleção, edição e estrutura" },
-    { n: 3, t: "Preenchimento, colar especial, classificação e filtro", mod: "e03.js" },
-    { n: 4, t: "Formatação de células e formatos numéricos", mod: "e04.js" }, { n: 5, t: "Fórmulas e operadores", mod: "e05.js" }, { n: 6, t: "Referências e vínculos", mod: "e06.js" },
-    { n: 7, t: "Funções matemáticas e estatísticas" }, { n: 8, t: "SE e operadores lógicos" },
-    { n: 9, t: "SOMASE, CONT.SE e formatação condicional" }, { n: 10, t: "Datas e horas" },
-    { n: 11, t: "PROCV, PROCH e validação" }, { n: 12, t: "Gráficos e minigráficos" }];
+  var CURSO = [ // títulos do plano de 27 encontros (dez/2026); encontro com mod fica ativo no mapa
+    { n: 1, t: "Ambiente do Excel e navegação" }, { n: 2, t: "Seleção, edição e estrutura da planilha" }, { n: 3, t: "Preenchimento, colar especial, classificação e filtro", mod: "e03.js" },
+    { n: 4, t: "Formatação de células e formatos numéricos", mod: "e04.js" }, { n: 5, t: "Fórmulas e operadores", mod: "e05.js" }, { n: 6, t: "Referências, vínculos e nomes", mod: "e06.js" },
+    { n: 7, t: "Funções matemáticas e estatísticas", mod: "e07.js" }, { n: 8, t: "Operadores lógicos, SE e SE aninhado" }, { n: 9, t: "SOMASE, CONT.SE, MÉDIASE e formatação condicional" },
+    { n: 10, t: "Datas e horas" }, { n: 11, t: "PROCV, PROCH, PROCX e validação de dados" }, { n: 12, t: "Gráficos e minigráficos" },
+    { n: 13, t: "Impressão e Estreia do Básico" }, { n: 14, t: "Tabelas, nomes, validação e proteção" }, { n: 15, t: "Lógica avançada, erros e auditoria" },
+    { n: 16, t: "SOMASES, funções BD, Filtro Avançado e Subtotal" }, { n: 17, t: "Datas avançadas e dias úteis" }, { n: 18, t: "Texto, limpeza de dados e Preenchimento Relâmpago" },
+    { n: 19, t: "Pesquisa e referência" }, { n: 20, t: "Matrizes dinâmicas, LET e LAMBDA" }, { n: 21, t: "Power Query: importar, tratar e atualizar" },
+    { n: 22, t: "Funções financeiras e análise de hipóteses" }, { n: 23, t: "Tabelas e gráficos dinâmicos" }, { n: 24, t: "Painel: controles de formulário e gráficos avançados" },
+    { n: 25, t: "Macros e VBA" }, { n: 26, t: "IA no Excel e automação moderna" }, { n: 27, t: "Grande Final" }];
 
   // ------------------------------------------------------------------ utilidades
   function guardaSessao() { try { localStorage.setItem("palco_sessao", JSON.stringify({ token: S.token, usuario: S.usuario })); } catch (e) {} }
