@@ -151,7 +151,7 @@ var CORES_CELO = [
   { id: "ouro", n: "Ouro", c: "#FFD04F", g: ["#FFF6CF", "#FFD04F", "#9C6B00"], r: 4 }];
 var ACESS = [
   { id: "nada", n: "Sem acessório" }, { id: "bone", n: "Boné do Palco", r: 1 },
-  { id: "mascara", n: "Máscara do Baile", e: 4 },
+  { id: "coroa", n: "Coroa de Tesselas", e: 3 }, { id: "mascara", n: "Máscara do Baile", e: 4 },
   { id: "fones", n: "Fones do Sonar", e: 5 }, { id: "capacete", n: "Capacete da Torre", e: 6 }];
 function liberadoCelo(item, calc) {
   if (item.e) return !!(calc.porE[item.e] && Object.keys(calc.porE[item.e]).some(function (k) { return etapaDesafio(item.e, k); }));
@@ -181,7 +181,7 @@ function acessorio(a) {
 var CELO_URL = (P.BASE || SITE + "plataforma/") + "celo/";
 var CELO_EXPR = ["feliz", "comemorando", "uau", "pensativo", "determinado", "ops", "piscando", "orgulhoso", "triste", "sonolento",
   "acenando", "apontando", "pulando", "medalha", "correndo", "joinha", "sentado", "surpreso"];
-var CELO_ACESS = { bone: "bone", mascara: "mascara", fones: "fones", capacete: "capacete" };
+var CELO_ACESS = { bone: "bone", coroa: "coroa", mascara: "mascara", fones: "fones", capacete: "capacete" };
 var CELO_FILTRO = { papel: "", menta: "hue-rotate(28deg) saturate(1.1)", ceu: "hue-rotate(62deg)", pessego: "hue-rotate(-140deg) saturate(1.25)",
   lavanda: "hue-rotate(112deg)", ouro: "hue-rotate(-112deg) saturate(1.7) brightness(1.08)" };
 function celoArq(cfg, humor) {
