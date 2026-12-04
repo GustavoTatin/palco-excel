@@ -151,7 +151,7 @@ var CORES_CELO = [
   { id: "ouro", n: "Ouro", c: "#FFD04F", g: ["#FFF6CF", "#FFD04F", "#9C6B00"], r: 4 }];
 var ACESS = [
   { id: "nada", n: "Sem acessório" }, { id: "bone", n: "Boné do Palco", r: 1 },
-  { id: "coroa", n: "Coroa de Tesselas", e: 3 }, { id: "mascara", n: "Máscara do Baile", e: 4 },
+  { id: "mascara", n: "Máscara do Baile", e: 4 },
   { id: "fones", n: "Fones do Sonar", e: 5 }, { id: "capacete", n: "Capacete da Torre", e: 6 }];
 function liberadoCelo(item, calc) {
   if (item.e) return !!(calc.porE[item.e] && Object.keys(calc.porE[item.e]).some(function (k) { return etapaDesafio(item.e, k); }));
@@ -176,6 +176,24 @@ function acessorio(a) {
   if (a === "capacete") return '<path d="M26 46 Q26 12 70 12 Q114 12 114 46 Z" fill="#F2B705" ' + k + '/><path d="M18 46 H122 Q124 54 116 54 H24 Q16 54 18 46 Z" fill="#F2B705" ' + k + '/>' +
     '<path d="M70 12 V46 M52 16 Q48 30 50 46 M88 16 Q92 30 90 46" fill="none" stroke="' + INK + '" stroke-width="2.5" opacity=".5"/><path d="M78 22 L68 36 H75 L71 46" fill="none" stroke="' + INK + '" stroke-width="2.5"/>';
   return "";
+}
+// Celo em imagem (arte gerada no Gemini, recortada): expressões, poses e acessórios; as cores são filtros de matiz
+var CELO_URL = (P.BASE || SITE + "plataforma/") + "celo/";
+var CELO_EXPR = ["feliz", "comemorando", "uau", "pensativo", "determinado", "ops", "piscando", "orgulhoso", "triste", "sonolento",
+  "acenando", "apontando", "pulando", "medalha", "correndo", "joinha", "sentado", "surpreso"];
+var CELO_ACESS = { bone: "bone", mascara: "mascara", fones: "fones", capacete: "capacete" };
+var CELO_FILTRO = { papel: "", menta: "hue-rotate(28deg) saturate(1.1)", ceu: "hue-rotate(62deg)", pessego: "hue-rotate(-140deg) saturate(1.25)",
+  lavanda: "hue-rotate(112deg)", ouro: "hue-rotate(-112deg) saturate(1.7) brightness(1.08)" };
+function celoArq(cfg, humor) {
+  cfg = cfg || {};
+  if (humor && humor !== "festa" && CELO_EXPR.indexOf(humor) >= 0) return humor;
+  if (CELO_ACESS[cfg.acess]) return CELO_ACESS[cfg.acess];
+  return humor === "festa" ? "comemorando" : "feliz";
+}
+function celoImg(cfg, px, humor) {
+  var f = CELO_FILTRO[(cfg || {}).cor] || "";
+  return '<img class="celo-img' + (humor === "festa" ? " festa" : "") + '" src="' + CELO_URL + celoArq(cfg, humor) + '.webp" width="' + px + '" alt="Celo, o mascote do PALCO"' +
+    ' style="filter:' + f + ' drop-shadow(0 6px 6px rgba(0,0,0,.35))">';
 }
 function celoSVG(cfg, px, humor) {
   cfg = cfg || {};
@@ -249,6 +267,9 @@ function css() {
     ".cmr .novo svg{animation:cmrBrilha 1.4s .9s ease-out}",
     "@keyframes cmrCai{0%{transform:translateY(-60px) rotate(-25deg) scale(1.4);opacity:0}60%{opacity:1}100%{transform:none}}",
     "@keyframes cmrBrilha{0%{filter:brightness(1)}30%{filter:brightness(1.8) drop-shadow(0 0 10px #FFE27A)}100%{filter:brightness(1)}}",
+    ".celo-img{display:block;height:auto;animation:celoResp2 3.4s ease-in-out infinite;transform-origin:50% 100%}",
+    ".celo-img.festa{animation:celoPula2 .7s ease-in-out 3}",
+    "@keyframes celoResp2{50%{transform:scale(1.025,.975)}}@keyframes celoPula2{40%{transform:translateY(-14px) scale(.97,1.04)}80%{transform:scale(1.04,.96)}}",
     ".celo .celo-resp{animation:celoResp 3.2s ease-in-out infinite;transform-origin:70px 150px}",
     ".celo .celo-olhos{animation:celoPisca 4.6s infinite;transform-origin:70px 76px}",
     ".celo .celo-acena{transform-origin:112px 90px}",
@@ -379,10 +400,12 @@ async function desenhaCartao(cv, pf, calc, pin) {
   x.fillStyle = "#081F3D"; x.fillRect(0, 0, 470, H - 70); x.fillStyle = esp; x.fillRect(0, 0, 470, H - 70);
   x.fillStyle = "#5b3a22"; x.fillRect(0, H - 116, 470, 46); x.fillStyle = "#D9A441"; x.fillRect(0, H - 120, 470, 5);
   for (var t = 0; t < 470; t += 94) { x.fillStyle = "#6b4529"; x.fillRect(t + 47, H - 115, 47, 45); }
-  var arte = pin ? pinEmblema(pin.n, pin.tier, 300) : celoSVG(pf.celo && pf.celo.cor ? pf.celo : celoPadrao(calc), 260, "festa");
-  var im = await svgImg(arte);
-  if (pin) { x.save(); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowOffsetY = 14; x.shadowBlur = 18; x.drawImage(im, 85, 90, 300, 300); x.restore(); }
-  else x.drawImage(im, 105, 92, 260, 308);
+  var cc = pf.celo && pf.celo.cor ? pf.celo : celoPadrao(calc);
+  if (pin) { var im = await svgImg(pinEmblema(pin.n, pin.tier, 300)); x.save(); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowOffsetY = 14; x.shadowBlur = 18; x.drawImage(im, 85, 90, 300, 300); x.restore(); }
+  else {
+    var ci = await urlImg(CELO_URL + celoArq(cc, "pulando") + ".webp");
+    if (ci) { var cw = 300, ch = cw * ci.height / ci.width; x.save(); x.filter = CELO_FILTRO[cc.cor] || "none"; x.drawImage(ci, 235 - cw / 2, 400 - ch, cw, ch); x.restore(); }
+  }
   x.textAlign = "center"; x.fillStyle = "#FFF8E8"; x.font = "700 24px " + F;
   x.fillText(pin ? "Nível " + TIERS[pin.tier].n + (pin.tier ? " · " + pin.tier + (pin.tier > 1 ? " estrelas" : " estrela") : "") : calc.rank.r.n, 235, 450);
   // direita
@@ -446,7 +469,7 @@ function desenha() {
   var h = P.topo("PALCO <span>EXCEL</span>") + '<div class="cmr">' +
     '<section class="cmr-palco"><div class="cmr-topo">' + fotoDiv(pf, calc) +
     '<div class="cmr-quem"><h2 class="disp">' + esc(pf.nome || S.usuario) + "</h2><p>" + linha2 + "</p></div>" +
-    '<div class="cmr-celo" id="cmrCelo" title="Celo">' + celoSVG(cfg, 92, temNovo ? "festa" : "") + "</div></div>" +
+    '<div class="cmr-celo" id="cmrCelo" title="Celo">' + celoImg(cfg, 104, temNovo ? "festa" : "") + "</div></div>" +
     '<div class="cmr-rank" style="--rk:' + rk.r.cor + '"><b>' + rk.r.n + "</b><small>" + (rk.prox ? mil(rk.prox.xp - calc.xp) + " XP para " + rk.prox.n : "Nível máximo") + "</small>" +
     '<div class="cmr-trilho"><i id="cmrTr"></i></div></div></section>' +
     '<div class="cmr-nums"><div><b>' + mil(calc.xp) + "</b><span>XP</span></div><div><b>" + calc.pins.length + "</b><span>insígnias</span></div><div><b>" + calc.estrelas + "</b><span>estrelas</span></div></div>" +
@@ -458,7 +481,7 @@ function desenha() {
   P.R.querySelectorAll(".cmr-abas button").forEach(function (b) { b.onclick = function () { D.aba = b.dataset.a; desenha(); }; });
   document.getElementById("cmrEd").onclick = function () { editar(calc); };
   document.getElementById("cmrMapa").onclick = function () { P.telaMapa(); };
-  document.getElementById("cmrCelo").onclick = function () { var c = this; c.innerHTML = celoSVG(cfg, 92, "festa"); P.som && P.som("ok"); };
+  document.getElementById("cmrCelo").onclick = function () { var c = this; c.innerHTML = celoImg(cfg, 104, CELO_ACESS[cfg.acess] ? "festa" : ["comemorando", "piscando", "pulando", "joinha", "acenando"][Math.floor(Math.random() * 5)]); P.som && P.som("ok"); };
   var corpo = document.getElementById("cmrCorpo");
   if (D.aba === "ins") abaInsignias(corpo, calc, novos);
   else if (D.aba === "jor") abaJornada(corpo, calc);
@@ -635,7 +658,7 @@ function editar(calc) {
     campo("edTrab", "Onde trabalha ou estuda", pf.trabalho || "", 60) +
     campo("edDesc", "Sobre você", pf.descricao || "", 160, true) +
     campo("edObj", "Seu objetivo no curso", pf.objetivo || "", 160, true) +
-    '<label>Celo</label><div class="cmr-prev" id="edCelo">' + celoSVG(rascunho.celo, 110) + "</div>" +
+    '<label>Celo</label><div class="cmr-prev" id="edCelo">' + celoImg(rascunho.celo, 130) + "</div>" +
     '<label>Cor</label><div class="cmr-amostras">' + cores + '</div><label>Acessório</label><div class="cmr-chips">' + acs + "</div>" +
     '<label class="cmr-check" style="margin-top:18px"><input type="checkbox" id="edPub"' + (pf.publico ? " checked" : "") + '><span>Ligar minha página pública de conquistas. Quem tiver o link vê meu nome, foto, descrição e insígnias. Se você tem menos de 18 anos, combine com seu responsável antes.</span></label>' +
     '<div class="msg" id="edMsg" style="display:none"></div><div class="acoes"><button id="edSalva">Salvar perfil</button><button class="sec" id="edCancela">Cancelar</button></div></div>',
@@ -651,7 +674,7 @@ function editar(calc) {
         try { rascunho.foto = await reduzFoto(a); $("edCons").checked = true; pintaFoto(); }
         catch (e) { aviso("Não consegui ler essa imagem. Tente um arquivo JPG ou PNG.", "erro"); }
       };
-      var celo = function () { $("edCelo").innerHTML = celoSVG(rascunho.celo, 110, "festa"); };
+      var celo = function () { $("edCelo").innerHTML = celoImg(rascunho.celo, 130, "festa"); };
       f.querySelectorAll("[data-cor]").forEach(function (b) { b.onclick = function () { rascunho.celo.cor = b.dataset.cor; f.querySelectorAll("[data-cor]").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); celo(); }; });
       f.querySelectorAll("[data-ac]").forEach(function (b) { b.onclick = function () { rascunho.celo.acess = b.dataset.ac; f.querySelectorAll("[data-ac]").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); celo(); }; });
       var aviso = function (t, c) { var m = $("edMsg"); m.style.display = ""; m.className = "msg " + (c || ""); m.textContent = t; };
@@ -681,7 +704,7 @@ async function vitrine(el, codigo) {
   S.usuario = pf.nome;
   document.title = pf.nome + " · Conquistas no PALCO EXCEL";
   var h = '<div class="cmr"><section class="cmr-palco"><div class="cmr-topo">' + fotoDiv(pf, calc) + '<div class="cmr-quem"><h2 class="disp">' + esc(pf.nome) + "</h2><p>" +
-    [pf.trabalho, pf.descricao].filter(Boolean).map(esc).join("<br>") + '</p></div><div class="cmr-celo">' + celoSVG(cfg, 110) + "</div></div>" +
+    [pf.trabalho, pf.descricao].filter(Boolean).map(esc).join("<br>") + '</p></div><div class="cmr-celo">' + celoImg(cfg, 120) + "</div></div>" +
     '<div class="cmr-rank" style="--rk:' + calc.rank.r.cor + '"><b>' + calc.rank.r.n + "</b><small>" + mil(calc.xp) + ' XP</small><div class="cmr-trilho"><i style="width:' + Math.round(calc.rank.pct * 100) + '%"></i></div></div></section>' +
     '<div class="cmr-nums"><div><b>' + mil(calc.xp) + "</b><span>XP</span></div><div><b>" + calc.pins.length + "</b><span>insígnias</span></div><div><b>" + calc.estrelas + "</b><span>estrelas</span></div></div>" +
     (pf.objetivo ? '<p class="nota" style="font-size:14px;color:#E6DCC4">Objetivo no curso: ' + esc(pf.objetivo) + "</p>" : "") +
@@ -698,4 +721,4 @@ async function vitrine(el, codigo) {
   document.getElementById("cmrBx").onclick = function () { var a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "palco-excel-conquista.png"; a.click(); };
 }
 
-P.camarim = { abrir: abrir, vitrine: vitrine, calcula: calcula, celoSVG: celoSVG, pinEmblema: pinEmblema, pinEtapa: pinEtapa, desenhaCartao: desenhaCartao, css: css };
+P.camarim = { abrir: abrir, vitrine: vitrine, calcula: calcula, celoSVG: celoSVG, celoImg: celoImg, celoArq: celoArq, CELO_EXPR: CELO_EXPR, pinEmblema: pinEmblema, pinEtapa: pinEtapa, desenhaCartao: desenhaCartao, css: css };
