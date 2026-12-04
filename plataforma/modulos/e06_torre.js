@@ -242,7 +242,7 @@ function solucao(P, FA, CE, fase, L) {
     for (var n = B.dentro.length + 1; n <= NANDARES; n++) { ops.push({ op: "copy", aba: ult, novo: nomeAndar(n), depoisDe: ult }); ult = nomeAndar(n); }
     ops.push({ op: "entradas" }); // liga a ENTRADA de cada andar na SAÍDA do de baixo (resolvido na hora, com os nomes atuais)
   }
-  if (fase === 5) CE.forEach(function (t) { ops.push({ op: "f", aba: ABA.central, end: "C" + t.r, f: "=SUM(" + ABA.terreo + ":" + ABA.cob + "!" + t.alvo + ")" }); // sem aspas: é como o Excel escreve quando o nome não tem espaço });
+  if (fase === 5) CE.forEach(function (t) { ops.push({ op: "f", aba: ABA.central, end: "C" + t.r, f: "=SUM(" + ABA.terreo + ":" + ABA.cob + "!" + t.alvo + ")" }); }); // 3D sem aspas: é como o Excel escreve quando o nome não tem espaço
   if (fase === 6) { ops.push({ op: "set", aba: ABA.terreo, end: "C3", v: ARQ.gerador.B3 }); ops.push({ op: "set", aba: ABA.terreo, end: "C8", v: ARQ.projeto.B8 });
     ops.push({ op: "set", aba: ABA.terreo, end: "C9", v: ARQ.projeto.B9 }); ops.push({ op: "set", aba: ABA.terreo, end: "C10", v: ARQ.projeto.B10 }); }
   return ops;
