@@ -577,6 +577,7 @@ return function baile(c) {
     });
     return h;
   }
+  function arquivados(k) { return Object.keys(st.arq).filter(function (key) { return st.arq[key] && key.indexOf(k + "-") === 0; }); }
   async function noite(k) {
     PALCO.paraTudo(); tela++;
     var N = NOITES[k], W = MUNDO[k];
@@ -594,8 +595,15 @@ return function baile(c) {
       '<div id="quadro" style="font-size:13px">Clique numa linha do livro na planilha para ver o dossiê aqui.</div><div class="dica" id="masc" style="margin-top:8px"></div><div class="estrelas" id="es"></div></div>' +
       '<div class="linha"><button id="btE">⚖️ ENTREGAR ACUSAÇÕES</button></div><div class="msg" id="msE" style="display:none"></div>' +
       '<div class="linha"><button class="sec" id="btEx">🔎 EXEMPLO</button><button class="sec" id="btL">📖 LIVRO</button><button class="sec" id="btA">📜 ACUSAÇÕES</button></div>' +
-      '<div class="linha"><button class="sec" id="btM">◄ NOITES</button><button class="sec" id="btD"' + (st.dicas[k] ? " disabled" : "") + ">💡 PISTA (−" + PISTA + ' pts)</button><button class="sec" id="btR">↺ REMONTAR</button></div>';
+      '<div class="linha"><button class="sec" id="btM">◄ NOITES</button><button class="sec" id="btD"' + (st.dicas[k] ? " disabled" : "") + ">💡 PISTA (−" + PISTA + ' pts)</button><button class="sec" id="btR">↺ REMONTAR</button></div>' +
+      (arquivados(k).length ? '<div class="linha" id="lnArq"><button class="sec" id="btArq">🗄️ DESARQUIVAR (' + arquivados(k).length + ')</button></div>' : "");
     R.innerHTML = h; PALCO.ligaSair();
+    if (document.getElementById("btArq")) document.getElementById("btArq").onclick = function () {
+      PALCO.pedeSenhaProf(document.getElementById("lnArq"), "desarquivar dossiês", "Os dossiês arquivados desta noite voltam a aceitar respostas, com os erros zerados.", function () {
+        arquivados(k).forEach(function (key) { delete st.arq[key]; delete st.res[key]; delete st.err[key]; delete st.ult[key]; delete st.ultMsg[key]; });
+        salva(); noite(k);
+      });
+    };
     function vai(end) { Excel.run(async function (ctx) { var ws = ctx.workbook.worksheets.getItem(aba(k)); ws.activate(); ws.getRange(end).select(); await ctx.sync(); }).catch(function () {}); }
     document.getElementById("btM").onclick = mapa;
     document.getElementById("btEx").onclick = function () { vai("D6"); };
