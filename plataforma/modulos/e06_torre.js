@@ -638,6 +638,10 @@ return function torre(c) {
     });
   }
   function eDoPredio(nome) { var n = semAcento(nome); return n === semAcento(ABA.central) || n === semAcento(ABA.terreo) || n === semAcento(ABA.cob) || n === semAcento(ABA.fach) || !!numAndar(nome); }
+  // prazo para uma chamada ao Excel (enquanto o aluno está editando uma célula, o Excel segura as chamadas)
+  function comPrazo(pr, ms) { return Promise.race([pr, new Promise(function (_, rej) { setTimeout(function () { rej(new Error("Excel ocupado")); }, ms); })]); }
+  async function leSeguro() { for (var t = 0; t < 40; t++) { try { return await comPrazo(le(), 5000); } catch (e) { await dorme(800); } } return le(); }
+  async function insiste(fn) { for (var t = 0; t < 40; t++) { try { return await fn(); } catch (e) { await dorme(800); } } return fn(); }
   async function le() {
     return Excel.run(async function (ctx) {
       var wss = ctx.workbook.worksheets; wss.load("items/name,items/id,items/position,items/visibility");
@@ -1039,7 +1043,7 @@ return function torre(c) {
     function anota(t) { diario.unshift(t); var d = document.getElementById("dia"); if (d) d.innerHTML = diario.slice(0, 30).map(function (s) { return "<div>" + esc(s) + "</div>"; }).join(""); }
     function fala(t, quem) { var b = document.getElementById("bal"); if (b) { b.className = "tv-balao " + (quem || ""); b.textContent = t; } }
     function marca(i, cls) { var el = document.getElementById("ps" + i); if (el) el.className = cls; }
-    async function julgaAgora() { await dorme(450); var L2 = await le(); var J2 = julga(P, FA, CE, L2, k >= 6 ? 5 : k, st); E.L = L2; E.J = J2; await pinta(J2); var ct = document.getElementById("ct"); if (ct) ct.innerHTML = cont(J2); return { L: L2, J: J2 }; }
+    async function julgaAgora() { await dorme(450); var L2 = await leSeguro(); var J2 = julga(P, FA, CE, L2, k >= 6 ? 5 : k, st); E.L = L2; E.J = J2; await pinta(J2); var ct = document.getElementById("ct"); if (ct) ct.innerHTML = cont(J2); return { L: L2, J: J2 }; }
     async function animacao(p, L2) {
       var alvo = F.aba;
       if (p.anim === "raio") { fx.flash = 6; var end = (p.ops && p.ops[0] && p.ops[0].end) || "C3"; await raio(p.ops && p.ops[0] ? p.ops[0].aba : alvo, end); }
@@ -1056,7 +1060,7 @@ return function torre(c) {
       var p = passos[i];
       if (p.grupo && x.missoes[p.grupo] && x.missoes[p.grupo].ok) { marca(i, "f"); continue; }
       marca(i, "a");
-      var L2 = await le();
+      var L2 = await leSeguro();
       fala((k === 7 && !p.missao ? "Inspetora Kátia: " : "") + p.fala, k === 7 && !p.missao ? "k" : "");
       anota((p.missao ? "🎯 " : "🧹 ") + p.fala.slice(0, 80));
       if (p.missao) {
@@ -1081,7 +1085,7 @@ return function torre(c) {
   }
   async function missao(k, p, minha, E, anota) {
     var box = document.getElementById("mis"); box.style.display = "";
-    var L0 = await le(); await executa(resolve(p.antes, L0));
+    await insiste(async function () { var L0 = await le(); await executa(resolve(p.antes, L0)); });
     if (p.missao === "demolicao") { var Ld = await le(), ad = andaresDoPredio(Ld).dentro[p.andar - 1]; if (ad) await irPara(ad.nome, A(P.alas[p.ala].caixa[0], P.alas[p.ala].caixa[1])); }
     if (p.missao === "disjuntor") await irPara(nomeAndar(1), "C7");
     if (p.missao === "cobertura") await irPara(ABA.cob);
@@ -1089,22 +1093,27 @@ return function torre(c) {
     var auto = ["ligar", "reajuste", "gerador", "entrega", "cobertura", "apagao"].indexOf(p.missao) >= 0, fim = Date.now() + p.tempo * 1000, pronto = false, venceu = false;
     document.getElementById("btOk").onclick = function () { pronto = true; };
     document.getElementById("btOk").style.display = auto ? "none" : "";
+    // o relógio da missão anda sozinho: não depende da leitura do Excel (que fica parada enquanto o aluno edita uma célula)
+    function pintaCd() { var rest = Math.ceil((fim - Date.now()) / 1000), cd = document.getElementById("cd"); if (cd) { cd.textContent = Math.max(0, rest); cd.style.background = "conic-gradient(#C0392B " + Math.max(0, rest / p.tempo) * 360 + "deg, #1F3A5F 0)"; } }
+    pintaCd(); var tique = setInterval(function () { if (!vivo(minha)) { clearInterval(tique); return; } pintaCd(); }, 250);
     while (vivo(minha)) {
-      var rest = Math.ceil((fim - Date.now()) / 1000), cd = document.getElementById("cd");
-      if (cd) { cd.textContent = Math.max(0, rest); cd.style.background = "conic-gradient(#C0392B " + Math.max(0, rest / p.tempo) * 360 + "deg, #1F3A5F 0)"; }
-      var L = await le(), J = julga(P, FA, CE, L, k === 6 || k === 7 ? 5 : k, st); E.L = L; E.J = J; await pinta(J);
-      var c2 = condMissao(p, L, J), mm = document.getElementById("mm"); if (mm) { mm.textContent = c2.msg; mm.className = "msg " + (c2.ok ? "ok" : ""); }
-      var ct = document.getElementById("ct"); if (ct) ct.innerHTML = cont(J);
-      await fioVivo(L, J, function (t, ok) { var el = document.getElementById("fio"); if (el) { el.textContent = t; el.className = "tv-fio " + (ok === true ? "tv-ok" : ok === false ? "tv-ruim" : ""); } });
-      if (auto && c2.ok) { venceu = true; break; }
-      if (pronto || rest <= 0) { venceu = !auto; break; }
+      try {
+        var L = await comPrazo(le(), 5000), J = julga(P, FA, CE, L, k === 6 || k === 7 ? 5 : k, st); E.L = L; E.J = J;
+        var c2 = condMissao(p, L, J), mm = document.getElementById("mm"); if (mm) { mm.textContent = c2.msg; mm.className = "msg " + (c2.ok ? "ok" : ""); }
+        var ct = document.getElementById("ct"); if (ct) ct.innerHTML = cont(J);
+        if (auto && c2.ok) { venceu = true; break; }
+        try { await comPrazo(pinta(J), 5000); } catch (e1) {}
+        try { await comPrazo(fioVivo(L, J, function (t, ok) { var el = document.getElementById("fio"); if (el) { el.textContent = t; el.className = "tv-fio " + (ok === true ? "tv-ok" : ok === false ? "tv-ruim" : ""); } }), 5000); } catch (e2) {}
+      } catch (e) { var mx = document.getElementById("mm"); if (mx) { mx.className = "msg"; mx.textContent = "⏳ Termine a edição da célula (Enter ou Esc): o relógio continua correndo."; } }
+      if (pronto || Date.now() >= fim) { venceu = !auto; break; }
       await dorme(900);
     }
+    clearInterval(tique);
     if (!vivo(minha)) return false;
     if (p.missao === "demolicao") { var Lb = await le(), ab2 = andaresDoPredio(Lb).dentro[p.andar - 1]; if (ab2) await bola(ab2.nome, A(P.alas[p.ala].caixa[0], P.alas[p.ala].caixa[1])); }
-    var L3 = await le(); await executa(resolve(p.depois, L3));
+    await insiste(async function () { var L3 = await le(); await executa(resolve(p.depois, L3)); });
     if (p.marca) { st[p.marca] = true; salva(); }
-    box.style.display = "none"; await limpaFx(nomeAndar(1), "tvfio_");
+    box.style.display = "none"; try { await comPrazo(limpaFx(nomeAndar(1), "tvfio_"), 5000); } catch (e3) {}
     if (venceu) anota("✔ " + (auto ? "missão cumprida" : "tempo da missão encerrado"));
     return venceu;
   }
