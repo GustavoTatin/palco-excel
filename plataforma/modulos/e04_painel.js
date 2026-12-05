@@ -111,7 +111,7 @@ return function painel(c) {
       '<div class="barra"><i style="width:' + Math.round(p / TOTAL * 100) + '%"></i></div>' +
       (st.inicio ? "" : '<div class="caixa entra"><div class="etiq">A estação está no escuro</div><div class="tarefa" style="font-size:15px">Um raio queimou a placa do letreiro de LED. As lâmpadas guardam os números, ' +
         "mas ninguém consegue LER as mensagens. Sem mudar nenhum valor, faça as lâmpadas certas APARECEREM acesas (█) e leia o código de 3 caracteres de cada painel.</div>" +
-        '<ol class="passos"><li>Ferramentas da caixa: Ctrl+1 (formato personalizado), Ctrl+Shift+~, formatação condicional. Você decide qual usar.</li>' +
+        '<ol class="passos"><li>Ferramentas da caixa: Ctrl+1 (formato personalizado), Ctrl+~, formatação condicional. Você decide qual usar.</li>' +
         "<li>Cada nível traz um EXEMPLO já resolvido: estude-o antes.</li><li>Medalhas: 🥉 40 · 🥈 70 · 🥇 100 pontos. Você tem 60 minutos.</li><li>Cada aluno recebe painéis diferentes.</li></ol></div>") +
       '<div class="etapas">';
     for (var k = 1; k <= 7; k++) {
@@ -138,7 +138,7 @@ return function painel(c) {
       ws.getRange("C1").values = [["💡 O PAINEL DA ESTAÇÃO · NÍVEL " + k + " · " + N.nome]]; ws.getRange("C1").format.font.size = 16; ws.getRange("C1").format.font.bold = true; ws.getRange("C1").format.font.color = "#FFB000";
       ws.getRange("1:1").format.rowHeight = 28;
       ws.getRange("C2").values = [[N.txt]]; ws.getRange("C2").format.font.color = "#F3E9D2";
-      ws.getRange("C3").values = [["Ferramentas: Ctrl+1 · Formato personalizado · Ctrl+Shift+~ · Formatação condicional. Não altere os VALORES: só a aparência. Lâmpada acesa = █ (Alt+219)."]];
+      ws.getRange("C3").values = [["Ferramentas: Ctrl+1 · Formato personalizado · Ctrl+~ · Formatação condicional. Não altere os VALORES: só a aparência. Lâmpada acesa = █ (Alt+219)."]];
       ws.getRange("C3").format.font.color = "#9FB3C8"; ws.getRange("C3").format.font.italic = true;
       try { ws.freezePanes.freezeRows(3); } catch (e) {}
       EST[k].forEach(function (P, i) {

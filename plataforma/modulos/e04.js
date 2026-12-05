@@ -22,7 +22,7 @@ var DEDO = [
   ["Mostre como DATA", 46357, ["Ctrl", "Shift", "#"], function (x) { return /[\/\-]/.test(x.t) && x.t.indexOf("46357") < 0; }],
   ["Separador de MILHAR", 1234567, ["Ctrl", "Shift", "!"], function (x) { return /1\.234\.567/.test(x.t); }],
   ["Mostre como HORA", 0.75, ["Ctrl", "Shift", "@"], function (x) { return /18:00|6:00/.test(x.t); }],
-  ["Volte para GERAL (virou data por engano)", 45000, ["Ctrl", "Shift", "~"], function (x) { return sp(x.t).trim() === "45000"; }],
+  ["Volte para GERAL (virou data por engano)", 45000, ["Ctrl", "~"], function (x) { return sp(x.t).trim() === "45000"; }],
   ["QUEBRE o texto em várias linhas", "Este texto é comprido demais para caber na célula", ["Página Inicial", "Quebrar Texto"], function (x) { return x.w === true; }],
   ["PINTE o fundo (qualquer cor)", "PINTE-ME", ["Página Inicial", "Cor de Preenchimento"], function (x) { return x.fill && String(x.fill).toUpperCase() !== "#FFFFFF"; }]];
 function rodada(c, id, n) {

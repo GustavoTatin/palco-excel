@@ -195,7 +195,7 @@ var OBST = [
       H.r("C5:C10").numberFormat = Array(6).fill(["\"R$\" #,##0.00"]); H.grade("B5:E10"); },
     confere: async function (H, ctx) { var r = await lerT(H, ctx, "D5:E10"); return nums(r) && txts(r).every(function (l) { return l.every(function (t) { return /R\$/.test(t); }); }); } },
   // 8 · VALOR x APARÊNCIA
-  { e: 7, fim: 10, t: "Os PESOS (C5:C10) aparecem como data por engano. Volte para Geral.", keys: ["Ctrl", "Shift", "~"],
+  { e: 7, fim: 10, t: "Os PESOS (C5:C10) aparecem como data por engano. Volte para Geral.", keys: ["Ctrl", "~"],
     monta: function (H) { H.cab("B4:C4", ["CAIXA", "PESO (kg)"]); H.r("B5:C10").values = [["A1", 45], ["A2", 38], ["A3", 52], ["B1", 41], ["B2", 60], ["B3", 33]]; H.r("C5:C10").numberFormat = Array(6).fill(["dd/mm/yyyy"]); H.grade("B5:C10"); },
     confere: async function (H, ctx) { var r = await lerT(H, ctx, "C5:C10"); return txts(r).every(function (l) { return /^\d+$/.test(l[0]); }); } },
   { e: 7, fim: 10, t: "Mostre as MEDIDAS (C5:C10) com exatamente 3 casas decimais.", keys: ["Aumentar Casas Decimais", "Diminuir Casas Decimais"],
