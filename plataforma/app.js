@@ -218,7 +218,7 @@
   }
   function telaMapa() {
     paraTudo();
-    var h = topo('PALCO <span>EXCEL</span>') + '<div class="sub">Seu mapa do curso. Cada encontro destrava quando o professor libera.</div>' +
+    var h = topo('PALCO <span>EXCEL</span>') + '<div class="sub">MAPA DO CURSO</div>' +
       '<div class="mapa">';
     CURSO.forEach(function (a) {
       var feitas = 0;
