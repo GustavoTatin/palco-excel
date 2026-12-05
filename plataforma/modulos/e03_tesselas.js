@@ -146,6 +146,7 @@ return function tesselas(c) {
     document.getElementById("btFim").onclick = encerra;
     R.querySelectorAll(".etapa.atual, .etapa.feita").forEach(function (el) { el.onclick = function () { abreSala(+el.dataset.k); }; });
     PALCO.vigia(async function () { var el = document.getElementById("rel"); if (el) el.textContent = relogioTxt(); }, 1000);
+    PALCO.ligaZerar && PALCO.ligaZerar(function () { st.inicio = 0; salva(); mapa(); });
   }
 
   // ============================================================ MONTA A ABA DA SALA

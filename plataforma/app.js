@@ -139,6 +139,32 @@
     });
   }
 
+  // botão do professor para zerar o relógio de 60 min de um desafio (senha guardada só como hash)
+  var SENHA_PROF = "13dq4q4";
+  function hashProf(t) { var x = 2166136261; t = "PALCO-PROF|" + t; for (var i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0).toString(36); }
+  function ligaZerar(aoZerar) {
+    var rel = document.getElementById("rel"); if (!rel || document.getElementById("btZerar")) return;
+    var b = document.createElement("button"); b.id = "btZerar"; b.className = "sec"; b.title = "Professor: zerar o relógio do desafio";
+    b.textContent = "⟲"; b.style.cssText = "margin-left:6px;padding:2px 8px;font-size:13px;min-width:0";
+    rel.parentNode.insertBefore(b, rel.nextSibling);
+    b.onclick = function () {
+      if (document.getElementById("cxZerar")) return;
+      var cx = document.createElement("div"); cx.id = "cxZerar"; cx.className = "caixa";
+      cx.innerHTML = '<div class="etiq">Professor · zerar relógio</div><div style="font-size:13px;margin:4px 0 8px">O relógio volta para 60 minutos. Pontos e fases já feitos continuam.</div>' +
+        '<input id="pzSenha" type="password" placeholder="senha do professor" maxlength="20" style="width:160px"> ' +
+        '<button id="pzOk">ZERAR</button> <button id="pzNao" class="sec">cancelar</button><div id="pzMsg" class="msg" style="display:none"></div>';
+      var topo = rel.closest(".topo") || rel.parentNode; topo.parentNode.insertBefore(cx, topo.nextSibling);
+      var inp = document.getElementById("pzSenha"); inp.focus();
+      function ok() {
+        if (hashProf(inp.value) !== SENHA_PROF) { var m = document.getElementById("pzMsg"); m.style.display = ""; m.className = "msg erro"; m.textContent = "Senha errada."; inp.value = ""; inp.focus(); return; }
+        cx.remove(); aoZerar();
+      }
+      document.getElementById("pzOk").onclick = ok;
+      inp.onkeydown = function (e) { if (e.key === "Enter") ok(); };
+      document.getElementById("pzNao").onclick = function () { cx.remove(); };
+    };
+  }
+
   // contas com acesso livre a todas as etapas (professor / testes)
   var LIVRES = ["zruela"];
   function livre() { return LIVRES.indexOf(S.usuario) >= 0; }
@@ -146,7 +172,7 @@
   var PALCO = window.PALCO = {
     R: R, S: S, esc: esc, fmt: fmt, som: som, topo: topo, ligaSair: ligaSair, registra: registra, vigia: vigia, paraTudo: paraTudo,
     api: api, telaMapa: function () { telaMapa(); }, guardaAvatar: guardaAvatar, abreCamarim: abreCamarim, BASE: BASE,
-    teclas: teclas, celebra: celebra, serial: serial, tabelaHTML: tabelaHTML, aba: aba, livre: livre, modulos: {},
+    teclas: teclas, celebra: celebra, serial: serial, tabelaHTML: tabelaHTML, aba: aba, livre: livre, ligaZerar: ligaZerar, modulos: {},
     voltar: function () { paraTudo(); telaAula(aulaAtual); }
   };
 
