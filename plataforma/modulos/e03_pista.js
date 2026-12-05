@@ -249,17 +249,37 @@ var INICIO = 5; // primeira linha de bloco (linhas 1 a 3 = placar congelado)
 return function pista(c) {
   var CH = "palco_pista2_" + PALCO.S.usuario;
   var k = 0, est = 0, tempos = [], t0 = 0, dicaUsada = false, feito = false, prox = INICIO, off = 0, base = 0, criada = false;
-  function salva() { try { localStorage.setItem(CH, JSON.stringify({ k: k, est: est, tempos: tempos, prox: prox })); } catch (e) {} }
+  // estr[i] = estrelas do obstáculo i (fica a melhor) · bases[i] = linha do bloco i na aba · pul[i] = pulado · alc = o mais longe que o aluno chegou
+  var estr = [], bases = [], pul = [], alc = 0, fimVisto = false;
+  function somaEst() { est = estr.reduce(function (s, x) { return s + (x || 0); }, 0); }
+  function salva() { try { localStorage.setItem(CH, JSON.stringify({ k: k, est: est, tempos: tempos, prox: prox, estr: estr, bases: bases, pul: pul, alc: alc, fimVisto: fimVisto })); } catch (e) {} }
   function apaga() { try { localStorage.removeItem(CH); } catch (e) {} }
   function total() { return tempos.reduce(function (s, x) { return s + (x || 0); }, 0); }
   function placarTxt() { return "⭐ " + est + " / 72     🥷 " + tempos.filter(function (x) { return x != null; }).length + " / 24 obstáculos     ⏱ " + fmt(total() * 1000); }
 
+  function trilhaHTML() {
+    return '<div class="trilha" id="trilha">' + OBST.map(function (x, i) {
+      var cls = estr[i] != null ? "feito" : i === k ? "atual" : "", st = "height:14px;" + (i % 3 === 2 && i < 23 ? "margin-right:6px;" : "");
+      if (pul[i] && estr[i] == null && i !== k) st += "background:#7F7F7F;";
+      if (i <= alc && i !== k) st += "cursor:pointer;";
+      var dica = (i + 1) + "/24 · " + ESTACOES[OBST[i].e] + (estr[i] != null ? " · " + "⭐".repeat(estr[i]) + " (clique para refazer)" : pul[i] ? " · pulado (clique para fazer)" : i === k ? " · agora" : i <= alc ? " · clique para voltar" : "");
+      return '<i data-i="' + i + '" class="' + cls + '" title="' + esc(dica) + '" style="' + st + '"></i>';
+    }).join("") + "</div>";
+  }
+  function ligaTrilha() {
+    var t = document.getElementById("trilha"); if (!t) return;
+    t.querySelectorAll("i").forEach(function (el) {
+      var i = +el.dataset.i; if (i > alc || i === k) return;
+      el.onclick = function () { if (!feito && estr[k] == null && k === alc) salva(); k = i; salva(); tela(); };
+    });
+  }
+
   function tela() {
-    PALCO.paraTudo();
+    PALCO.paraTudo(); if (k > alc) alc = k;
     var O = OBST[k], niv = NIVEIS[k % 3];
     R.innerHTML = PALCO.topo("PISTA <span>NINJA</span>") +
       '<div class="topo"><div class="sub" style="margin:0">⭐ ' + est + " de 72 · total " + fmt(total() * 1000) + '</div><div class="relogio" id="rel">00:00.0</div></div>' +
-      '<div class="trilha">' + OBST.map(function (x, i) { return '<i class="' + (i < k ? "feito" : i === k ? "atual" : "") + '"' + (i % 3 === 2 && i < 23 ? ' style="margin-right:6px"' : "") + "></i>"; }).join("") + "</div>" +
+      trilhaHTML() +
       '<div class="caixa obst entra" style="border-left:6px solid ' + COR[O.e] + '"><div class="etiq">' + EMO[O.e] + " Estação " + (O.e + 1) + " · " + ESTACOES[O.e] + " · " + (k + 1) + "/24 · " + niv[0] + "</div>" +
       '<div class="tarefa" id="tar">' + esc(O.t) + '</div><div class="teclas" id="tec"></div>' +
       '<div class="dica" id="dq">Montando o bloco ' + (k + 1) + " na aba PISTA NINJA...</div>" +
@@ -267,9 +287,9 @@ return function pista(c) {
       '<div class="linha"><button class="sec" id="btV">VOLTAR</button>' + (niv[1] ? '<button class="sec" id="btDica">💡 DICA (−1 ⭐)</button>' : "") + '<button class="sec" id="btPula">PULAR ▶</button></div>' +
       '<div class="msg" id="m" style="display:none"></div>';
     PALCO.ligaSair();
-    PALCO.teclas(document.getElementById("tec"), O.keys, niv[1]);
+    PALCO.teclas(document.getElementById("tec"), O.keys, niv[1]); ligaTrilha();
     document.getElementById("btV").onclick = PALCO.voltar;
-    document.getElementById("btPula").onclick = function () { tempos[k] = null; marca(false, 0, 0).then(proximo); };
+    document.getElementById("btPula").onclick = function () { if (estr[k] == null) { tempos[k] = null; pul[k] = 1; } marca(estr[k] != null, 0, estr[k] || 0, true).then(proximo); };
     var bd = document.getElementById("btDica");
     if (bd) bd.onclick = function () { dicaUsada = true; bd.disabled = true; PALCO.teclas(document.getElementById("tec"), O.keys, 0); };
     dicaUsada = false; feito = false;
@@ -281,9 +301,19 @@ return function pista(c) {
       if (!criada) { await PALCO.aba("PISTA NINJA"); criada = true; prox = INICIO; await cabecalho(); }
       else await Excel.run(async function (ctx) { var v = ctx.workbook.worksheets.getItemOrNullObject("PISTA NINJA"); await ctx.sync();
         if (v.isNullObject) { ctx.workbook.worksheets.add("PISTA NINJA"); await ctx.sync(); prox = INICIO; await cabecalho(); } else { v.activate(); await ctx.sync(); } });
-      await Excel.run(async function (ctx) {
+      var reusa = bases[k] != null && estr[k] == null;
+      if (reusa) {
+        await Excel.run(async function (ctx) {
+          var ws = ctx.workbook.worksheets.getItem("PISTA NINJA");
+          base = bases[k]; off = base - 1;
+          var ban = ws.getRange("B" + base + ":I" + base); ban.format.fill.color = COR[O.e];
+          ws.getRange("I" + base).values = [["⏳ valendo"]];
+          ws.getRange("B" + (base + 4)).select();
+          await ctx.sync();
+        });
+      } else await Excel.run(async function (ctx) {
         var ws = ctx.workbook.worksheets.getItem("PISTA NINJA");
-        base = prox; off = base - 1; // banner na linha base, tarefa base+1, vazio base+2, cabeçalho base+3 (= linha 4 do obstáculo)
+        base = prox; off = base - 1; bases[k] = base; // banner na linha base, tarefa base+1, vazio base+2, cabeçalho base+3 (= linha 4 do obstáculo)
         var niv = NIVEIS[k % 3];
         var ban = ws.getRange("B" + base + ":I" + base);
         ban.values = [[EMO[O.e] + "  ESTAÇÃO " + (O.e + 1) + " · " + ESTACOES[O.e] + "  ·  obstáculo " + (k + 1) + "/24  ·  " + niv[0], "", "", "", "", "", "", "⏳ valendo"]];
@@ -298,7 +328,9 @@ return function pista(c) {
         await ctx.sync();
       });
       document.getElementById("tar").textContent = dTxt(O.t, off);
-      document.getElementById("dq").textContent = "Bloco " + (k + 1) + " montado na aba PISTA NINJA (linha " + base + "). As cores reagem ao que você faz: verde = certo, vermelho = falta.";
+      salva();
+      document.getElementById("dq").textContent = (reusa ? "De volta ao bloco " : "Bloco ") + (k + 1) + (reusa ? " na" : " montado na") + " aba PISTA NINJA (linha " + base + "). As cores reagem ao que você faz: verde = certo, vermelho = falta." +
+        (estr[k] != null ? " Você já fez este: vale a melhor nota." : "");
     } catch (e) { var m = document.getElementById("m"); if (m) { m.style.display = ""; m.className = "msg erro"; m.textContent = "Erro no Excel: " + e.message; } return; }
     t0 = performance.now();
     PALCO.vigia(async function () { var el = document.getElementById("rel"); if (el) el.textContent = fmt(performance.now() - t0); }, 100);
@@ -328,13 +360,13 @@ return function pista(c) {
     });
   }
 
-  async function marca(venceu, s, e) {
+  async function marca(venceu, s, e, mantem) {
     try {
       await Excel.run(async function (ctx) {
         var ws = ctx.workbook.worksheets.getItem("PISTA NINJA");
         var ban = ws.getRange("B" + base + ":I" + base);
         ban.format.fill.color = venceu ? "#2E9E5B" : "#7F7F7F";
-        ws.getRange("I" + base).values = [[venceu ? "✔ " + fmt(s * 1000) + "  " + "⭐".repeat(e) : "⏭ pulado"]];
+        ws.getRange("I" + base).values = [[venceu ? "✔ " + (mantem ? "" : fmt(s * 1000) + "  ") + "⭐".repeat(e) : "⏭ pulado"]];
         ws.getRange("E2").values = [[placarTxt()]];
         await ctx.sync();
       });
@@ -346,15 +378,20 @@ return function pista(c) {
     var s = (performance.now() - t0) / 1000;
     var e = s < 30 ? 3 : s < 60 ? 2 : 1;
     if (dicaUsada) e = Math.max(1, e - 1);
-    est += e; tempos[k] = Math.round(s * 10) / 10;
+    estr[k] = Math.max(estr[k] || 0, e); pul[k] = 0; somaEst();
+    tempos[k] = tempos[k] != null ? Math.min(tempos[k], Math.round(s * 10) / 10) : Math.round(s * 10) / 10;
     PALCO.som("ok");
     PALCO.celebra(document.getElementById("est"), "⭐".repeat(e) + " " + fmt(s * 1000), 1000);
     await marca(true, s, e);
     setTimeout(proximo, 1200);
   }
-  function proximo() { k++; salva(); if (k < OBST.length) tela(); else fim(); }
+  function proximo() {
+    if (k < alc || fimVisto) { if (fimVisto) { salva(); fim(); return; } k = alc; } else { k++; alc = Math.max(alc, k); }
+    salva(); if (k < OBST.length) tela(); else fim();
+  }
 
   async function fim() {
+    alc = OBST.length - 1; k = OBST.length; fimVisto = true;
     PALCO.paraTudo(); PALCO.som("fim"); apaga();
     var porEst = ESTACOES.map(function (n, i) { return [n, [0, 1, 2].reduce(function (s, j) { return s + (tempos[i * 3 + j] || 0); }, 0)]; });
     var lenta = porEst.slice().sort(function (a, b) { return b[1] - a[1]; })[0];
@@ -381,20 +418,27 @@ return function pista(c) {
       porEst.map(function (p, i) { return '<div style="font-size:12px;margin-top:6px">' + EMO[i] + " " + esc(p[0]) + " · " + fmt(p[1] * 1000) + '</div><div class="barra" style="margin:3px 0"><i style="width:' +
         Math.round(p[1] / Math.max(1, lenta[1]) * 100) + '%"></i></div>'; }).join("") +
       '<div class="msg">Sua estação mais lenta: <b>' + esc(lenta[0]) + "</b>. É ela que você treina primeiro.</div>" +
+      (vencidos < 24 ? '<div class="dica" style="margin-top:8px">Faltou algum? Clique num tracinho cinza da trilha abaixo para voltar, fazer e ganhar as estrelas.</div>' : "") + trilhaHTML() +
       '<div class="msg" id="m">Gravando...</div><div class="linha"><button id="btV">VOLTAR À AULA</button></div></div>';
-    PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
+    PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar; ligaTrilha();
     var ok = await PALCO.registra(c, "pista", { concluida: true, estrelas: est, tempo_s: Math.round(total()), detalhes: { tempos: tempos, lenta: lenta[0] } });
     document.getElementById("m").textContent = ok ? "Gravado! O Desafio TESSELAS está liberado." : "Guardado para enviar depois.";
   }
 
   var ck = null; try { ck = JSON.parse(localStorage.getItem(CH) || "null"); } catch (e) {}
-  if (ck && ck.k > 0 && ck.k < OBST.length) {
+  if (ck && (ck.alc || ck.k) > 0 && ck.k < OBST.length) {
     R.innerHTML = PALCO.topo("PISTA <span>NINJA</span>") + '<div class="caixa entra"><div class="etiq">Você parou no obstáculo ' + (ck.k + 1) + " de 24</div>" +
       '<div class="tarefa" style="font-size:16px">⭐ ' + ck.est + ' estrelas até aqui. Continuar de onde parou?</div>' +
       '<div class="dica" style="margin-top:8px">Continuar mantém a aba PISTA NINJA com os blocos já feitos. Recomeçar apaga a aba.</div>' +
       '<div class="linha"><button id="btCont">CONTINUAR ▶</button><button class="sec" id="btZero">RECOMEÇAR</button></div></div><div class="linha"><button class="sec" id="btV">VOLTAR</button></div>';
     PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
-    document.getElementById("btCont").onclick = function () { k = ck.k; est = ck.est; tempos = ck.tempos || []; prox = ck.prox || INICIO; criada = true; tela(); };
+    document.getElementById("btCont").onclick = function () {
+      k = ck.k; tempos = ck.tempos || []; prox = ck.prox || INICIO; criada = true;
+      estr = ck.estr || []; bases = ck.bases || []; pul = ck.pul || []; alc = ck.alc != null ? ck.alc : ck.k;
+      fimVisto = !!ck.fimVisto;
+      if (!ck.estr) tempos.forEach(function (t, i) { if (t != null) estr[i] = t < 30 ? 3 : t < 60 ? 2 : 1; });
+      somaEst();
+      tela(); };
     document.getElementById("btZero").onclick = function () { apaga(); tela(); };
   } else {
     R.innerHTML = PALCO.topo("PISTA <span>NINJA</span>") + '<div class="caixa entra"><div class="etiq">8 estações · 24 obstáculos</div>' +
