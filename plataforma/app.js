@@ -219,7 +219,7 @@
   function telaMapa() {
     paraTudo();
     var h = topo('PALCO <span>EXCEL</span>') + '<div class="sub">Seu mapa do curso. Cada encontro destrava quando o professor libera.</div>' +
-      '<button class="camarim" id="btCamarim"><b>Meu perfil e insígnias</b><span>Veja sua evolução e poste suas conquistas no LinkedIn</span></button><div class="mapa">';
+      '<div class="mapa">';
     CURSO.forEach(function (a) {
       var feitas = 0;
       Object.keys(S.prog).forEach(function (k) { if (k.indexOf(cod(a.n) + "/") === 0 && S.prog[k].concluida) feitas++; });
@@ -227,7 +227,6 @@
         (a.mod ? "<span>" + feitas + " etapas feitas</span>" : "") + "</div>";
     });
     R.innerHTML = h + "</div>"; ligaSair();
-    document.getElementById("btCamarim").onclick = abreCamarim;
     R.querySelectorAll(".aula.ativa").forEach(function (el) { el.onclick = function () { telaAula(+el.dataset.n); }; });
   }
 
