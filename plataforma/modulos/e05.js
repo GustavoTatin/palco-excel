@@ -1,5 +1,5 @@
 // PALCO EXCEL · Encontro 05 · Fórmulas e operadores
-// Etapas: Conta Relâmpago (rodada 1) · O que o Excel calcula? (10 mágicas) · Conta Relâmpago (rodada 2) · Pista Ninja · BATALHA NAVAL DO SONAR · Reflexão
+// Etapas: Conta Relâmpago (rodada 1) · O que o Excel calcula? (10 mágicas) · Conta Relâmpago (rodada 2) · Pista Ninja · REFLORESTA: O DRONE COLIBRI · Reflexão
 var R = PALCO.R, esc = PALCO.esc, fmt = PALCO.fmt;
 function semAcento(t) { return String(t == null ? "" : t).normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase(); }
 function topoEtapa(t, rel) {
@@ -356,8 +356,8 @@ function comando(c) {
 
 // ======================================================================= REFLEXÃO
 function reflexao(c) {
-  var perg = ["Qual a diferença entre digitar um número e escrever uma fórmula? Por que o placar só aceitou fórmulas?", "Em que momento os parênteses mudaram o resultado hoje?",
-    "Na BATALHA NAVAL, qual leitura do sonar quase te enganou (ida e volta do som, seta que é número, bússola com sinal escondido, nós, o & do código, o contra-ataque ao contrário)? Como você percebeu?", "Qual atalho de hoje você mais vai usar, e para quê?"];
+  var perg = ["Qual a diferença entre digitar um número e escrever uma fórmula? Por que a muda de plástico não cresceu com a chuva?", "Em que momento os parênteses mudaram o resultado hoje?",
+    "Na REFLORESTA, qual clareira pegou fogo (parênteses, a placa 007 que o & colou como 7, o ^1/2, o plástico, o ####)? Como você percebeu?", "Qual atalho de hoje você mais vai usar, e para quê?"];
   var h = PALCO.topo("REFLEXÃO") + '<div class="caixa entra">';
   perg.forEach(function (p, i) { h += "<label>" + esc(p) + '</label><textarea id="r' + i + '"></textarea>'; });
   h += '<div class="linha"><button id="btOk">ENVIAR</button><button class="sec" id="btV">VOLTAR</button></div><div id="m" class="msg" style="display:none"></div></div>';
@@ -394,6 +394,6 @@ PALCO.modulos[5] = {
     { id: "comando", ic: "🧮", t: "O que o Excel calcula?", d: "10 mágicas: adivinhe, veja o truque e faça você", min: 35, abrir: comando },
     { id: "aquec2", ic: "🔥", t: "Conta Relâmpago (rodada 2)", d: "12 contas gêmeas, agora sem cola", min: 5, abrir: function (c) { rodada(c, "aquec2", 2); } },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Fórmulas", d: "24 obstáculos, 3 por comando", min: 45, abrir: extra("e05_pista.js", "PISTA <span>NINJA</span>") },
-    { id: "desafio", ic: "🌊", t: "Desafio BATALHA NAVAL DO SONAR", d: "7 rodadas · duelo por turnos contra o Almirante Névoa · pelo link ou em VBA", min: 70, abrir: extra("e05_sonar.js", "BATALHA NAVAL <span>DO SONAR</span>") },
+    { id: "desafio", ic: "🌳", t: "Desafio REFLORESTA: O DRONE COLIBRI", d: "7 fases · escreva a regra numa muda e espalhe com alça, Ctrl+D, Ctrl+Enter e Alt+=", min: 70, abrir: extra("e05_refloresta.js", "REFLORESTA <span>O DRONE COLIBRI</span>") },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: reflexao }]
 };

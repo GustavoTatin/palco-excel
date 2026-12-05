@@ -13,10 +13,10 @@ var CAT = {
        nomes: { baile: "Detetive do Baile de Máscaras", oz: "Viajante da Estrada de Oz", painel: "Arquiteto do Painel", "": "Detetive do Baile de Máscaras" },
        hab: "formatos numéricos personalizados, datas, horas e a diferença entre valor e aparência",
        et: { aquec1: "Dedo Rápido · rodada 1", comando: "Valor x Aparência", aquec2: "Dedo Rápido · rodada 2", pista: "Pista Ninja · Formatação", layout: "Desafio O Baile de Máscaras", reflexao: "Reflexão" } },
-  5: { t: "Fórmulas e operadores", forma: "circulo", cor: "#1B58A0", icone: "sonar", des: "desafio",
-       nomes: { sonar: "Capitão do Sonar", placar: "Restaurador do Placar", "": "Capitão do Sonar" },
+  5: { t: "Fórmulas e operadores", forma: "circulo", cor: "#1B58A0", icone: "arvore", des: "desafio",
+       nomes: { refloresta: "Guardião da Serra Verde", sonar: "Capitão do Sonar", placar: "Restaurador do Placar", "": "Guardião da Serra Verde" },
        hab: "fórmulas, operadores e ordem de cálculo",
-       et: { aquec1: "Conta Relâmpago · rodada 1", comando: "O que o Excel calcula?", aquec2: "Conta Relâmpago · rodada 2", pista: "Pista Ninja · Fórmulas", desafio: "Desafio Batalha Naval do Sonar", reflexao: "Reflexão" } },
+       et: { aquec1: "Conta Relâmpago · rodada 1", comando: "O que o Excel calcula?", aquec2: "Conta Relâmpago · rodada 2", pista: "Pista Ninja · Fórmulas", desafio: "Desafio Refloresta: o Drone Colibri", reflexao: "Reflexão" } },
   6: { t: "Referências, vínculos e nomes", forma: "torre", cor: "#C9601A", icone: "torre", des: "desafio",
        nomes: { torre: "Eletricista da Torre Viva", "": "Eletricista da Torre Viva" },
        hab: "referências relativas, absolutas e mistas, fórmulas entre abas, somas 3D, nomes definidos e vínculos entre arquivos",
@@ -93,6 +93,9 @@ function icone(nome, cor) {
   if (nome === "mascara") return '<path fill-rule="evenodd" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round" fill="' + cr +
     '" d="M26 50 Q60 36 94 50 Q98 70 82 74 Q70 76 60 66 Q50 76 38 74 Q22 70 26 50 Z M38 56 Q45 50 52 57 Q45 63 38 56 Z M68 57 Q75 50 82 56 Q75 63 68 57 Z"/>' +
     '<path d="M94 50 Q104 46 108 54" fill="none" stroke="' + cr + '" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="86" r="4" fill="#F0B84A" stroke="' + INK + '" stroke-width="2"/>';
+  if (nome === "arvore") return '<path d="M60 26 Q84 30 86 52 Q92 70 74 76 Q66 82 60 78 Q54 82 46 76 Q28 70 34 52 Q36 30 60 26 Z" fill="#6DBE5C" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<path d="M60 78 V94 M60 66 L50 56 M60 72 L71 60" stroke="#8C6239" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M42 94 H78" stroke="' + cr + '" stroke-width="3" stroke-linecap="round"/>' +
+    '<circle cx="84" cy="34" r="5" fill="#F0B84A" stroke="' + INK + '" stroke-width="2"/>';
   if (nome === "sonar") return '<g fill="none" stroke="' + cr + '" stroke-width="3"><circle cx="60" cy="60" r="30"/><circle cx="60" cy="60" r="18" opacity=".7"/></g>' +
     '<path d="M60 60 L60 30 A30 30 0 0 1 86 45 Z" fill="' + cr + '" opacity=".35"/><path d="M30 60 H90 M60 30 V90" stroke="' + cr + '" stroke-width="1.5" opacity=".5"/>' +
     '<circle cx="73" cy="44" r="5" fill="#F0B84A" stroke="' + INK + '" stroke-width="2"/><circle cx="60" cy="60" r="3.5" fill="' + cr + '"/>';
