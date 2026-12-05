@@ -30,7 +30,7 @@ function rodada(c, id, n) {
   document.getElementById("btV").onclick = PALCO.voltar;
   var t0 = 0, acabou = false;
   async function fim(completo, certos) {
-    if (acabou) return; acabou = true; PALCO.paraTudo();
+    if (acabou) return; acabou = true; PALCO.paraTudo(); soltaEvento();
     var tempo = (performance.now() - t0) / 1000;
     var est = 1;
     if (n === 2 && t1 && completo) { var x = t1 / tempo; est = x >= 5 ? 3 : x >= 3 ? 2 : 1; }
@@ -40,7 +40,7 @@ function rodada(c, id, n) {
     var vezes = n === 2 && t1 ? " Você ficou " + (t1 / tempo).toFixed(1).replace(".", ",") + " vezes mais rápido!" : "";
     m.className = "msg ok"; m.textContent = (completo ? "Completo em " + fmt(tempo * 1000) + "." : "Parado com " + certos + " de 69 itens.") + vezes + " Gravando...";
     document.getElementById("btP").style.display = "none";
-    var ok = await PALCO.registra(c, id, { concluida: true, estrelas: est, tempo_s: Math.round(tempo * 10) / 10, detalhes: { completo: completo, certos: certos } });
+    var ok = await PALCO.registra(c, id, { concluida: true, estrelas: est, tempo_s: Math.round(tempo * 10) / 10, detalhes: { completo: completo, certos: certos, bloqueios: bloqueios } });
     m.textContent = m.textContent.replace("Gravando...", ok ? "Gravado! ⭐ " + est : "Guardado para enviar depois.");
     if (n === 1) { try { localStorage.setItem(CR1, String(tempo)); } catch (e) {} }
     var cx = R.querySelector(".caixa");
@@ -69,6 +69,7 @@ function rodada(c, id, n) {
     document.getElementById("btC").style.display = "none"; document.getElementById("btP").style.display = "";
     document.getElementById("m").textContent = "Valendo! As barras sobem conforme você acerta.";
     t0 = performance.now(); relogio(t0);
+    if (n === 1) await bloqueiaAtalhos();
     var d0 = PALCO.serial(2026, 12, 1);
     PALCO.vigia(async function () {
       await Excel.run(async function (ctx) {
@@ -93,6 +94,41 @@ function rodada(c, id, n) {
     }, 600);
   };
   document.getElementById("btP").onclick = function () { fim(false, rodada.ultimo || 0); };
+
+  // RODADA 1: qualquer mudança que pegue mais de uma célula de uma vez (Ctrl+V de várias células, alça, Ctrl+Enter,
+  // Ctrl+D, Preencher) é desfeita na hora: o aluno tem que digitar célula por célula.
+  var bloqueios = 0, limpando = false, evento = null;
+  function aindaNaRodada() { return !acabou && document.getElementById("cols"); }
+  async function soltaEvento() { if (!evento) return; var ev = evento; evento = null; try { await Excel.run(ev.context, async function (ctx) { ev.remove(); await ctx.sync(); }); } catch (e) {} }
+  async function bloqueiaAtalhos() {
+    try {
+      await Excel.run(async function (ctx) {
+        var ws = ctx.workbook.worksheets.getItem("AQUECIMENTO");
+        evento = ws.onChanged.add(aoMudar);
+        await ctx.sync();
+      });
+    } catch (e) { var m = document.getElementById("m"); if (m) m.textContent += " (Aviso: este Excel não deixa o PALCO vigiar o Ctrl+V; o professor confere.)"; }
+  }
+  async function aoMudar(ev) {
+    if (!aindaNaRodada()) { await soltaEvento(); return; }
+    if (limpando || !ev || !ev.address || ev.address.indexOf(":") < 0) return;
+    limpando = true;
+    try {
+      await Excel.run(async function (ctx) {
+        var ws = ctx.workbook.worksheets.getItem("AQUECIMENTO");
+        var r = ws.getRange(ev.address).getIntersectionOrNullObject("B5:E34"); await ctx.sync();
+        if (r.isNullObject) return;
+        r.clear("Contents"); r.clear("Formats");
+        ws.getRange("E5:E19").numberFormat = Array(15).fill(["dd/mm/yyyy"]);
+        await ctx.sync();
+        bloqueios++;
+      });
+      var m = document.getElementById("m");
+      if (m) { m.className = "msg erro"; m.textContent = "🚫 Nada de colar, arrastar a alça, Ctrl+Enter ou Ctrl+D na rodada 1! Apaguei " + ev.address + ". Digite célula por célula. (bloqueios: " + bloqueios + ")"; }
+      PALCO.som && PALCO.som("erro");
+    } catch (e) {}
+    setTimeout(function () { limpando = false; }, 400);
+  }
 }
 
 // ======================================================================= MÁGICA OU TRUQUE?
