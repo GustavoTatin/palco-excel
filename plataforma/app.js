@@ -238,7 +238,7 @@
       '<div class="m3d-info" aria-live="polite"><span class="m3d-num" id="m3dNum"></span><b class="m3d-tit" id="m3dTit"></b><span class="m3d-des" id="m3dDes"></span>' +
       '<div class="m3d-est"><div class="m3d-med"><i id="m3dMed"></i></div><small id="m3dEtp"></small>' +
       '<button class="m3d-bt" id="m3dBt"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg><span>Continuar</span></button></div></div>' +
-      '<div class="m3d-dica"><kbd>←</kbd><kbd>→</kbd> ou arraste para trocar de encontro</div></div>';
+      '<div class="m3d-dica"><kbd>←</kbd><kbd>→</kbd> para trocar de encontro · arraste a maquete para girar</div></div>';
     ligaSair();
     var $ = function (id) { return document.getElementById(id); };
     var tr = $("m3dTr");
@@ -273,35 +273,39 @@
     var T = THREE, cv = $("m3dc"), GL = new T.WebGLRenderer({ canvas: cv, antialias: true });
     GL.setPixelRatio(Math.min(devicePixelRatio, 2)); GL.outputColorSpace = T.SRGBColorSpace;
     var cena = new T.Scene(); cena.background = new T.Color(0x0E1114);
-    var cam = new T.PerspectiveCamera(32, 1, .1, 60), Wc = 1.92, Hc = 1.08, geo = new T.PlaneGeometry(Wc, Hc);
-    var mk = document.createElement("canvas"); mk.width = 512; mk.height = 288; var mg = mk.getContext("2d");
-    mg.fillStyle = "#000"; mg.fillRect(0, 0, 512, 288); mg.fillStyle = "#fff"; mg.beginPath(); mg.roundRect(0, 0, 512, 288, 22); mg.fill();
+    var cam = new T.PerspectiveCamera(32, 1, .1, 60), Wc = 1.5, Hc = 1.5, geo = new T.PlaneGeometry(Wc, Hc);
+    var mk = document.createElement("canvas"); mk.width = 512; mk.height = 512; var mg = mk.getContext("2d");
+    mg.fillStyle = "#000"; mg.fillRect(0, 0, 512, 512); mg.fillStyle = "#fff"; mg.beginPath(); mg.roundRect(0, 0, 512, 512, 26); mg.fill();
     var mascara = new T.CanvasTexture(mk);
     function lacrado(i) {
-      var c = document.createElement("canvas"); c.width = 960; c.height = 540; var g = c.getContext("2d"), sala = i < 2;
-      var gr = g.createLinearGradient(0, 0, 0, 540); gr.addColorStop(0, "#1B2128"); gr.addColorStop(1, "#111519"); g.fillStyle = gr; g.fillRect(0, 0, 960, 540);
+      var c = document.createElement("canvas"); c.width = 720; c.height = 720; var g = c.getContext("2d"), sala = i < 2;
+      var gr = g.createLinearGradient(0, 0, 0, 720); gr.addColorStop(0, "#1B2128"); gr.addColorStop(1, "#111519"); g.fillStyle = gr; g.fillRect(0, 0, 720, 720);
       g.strokeStyle = "rgba(230,236,242,.05)"; g.lineWidth = 2;
-      for (var x = 0; x <= 960; x += 80) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 540); g.stroke(); }
-      for (var y = 0; y <= 540; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(960, y); g.stroke(); }
+      for (var x = 0; x <= 720; x += 80) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 720); g.stroke(); }
+      for (var y = 0; y <= 720; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(720, y); g.stroke(); }
       var s = GLIFO[i]; g.fillStyle = sala ? "#C9D3DB" : "#7C8994"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.font = "600 " + (s.length > 3 ? 120 : s.length > 2 ? 150 : 190) + "px Consolas, monospace"; g.fillText(s, 480, 250);
-      g.font = "500 30px Segoe UI, sans-serif"; g.fillStyle = "rgba(238,242,245,.45)"; g.fillText(sala ? "Feito em sala" : "Desafio em produção", 480, 420);
+      g.font = "600 " + (s.length > 3 ? 120 : s.length > 2 ? 150 : 190) + "px Consolas, monospace"; g.fillText(s, 360, 320);
+      g.font = "500 30px Segoe UI, sans-serif"; g.fillStyle = "rgba(238,242,245,.45)"; g.fillText(sala ? "Feito em sala" : "Desafio em produção", 360, 520);
       var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+    }
+    function novoVideo(src, loop) {
+      var v = document.createElement("video"); v.muted = true; v.loop = loop; v.playsInline = true; v.preload = loop ? "metadata" : "none"; v.crossOrigin = "anonymous";
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.src = src; return v;
     }
     var cartoes = CURSO.map(function (a, i) {
       var g = new T.Group(), tex, video = null, poster = null;
       if (DESAFIO[a.n]) {
         var base = BASE + "cenas/" + cod(a.n).toLowerCase();
-        video = document.createElement("video"); video.src = base + ".mp4"; video.muted = true; video.loop = true; video.playsInline = true; video.preload = "metadata"; video.crossOrigin = "anonymous";
-        video.setAttribute("muted", ""); video.setAttribute("playsinline", "");
-        tex = new T.VideoTexture(video); tex.colorSpace = T.SRGBColorSpace;
+        video = novoVideo(base + "-anim.mp4", true); tex = new T.VideoTexture(video); tex.colorSpace = T.SRGBColorSpace;
+        var giro = novoVideo(base + "-giro.mp4", false), gtex = new T.VideoTexture(giro); gtex.colorSpace = T.SRGBColorSpace;
+        giro.addEventListener("seeked", function () { gtex.needsUpdate = true; });
         var img = new Image(); img.crossOrigin = "anonymous"; poster = new T.Texture(img); poster.colorSpace = T.SRGBColorSpace;
         img.onload = function () { poster.needsUpdate = true; }; img.src = base + ".jpg";
       } else tex = lacrado(i);
       var mat = new T.MeshBasicMaterial({ map: poster || tex, alphaMap: mascara, transparent: true });
       var tela = new T.Mesh(geo, mat); tela.position.y = Hc / 2 + .12; g.add(tela);
       var ref = new T.Mesh(geo, new T.MeshBasicMaterial({ map: mat.map, alphaMap: mascara, transparent: true, opacity: .16 })); ref.scale.y = -1; ref.position.y = -Hc / 2 + .1; g.add(ref);
-      g.userData = { mat: mat, ref: ref, video: video, vtex: video ? tex : null, poster: poster }; cena.add(g); return g;
+      g.userData = { mat: mat, ref: ref, video: video, vtex: video ? tex : null, poster: poster, giro: video ? giro : null, gtex: video ? gtex : null }; cena.add(g); return g;
     });
     var chao = new T.Mesh(new T.PlaneGeometry(200, 6), new T.MeshBasicMaterial({ color: 0x0E1114, transparent: true, opacity: .72 }));
     chao.rotation.x = -Math.PI / 2; chao.position.set(0, .11, 1.2); cena.add(chao);
@@ -316,13 +320,34 @@
     var pos = alvo, arr = null, px = 0, py = 0;
     function tam() { var p = cv.parentElement, w = p.clientWidth, h = p.clientHeight; GL.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < 520 ? 38 : 30; cam.updateProjectionMatrix(); }
     addEventListener("resize", tam); tam();
-    cv.addEventListener("pointerdown", function (e) { arr = { x: e.clientX, p: pos }; cv.classList.add("arrasta"); cv.setPointerCapture(e.pointerId); });
+    // arrastar a maquete em foco gira (vídeo de 360°); arrastar fora dela troca de encontro
+    var girando = null, voltaT = 0;
+    function noCentro(e) { var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; return x > .25 && x < .75; }
+    function gira(c, frac) {
+      var v = c.userData.giro; if (!v || !v.duration || v.seeking) return;
+      var t = ((frac % 1) + 1) % 1 * (v.duration - .05); v.currentTime = t;
+    }
+    cv.addEventListener("pointerdown", function (e) {
+      cv.setPointerCapture(e.pointerId); cv.classList.add("arrasta");
+      var c = cartoes[alvo];
+      if (noCentro(e) && c.userData.giro && Math.abs(pos - alvo) < .05) {
+        var v = c.userData.giro; if (v.preload === "none") { v.preload = "auto"; v.load(); }
+        girando = { x: e.clientX, f0: c.userData.frac || 0, moveu: false, c: c };
+      } else arr = { x: e.clientX, p: pos };
+    });
     cv.addEventListener("pointermove", function (e) {
       var r = cv.getBoundingClientRect(); px = (e.clientX - r.left) / r.width - .5; py = (e.clientY - r.top) / r.height - .5;
-      if (arr) pos = Math.max(0, Math.min(CURSO.length - 1, arr.p - (e.clientX - arr.x) / r.width * 3));
+      if (girando) {
+        var dx = (e.clientX - girando.x) / r.width; if (Math.abs(dx) > .01 && !girando.moveu) {
+          girando.moveu = true; var c = girando.c; if (c.userData.video) c.userData.video.pause(); usa(c, c.userData.gtex);
+        }
+        if (girando.moveu) { girando.c.userData.frac = girando.f0 - dx * .9; gira(girando.c, girando.c.userData.frac); }
+      } else if (arr) pos = Math.max(0, Math.min(CURSO.length - 1, arr.p - (e.clientX - arr.x) / r.width * 3));
     });
     cv.addEventListener("pointerup", function () {
-      if (!arr) return; var k = Math.round(pos), moveu = Math.abs(pos - arr.p); arr = null; cv.classList.remove("arrasta");
+      cv.classList.remove("arrasta");
+      if (girando) { var g = girando; girando = null; if (!g.moveu) { if (CURSO[alvo].mod) telaAula(CURSO[alvo].n); } else voltaT = performance.now() + 2500; return; }
+      if (!arr) return; var k = Math.round(pos), moveu = Math.abs(pos - arr.p); arr = null;
       if (moveu < .05) { if (CURSO[alvo].mod) telaAula(CURSO[alvo].n); return; }
       if (k !== alvo) { alvo = k; ficha(k); }
     });
@@ -335,20 +360,21 @@
     GL.setAnimationLoop(function () {
       var dt = Math.min(rel.getDelta(), .05);
       if (!arr) pos += (alvo - pos) * Math.min(1, dt * 2.4);
-      cam.position.set(px * .25, 1.0 - py * .2, cv.clientWidth < 520 ? 3.8 : 4.2); cam.lookAt(0, .68, 0);
+      cam.position.set(px * .2, 1.05 - py * .15, cv.clientWidth < 520 ? 3.9 : 4.3); cam.lookAt(0, .86, 0);
       cartoes.forEach(function (g, i) {
         var d = i - pos, ad = Math.abs(d); g.visible = ad < 4; if (!g.visible) return;
         var sd = Math.sign(d) * Math.min(ad, 1);
-        g.position.set(sd * 1.55 + (d - sd) * 1.07, 0, -Math.min(ad, 1) * 1.1 - Math.max(0, ad - 1) * .35);
-        g.rotation.y = -sd * .62 + (i === alvo ? px * .12 : 0);
+        g.position.set(sd * 1.35 + (d - sd) * .9, 0, -Math.min(ad, 1) * 1.1 - Math.max(0, ad - 1) * .35);
+        g.rotation.y = -sd * .62 + (i === alvo && !girando ? px * .1 : 0);
         var k = 1 - Math.min(ad, 1) * .45; g.userData.mat.color.setScalar(k); g.userData.ref.material.color.setScalar(k);
       });
-      if (Math.abs(pos - alvo) < .03) tocar(alvo); else if (tocando !== -1 && Math.abs(pos - tocando) > .5) tocar(-1);
+      if (voltaT && performance.now() > voltaT && !girando) { voltaT = 0; var cv0 = cartoes[alvo]; if (cv0.userData.video) cv0.userData.video.play().then(function () { usa(cv0, cv0.userData.vtex); }).catch(function () {}); }
+      if (Math.abs(pos - alvo) < .03) { if (!voltaT && !girando) tocar(alvo); } else if (tocando !== -1 && Math.abs(pos - tocando) > .5) { voltaT = 0; tocar(-1); }
       GL.render(cena, cam);
     });
     parar.push(function () {
       GL.setAnimationLoop(null); removeEventListener("resize", tam);
-      cartoes.forEach(function (c) { if (c.userData.video) { c.userData.video.pause(); c.userData.video.removeAttribute("src"); c.userData.video.load(); } });
+      cartoes.forEach(function (c) { [c.userData.video, c.userData.giro].forEach(function (v) { if (v) { v.pause(); v.removeAttribute("src"); v.load(); } }); });
       GL.dispose();
     });
   }
