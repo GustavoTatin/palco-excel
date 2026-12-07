@@ -8,9 +8,9 @@
   try { var s0 = JSON.parse(localStorage.getItem("palco_sessao") || "null"); if (s0) { S.token = s0.token; S.usuario = s0.usuario; } } catch (e) {}
 
   var CURSO = [ // títulos do plano de 27 encontros (dez/2026); encontro com mod fica ativo no mapa
-    { n: 1, t: "Ambiente do Excel e navegação" }, { n: 2, t: "Seleção, edição e estrutura da planilha" }, { n: 3, t: "Preenchimento, colar especial, classificação e filtro", mod: "e03.js" },
-    { n: 4, t: "Formatação de células e formatos numéricos", mod: "e04.js" }, { n: 5, t: "Fórmulas e operadores", mod: "e05.js" }, { n: 6, t: "Referências, vínculos e nomes", mod: "e06.js" },
-    { n: 7, t: "Funções matemáticas e estatísticas", mod: "e07.js" }, { n: 8, t: "Operadores lógicos, SE e SE aninhado" }, { n: 9, t: "SOMASE, CONT.SE, MÉDIASE e formatação condicional" },
+    { n: 1, t: "Ambiente do Excel e navegação" }, { n: 2, t: "Seleção, edição e estrutura da planilha" }, { n: 3, t: "Preenchimento, colar especial, classificação e filtro", mod: "e03.js", et: 6 },
+    { n: 4, t: "Formatação de células e formatos numéricos", mod: "e04.js", et: 6 }, { n: 5, t: "Fórmulas e operadores", mod: "e05.js", et: 6 }, { n: 6, t: "Referências, vínculos e nomes", mod: "e06.js", et: 6 },
+    { n: 7, t: "Funções matemáticas e estatísticas", mod: "e07.js", et: 5 }, { n: 8, t: "Operadores lógicos, SE e SE aninhado" }, { n: 9, t: "SOMASE, CONT.SE, MÉDIASE e formatação condicional" },
     { n: 10, t: "Datas e horas" }, { n: 11, t: "PROCV, PROCH, PROCX e validação de dados" }, { n: 12, t: "Gráficos e minigráficos" },
     { n: 13, t: "Impressão e Estreia do Básico" }, { n: 14, t: "Tabelas, nomes, validação e proteção" }, { n: 15, t: "Lógica avançada, erros e auditoria" },
     { n: 16, t: "SOMASES, funções BD, Filtro Avançado e Subtotal" }, { n: 17, t: "Datas avançadas e dias úteis" }, { n: 18, t: "Texto, limpeza de dados e Preenchimento Relâmpago" },
@@ -216,18 +216,141 @@
     new Function("PALCO", js)(PALCO);
     return PALCO.modulos[a.n];
   }
-  function telaMapa() {
+  // MAPA 3D (07/12/2026): carrossel com as cenas do desafio de cada encontro (vídeos originais em cenas/)
+  var DESAFIO = { 3: "Tesselas", 4: "O Baile de Máscaras", 5: "Refloresta: o Drone Colibri", 6: "Torre Viva", 7: "O Relógio da Estação" };
+  var GLIFO = ["↖", "▭", "▽", "0,00", "=", "$", "Σ", "SE", "≥", "D/M", "PROC", "▁▃▅", "PDF", "▦", "#N/D", "BD", "DU", "Aa", "⌖", "{ }", "PQ", "%", "⟲", "◐", "VBA", "fx", "★"];
+  var THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", THREE = null;
+  function feitasDe(a) {
+    var c = cod(a.n), f = 0;
+    Object.keys(S.prog).forEach(function (k) { if (k.indexOf(c + "/") === 0 && S.prog[k].concluida) f++; });
+    return Math.min(f, a.et || f);
+  }
+  async function telaMapa() {
     paraTudo();
-    var h = topo('PALCO <span>EXCEL</span>') + '<div class="sub">MAPA DO CURSO</div>' +
-      '<div class="mapa">';
-    CURSO.forEach(function (a) {
-      var feitas = 0;
-      Object.keys(S.prog).forEach(function (k) { if (k.indexOf(cod(a.n) + "/") === 0 && S.prog[k].concluida) feitas++; });
-      h += '<div class="aula ' + (a.mod ? "ativa" : "fechada") + '" data-n="' + a.n + '"><b>' + (a.mod ? cod(a.n) : "🔒") + "</b>" + esc(a.t) +
-        (a.mod ? "<span>" + feitas + " etapas feitas</span>" : "") + "</div>";
+    var ativos = CURSO.filter(function (a) { return a.mod; });
+    var foco = ativos.filter(function (a) { return feitasDe(a) < a.et; })[0] || ativos[ativos.length - 1];
+    var alvo = foco.n - 1;
+    R.innerHTML = topo('PALCO <span>EXCEL</span>') +
+      '<div class="m3d"><div class="m3d-palco"><canvas id="m3dc" aria-label="Encontros do curso"></canvas>' +
+      '<button class="m3d-nav esq" id="m3dAnt" aria-label="Encontro anterior"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>' +
+      '<button class="m3d-nav dir" id="m3dProx" aria-label="Próximo encontro"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>' +
+      '<div class="m3d-trilho" id="m3dTr"></div><div class="m3d-mod"><span>Básico · E01–E13</span><span>Avançado · E14–E27</span></div>' +
+      '<div class="m3d-info" aria-live="polite"><span class="m3d-num" id="m3dNum"></span><b class="m3d-tit" id="m3dTit"></b><span class="m3d-des" id="m3dDes"></span>' +
+      '<div class="m3d-est"><div class="m3d-med"><i id="m3dMed"></i></div><small id="m3dEtp"></small>' +
+      '<button class="m3d-bt" id="m3dBt"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg><span>Continuar</span></button></div></div>' +
+      '<div class="m3d-dica"><kbd>←</kbd><kbd>→</kbd> ou arraste para trocar de encontro</div></div>';
+    ligaSair();
+    var $ = function (id) { return document.getElementById(id); };
+    var tr = $("m3dTr");
+    CURSO.forEach(function (a, i) {
+      if (i === 13) { var sp = document.createElement("span"); sp.className = "sep"; tr.appendChild(sp); }
+      var b = document.createElement("button"); b.setAttribute("aria-label", cod(a.n) + " · " + a.t);
+      if (a.mod) b.className = feitasDe(a) >= a.et ? "ok" : feitasDe(a) > 0 ? "and" : "";
+      b.onclick = function () { ir(i); }; tr.appendChild(b);
     });
-    R.innerHTML = h + "</div>"; ligaSair();
-    R.querySelectorAll(".aula.ativa").forEach(function (el) { el.onclick = function () { telaAula(+el.dataset.n); }; });
+    function ficha(i) {
+      var a = CURSO[i], f = a.mod ? feitasDe(a) : 0;
+      tr.querySelectorAll("button").forEach(function (b, k) { b.classList.toggle("sel", k === i); });
+      var info = R.querySelector(".m3d-info"); info.classList.remove("troca"); void info.offsetWidth; info.classList.add("troca");
+      $("m3dNum").textContent = cod(a.n) + (a.n <= 13 ? " · Básico" : " · Avançado");
+      $("m3dTit").textContent = a.t;
+      $("m3dDes").textContent = DESAFIO[a.n] ? "Desafio · " + DESAFIO[a.n] : (a.n <= 2 ? "Feito em sala" : "Desafio em produção");
+      $("m3dDes").className = "m3d-des" + (DESAFIO[a.n] ? "" : " off");
+      $("m3dMed").style.width = (a.mod ? Math.round(f / a.et * 100) : 0) + "%";
+      $("m3dEtp").textContent = a.mod ? f + " de " + a.et + " etapas" : (a.n <= 2 ? "em sala" : "em breve");
+      var bt = $("m3dBt"); bt.disabled = !a.mod; bt.querySelector("span").textContent = !a.mod ? "Em breve" : f >= a.et ? "Rever" : f ? "Continuar" : "Começar";
+    }
+    function ir(i) { i = Math.max(0, Math.min(CURSO.length - 1, i)); if (i === alvo) return; alvo = i; ficha(i); }
+    $("m3dAnt").onclick = function () { ir(alvo - 1); }; $("m3dProx").onclick = function () { ir(alvo + 1); };
+    $("m3dBt").onclick = function () { if (CURSO[alvo].mod) telaAula(CURSO[alvo].n); };
+    function tecla(e) { if (e.key === "ArrowRight") ir(alvo + 1); if (e.key === "ArrowLeft") ir(alvo - 1); }
+    addEventListener("keydown", tecla);
+    ficha(alvo);
+    var vivo = true, parar = [function () { removeEventListener("keydown", tecla); }];
+    vigias.push(function () { vivo = false; parar.forEach(function (f) { try { f(); } catch (e) {} }); });
+    try { if (!THREE) THREE = await import(THREE_URL); } catch (e) { R.querySelector(".m3d-palco").innerHTML = '<div class="msg erro">Não consegui carregar o 3D: ' + esc(e.message) + "</div>"; return; }
+    if (!vivo) return;
+    var T = THREE, cv = $("m3dc"), GL = new T.WebGLRenderer({ canvas: cv, antialias: true });
+    GL.setPixelRatio(Math.min(devicePixelRatio, 2)); GL.outputColorSpace = T.SRGBColorSpace;
+    var cena = new T.Scene(); cena.background = new T.Color(0x0E1114);
+    var cam = new T.PerspectiveCamera(32, 1, .1, 60), Wc = 1.92, Hc = 1.08, geo = new T.PlaneGeometry(Wc, Hc);
+    var mk = document.createElement("canvas"); mk.width = 512; mk.height = 288; var mg = mk.getContext("2d");
+    mg.fillStyle = "#000"; mg.fillRect(0, 0, 512, 288); mg.fillStyle = "#fff"; mg.beginPath(); mg.roundRect(0, 0, 512, 288, 22); mg.fill();
+    var mascara = new T.CanvasTexture(mk);
+    function lacrado(i) {
+      var c = document.createElement("canvas"); c.width = 960; c.height = 540; var g = c.getContext("2d"), sala = i < 2;
+      var gr = g.createLinearGradient(0, 0, 0, 540); gr.addColorStop(0, "#1B2128"); gr.addColorStop(1, "#111519"); g.fillStyle = gr; g.fillRect(0, 0, 960, 540);
+      g.strokeStyle = "rgba(230,236,242,.05)"; g.lineWidth = 2;
+      for (var x = 0; x <= 960; x += 80) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 540); g.stroke(); }
+      for (var y = 0; y <= 540; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(960, y); g.stroke(); }
+      var s = GLIFO[i]; g.fillStyle = sala ? "#C9D3DB" : "#7C8994"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = "600 " + (s.length > 3 ? 120 : s.length > 2 ? 150 : 190) + "px Consolas, monospace"; g.fillText(s, 480, 250);
+      g.font = "500 30px Segoe UI, sans-serif"; g.fillStyle = "rgba(238,242,245,.45)"; g.fillText(sala ? "Feito em sala" : "Desafio em produção", 480, 420);
+      var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+    }
+    var cartoes = CURSO.map(function (a, i) {
+      var g = new T.Group(), tex, video = null, poster = null;
+      if (DESAFIO[a.n]) {
+        var base = BASE + "cenas/" + cod(a.n).toLowerCase();
+        video = document.createElement("video"); video.src = base + ".mp4"; video.muted = true; video.loop = true; video.playsInline = true; video.preload = "metadata"; video.crossOrigin = "anonymous";
+        video.setAttribute("muted", ""); video.setAttribute("playsinline", "");
+        tex = new T.VideoTexture(video); tex.colorSpace = T.SRGBColorSpace;
+        var img = new Image(); img.crossOrigin = "anonymous"; poster = new T.Texture(img); poster.colorSpace = T.SRGBColorSpace;
+        img.onload = function () { poster.needsUpdate = true; }; img.src = base + ".jpg";
+      } else tex = lacrado(i);
+      var mat = new T.MeshBasicMaterial({ map: poster || tex, alphaMap: mascara, transparent: true });
+      var tela = new T.Mesh(geo, mat); tela.position.y = Hc / 2 + .12; g.add(tela);
+      var ref = new T.Mesh(geo, new T.MeshBasicMaterial({ map: mat.map, alphaMap: mascara, transparent: true, opacity: .16 })); ref.scale.y = -1; ref.position.y = -Hc / 2 + .1; g.add(ref);
+      g.userData = { mat: mat, ref: ref, video: video, vtex: video ? tex : null, poster: poster }; cena.add(g); return g;
+    });
+    var chao = new T.Mesh(new T.PlaneGeometry(200, 6), new T.MeshBasicMaterial({ color: 0x0E1114, transparent: true, opacity: .72 }));
+    chao.rotation.x = -Math.PI / 2; chao.position.set(0, .11, 1.2); cena.add(chao);
+    var tocando = -1;
+    function usa(c, t) { c.userData.mat.map = t; c.userData.ref.material.map = t; c.userData.mat.needsUpdate = c.userData.ref.material.needsUpdate = true; }
+    function tocar(i) {
+      if (tocando === i) return;
+      var ant = cartoes[tocando]; if (ant && ant.userData.video) { ant.userData.video.pause(); usa(ant, ant.userData.poster); }
+      tocando = i; var c = cartoes[i];
+      if (c && c.userData.video) c.userData.video.play().then(function () { if (tocando === i) usa(c, c.userData.vtex); }).catch(function () {});
+    }
+    var pos = alvo, arr = null, px = 0, py = 0;
+    function tam() { var p = cv.parentElement, w = p.clientWidth, h = p.clientHeight; GL.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < 520 ? 38 : 30; cam.updateProjectionMatrix(); }
+    addEventListener("resize", tam); tam();
+    cv.addEventListener("pointerdown", function (e) { arr = { x: e.clientX, p: pos }; cv.classList.add("arrasta"); cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointermove", function (e) {
+      var r = cv.getBoundingClientRect(); px = (e.clientX - r.left) / r.width - .5; py = (e.clientY - r.top) / r.height - .5;
+      if (arr) pos = Math.max(0, Math.min(CURSO.length - 1, arr.p - (e.clientX - arr.x) / r.width * 3));
+    });
+    cv.addEventListener("pointerup", function () {
+      if (!arr) return; var k = Math.round(pos), moveu = Math.abs(pos - arr.p); arr = null; cv.classList.remove("arrasta");
+      if (moveu < .05) { if (CURSO[alvo].mod) telaAula(CURSO[alvo].n); return; }
+      if (k !== alvo) { alvo = k; ficha(k); }
+    });
+    var wAc = 0, wT = 0;
+    cv.addEventListener("wheel", function (e) {
+      e.preventDefault(); wAc += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; var t = performance.now();
+      if (Math.abs(wAc) > 60 && t - wT > 400) { ir(alvo + Math.sign(wAc)); wAc = 0; wT = t; }
+    }, { passive: false });
+    var rel = new T.Clock();
+    GL.setAnimationLoop(function () {
+      var dt = Math.min(rel.getDelta(), .05);
+      if (!arr) pos += (alvo - pos) * Math.min(1, dt * 2.4);
+      cam.position.set(px * .25, 1.0 - py * .2, cv.clientWidth < 520 ? 3.8 : 4.2); cam.lookAt(0, .68, 0);
+      cartoes.forEach(function (g, i) {
+        var d = i - pos, ad = Math.abs(d); g.visible = ad < 4; if (!g.visible) return;
+        var sd = Math.sign(d) * Math.min(ad, 1);
+        g.position.set(sd * 1.55 + (d - sd) * 1.07, 0, -Math.min(ad, 1) * 1.1 - Math.max(0, ad - 1) * .35);
+        g.rotation.y = -sd * .62 + (i === alvo ? px * .12 : 0);
+        var k = 1 - Math.min(ad, 1) * .45; g.userData.mat.color.setScalar(k); g.userData.ref.material.color.setScalar(k);
+      });
+      if (Math.abs(pos - alvo) < .03) tocar(alvo); else if (tocando !== -1 && Math.abs(pos - tocando) > .5) tocar(-1);
+      GL.render(cena, cam);
+    });
+    parar.push(function () {
+      GL.setAnimationLoop(null); removeEventListener("resize", tam);
+      cartoes.forEach(function (c) { if (c.userData.video) { c.userData.video.pause(); c.userData.video.removeAttribute("src"); c.userData.video.load(); } });
+      GL.dispose();
+    });
   }
 
   // ------------------------------------------------------------------ AULA
