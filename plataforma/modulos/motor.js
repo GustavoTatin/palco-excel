@@ -43,7 +43,8 @@ function dTxt(t, off) {
     return pre + d1 + c + d2 + (+l + off);
   });
 }
-var CSS = ".fan{border:1px solid #2A313A;border-radius:12px;padding:12px;background:#0B0E11;position:relative;overflow:hidden}" +
+var CSS = ".trilha i[data-t]{cursor:pointer}.trilha i[data-t]:hover{outline:2px solid #D9A441}.trilha i.pulado{background:#7F6A3A}" +
+  ".fan{border:1px solid #2A313A;border-radius:12px;padding:12px;background:#0B0E11;position:relative;overflow:hidden}" +
   ".fan.ao-vivo{border-color:#33C481;box-shadow:0 0 0 1px #33C481,0 0 22px rgba(51,196,129,.25)}" +
   ".fan-top{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:2px;color:#9FB3C8}.fan-n{margin-left:auto;color:#D9A441}" +
   ".fan-rec{width:9px;height:9px;border-radius:50%;background:#5A6470}.ao-vivo .fan-rec{background:#E5484D;animation:pisca 1s infinite}" +
@@ -298,20 +299,24 @@ function cel(a) { var m = /^\$?([A-Z]+)\$?(\d+)$/.exec(String(a).trim()); var c 
 // mágica = { t, antes, depois, ops, certa, keys, passos, tarefa, fim, (cab, vals, forms, nf, alvo, nomes, monta), (conf | confere, extra), honra }
 M.comando = function (c, CMD) {
   injeta();
-  var MAG = CMD.magicas, ABA = CMD.aba, k = 0, est = 0, t0 = performance.now(), acertou = false, tSua = 0, prox = 4, off = 0, criada = false;
+  var MAG = CMD.magicas, ABA = CMD.aba, k = 0, est = 0, notas = [], vis = [], t0 = performance.now(), acertou = false, tSua = 0, prox = 4, off = 0, criada = false;
   function offDe(Mg) { return prox + Mg.passos.length; }
+  // trilha clicável: volta a um comando já feito (refazer guarda a melhor nota) ou pulado
+  function trilhaC() { return '<div class="trilha">' + MAG.map(function (x, i) { var c = i === k ? "atual" : notas[i] != null ? "feito" : vis[i] ? "pulado" : "";
+    return '<i class="' + c + '"' + (vis[i] && i !== k ? ' data-t="' + i + '" title="Voltar ao ' + (i + 1) + '"' : "") + "></i>"; }).join("") + "</div>"; }
+  function ligaTrilha() { R.querySelectorAll(".trilha i[data-t]").forEach(function (el) { el.onclick = function () { k = +el.dataset.t; mostra(); }; }); }
   function mostra() {
     PALCO.paraTudo(); relogio(t0);
     var Mg = MAG[k]; Mg._ok = false;
     if (Mg.demo) return mostraDemo(Mg);
     R.innerHTML = topoEtapa(CMD.titulo, true) +
-      '<div class="trilha">' + MAG.map(function (x, i) { return '<i class="' + (i < k ? "feito" : i === k ? "atual" : "") + '"></i>'; }).join("") + "</div>" +
+      trilhaC() +
       '<div class="caixa obst entra"><div class="etiq">Mágica ' + (k + 1) + " de " + MAG.length + '</div><div class="tarefa">' + esc(Mg.t) + "</div>" +
       '<div class="antesdepois"><div><small>ANTES</small>' + PALCO.tabelaHTML(Mg.antes, true) + '</div><div class="seta">➜</div><div><small>DEPOIS</small>' + PALCO.tabelaHTML(Mg.depois, true) + "</div></div>" +
       '<div id="zona"><div class="dica">Como foi feito? Escolha antes de ver o truque:</div><div class="opcoes">' +
       Mg.ops.map(function (o, i) { return '<button class="sec op" data-i="' + i + '">' + esc(o) + "</button>"; }).join("") + "</div></div>" +
       '<div class="estrelas" id="est"></div></div><div class="linha"><button class="sec" id="btV">VOLTAR</button><button class="sec" id="btPula">PULAR ▶</button></div>';
-    PALCO.ligaSair();
+    PALCO.ligaSair(); ligaTrilha();
     document.getElementById("subt").textContent = "⭐ " + est + " de " + MAG.length * 3;
     document.getElementById("btV").onclick = PALCO.voltar;
     var tM = performance.now(); document.getElementById("btPula").onclick = function () { if (performance.now() - tM > 400) avanca(); };
@@ -349,7 +354,7 @@ M.comando = function (c, CMD) {
         var tit = ws.getRange("B" + base + ":K" + base); tit.values = [[(Mg.demo ? "COMANDO " : "MÁGICA ") + (k + 1) + " · " + Mg.t, "", "", "", "", "", "", "", "", ""]];
         tit.format.fill.color = "#001838"; tit.format.font.color = "#FFFFFF"; tit.format.font.bold = true;
         ws.getRange("B" + (base + 1)).values = [["TAREFA: " + dTxt(Mg.tarefa, off)]]; ws.getRange("B" + (base + 1)).format.font.color = "#A0442F"; ws.getRange("B" + (base + 1)).format.font.bold = true;
-        ws.getRange("B" + (base + 2)).values = [["TECLAS: " + Mg.keys.join(" + ")]]; ws.getRange("B" + (base + 2)).format.font.italic = true;
+        ws.getRange("B" + (base + 2)).values = [["TECLAS: " + Mg.keys.join(" + ").replace(/ \+ · \+ /g, "   →   ").replace(/ \+ ou \+ /g, "   ou   ")]]; ws.getRange("B" + (base + 2)).format.font.italic = true;
         ws.getRange("B" + (base + 3) + ":B" + (base + 2 + P)).values = Mg.passos.map(function (p, i) { return [(i + 1) + ". " + dTxt(p, off)]; });
         ws.getRange("B" + (base + 3) + ":B" + (base + 2 + P)).format.font.color = "#4F6228";
         Mg.base = base; Mg.off = off;
@@ -370,14 +375,14 @@ M.comando = function (c, CMD) {
   function mostraDemo(Mg) {
     acertou = true;
     R.innerHTML = topoEtapa(CMD.titulo, true) +
-      '<div class="trilha">' + MAG.map(function (x, i) { return '<i class="' + (i < k ? "feito" : i === k ? "atual" : "") + '"></i>'; }).join("") + "</div>" +
+      trilhaC() +
       '<div class="caixa obst entra"><div class="etiq">Comando ' + (k + 1) + " de " + MAG.length + '</div><div class="tarefa">' + esc(Mg.t) + "</div>" +
       '<div id="zona"><div class="fan" id="fan"><div class="fan-top"><span class="fan-rec"></span><span id="fanSt">PALCO NA SUA PLANILHA</span><span class="fan-n" id="fanN"></span></div>' +
       '<div class="teclas fan-k" id="tec"></div><div class="fan-leg" id="leg">' + esc(Mg.intro || "Veja o comando funcionando de verdade, na sua planilha. Depois o PALCO desfaz tudo e é a sua vez.") + "</div>" +
       '<div class="fan-pts">' + Mg.demo.map(function (x, i) { return '<i id="fp' + i + '"></i>'; }).join("") + "</div></div>" +
       '<div class="linha"><button id="btVer">▶ VER O PALCO FAZER</button><button class="sec" id="btSua" style="display:none">SUA VEZ ▶</button></div></div>' +
       '<div class="estrelas" id="est"></div></div><div class="linha"><button class="sec" id="btV">VOLTAR</button><button class="sec" id="btPula">PULAR ▶</button></div>';
-    PALCO.ligaSair();
+    PALCO.ligaSair(); ligaTrilha();
     document.getElementById("subt").textContent = "⭐ " + est + " de " + MAG.length * 3;
     document.getElementById("btV").onclick = PALCO.voltar;
     var tM = performance.now(); document.getElementById("btPula").onclick = function () { if (performance.now() - tM > 400) avanca(); };
@@ -444,7 +449,7 @@ M.comando = function (c, CMD) {
       feito = true;
       try { await Excel.run(async function (ctx) { var ws = ctx.workbook.worksheets.getItem(ABA); ws.getRange("B" + Mg.base + ":K" + Mg.base).format.fill.color = "#2E9E5B"; ws.getRange("K" + Mg.base).values = [["✔ FEITO"]]; await ctx.sync(); }); } catch (er) {}
       var e = 1 + (acertou ? 1 : 0) + (!honra && performance.now() - tSua < 90000 ? 1 : 0);
-      est += e; PALCO.som("ok"); PALCO.celebra(document.getElementById("est"), "⭐".repeat(e), 900);
+      notas[k] = Math.max(notas[k] || 0, e); est = soma(notas); vis[k] = true; PALCO.som("ok"); PALCO.celebra(document.getElementById("est"), "⭐".repeat(e), 900);
       setTimeout(avanca, 1100);
     }
     if (Mg.honra) { document.getElementById("btFiz").onclick = function () { if (!feito) ganha(true); }; return; }
@@ -467,7 +472,8 @@ M.comando = function (c, CMD) {
     document.getElementById("m").textContent = (ok ? "Gravado! Agora " + (CMD.proxima || "a próxima etapa") + " está liberada." : "Guardado para enviar depois.") + " Sua aba " + ABA + " virou um resumo: salve a pasta para consultar depois.";
   }
   var CH = "palco_cmd" + CMD.cod + "_" + PALCO.S.usuario;
-  function avanca() { k++; guarda(CH, { k: k, est: est, prox: prox }); if (k < MAG.length) mostra(); else fim(); }
+  function seguinte(feitos, n, atual) { for (var i = atual + 1; i < n; i++) if (!feitos(i)) return i; for (i = 0; i < n; i++) if (!feitos(i)) return i; return -1; }
+  function avanca() { vis[k] = true; var n = seguinte(function (i) { return vis[i]; }, MAG.length, k); guarda(CH, { k: n < 0 ? MAG.length : n, est: est, prox: prox, notas: notas, vis: vis }); if (n < 0) fim(); else { k = n; mostra(); } }
   var ck = pega(CH);
   if (ck && ck.k > 0 && ck.k < MAG.length) {
     R.innerHTML = PALCO.topo(CMD.titulo) + '<div class="caixa entra"><div class="etiq">Você parou na mágica ' + (ck.k + 1) + " de " + MAG.length + "</div>" +
@@ -475,7 +481,7 @@ M.comando = function (c, CMD) {
       '<div class="dica" style="margin-top:8px">Continuar mantém a aba ' + esc(ABA) + " com os blocos já feitos. Recomeçar apaga a aba e volta para a mágica 1.</div>" +
       '<div class="linha"><button id="btCont">CONTINUAR ▶</button><button class="sec" id="btZero">RECOMEÇAR</button></div></div><div class="linha"><button class="sec" id="btV">VOLTAR</button></div>';
     PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
-    document.getElementById("btCont").onclick = function () { k = ck.k; est = ck.est; prox = ck.prox; criada = true; mostra(); };
+    document.getElementById("btCont").onclick = function () { k = ck.k; est = ck.est; prox = ck.prox; notas = ck.notas || []; vis = ck.vis || MAG.map(function (x, i) { return i < ck.k; }); criada = true; mostra(); };
     document.getElementById("btZero").onclick = function () { guarda(CH, null); mostra(); };
   } else mostra();
 };
@@ -495,8 +501,8 @@ M.pista = function (c, arq) {
 function pista(c, P) {
   injeta();
   var OB = P.obst, NO = OB.length, MAX = NO * 3, ABA = "PISTA NINJA E" + String(P.cod).padStart(2, "0"), CH = "palco_pista" + P.cod + "_" + PALCO.S.usuario;
-  var k = 0, est = 0, tempos = [], t0 = 0, dicaUsada = false, feito = false, prox = INICIO, off = 0, base = 0, criada = false;
-  function salva() { guarda(CH, { k: k, est: est, tempos: tempos, prox: prox }); }
+  var k = 0, est = 0, tempos = [], notas = [], t0 = 0, dicaUsada = false, feito = false, prox = INICIO, off = 0, base = 0, criada = false;
+  function salva() { guarda(CH, { k: k, est: est, tempos: OB.map(function (o, i) { return tempos[i] === undefined ? "x" : tempos[i]; }), notas: notas, prox: prox }); }
   function total() { return tempos.reduce(function (s, x) { return s + (x || 0); }, 0); }
   function placarTxt() { return "⭐ " + est + " / " + MAX + "     🥷 " + tempos.filter(function (x) { return x != null; }).length + " / " + NO + " obstáculos     ⏱ " + fmt(total() * 1000); }
   function tela() {
@@ -504,7 +510,8 @@ function pista(c, P) {
     var O = OB[k], niv = NIVEIS[k % 3];
     R.innerHTML = PALCO.topo("PISTA <span>NINJA</span>") +
       '<div class="topo"><div class="sub" style="margin:0">⭐ ' + est + " de " + MAX + " · total " + fmt(total() * 1000) + '</div><div class="relogio" id="rel">00:00.0</div></div>' +
-      '<div class="trilha">' + OB.map(function (x, i) { return '<i class="' + (i < k ? "feito" : i === k ? "atual" : "") + '"' + (i % 3 === 2 && i < NO - 1 ? ' style="margin-right:6px"' : "") + "></i>"; }).join("") + "</div>" +
+      '<div class="trilha">' + OB.map(function (x, i) { var c = i === k ? "atual" : tempos[i] != null ? "feito" : tempos[i] === null ? "pulado" : "";
+        return '<i class="' + c + '"' + (tempos[i] !== undefined && i !== k ? ' data-t="' + i + '" title="Voltar ao obstáculo ' + (i + 1) + '"' : "") + (i % 3 === 2 && i < NO - 1 ? ' style="margin-right:6px"' : "") + "></i>"; }).join("") + "</div>" +
       '<div class="caixa obst entra" style="border-left:6px solid ' + COR[O.e] + '"><div class="etiq">' + P.emo[O.e] + " Estação " + (O.e + 1) + " · " + P.estacoes[O.e] + " · " + (k + 1) + "/" + NO + " · " + niv[0] + "</div>" +
       '<div class="tarefa" id="tar">' + esc(O.t) + '</div><div class="teclas" id="tec"></div>' +
       '<div class="dica" id="dq">Montando o bloco ' + (k + 1) + " na aba " + ABA + "...</div>" +
@@ -514,7 +521,8 @@ function pista(c, P) {
     PALCO.ligaSair();
     PALCO.teclas(document.getElementById("tec"), O.keys, niv[1]);
     document.getElementById("btV").onclick = PALCO.voltar;
-    var tM = performance.now(); document.getElementById("btPula").onclick = function () { if (this.disabled || performance.now() - tM < 400) return; this.disabled = true; tempos[k] = null; marca(false, 0, 0).then(proximo); };
+    var tM = performance.now(); document.getElementById("btPula").onclick = function () { if (this.disabled || performance.now() - tM < 400) return; this.disabled = true; if (tempos[k] === undefined) tempos[k] = null; marca(false, 0, 0).then(proximo); };
+    R.querySelectorAll(".trilha i[data-t]").forEach(function (el) { el.onclick = function () { k = +el.dataset.t; salva(); tela(); }; });
     var bd = document.getElementById("btDica");
     if (bd) bd.onclick = function () { dicaUsada = true; bd.disabled = true; PALCO.teclas(document.getElementById("tec"), O.keys, 0); };
     dicaUsada = false; feito = false;
@@ -587,12 +595,16 @@ function pista(c, P) {
     if (feito) return; feito = true;
     var s = (performance.now() - t0) / 1000, e = s < 30 ? 3 : s < 60 ? 2 : 1;
     if (dicaUsada) e = Math.max(1, e - 1);
-    est += e; tempos[k] = Math.round(s * 10) / 10;
+    notas[k] = Math.max(notas[k] || 0, e); est = soma(notas); tempos[k] = Math.round((tempos[k] ? Math.min(tempos[k], s) : s) * 10) / 10;
     PALCO.som("ok"); PALCO.celebra(document.getElementById("est"), "⭐".repeat(e) + " " + fmt(s * 1000), 1000);
     await marca(true, s, e);
     setTimeout(proximo, 1200);
   }
-  function proximo() { k++; salva(); if (k < NO) tela(); else fim(); }
+  function proximo() {
+    var n = -1, i; for (i = k + 1; i < NO && n < 0; i++) if (tempos[i] === undefined) n = i;
+    for (i = 0; i < NO && n < 0; i++) if (tempos[i] === undefined) n = i;
+    k = n < 0 ? NO : n; salva(); if (n < 0) fim(); else tela();
+  }
   async function fim() {
     PALCO.paraTudo(); PALCO.som("fim"); guarda(CH, null);
     var porEst = P.estacoes.map(function (n, i) { return [n, [0, 1, 2].reduce(function (s, j) { return s + (tempos[i * 3 + j] || 0); }, 0)]; });
@@ -632,7 +644,7 @@ function pista(c, P) {
       '<div class="dica" style="margin-top:8px">Continuar mantém a aba ' + ABA + " com os blocos já feitos. Recomeçar apaga a aba.</div>" +
       '<div class="linha"><button id="btCont">CONTINUAR ▶</button><button class="sec" id="btZero">RECOMEÇAR</button></div></div><div class="linha"><button class="sec" id="btV">VOLTAR</button></div>';
     PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
-    document.getElementById("btCont").onclick = function () { k = ck.k; est = ck.est; tempos = ck.tempos || []; prox = ck.prox || INICIO; criada = true; tela(); };
+    document.getElementById("btCont").onclick = function () { k = ck.k; est = ck.est; tempos = (ck.tempos || []).map(function (x) { return x === "x" ? undefined : x; }); notas = ck.notas || []; prox = ck.prox || INICIO; criada = true; tela(); };
     document.getElementById("btZero").onclick = function () { guarda(CH, null); tela(); };
   } else {
     R.innerHTML = PALCO.topo("PISTA <span>NINJA</span>") + '<div class="caixa entra"><div class="etiq">8 estações · ' + NO + " obstáculos</div>" +

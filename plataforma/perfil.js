@@ -8,7 +8,7 @@ var SITE = "https://gustavotatin.github.io/palco-excel/";
 var CAT = {
   1: { t: "Ambiente do Excel e navegação", forma: "circulo", cor: "#7A1F2B", icone: "bau", des: "desafio",
        nomes: { "": "Caçador de Tesouros" }, hab: "navegação pelo teclado, Ir para, barra de status e seleção da região atual",
-       et: { diagnostico: "Diagnóstico · ponto de partida", aquec1: "Corrida 1 · só mouse", raiox: "Raio-X da janela", comando: "Navegar sem procurar", aquec2: "Corrida 2 · só teclado", pista: "Pista Ninja · Navegação", desafio: "Desafio Caça ao Tesouro", reflexao: "Reflexão" } },
+       et: { diagnostico: "Diagnóstico · ponto de partida", aquec1: "Corrida 1 · só mouse", comando: "Navegar sem procurar", aquec2: "Corrida 2 · só teclado", pista: "Pista Ninja · Navegação", desafio: "Desafio Caça ao Tesouro", reflexao: "Reflexão" } },
   2: { t: "Seleção, edição e estrutura da planilha", forma: "escudo", cor: "#2B6CB0", icone: "chave", des: "desafio",
        nomes: { "": "Maratonista da Manipulação" }, hab: "seleção contínua e descontínua, inserir, excluir, ocultar e mover linhas, colunas e abas, congelar painéis e edição rápida",
        et: { aquec1: "Pista de Atalhos 1 · rodada 1", comando: "Arrumar sem bagunçar", aquec2: "Pista de Atalhos 1 · rodada 2", pista: "Pista Ninja · Estrutura e edição", desafio: "Desafio Maratona de Manipulação", reflexao: "Reflexão" } },
@@ -239,7 +239,7 @@ function acessorio(a) {
 var CELO_URL = (P.BASE || SITE + "plataforma/") + "celo/";
 var CELO_EXPR = ["feliz", "comemorando", "uau", "pensativo", "determinado", "ops", "piscando", "orgulhoso", "triste", "sonolento",
   "acenando", "apontando", "pulando", "medalha", "correndo", "joinha", "sentado", "surpreso"];
-var CELO_ACESS = { bone: "bone", coroa: "coroa", mascara: "mascara", fones: "fones", capacete: "capacete",
+var CELO_ACESS = { pirata: "pirata", faixa: "faixa", bone: "bone", coroa: "coroa", mascara: "mascara", fones: "fones", capacete: "capacete",
   lupa: "lupa", batuta: "batuta", sueste: "sueste", cartola: "cartola", oculos: "oculos", headset: "headset" };
 var CELO_FILTRO = { papel: "", menta: "hue-rotate(28deg) saturate(1.1)", ceu: "hue-rotate(62deg)", pessego: "hue-rotate(-140deg) saturate(1.25)",
   lavanda: "hue-rotate(112deg)", ouro: "hue-rotate(-112deg) saturate(1.7) brightness(1.08)" };

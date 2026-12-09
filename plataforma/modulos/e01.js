@@ -50,16 +50,7 @@ PALCO.e01 = { onde: onde, chega: chega, seleciona: seleciona, idaVolta: idaVolta
 
 var CSS = ".kmini{display:inline-block;padding:1px 6px;margin:1px;border-radius:4px;background:#F3E9D2;color:#1B1B1B;font:700 11px Consolas,monospace;box-shadow:0 2px 0 #8C7B66}" +
   ".e1diag{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;font-size:12px}.e1diag .b{display:flex;gap:3px}" +
-  ".e1diag button{flex:0;min-width:30px;padding:5px 7px;font-size:11px;background:var(--azul)}.e1diag button.on{background:var(--ouro);color:#1B1B1B}" +
-  ".e1win{background:#fff;color:#1B1B1B;border-radius:8px;overflow:hidden;font:11px Segoe UI,Arial;user-select:none;border:2px solid #217346}" +
-  ".e1win .p{cursor:pointer;outline:2px dashed transparent;outline-offset:-2px;transition:.15s}.e1win .p:hover{outline-color:#D9A441;background:rgba(217,164,65,.18)}" +
-  ".e1win .p.ok{outline-color:#2E9E5B;background:rgba(46,158,91,.2)}.e1win .p.nao{outline-color:#BC1F36;background:rgba(188,31,54,.2)}" +
-  ".e1win .r{display:flex;align-items:center;gap:6px;padding:3px 6px}.e1win .tit{background:#217346;color:#fff}.e1win .guias{background:#217346;color:#E8F3EC;gap:9px}" +
-  ".e1win .fx{border-bottom:1px solid #D0D0D0}.e1win .nb{border:1px solid #BDBDBD;padding:1px 6px;min-width:44px}.e1win .fb{flex:1;border:1px solid #BDBDBD;padding:1px 6px}" +
-  ".e1win table{border-collapse:collapse;width:100%}.e1win td,.e1win th{border:1px solid #E1E1E1;height:15px;font-size:10px;text-align:center}.e1win th{background:#F3F3F3;font-weight:400;color:#555}" +
-  ".e1win .at{outline:2px solid #217346;outline-offset:-2px;font-weight:700}.e1win .st{background:#F3F3F3;border-top:1px solid #D0D0D0;justify-content:space-between}" +
-  ".e1win .grupos{border-bottom:1px solid #D0D0D0;justify-content:space-around;color:#666;font-size:9px}.e1win .cmds{justify-content:space-around;font-size:13px}" +
-  ".e1pergunta{font-size:20px;font-weight:800;color:var(--ouro);margin:8px 0}.e1info{font-size:12px;line-height:1.45;min-height:54px}";
+  ".e1diag button{flex:0;min-width:30px;padding:5px 7px;font-size:11px;background:var(--azul)}.e1diag button.on{background:var(--ouro);color:#1B1B1B}";
 function injeta() { if (!document.getElementById("e01css")) { var s = document.createElement("style"); s.id = "e01css"; s.textContent = CSS; document.head.appendChild(s); } }
 function guarda(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 function pega(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
@@ -177,94 +168,6 @@ function corrida(c, id, n) {
       : '<div><b>' + fmt(s * 1000) + '</b><small>SÓ MOUSE</small></div><div><b>3.000</b><small>LINHAS</small></div><div><b>?</b><small>E NO TECLADO?</small></div>') + "</div>" +
       (n === 2 && t1 ? '<div class="msg ok" style="font-size:14px">O teclado foi ' + Math.max(1, Math.round(t1 / s)) + " vezes mais rápido!</div>" : "") +
       '<div class="linha"><button id="btV2">VOLTAR À AULA</button></div>');
-    document.getElementById("btV2").onclick = PALCO.voltar;
-  }
-}
-
-// ======================================================================= RAIO-X DA JANELA (13 partes)
-var PARTES = [
-  ["Barra de título", "Mostra o nome do arquivo aberto. Os botões à direita minimizam, maximizam e fecham.", "Arquivo sem nome = ainda não foi salvo"],
-  ["Barra de Ferramentas de Acesso Rápido", "Atalhos fixos: Salvar, Desfazer, Refazer. Você pode incluir outros.", "Ctrl+B salva · Ctrl+Z desfaz"],
-  ["Guias da faixa de opções", "Arquivo, Página Inicial, Inserir, Fórmulas, Dados, Exibir... Cada guia agrupa um tipo de tarefa.", "Alt mostra as letras de cada guia"],
-  ["Grupos", "Dentro de cada guia, os comandos ficam reunidos em grupos (Fonte, Alinhamento, Número...).", "A setinha ↘ do grupo abre mais opções"],
-  ["Comandos", "Os botões que executam as ações: negrito, alinhar, somar, classificar...", "Ctrl+F1 recolhe/mostra a faixa"],
-  ["Caixa de Nome", "Mostra o endereço da célula ativa. Digite um endereço nela e Enter para ir até lá.", "Mesma função do F5"],
-  ["Barra de fórmulas", "Mostra o conteúdo real da célula: o número digitado ou a fórmula por trás do resultado.", "F2 edita dentro da célula"],
-  ["Cabeçalhos de coluna e de linha", "Letras nomeiam as colunas (A, B, C...) e números nomeiam as linhas. Clicar no cabeçalho seleciona a coluna ou a linha inteira.", "Endereço = coluna + linha (B3)"],
-  ["Célula ativa", "A célula com a borda verde: é nela que o que você digita vai parar.", "Setas, Enter e Tab movem a célula ativa"],
-  ["Guias de planilha (abas)", "Cada arquivo (pasta de trabalho) pode ter várias planilhas. O ⊕ cria uma nova.", "Ctrl+Page Up / Page Down troca de aba"],
-  ["Barra de status", "Mostra o modo (Pronto, Digite, Editar) e, com células selecionadas, Média, Contagem e Soma.", "Botão direito: ativa Mínimo e Máximo"],
-  ["Modos de exibição", "Normal (para trabalhar), Layout da Página (como vai imprimir) e Visualização da Quebra de Página.", "Também na guia Exibir"],
-  ["Zoom", "Aproxima ou afasta a planilha sem mudar nada nos dados nem na impressão.", "Ctrl + roda do mouse"]];
-function janela() {
-  var p = function (i, html, st) { return '<span class="p" data-p="' + i + '"' + (st ? ' style="' + st + '"' : "") + ">" + html + "</span>"; };
-  var th = function (x) { return '<th class="p" data-p="7">' + x + "</th>"; };
-  var g = "<tr><th></th>" + ["A", "B", "C", "D", "E", "F"].map(th).join("") + "</tr>";
-  var dados = [["Peças", "", "", "", ""], ["30", "", "", "", ""], ["50", "", "", "", ""], ["40", "", "", "", ""], ["", "", "", "", ""]];
-  dados.forEach(function (l, i) { g += "<tr>" + th(i + 1) + "<td></td>" + l.map(function (v, j) { return "<td" + (i === 2 && j === 0 ? ' class="at"' : "") + ">" + v + "</td>"; }).join("") + "</tr>"; });
-  return '<div class="e1win">' +
-    '<div class="r tit">' + p(1, "💾 ↶ ↷") + p(0, "Controle de Produção.xlsx - Excel &nbsp; — ▢ ✕", "flex:1;text-align:right") + "</div>" +
-    '<div class="r guias">' + p(2, "Arquivo &nbsp; Página Inicial &nbsp; Inserir &nbsp; Fórmulas &nbsp; Dados &nbsp; Exibir", "flex:1") + "</div>" +
-    '<div class="r cmds">' + p(4, "📋 ✂ &nbsp; <b>N</b> <i>I</i> <u>S</u> &nbsp; ≡ ≡ &nbsp; R$ % &nbsp; Σ ⇅ 🔍", "flex:1;text-align:center") + "</div>" +
-    '<div class="r grupos">' + p(3, "Área de Transf. · Fonte · Alinhamento · Número · Edição", "flex:1;text-align:center") + "</div>" +
-    '<div class="r fx">' + p(5, "B3 ▾") .replace('class="p"', 'class="p nb"') + "<i>fx</i>" + p(6, "50").replace('class="p"', 'class="p fb"') + "</div>" +
-    "<table>" + g.replace('class="at"', 'class="at p" data-p="8"') + "</table>" +
-    '<div class="r" style="background:#F3F3F3;border-top:1px solid #D0D0D0">' + p(9, "◄ ► &nbsp; <b>Produção</b> &nbsp; Estoque &nbsp; ⊕") + "</div>" +
-    '<div class="r st">' + p(10, "Pronto &nbsp; Média: 40 &nbsp; Contagem: 3 &nbsp; Soma: 120") + p(11, "▦ ▤ ▥") + p(12, "– ──●── + 100%") + "</div></div>";
-}
-function raiox(c) {
-  injeta();
-  var ordem = PARTES.map(function (x, i) { return i; }), r = rng(Date.now());
-  for (var i = ordem.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = ordem[i]; ordem[i] = ordem[j]; ordem[j] = t; }
-  var k = 0, erros = 0, t0 = performance.now(), travado = false;
-  R.innerHTML = PALCO.topo("RAIO-X <span>DA JANELA</span>") +
-    '<div class="topo"><div class="sub" style="margin:0" id="subt">13 partes · erros: 0</div><div class="relogio" id="rel">00:00.0</div></div>' +
-    '<div class="trilha">' + PARTES.map(function (x, i) { return '<i id="tr' + i + '"></i>'; }).join("") + "</div>" +
-    '<div class="caixa entra"><div class="etiq">Clique na parte da janela</div><div class="e1pergunta" id="perg"></div>' + janela() +
-    '<div class="e1info" id="info" style="margin-top:10px"></div><div class="estrelas" id="est"></div></div>' +
-    '<div class="linha"><button class="sec" id="btV">VOLTAR</button></div>';
-  PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
-  PALCO.vigia(async function () { var el = document.getElementById("rel"); if (el) el.textContent = fmt(performance.now() - t0); }, 100);
-  function pergunta() { document.getElementById("perg").textContent = "Onde fica: " + PARTES[ordem[k]][0] + "?"; document.getElementById("tr" + k).className = "atual"; }
-  R.querySelectorAll(".e1win [data-p]").forEach(function (el) {
-    el.onclick = function (ev) {
-      ev.stopPropagation(); if (travado || k >= ordem.length) return;
-      var alvo = ordem[k], i = +el.dataset.p, info = document.getElementById("info");
-      if (i !== alvo) {
-        erros++; PALCO.som("erro"); el.classList.add("nao"); setTimeout(function () { el.classList.remove("nao"); }, 600);
-        info.innerHTML = "<b>Isso é: " + esc(PARTES[i][0]) + ".</b> " + esc(PARTES[i][1]) + " Procure de novo.";
-        document.getElementById("subt").textContent = "13 partes · erros: " + erros; return;
-      }
-      travado = true; PALCO.som("ok"); el.classList.add("ok");
-      info.innerHTML = "<b>✔ " + esc(PARTES[i][0]) + ".</b> " + esc(PARTES[i][1]) + ' <span class="kmini">' + esc(PARTES[i][2]) + "</span>";
-      document.getElementById("tr" + k).className = "feito";
-      setTimeout(function () { el.classList.remove("ok"); travado = false; k++; if (k < ordem.length) pergunta(); else fim(); }, 1300);
-    };
-  });
-  pergunta();
-  async function fim() {
-    PALCO.paraTudo();
-    var s = (performance.now() - t0) / 1000, est = erros <= 1 ? 3 : erros <= 4 ? 2 : 1;
-    PALCO.som("fim"); PALCO.celebra(document.getElementById("est"), "⭐".repeat(est), 1200);
-    var info = document.getElementById("info"); info.innerHTML = "Raio-X completo em " + fmt(s * 1000) + " com " + erros + " erro(s). Montando o resumo na aba RAIO-X E01... ";
-    try {
-      await PALCO.aba("RAIO-X E01");
-      await Excel.run(async function (ctx) {
-        var ws = ctx.workbook.worksheets.getItem("RAIO-X E01"); ws.showGridlines = false;
-        ws.getRange("B2").values = [["🩻 RAIO-X DA JANELA DO EXCEL · seu resumo"]]; ws.getRange("B2").format.font.bold = true; ws.getRange("B2").format.font.size = 16; ws.getRange("B2").format.font.color = "#A0442F";
-        var h = ws.getRange("B4:E4"); h.values = [["Nº", "PARTE", "PARA QUE SERVE", "ATALHO / DICA"]]; h.format.fill.color = "#001838"; h.format.font.color = "#FFFFFF"; h.format.font.bold = true;
-        ws.getRange("B5:E17").values = PARTES.map(function (x, i) { return [i + 1, x[0], x[1], x[2]]; });
-        ws.getRange("B:B").format.columnWidth = 26; ws.getRange("C:C").format.columnWidth = 190; ws.getRange("D:D").format.columnWidth = 420; ws.getRange("E:E").format.columnWidth = 220;
-        ws.getRange("D5:D17").format.wrapText = true; ws.getRange("C5:C17").format.font.bold = true; ws.getRange("B5:E17").format.verticalAlignment = "Center";
-        ["EdgeTop", "EdgeBottom", "EdgeLeft", "EdgeRight", "InsideHorizontal", "InsideVertical"].forEach(function (b) { var x = ws.getRange("B4:E17").format.borders.getItem(b); x.style = "Continuous"; x.color = "#C9D3E0"; });
-        ws.getRange("B19").values = [["A planilha em números: 1.048.576 linhas · 16.384 colunas (de A até XFD) · 1 célula ativa por vez · endereço = letra da coluna + número da linha."]];
-        ws.getRange("B19").format.font.italic = true; ws.getRange("B19").format.font.color = "#4F6228";
-        await ctx.sync();
-      });
-      info.innerHTML += "pronto.";
-    } catch (e) { info.innerHTML += "(não consegui escrever no Excel: " + esc(e.message) + ")"; }
-    var ok = await PALCO.registra(c, "raiox", { concluida: true, estrelas: est, tempo_s: Math.round(s), detalhes: { erros: erros } });
-    info.insertAdjacentHTML("beforeend", '<div class="msg ' + (ok ? "ok" : "") + '">' + (ok ? "Gravado! ⭐ " + est : "Guardado para enviar depois.") + '</div><div class="linha"><button id="btV2">VOLTAR À AULA</button></div>');
     document.getElementById("btV2").onclick = PALCO.voltar;
   }
 }
@@ -429,13 +332,12 @@ function extra(arq, titulo) {
       .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
   };
 }
-if (PALCO.teste) PALCO.teste.e01 = { CMD: CMD, PARTES: PARTES };
+if (PALCO.teste) PALCO.teste.e01 = { CMD: CMD };
 
 PALCO.modulos[1] = {
   etapas: [
     { id: "diagnostico", ic: "🧭", t: "Diagnóstico · meu ponto de partida", d: "32 itens de Excel: marque o quanto você já domina (não vale nota)", min: 10, abrir: diagnostico },
     { id: "aquec1", ic: "🖱️", t: "Corrida 1 · só com o mouse", d: "3.000 linhas até a chegada, rolando e clicando", min: 10, abrir: function (c) { corrida(c, "aquec1", 1); } },
-    { id: "raiox", ic: "🩻", t: "Raio-X da janela", d: "13 partes do Excel: ache cada uma e descubra para que serve", min: 15, abrir: raiox },
     { id: "comando", ic: "🧭", t: "Navegar sem procurar", d: "10 mágicas: Ctrl+setas, extremos, tecla F5, Page Down, abas, barra de status, ponteiros e alça", min: 35, abrir: usa(function (M, c) { M.comando(c, CMD); }) },
     { id: "aquec2", ic: "⌨️", t: "Corrida 2 · só com o teclado", d: "a mesma corrida, mouse em repouso: quantas vezes mais rápido?", min: 5, abrir: function (c) { corrida(c, "aquec2", 2); } },
     { id: "pista", ic: "🥷", t: "Pista Ninja · navegação", d: "24 obstáculos, 3 por estação (o almoxarifado)", min: 45, abrir: usa(function (M, c) { M.pista(c, "e01_pista.js"); }) },
