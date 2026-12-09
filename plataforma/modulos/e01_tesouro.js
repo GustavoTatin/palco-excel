@@ -154,6 +154,7 @@ async function monta(W, aviso) {
       ["EdgeTop", "EdgeBottom", "EdgeLeft", "EdgeRight"].forEach(function (b) { var x = a.format.borders.getItem(b); x.style = "Continuous"; x.color = "#FFFFFF"; x.weight = "Thick"; });
       cs.getRange("L" + r).format.horizontalAlignment = "Center";
     });
+    hi.format.fill.color = "#14202E"; co.format.fill.color = "#14202E";
     try { cs.freezePanes.freezeRows(3); } catch (e) {}
     cs.activate(); cs.getRange(LAY[0].col + LAY[0].linha).select();
     aviso("Pronto (3/3).");
