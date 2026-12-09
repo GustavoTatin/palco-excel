@@ -185,6 +185,7 @@ var ACESS = [
   { id: "oculos", n: "Óculos do Laboratório", e: 11, et: "pista" }, { id: "headset", n: "Headset da Transmissão", e: 12, et: "pista" }];
 // et: "pista" = libera pela Pista Ninja enquanto o desafio do encontro está "em breve"; quando o desafio sair, apague o et.
 function liberadoCelo(item, calc) {
+  if (!VITRINE && P.livre && P.livre()) return true;   // conta livre (zruela): todas as cores e acessórios
   if (item.e) return !!(calc.porE[item.e] && Object.keys(calc.porE[item.e]).some(function (k) { return item.et ? k === item.et : etapaDesafio(item.e, k); }));
   return calc.rank.i >= (item.r || 0);
 }
