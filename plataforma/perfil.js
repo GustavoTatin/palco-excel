@@ -6,6 +6,9 @@ var SITE = "https://gustavotatin.github.io/palco-excel/";
 
 // ------------------------------------------------------------------ catálogo
 var CAT = {
+  1: { t: "Ambiente do Excel e navegação", forma: "circulo", cor: "#7A1F2B", icone: "bau", des: "desafio",
+       nomes: { "": "Caçador de Tesouros" }, hab: "navegação pelo teclado, Ir para, barra de status e seleção da região atual",
+       et: { diagnostico: "Diagnóstico · ponto de partida", aquec1: "Corrida 1 · só mouse", raiox: "Raio-X da janela", comando: "Navegar sem procurar", aquec2: "Corrida 2 · só teclado", pista: "Pista Ninja · Navegação", desafio: "Desafio Caça ao Tesouro", reflexao: "Reflexão" } },
   3: { t: "Preenchimento, colar especial, classificação e filtro", forma: "hex", cor: "#16807C", icone: "tesselas", des: "tesselas",
        nomes: { tesselas: "Mestre das Tesselas" }, hab: "preenchimento inteligente, colar especial, classificação e filtros",
        et: { aquec1: "Humano x Alça · rodada 1", comando: "Mágica ou Truque?", aquec2: "Humano x Alça · rodada 2", pista: "Pista Ninja", tesselas: "Desafio Tesselas", reflexao: "Reflexão" } },
@@ -46,7 +49,7 @@ function tituloE(n) { return CAT[n] ? CAT[n].t : (TITULOS[n] || "Encontro " + n)
 function codE(n) { return "E" + String(n).padStart(2, "0"); }
 function numE(c) { return parseInt(String(c).replace(/\D/g, ""), 10) || 0; }
 var ORDEM = ["aquec1", "comando", "aquec2", "pista", "*", "reflexao"];
-function tipoEtapa(id) { return /^aquec/.test(id) ? "raio" : id === "comando" ? "cartola" : id === "pista" ? "shuriken" : id === "reflexao" ? "lampada" : "desafio"; }
+function tipoEtapa(id) { return /^aquec/.test(id) ? "raio" : id === "comando" || id === "raiox" ? "cartola" : id === "diagnostico" ? "lampada" : id === "pista" ? "shuriken" : id === "reflexao" ? "lampada" : "desafio"; }
 function etapasDe(n) {
   var c = CAT[n];
   if (c) return Object.keys(c.et);
@@ -103,6 +106,9 @@ var FORMAS = {
 };
 function icone(nome, cor) {
   var cr = "#F6EEDB";
+  if (nome === "bau") return '<g stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"><path d="M32 52 Q32 34 60 34 Q88 34 88 52 Z" fill="#A9743F"/><rect x="32" y="52" width="56" height="32" rx="3" fill="#8C6239"/>' +
+    '<path d="M32 60 H88 M46 34 V84 M74 34 V84" stroke="#F0B84A" stroke-width="3"/><rect x="55" y="56" width="10" height="12" rx="2" fill="#F0B84A"/></g>' +
+    '<path d="M40 30 L44 22 M60 26 V16 M80 30 L76 22" stroke="#F0B84A" stroke-width="3" stroke-linecap="round"/>';
   if (nome === "tesselas") return '<g stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"><path d="M60 30 L84 44 L60 58 L36 44 Z" fill="' + cr + '"/>' +
     '<path d="M36 44 L60 58 V86 L36 72 Z" fill="#F0B84A"/><path d="M84 44 L60 58 V86 L84 72 Z" fill="#E0703A"/></g>';
   if (nome === "mascara") return '<path fill-rule="evenodd" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round" fill="' + cr +
@@ -188,7 +194,7 @@ var CORES_CELO = [
   { id: "lavanda", n: "Lavanda", c: "#A98BFF", g: ["#EDE6FF", "#A98BFF", "#4B2FA6"], r: 3 },
   { id: "ouro", n: "Ouro", c: "#FFD04F", g: ["#FFF6CF", "#FFD04F", "#9C6B00"], r: 4 }];
 var ACESS = [
-  { id: "nada", n: "Sem acessório" }, { id: "bone", n: "Boné do Palco", r: 1 },
+  { id: "nada", n: "Sem acessório" }, { id: "bone", n: "Boné do Palco", r: 1 }, { id: "pirata", n: "Chapéu do Barba-Ruiva", e: 1 },
   { id: "coroa", n: "Coroa de Tesselas", e: 3 }, { id: "mascara", n: "Máscara do Baile", e: 4 },
   { id: "fones", n: "Fones do Sonar", e: 5 }, { id: "capacete", n: "Capacete da Torre", e: 6 },
   { id: "lupa", n: "Lupa do Relojoeiro", e: 7 }, { id: "batuta", n: "Batuta do Maestro", e: 8, et: "pista" },
@@ -210,6 +216,8 @@ function acessorio(a) {
   var k = 'stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"';
   if (a === "bone") return '<path d="M30 44 Q32 16 70 16 Q108 16 110 44 Z" fill="#0B2A4A" ' + k + '/><path d="M70 16 V44" stroke="#D9A441" stroke-width="3"/>' +
     '<path d="M100 42 Q124 40 132 48 Q118 52 100 50 Z" fill="#D9A441" ' + k + '/><circle cx="70" cy="16" r="4" fill="#D9A441" ' + k + "/>";
+  if (a === "pirata") return '<g ' + k + '><path d="M18 44 Q40 8 70 20 Q100 8 122 44 Q96 36 70 40 Q44 36 18 44 Z" fill="#1B1B1B"/><path d="M28 40 Q70 30 112 40" fill="none" stroke="#D9A441" stroke-width="3"/>' +
+    '<circle cx="70" cy="27" r="6" fill="#F3E9D2"/><path d="M64 34 L76 34 M66 37 L74 37" stroke="#F3E9D2" stroke-width="2"/></g>';
   if (a === "coroa") return '<g ' + k + '><path d="M36 40 L40 14 L56 30 L70 8 L84 30 L100 14 L104 40 Z" fill="#16807C"/><path d="M56 30 L70 8 L84 30 L70 38 Z" fill="#F6EEDB"/>' +
     '<path d="M40 14 L56 30 L48 38 Z" fill="#F0B84A"/><path d="M100 14 L84 30 L92 38 Z" fill="#E0703A"/></g>';
   if (a === "mascara") return '<path fill-rule="evenodd" fill="#A3245E" ' + k + ' d="M24 64 Q70 46 116 64 Q120 88 98 90 Q84 90 70 80 Q56 90 42 90 Q20 88 24 64 Z M44 74 A12 13 0 1 0 68 74 A12 13 0 1 0 44 74 Z M72 74 A12 13 0 1 0 96 74 A12 13 0 1 0 72 74 Z"/>' +
