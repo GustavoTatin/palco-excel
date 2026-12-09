@@ -25,19 +25,19 @@ var CAT = {
        nomes: { relogio: "Relojoeiro da Estação", "": "Relojoeiro da Estação" },
        hab: "média e mediana, máximo, mínimo, maior e menor, contagens, arredondamentos, posição com empate, ciclos com MOD e SEQUÊNCIA",
        et: { aquec1: "Marco 1 de velocidade (fora do PALCO)", comando: "A função certa", aquec2: "Revisão Relâmpago", pista: "Pista Ninja · Funções", desafio: "Desafio O Relógio da Estação", reflexao: "Reflexão" } },
-  8: { t: "Operadores lógicos, SE e SE aninhado", forma: "escudo", cor: "#6B3FA0", icone: "E08", des: "desafio",
+  8: { t: "Operadores lógicos, SE e SE aninhado", forma: "escudo", cor: "#6B3FA0", icone: "batuta", des: "desafio",
        nomes: { "": "Maestro da Orquestra" }, hab: "comparações, SE, SE aninhado, VERDADEIRO e FALSO",
        et: { aquec1: "Função Relâmpago · rodada 1", comando: "O Excel decide", aquec2: "Função Relâmpago · rodada 2", pista: "Pista Ninja · SE e lógica", desafio: "Desafio A Orquestra de uma Planilha Só", reflexao: "Reflexão" } },
-  9: { t: "SOMASE, CONT.SE, MÉDIASE e formatação condicional", forma: "circulo", cor: "#1F7FA8", icone: "E09", des: "desafio",
+  9: { t: "SOMASE, CONT.SE, MÉDIASE e formatação condicional", forma: "circulo", cor: "#1F7FA8", icone: "gota", des: "desafio",
        nomes: { "": "Cartógrafo das Águas" }, hab: "somas, contagens e médias por critério, curingas e formatação condicional",
        et: { aquec1: "Estilo Relâmpago · rodada 1", comando: "Critério é tudo", aquec2: "Estilo Relâmpago · rodada 2", pista: "Pista Ninja · Critérios e cores", desafio: "Desafio O Mapa da Água", reflexao: "Reflexão" } },
-  10: { t: "Datas e horas", forma: "hex", cor: "#7A4B2A", icone: "E10", des: "desafio",
+  10: { t: "Datas e horas", forma: "hex", cor: "#7A4B2A", icone: "globo", des: "desafio",
        nomes: { "": "Viajante dos 80 Dias" }, hab: "datas e horas como números, DATA, HOJE, AGORA e contas com tempo",
        et: { aquec1: "Série Relâmpago · rodada 1", comando: "O tempo é número", aquec2: "Série Relâmpago · rodada 2", pista: "Pista Ninja · Datas e horas", desafio: "Desafio A Volta ao Mundo em 80 Dias", reflexao: "Reflexão" } },
-  11: { t: "PROCV, PROCH, PROCX e validação de dados", forma: "torre", cor: "#B0315A", icone: "E11", des: "desafio",
+  11: { t: "PROCV, PROCH, PROCX e validação de dados", forma: "torre", cor: "#B0315A", icone: "tinta", des: "desafio",
        nomes: { "": "Alquimista das Cores" }, hab: "PROCV, PROCH e PROCX exatos e aproximados e validação de dados",
        et: { aquec1: "Ampulheta Relâmpago · rodada 1", comando: "Ache na tabela", aquec2: "Ampulheta Relâmpago · rodada 2", pista: "Pista Ninja · Busca e validação", desafio: "Desafio O Laboratório de Cores", reflexao: "Reflexão" } },
-  12: { t: "Gráficos e minigráficos", forma: "oito", cor: "#2D6B3F", icone: "E12", des: "desafio",
+  12: { t: "Gráficos e minigráficos", forma: "oito", cor: "#2D6B3F", icone: "tela", des: "desafio",
        nomes: { "": "Diretor da Transmissão" }, hab: "escolha do gráfico, séries, eixos e minigráficos",
        et: { aquec1: "Busca Relâmpago · rodada 1", comando: "O gráfico certo", aquec2: "Busca Relâmpago · rodada 2", pista: "Pista Ninja · Gráficos", desafio: "Desafio A Final ao Vivo", reflexao: "Reflexão" } }
 };
@@ -125,6 +125,17 @@ function icone(nome, cor) {
     return '<path d="M52 30 Q60 18 68 30 Z" fill="#F0B84A" stroke="' + INK + '" stroke-width="2"/><circle cx="60" cy="64" r="33" fill="' + cr + '" stroke="' + INK + '" stroke-width="3"/>' + t +
       '<path d="M60 64 L60 44 M60 64 L74 72" stroke="' + INK + '" stroke-width="3.5" stroke-linecap="round"/><circle cx="60" cy="64" r="3.5" fill="#F0B84A" stroke="' + INK + '" stroke-width="1.5"/>';
   }
+  var L = ' stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+  if (nome === "batuta") return '<path d="M36 88 L84 32"' + L + ' stroke-width="4" fill="none"/><path d="M36 88 L44 79" stroke="#8C6239" stroke-width="9" stroke-linecap="round"/>' +
+    '<g fill="' + cr + '"' + L + '><ellipse cx="72" cy="78" rx="8" ry="6"/><path d="M80 78 V52 L92 56 V62 L80 58" fill="none"/></g><circle cx="86" cy="30" r="4" fill="#F0B84A"/>';
+  if (nome === "gota") return '<path d="M60 24 Q84 54 84 70 A24 24 0 0 1 36 70 Q36 54 60 24 Z" fill="#7CC8F2"' + L + '/>' +
+    '<path d="M42 70 H78 M48 82 H72 M60 58 V92" stroke="' + INK + '" stroke-width="1.6" opacity=".55"/><path d="M48 62 Q50 52 56 46" stroke="' + cr + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  if (nome === "globo") return '<circle cx="60" cy="62" r="30" fill="#7CC8F2"' + L + '/><path d="M44 46 Q54 40 58 50 Q52 58 46 56 Z M64 58 Q76 54 80 66 Q72 80 66 72 Z" fill="#6DBE5C" stroke="' + INK + '" stroke-width="1.5"/>' +
+    '<path d="M24 74 Q60 104 96 56" fill="none" stroke="#F0B84A" stroke-width="3" stroke-dasharray="5 5"/><path d="M90 52 L98 54 L94 62 Z" fill="#F0B84A"/>';
+  if (nome === "tinta") return '<path d="M36 46 H84 V86 Q84 94 76 94 H44 Q36 94 36 86 Z" fill="' + cr + '"' + L + '/><ellipse cx="60" cy="46" rx="24" ry="7" fill="#E0703A"' + L + '/>' +
+    '<path d="M46 48 Q46 66 52 66 Q56 66 56 52 M66 50 Q66 60 70 60 Q74 60 74 48" fill="#E0703A"/><path d="M40 70 H80" stroke="#7CC8F2" stroke-width="7"/><path d="M40 80 H80" stroke="#F0B84A" stroke-width="5"/>';
+  if (nome === "tela") return '<rect x="26" y="32" width="68" height="46" rx="5" fill="#2A3B52"' + L + '/><path d="M36 68 V58 M46 68 V50 M56 68 V54 M66 68 V44 M76 68 V48" stroke="#F0B84A" stroke-width="5" stroke-linecap="round"/>' +
+    '<circle cx="86" cy="40" r="3.5" fill="#FF5A4F"/><path d="M50 78 L46 92 M70 78 L74 92 M40 92 H80"' + L + ' fill="none"/>';
   return '<text x="60" y="70" text-anchor="middle" font-family="Bricolage Grotesque,Segoe UI,Arial" font-weight="800" font-size="30" fill="' + cr + '">' + esc(nome) + "</text>";
 }
 // broche grande (emblema do encontro)
@@ -295,6 +306,19 @@ function css() {
     ".cmr-vit .cod{font-size:11px;color:#D9A441;font-weight:700}",
     ".cmr-vit p{margin:2px 0 8px;font-size:12px;color:var(--suave)}",
     ".cmr-fila{display:flex;flex-wrap:wrap;gap:4px}",
+    ".cmr-mod{background:var(--feltro);background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px);background-size:7px 7px;border:1px solid var(--linha);border-radius:14px;padding:12px;margin-bottom:10px}",
+    ".cmr-mod-topo{display:flex;gap:12px;align-items:center;margin-bottom:10px}.cmr-mod .cod{font-size:12px;color:#D9A441;font-weight:800;letter-spacing:.02em}",
+    ".cmr-mod-nums{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px;font-size:12px;color:var(--suave)}.cmr-mod-nums b{color:#FFF8E8;font-size:14px}",
+    ".cmr-anel{flex:none}.cmr-anel .arco{transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}",
+    ".cmr-colecao{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}",
+    ".cmr-cel{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;border-radius:10px;transition:background .15s}",
+    ".cmr-cel:hover,.cmr-cel:focus-visible{background:rgba(255,255,255,.06)}.cmr-cel:focus-visible{outline:2px solid #D9A441}",
+    ".cmr-cel .pin{filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}.cmr-cel:not(.ganho) .pin{opacity:.8}",
+    ".cmr-cel small{font-size:10.5px;font-weight:800;color:var(--suave)}.cmr-cel.ganho small{color:#F7DA7E}",
+    ".cmr-pts{display:flex;gap:2px}.cmr-pts i{width:7px;height:7px;border-radius:50%;background:#1D3550}",
+    ".cmr-pts i.t0{background:#A8925A}.cmr-pts i.t1{background:#B8733A}.cmr-pts i.t2{background:#B8C3CC}.cmr-pts i.t3{background:#E2B33C}",
+    ".cmr-fila-ficha{justify-content:center;gap:8px;margin:6px 0 4px}.cmr-fila-ficha span{flex-direction:column;align-items:center;width:64px;gap:3px}",
+    ".cmr-fila-ficha small{font-size:9.5px;line-height:1.15;color:var(--suave);text-align:center}",
     ".cmr-fila span{cursor:pointer;display:inline-flex;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}",
     ".cmr .novo{animation:cmrCai .9s cubic-bezier(.3,1.5,.5,1) both}",
     ".cmr .novo svg{animation:cmrBrilha 1.4s .9s ease-out}",
@@ -523,32 +547,65 @@ function desenha() {
   guardaVistos(calc.pins.map(function (p) { return p.k; }));
 }
 
-function abaInsignias(el, calc, novos) {
-  var ns = Object.keys(CAT).map(Number);
-  Object.keys(calc.porE).forEach(function (n) { n = +n; if (ns.indexOf(n) < 0) ns.push(n); });
-  ns.sort(function (a, b) { return a - b; });
-  var h = "", atraso = 0;
-  ns.forEach(function (n) {
-    var por = calc.porE[n] || {}, ids = etapasDe(n), desId = ids.filter(function (i) { return etapaDesafio(n, i); })[0];
-    var em = desId && por[desId], cls = function (k, base) { if (novos[k]) { atraso += Math.max(0.03, 0.14 - atraso / 12); return ' class="' + base + ' novo" style="animation-delay:' + atraso.toFixed(2) + 's"'; } return base ? ' class="' + base + '"' : ""; };
-    h += '<div class="cmr-vit"><span tabindex="0" data-k="' + (em ? em.k : "") + '"' + cls(em ? em.k : "", "grande") + ">" +
-      pinEmblema(n, em ? em.tier : 0, 84, !em) + '</span><div style="flex:1;min-width:0"><span class="cod">' + codE(n) + "</span><h3>" +
-      esc(em ? nomeEmblema(n, em.desafio) : tituloE(n)) + "</h3><p>" + (em ? esc(tituloE(n)) : "Vença o desafio do encontro para ganhar este broche.") + '</p><div class="cmr-fila">';
-    ids.forEach(function (id) {
-      if (etapaDesafio(n, id)) return;
-      var p = por[id];
-      h += '<span tabindex="0" data-k="' + (p ? p.k : "") + '" title="' + esc(nomeEtapa(n, id)) + '"' + (p ? cls(p.k, "") : "") + ">" + pinEtapa(n, id, p ? p.tier : 0, 38, !p) + "</span>";
+var MODULOS = [{ n: "Básico", de: 1, ate: 13 }, { n: "Avançado", de: 14, ate: 27 }];
+function contaModulo(m, calc) {
+  var o = { ins: 0, insT: 0, em: 0, emT: 0, est: 0, estT: 0 };
+  for (var n = m.de; n <= m.ate; n++) {
+    var por = calc.porE[n] || {};
+    etapasDe(n).forEach(function (id) {
+      var d = etapaDesafio(n, id), p = por[id];
+      o.insT++; o.estT += 3; if (d) o.emT++;
+      if (p) { o.ins++; o.est += p.estrelas; if (d) o.em++; }
     });
-    h += "</div></div></div>";
+  }
+  // 60% pelas insígnias conquistadas, 40% pela qualidade (estrelas)
+  o.pct = o.insT ? Math.round(100 * (0.6 * o.ins / o.insT + 0.4 * o.est / o.estT)) : 0;
+  return o;
+}
+function anel(pct, px) {
+  var r = 26, c = 2 * Math.PI * r;
+  return '<svg class="cmr-anel" viewBox="0 0 64 64" width="' + px + '" height="' + px + '"><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="#14304F" stroke-width="7"/>' +
+    '<circle class="arco" cx="32" cy="32" r="' + r + '" fill="none" stroke="url(#cmrAnelG)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 32 32)" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + c.toFixed(1) + '" data-alvo="' + (c * (1 - pct / 100)).toFixed(1) + '"/>' +
+    '<defs><linearGradient id="cmrAnelG" x1="0" x2="1"><stop offset="0" stop-color="#3FD67A"/><stop offset="1" stop-color="#FFD04F"/></linearGradient></defs>' +
+    '<text x="32" y="37" text-anchor="middle" font-family="Bricolage Grotesque,Segoe UI" font-weight="800" font-size="16" fill="#FFF8E8">' + pct + "%</text></svg>";
+}
+function abaInsignias(el, calc, novos) {
+  var h = "";
+  MODULOS.forEach(function (m) {
+    var o = contaModulo(m, calc);
+    h += '<section class="cmr-mod"><div class="cmr-mod-topo">' + anel(o.pct, 66) + '<div><span class="cod">' + m.n + " · E" + String(m.de).padStart(2, "0") + "–E" + m.ate + "</span>" +
+      '<div class="cmr-mod-nums"><span><b>' + o.em + "</b>/" + o.emT + " emblemas</span><span><b>" + o.ins + "</b>/" + o.insT + " insígnias</span><span><b>" + o.est + "</b>/" + o.estT + " estrelas</span></div></div></div>" +
+      '<div class="cmr-colecao">';
+    for (var n = m.de; n <= m.ate; n++) {
+      var por = calc.porE[n] || {}, ids = etapasDe(n), desId = ids.filter(function (i) { return etapaDesafio(n, i); })[0], em = desId && por[desId];
+      var novo = Object.keys(por).some(function (k) { return novos[por[k].k]; });
+      var pontos = ids.filter(function (id) { return !etapaDesafio(n, id); }).map(function (id) {
+        var p = por[id]; return '<i class="t' + (p ? p.tier : "x") + '"></i>'; }).join("");
+      h += '<button type="button" class="cmr-cel' + (em ? " ganho" : "") + (novo ? " novo" : "") + '" data-n="' + n + '" title="' + esc(codE(n) + " · " + tituloE(n)) + '">' +
+        pinEmblema(n, em ? em.tier : 0, 52, !em) + "<small>" + codE(n) + '</small><span class="cmr-pts">' + pontos + "</span></button>";
+    }
+    h += "</div></section>";
   });
   el.innerHTML = h;
-  el.querySelectorAll("[data-k]").forEach(function (s) {
-    var abre = function () {
-      var k = s.dataset.k; if (!k) return;
-      var pin = calc.pins.filter(function (p) { return p.k === k; })[0]; if (pin) detalhe(pin, calc);
-    };
-    s.onclick = abre; s.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abre(); } };
-  });
+  setTimeout(function () { el.querySelectorAll(".cmr-anel .arco").forEach(function (a) { a.style.strokeDashoffset = a.dataset.alvo; }); }, 80);
+  el.querySelectorAll(".cmr-cel").forEach(function (b) { b.onclick = function () { fichaEncontro(+b.dataset.n, calc); }; });
+}
+function fichaEncontro(n, calc) {
+  var por = calc.porE[n] || {}, ids = etapasDe(n), desId = ids.filter(function (i) { return etapaDesafio(n, i); })[0], em = desId && por[desId];
+  var fila = ids.filter(function (id) { return !etapaDesafio(n, id); }).map(function (id) {
+    var p = por[id];
+    return '<span tabindex="0" data-k="' + (p ? p.k : "") + '" title="' + esc(nomeEtapa(n, id)) + '">' + pinEtapa(n, id, p ? p.tier : 0, 46, !p) + "<small>" + esc(nomeEtapa(n, id)) + "</small></span>";
+  }).join("");
+  folha('<div class="cmr-detalhe"><span tabindex="0" data-k="' + (em ? em.k : "") + '">' + pinEmblema(n, em ? em.tier : 0, 140, !em) + "</span>" +
+    '<span class="cod" style="display:block;margin-top:6px">' + codE(n) + '</span><h3 class="disp">' + esc(em ? nomeEmblema(n, em.desafio) : nomeEtapa(n, desId || "desafio")) + "</h3><p>" + esc(tituloE(n)) +
+    (em ? "" : "<br>Vença o desafio do encontro para ganhar este broche.") + '</p><div class="cmr-fila cmr-fila-ficha">' + fila +
+    '</div><div class="acoes"><button class="sec" id="feFecha">Fechar</button></div></div>', function (box, fecha) {
+      box.querySelector("#feFecha").onclick = fecha;
+      box.querySelectorAll("[data-k]").forEach(function (s) {
+        var abre = function () { var k = s.dataset.k; if (!k) return; var pin = calc.pins.filter(function (p) { return p.k === k; })[0]; if (pin) { fecha(); detalhe(pin, calc); } };
+        s.onclick = abre; s.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abre(); } };
+      });
+    });
 }
 function detalhe(pin, calc) {
   var des = etapaDesafio(pin.n, pin.id), T = TIERS[pin.tier];

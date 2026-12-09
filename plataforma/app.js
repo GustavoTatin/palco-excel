@@ -168,8 +168,8 @@
   }
 
   // contas com acesso livre a todas as etapas (professor / testes)
-  var LIVRES = ["zruela"];
-  function livre() { return LIVRES.indexOf(S.usuario) >= 0; }
+  var LIVRES = ["zruela", "zeruela"];
+  function livre() { return LIVRES.indexOf(String(S.usuario || "").normalize("NFD").replace(/[^a-z]/gi, "").toLowerCase()) >= 0; }
 
   var PALCO = window.PALCO = {
     R: R, S: S, esc: esc, fmt: fmt, som: som, topo: topo, ligaSair: ligaSair, registra: registra, vigia: vigia, paraTudo: paraTudo,
