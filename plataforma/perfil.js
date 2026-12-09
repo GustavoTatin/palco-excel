@@ -24,7 +24,22 @@ var CAT = {
   7: { t: "Funções matemáticas e estatísticas", forma: "oito", cor: "#9A6B12", icone: "relogio", des: "desafio",
        nomes: { relogio: "Relojoeiro da Estação", "": "Relojoeiro da Estação" },
        hab: "média e mediana, máximo, mínimo, maior e menor, contagens, arredondamentos, posição com empate, ciclos com MOD e SEQUÊNCIA",
-       et: { aquec1: "Marco 1 de velocidade (fora do PALCO)", comando: "A função certa", aquec2: "Revisão Relâmpago", pista: "Pista Ninja · Funções", desafio: "Desafio O Relógio da Estação", reflexao: "Reflexão" } }
+       et: { aquec1: "Marco 1 de velocidade (fora do PALCO)", comando: "A função certa", aquec2: "Revisão Relâmpago", pista: "Pista Ninja · Funções", desafio: "Desafio O Relógio da Estação", reflexao: "Reflexão" } },
+  8: { t: "Operadores lógicos, SE e SE aninhado", forma: "escudo", cor: "#6B3FA0", icone: "E08", des: "desafio",
+       nomes: { "": "Maestro da Orquestra" }, hab: "comparações, SE, SE aninhado, VERDADEIRO e FALSO",
+       et: { aquec1: "Função Relâmpago · rodada 1", comando: "O Excel decide", aquec2: "Função Relâmpago · rodada 2", pista: "Pista Ninja · SE e lógica", desafio: "Desafio A Orquestra de uma Planilha Só", reflexao: "Reflexão" } },
+  9: { t: "SOMASE, CONT.SE, MÉDIASE e formatação condicional", forma: "circulo", cor: "#1F7FA8", icone: "E09", des: "desafio",
+       nomes: { "": "Cartógrafo das Águas" }, hab: "somas, contagens e médias por critério, curingas e formatação condicional",
+       et: { aquec1: "Estilo Relâmpago · rodada 1", comando: "Critério é tudo", aquec2: "Estilo Relâmpago · rodada 2", pista: "Pista Ninja · Critérios e cores", desafio: "Desafio O Mapa da Água", reflexao: "Reflexão" } },
+  10: { t: "Datas e horas", forma: "hex", cor: "#7A4B2A", icone: "E10", des: "desafio",
+       nomes: { "": "Viajante dos 80 Dias" }, hab: "datas e horas como números, DATA, HOJE, AGORA e contas com tempo",
+       et: { aquec1: "Série Relâmpago · rodada 1", comando: "O tempo é número", aquec2: "Série Relâmpago · rodada 2", pista: "Pista Ninja · Datas e horas", desafio: "Desafio A Volta ao Mundo em 80 Dias", reflexao: "Reflexão" } },
+  11: { t: "PROCV, PROCH, PROCX e validação de dados", forma: "torre", cor: "#B0315A", icone: "E11", des: "desafio",
+       nomes: { "": "Alquimista das Cores" }, hab: "PROCV, PROCH e PROCX exatos e aproximados e validação de dados",
+       et: { aquec1: "Ampulheta Relâmpago · rodada 1", comando: "Ache na tabela", aquec2: "Ampulheta Relâmpago · rodada 2", pista: "Pista Ninja · Busca e validação", desafio: "Desafio O Laboratório de Cores", reflexao: "Reflexão" } },
+  12: { t: "Gráficos e minigráficos", forma: "oito", cor: "#2D6B3F", icone: "E12", des: "desafio",
+       nomes: { "": "Diretor da Transmissão" }, hab: "escolha do gráfico, séries, eixos e minigráficos",
+       et: { aquec1: "Busca Relâmpago · rodada 1", comando: "O gráfico certo", aquec2: "Busca Relâmpago · rodada 2", pista: "Pista Ninja · Gráficos", desafio: "Desafio A Final ao Vivo", reflexao: "Reflexão" } }
 };
 var TITULOS = { 1: "Ambiente do Excel e navegação", 2: "Seleção, edição e estrutura da planilha", 3: "Preenchimento, colar especial, classificação e filtro", 4: "Formatação de células e formatos numéricos", 5: "Fórmulas e operadores", 6: "Referências, vínculos e nomes", 7: "Funções matemáticas e estatísticas", 8: "Operadores lógicos, SE e SE aninhado", 9: "SOMASE, CONT.SE, MÉDIASE e formatação condicional", 10: "Datas e horas", 11: "PROCV, PROCH, PROCX e validação de dados", 12: "Gráficos e minigráficos", 13: "Impressão e Estreia do Básico", 14: "Tabelas, nomes, validação e proteção", 15: "Lógica avançada, erros e auditoria", 16: "SOMASES, funções BD, Filtro Avançado e Subtotal", 17: "Datas avançadas e dias úteis", 18: "Texto, limpeza de dados e Preenchimento Relâmpago", 19: "Pesquisa e referência", 20: "Matrizes dinâmicas, LET e LAMBDA", 21: "Power Query: importar, tratar e atualizar", 22: "Funções financeiras e análise de hipóteses", 23: "Tabelas e gráficos dinâmicos", 24: "Painel: controles de formulário e gráficos avançados", 25: "Macros e VBA", 26: "IA no Excel e automação moderna", 27: "Grande Final" };
 function tituloE(n) { return CAT[n] ? CAT[n].t : (TITULOS[n] || "Encontro " + n); }
@@ -164,9 +179,13 @@ var CORES_CELO = [
 var ACESS = [
   { id: "nada", n: "Sem acessório" }, { id: "bone", n: "Boné do Palco", r: 1 },
   { id: "coroa", n: "Coroa de Tesselas", e: 3 }, { id: "mascara", n: "Máscara do Baile", e: 4 },
-  { id: "fones", n: "Fones do Sonar", e: 5 }, { id: "capacete", n: "Capacete da Torre", e: 6 }];
+  { id: "fones", n: "Fones do Sonar", e: 5 }, { id: "capacete", n: "Capacete da Torre", e: 6 },
+  { id: "lupa", n: "Lupa do Relojoeiro", e: 7 }, { id: "batuta", n: "Batuta do Maestro", e: 8, et: "pista" },
+  { id: "sueste", n: "Chapéu das Águas", e: 9, et: "pista" }, { id: "cartola", n: "Cartola de Viajante", e: 10, et: "pista" },
+  { id: "oculos", n: "Óculos do Laboratório", e: 11, et: "pista" }, { id: "headset", n: "Headset da Transmissão", e: 12, et: "pista" }];
+// et: "pista" = libera pela Pista Ninja enquanto o desafio do encontro está "em breve"; quando o desafio sair, apague o et.
 function liberadoCelo(item, calc) {
-  if (item.e) return !!(calc.porE[item.e] && Object.keys(calc.porE[item.e]).some(function (k) { return etapaDesafio(item.e, k); }));
+  if (item.e) return !!(calc.porE[item.e] && Object.keys(calc.porE[item.e]).some(function (k) { return item.et ? k === item.et : etapaDesafio(item.e, k); }));
   return calc.rank.i >= (item.r || 0);
 }
 function celoPadrao(calc) {
@@ -193,7 +212,8 @@ function acessorio(a) {
 var CELO_URL = (P.BASE || SITE + "plataforma/") + "celo/";
 var CELO_EXPR = ["feliz", "comemorando", "uau", "pensativo", "determinado", "ops", "piscando", "orgulhoso", "triste", "sonolento",
   "acenando", "apontando", "pulando", "medalha", "correndo", "joinha", "sentado", "surpreso"];
-var CELO_ACESS = { bone: "bone", coroa: "coroa", mascara: "mascara", fones: "fones", capacete: "capacete" };
+var CELO_ACESS = { bone: "bone", coroa: "coroa", mascara: "mascara", fones: "fones", capacete: "capacete",
+  lupa: "lupa", batuta: "batuta", sueste: "sueste", cartola: "cartola", oculos: "oculos", headset: "headset" };
 var CELO_FILTRO = { papel: "", menta: "hue-rotate(28deg) saturate(1.1)", ceu: "hue-rotate(62deg)", pessego: "hue-rotate(-140deg) saturate(1.25)",
   lavanda: "hue-rotate(112deg)", ouro: "hue-rotate(-112deg) saturate(1.7) brightness(1.08)" };
 function celoArq(cfg, humor) {
@@ -655,7 +675,7 @@ function editar(calc) {
     return '<button type="button" data-cor="' + c.id + '" style="background:' + c.c + '" aria-pressed="' + (rascunho.celo.cor === c.id) + '"' + (ok ? "" : " disabled") +
       ' title="' + esc(c.n + (ok ? "" : ": libera no nível " + RANKS[c.r].n)) + '" aria-label="' + esc(c.n) + '">' + (ok ? "" : "🔒") + "</button>"; }).join("");
   var acs = ACESS.map(function (a) {
-    var ok = liberadoCelo(a, calc), req = a.e ? "vença o desafio do " + codE(a.e) : a.r ? "nível " + RANKS[a.r].n : "";
+    var ok = liberadoCelo(a, calc), req = a.e ? (a.et ? "conclua a Pista Ninja do " : "vença o desafio do ") + codE(a.e) : a.r ? "nível " + RANKS[a.r].n : "";
     return '<button type="button" data-ac="' + a.id + '" aria-pressed="' + (rascunho.celo.acess === a.id) + '"' + (ok ? "" : " disabled") + ' title="' + esc(ok ? a.n : "Para liberar: " + req) + '">' + (ok ? "" : "🔒 ") + esc(a.n) + "</button>"; }).join("");
   var campo = function (id, rot, val, max, area) {
     return '<label for="' + id + '">' + rot + '<span class="conta" id="' + id + 'N"></span></label>' + (area ? '<textarea id="' + id + '" maxlength="' + max + '">' + esc(val) + "</textarea>"
