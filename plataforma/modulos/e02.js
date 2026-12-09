@@ -270,6 +270,39 @@ var MAGICAS = [
     confere: async function (H, ctx) { var v = (await bloco(H, ctx, "C5:C16")).v.map(function (l) { return txt(l[0]); });
       return v.every(function (x, i) { return x === FER[i][1].replace("Chave de boca", "Chave combinada"); }); } })
 ];
+
+// ------------------------------------------------------------------ MODO FANTASMA: o PALCO faz cada comando na planilha real, desfaz e passa a vez
+function S(k, d, a, ms) { return { k: k, d: d, a: a, ms: ms }; }
+function vai(a) { return async function (H) { H.r(a).select(); }; }
+var DEMOS = [
+  [S([], "Clica em C5: logo abaixo do cabeçalho e à direita do CÓDIGO.", vai("C5"), 1300),
+   S(["Exibir", "Congelar Painéis"], "Exibir > Congelar Painéis: tudo ACIMA e à ESQUERDA da célula ativa fica parado.", async function (H) { H.ws.freezePanes.freezeAt(H.ws.getRange("A1:B" + H.linha(4))); }, 2000),
+   S(["Exibir", "☐ Linhas de Grade"], "Exibir > Mostrar: sem linhas de grade, cara de relatório. Os dados não mudam.", async function (H) { H.ws.showGridlines = false; }, 1800),
+   S(["rolar"], "Role a tabela: cabeçalho e CÓDIGO continuam à vista.", vai("H16"), 1800)],
+  [S([], "Cursor no canto do cabeçalho (B4).", vai("B4"), 1000), S(["Ctrl", "Shift", "→"], "Ctrl+Shift+→: o cabeçalho inteiro, até a borda.", vai("B4:H4"), 1400),
+   S(["Ctrl", "Shift", "↓"], "Ctrl+Shift+↓: estende até a última linha. A tabela toda em 2 toques.", vai("B4:H16"), 2000)],
+  [S([], "Primeiro pedaço: a QTD das 3 primeiras.", vai("E5:E7"), 1400),
+   S(["Ctrl", "+ selecionar"], "Segurando Ctrl (ou com Shift + tecla F8), o segundo pedaço entra junto, sem pegar o meio.", async function (H) { try { H.ws.getRanges(PALCO.motor.u.desloca("E5:E7", H.off) + "," + PALCO.motor.u.desloca("E14:E16", H.off)).select(); } catch (e) { H.r("E14:E16").select(); } }, 2400)],
+  [S([], "As anotações da coluna OBS.", vai("H5:H16"), 1100), S(["Delete"], "Delete APAGA: o conteúdo some, as células ficam no lugar.", async function (H) { H.r("H5:H16").clear("Contents"); }, 1700),
+   S(["Shift", "Barra de espaços"], "Linha inteira da 3010 (DESCARTADO).", vai("14:14"), 1200), S(["Ctrl", "-"], "Ctrl+- EXCLUI: a linha sai e as de baixo sobem.", async function (H) { H.r("14:14").delete("Up"); }, 1600),
+   S(["Shift", "Barra", "Ctrl", "-"], "Agora a 3006. De baixo para cima, os números de cima não mudam.", async function (H) { H.r("10:10").select(); H.r("10:10").delete("Up"); }, 1800)],
+  [S(["Shift", "Barra de espaços"], "Linha inteira da 3007.", vai("11:11"), 1200), S(["Ctrl", "Shift", "+"], "Ctrl+Shift++: entra uma linha vazia ACIMA.", async function (H) { H.r("11:11").insert("Down"); H.r("B11").select(); }, 1600),
+   S(["3020", "Tab", "Serra copo 32 mm", "Tab", "…"], "Cadastra andando com Tab.", async function (H) { H.r("B11:G11").values = [[3020, "Serra copo 32 mm", "CORTE", 4, 2026, "EM USO"]]; H.r("G11").select(); }, 2000)],
+  [S(["Ctrl", "clique nas linhas"], "Seleciona as linhas de 2019 (3005 e 3012).", vai("9:9"), 1200),
+   S(["Ctrl", "9"], "Ctrl+9: ocultas. Repare no salto dos números das linhas.", async function (H) { H.r("9:9").rowHidden = true; H.r("16:16").rowHidden = true; H.r("B5").select(); }, 2000),
+   S(["vizinhas", "botão direito", "Reexibir"], "A 3004 estava oculta: seleciona as vizinhas e Reexibir.", async function (H) { H.r("7:9").select(); H.r("8:8").rowHidden = false; }, 2000)],
+  [S(["Ctrl", "→"], "A tabela desta aula fica à direita, a partir da coluna M.", vai("M4"), 1200),
+   S(["Ctrl", "Barra", "Ctrl", "-"], "Coluna OBS inteira e Ctrl+-: a coluna sai e as outras andam para a esquerda.", async function (H) { H.ws.getRange("O:O").delete("Left"); H.ws.getRange("O:O").select(); }, 1900),
+   S(["Ctrl", "Barra", "Ctrl", "Shift", "+"], "Coluna PREÇO e Ctrl+Shift++: entra uma coluna ANTES. Título CUSTO.", async function (H) { H.ws.getRange("Q:Q").insert("Right"); H.r("Q4").values = [["CUSTO"]]; H.r("Q4").select(); }, 2000),
+   S(["Ctrl", "0"], "Coluna FORNECEDOR e Ctrl+0: oculta (a letra P some do cabeçalho).", async function (H) { H.ws.getRange("P:P").columnHidden = true; H.r("M4").select(); }, 1900)],
+  [S(["Shift", "Barra", "Ctrl", "X"], "Linha inteira da 3012 e Ctrl+X (recortar).", vai("16:16"), 1500),
+   S(["botão direito", "Inserir Células Recortadas"], "Na linha da 3006: Inserir Células Recortadas. Abre espaço, não sobrescreve.", async function (H) { H.r("10:10").insert("Down"); H.r("10:10").copyFrom(H.r("17:17")); H.r("17:17").delete("Up"); H.r("10:10").select(); }, 2400)],
+  [S(["selecionar"], "Seleciona o MÍNIMO inteiro.", vai("C5:C12"), 1100), S(["5", "Ctrl", "Enter"], "Digita 5 e Ctrl+Enter: vai para todas de uma vez.", async function (H) { H.r("C5:C12").values = [[5], [5], [5], [5], [5], [5], [5], [5]]; }, 1700),
+   S(["Rolamento", "Alt", "Enter", "6204"], "Alt+Enter quebra a linha DENTRO da célula.", async function (H) { var c = H.r("E5"); c.values = [["Rolamento\n6204"]]; c.format.wrapText = true; c.select(); }, 2000)],
+  [S(["Ctrl", "U"], "Ctrl+U abre Substituir.", vai("C5:C16"), 1300),
+   S(["texto velho", "Tab", "texto novo", "Substituir tudo"], "Substituir tudo: o Excel troca em todas as células e diz quantas trocou.", async function (H) { H.r("C5:C16").replaceAll("Chave de boca", "Chave combinada", {}); }, 2400)]
+];
+MAGICAS.forEach(function (m, i) { m.demo = DEMOS[i]; });
 var CMD = { cod: 2, aba: ABA, titulo: "ARRUMAR <span>SEM BAGUNÇAR</span>", resumo: "ARRUMAR SEM BAGUNÇAR · seu resumo de seleção, estrutura e edição", magicas: MAGICAS, proxima: "a Pista de Atalhos 1 (rodada 2)" };
 
 var PERG = ["Qual a diferença entre APAGAR (Delete) e EXCLUIR (Ctrl+-)? Dê um exemplo em que confundir os dois estraga a planilha.",

@@ -43,7 +43,14 @@ function dTxt(t, off) {
     return pre + d1 + c + d2 + (+l + off);
   });
 }
-var CSS = ".kmini{display:inline-block;min-width:20px;padding:1px 6px;margin:1px;border-radius:4px;background:#F3E9D2;color:#1B1B1B;font:700 11px Consolas,monospace;box-shadow:0 2px 0 #8C7B66}" +
+var CSS = ".fan{border:1px solid #2A313A;border-radius:12px;padding:12px;background:#0B0E11;position:relative;overflow:hidden}" +
+  ".fan.ao-vivo{border-color:#33C481;box-shadow:0 0 0 1px #33C481,0 0 22px rgba(51,196,129,.25)}" +
+  ".fan-top{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:2px;color:#9FB3C8}.fan-n{margin-left:auto;color:#D9A441}" +
+  ".fan-rec{width:9px;height:9px;border-radius:50%;background:#5A6470}.ao-vivo .fan-rec{background:#E5484D;animation:pisca 1s infinite}" +
+  ".fan-k{min-height:70px;justify-content:center;margin:10px 0 4px}.fan-leg{font-size:15px;line-height:1.45;min-height:44px;text-align:center}" +
+  ".fan-leg.troca{animation:fanLeg .45s ease-out}@keyframes fanLeg{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}" +
+  ".fan-pts{display:flex;gap:4px;margin-top:10px}.fan-pts i{flex:1;height:4px;border-radius:2px;background:#2A313A;transition:background .3s}.fan-pts i.atual{background:#D9A441}.fan-pts i.feito{background:#33C481}" +
+  ".kmini{display:inline-block;min-width:20px;padding:1px 6px;margin:1px;border-radius:4px;background:#F3E9D2;color:#1B1B1B;font:700 11px Consolas,monospace;box-shadow:0 2px 0 #8C7B66}" +
   ".emBreve{margin-top:10px;border-left:6px solid #B9770E}";
 function injeta() { if (!document.getElementById("motorcss")) { var s = document.createElement("style"); s.id = "motorcss"; s.textContent = CSS; document.head.appendChild(s); } }
 function topoEtapa(t, rel) { return PALCO.topo(t) + (rel ? '<div class="topo"><div class="sub" style="margin:0" id="subt"></div><div class="relogio" id="rel">00:00.0</div></div>' : ""); }
@@ -295,7 +302,8 @@ M.comando = function (c, CMD) {
   function offDe(Mg) { return prox + Mg.passos.length; }
   function mostra() {
     PALCO.paraTudo(); relogio(t0);
-    var Mg = MAG[k];
+    var Mg = MAG[k]; Mg._ok = false;
+    if (Mg.demo) return mostraDemo(Mg);
     R.innerHTML = topoEtapa(CMD.titulo, true) +
       '<div class="trilha">' + MAG.map(function (x, i) { return '<i class="' + (i < k ? "feito" : i === k ? "atual" : "") + '"></i>'; }).join("") + "</div>" +
       '<div class="caixa obst entra"><div class="etiq">Mágica ' + (k + 1) + " de " + MAG.length + '</div><div class="tarefa">' + esc(Mg.t) + "</div>" +
@@ -325,6 +333,11 @@ M.comando = function (c, CMD) {
     document.getElementById("btSua").onclick = function () { suaVez(Mg); };
   }
   async function suaVez(Mg) {
+    if (!Mg._ok && !(await monta(Mg))) return;
+    suaVezUI(Mg);
+  }
+  // monta o bloco do comando na aba (uma vez); devolve false se o Excel recusar
+  async function monta(Mg) {
     try {
       if (!criada) { await PALCO.aba(ABA); criada = true; prox = 4; }
       else await Excel.run(async function (ctx) { var v = ctx.workbook.worksheets.getItemOrNullObject(ABA); await ctx.sync(); if (v.isNullObject) { ctx.workbook.worksheets.add(ABA); prox = 4; await ctx.sync(); } });
@@ -333,7 +346,7 @@ M.comando = function (c, CMD) {
         var ws = ctx.workbook.worksheets.getItem(ABA); ws.activate();
         if (prox === 4) { var t = ws.getRange("B2"); t.values = [[CMD.resumo]]; t.format.font.bold = true; t.format.font.size = 16; t.format.font.color = "#A0442F"; ws.getRange("B:K").format.columnWidth = 84; }
         var base = prox, P = Mg.passos.length;
-        var tit = ws.getRange("B" + base + ":K" + base); tit.values = [["MÁGICA " + (k + 1) + " · " + Mg.t, "", "", "", "", "", "", "", "", ""]];
+        var tit = ws.getRange("B" + base + ":K" + base); tit.values = [[(Mg.demo ? "COMANDO " : "MÁGICA ") + (k + 1) + " · " + Mg.t, "", "", "", "", "", "", "", "", ""]];
         tit.format.fill.color = "#001838"; tit.format.font.color = "#FFFFFF"; tit.format.font.bold = true;
         ws.getRange("B" + (base + 1)).values = [["TAREFA: " + dTxt(Mg.tarefa, off)]]; ws.getRange("B" + (base + 1)).format.font.color = "#A0442F"; ws.getRange("B" + (base + 1)).format.font.bold = true;
         ws.getRange("B" + (base + 2)).values = [["TECLAS: " + Mg.keys.join(" + ")]]; ws.getRange("B" + (base + 2)).format.font.italic = true;
@@ -348,10 +361,80 @@ M.comando = function (c, CMD) {
         H.r(Mg.foco || "B5").select();
         await ctx.sync();
       });
-    } catch (e) { var z0 = document.getElementById("zona"); if (z0) z0.insertAdjacentHTML("beforeend", '<div class="msg erro">Erro no Excel: ' + esc(e.message) + "</div>"); return; }
+    } catch (e) { var z0 = document.getElementById("zona"); if (z0) z0.insertAdjacentHTML("beforeend", '<div class="msg erro">Erro no Excel: ' + esc(e.message) + "</div>"); return false; }
+    Mg._ok = true; return true;
+  }
+  // ---------------- MODO FANTASMA (desde 09/12/2026): o PALCO faz o comando na planilha real, desfaz e passa a vez
+  // passo da demo = { k: [teclas], d: "legenda (endereços do bloco)", a: async (H, ctx) => ação no Excel, ms }
+  function espera(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function mostraDemo(Mg) {
+    acertou = true;
+    R.innerHTML = topoEtapa(CMD.titulo, true) +
+      '<div class="trilha">' + MAG.map(function (x, i) { return '<i class="' + (i < k ? "feito" : i === k ? "atual" : "") + '"></i>'; }).join("") + "</div>" +
+      '<div class="caixa obst entra"><div class="etiq">Comando ' + (k + 1) + " de " + MAG.length + '</div><div class="tarefa">' + esc(Mg.t) + "</div>" +
+      '<div id="zona"><div class="fan" id="fan"><div class="fan-top"><span class="fan-rec"></span><span id="fanSt">PALCO NA SUA PLANILHA</span><span class="fan-n" id="fanN"></span></div>' +
+      '<div class="teclas fan-k" id="tec"></div><div class="fan-leg" id="leg">' + esc(Mg.intro || "Veja o comando funcionando de verdade, na sua planilha. Depois o PALCO desfaz tudo e é a sua vez.") + "</div>" +
+      '<div class="fan-pts">' + Mg.demo.map(function (x, i) { return '<i id="fp' + i + '"></i>'; }).join("") + "</div></div>" +
+      '<div class="linha"><button id="btVer">▶ VER O PALCO FAZER</button><button class="sec" id="btSua" style="display:none">SUA VEZ ▶</button></div></div>' +
+      '<div class="estrelas" id="est"></div></div><div class="linha"><button class="sec" id="btV">VOLTAR</button><button class="sec" id="btPula">PULAR ▶</button></div>';
+    PALCO.ligaSair();
+    document.getElementById("subt").textContent = "⭐ " + est + " de " + MAG.length * 3;
+    document.getElementById("btV").onclick = PALCO.voltar;
+    var tM = performance.now(); document.getElementById("btPula").onclick = function () { if (performance.now() - tM > 400) avanca(); };
+    var tocando = false;
+    document.getElementById("btVer").onclick = async function () {
+      if (tocando) return; tocando = true; var b = this; b.disabled = true; document.getElementById("btSua").style.display = "none";
+      await demonstra(Mg); tocando = false;
+      b.disabled = false; b.textContent = "↻ VER DE NOVO"; document.getElementById("btSua").style.display = "";
+    };
+    document.getElementById("btSua").onclick = function () { if (!tocando) suaVez(Mg); };
+  }
+  async function demonstra(Mg) {
+    var fan = document.getElementById("fan"), leg = document.getElementById("leg"), st = document.getElementById("fanSt"), n = document.getElementById("fanN");
+    if (!Mg._ok && !(await monta(Mg))) return;
+    fan.classList.add("ao-vivo"); st.textContent = "AO VIVO NA ABA " + ABA;
+    for (var i = 0; i < Mg.demo.length; i++) {
+      var P = Mg.demo[i], el = document.getElementById("fp" + i);
+      R.querySelectorAll(".fan-pts i").forEach(function (x, j) { x.className = j < i ? "feito" : j === i ? "atual" : ""; });
+      n.textContent = (i + 1) + "/" + Mg.demo.length;
+      leg.classList.remove("troca"); void leg.offsetWidth; leg.classList.add("troca"); leg.textContent = dTxt(P.d, Mg.off);
+      PALCO.teclas(document.getElementById("tec"), P.k || [], 0);
+      await espera(450);
+      try { await Excel.run(async function (ctx) { var ws = ctx.workbook.worksheets.getItem(ABA), H = kit(ws, Mg.off, k % 8, ctx); await P.a(H, ctx); await ctx.sync(); }); }
+      catch (e) { leg.textContent = "Não consegui mostrar este passo no seu Excel (" + e.message + ")."; }
+      PALCO.som("ok");
+      await espera(P.ms || 1500);
+      if (el) el.className = "feito";
+    }
+    st.textContent = "DESFAZENDO PARA A SUA VEZ..."; await espera(700);
+    await reinicia(Mg);
+    fan.classList.remove("ao-vivo"); st.textContent = "PALCO NA SUA PLANILHA"; n.textContent = "";
+    leg.textContent = "Pronto: a planilha voltou ao começo. Agora faça você, com as mesmas teclas.";
+    PALCO.teclas(document.getElementById("tec"), Mg.keys, 0);
+  }
+  // volta o bloco ao estado inicial (limpa as linhas do bloco, solta painéis, reexibe e monta de novo)
+  async function reinicia(Mg) {
+    try {
+      await Excel.run(async function (ctx) {
+        var ws = ctx.workbook.worksheets.getItem(ABA); ws.activate();
+        try { ws.freezePanes.unfreeze(); } catch (e) {}
+        ws.showGridlines = true;
+        var rr = ws.getRange((Mg.off + 4) + ":" + (Mg.fim + Mg.off + 8)); rr.clear(); rr.rowHidden = false;
+        ws.getRange("M:Z").columnHidden = false;
+        var H = kit(ws, Mg.off, k % 8, ctx);
+        if (Mg.desfaz) await Mg.desfaz(H, ctx);
+        await montaBloco(Mg, H, ctx);
+        var cab = H.r("B4:K4"); cab.format.font.bold = true; if (!Mg.cab) cab.format.fill.color = "#E8EEF6";
+        H.r(Mg.foco || "B5").select();
+        await ctx.sync();
+      });
+    } catch (e) {}
+  }
+  function suaVezUI(Mg) {
+    var off = Mg.off;
     var z = document.getElementById("zona");
     z.innerHTML = '<div class="etiq">Sua vez</div><div class="tarefa" style="font-size:16px">' + esc(dTxt(Mg.tarefa, off)) + '</div><div class="teclas" id="tec"></div>' +
-      '<div class="dica">Na aba ' + esc(ABA) + ", o bloco da mágica " + (k + 1) + " foi montado embaixo dos anteriores, com o passo a passo. Faça lá" +
+      '<div class="dica">Na aba ' + esc(ABA) + ", o bloco " + (k + 1) + " está montado embaixo dos anteriores, com o passo a passo. Faça lá" +
       (Mg.honra ? ". O PALCO não enxerga este recurso: quando terminar, aperte FIZ." : "; eu confiro sozinho.") + " No fim, a aba vira o seu resumo.</div>" +
       (Mg.honra ? '<div class="linha"><button id="btFiz">FIZ ✔</button></div>' : "");
     PALCO.teclas(document.getElementById("tec"), Mg.keys, 1);

@@ -369,6 +369,39 @@ var MAGICAS = [
     monta: async function (H) { H.r("B5:B11").format.fill.color = "#E8EEF6"; },
     conf: [{ a: "B5:B11", v: function (i) { return ["seg", "ter", "qua", "qui", "sex", "sab", "dom"][i]; }, f: false }] }
 ];
+
+// ------------------------------------------------------------------ MODO FANTASMA: o PALCO faz cada comando na planilha real, desfaz e passa a vez
+function S(k, d, a, ms) { return { k: k, d: d, a: a, ms: ms }; }
+function vai(a) { return async function (H) { H.r(a).select(); }; }
+var DEMOS = [
+  [S([], "O cursor começa no topo da TRILHA, em B5.", vai("B5"), 1200), S(["Ctrl", "↓"], "1º toque: para no FIM do trecho cheio (B24).", vai("B24")),
+   S(["Ctrl", "↓"], "2º toque: pula o vazio e para no COMEÇO do próximo trecho (B28).", vai("B28")), S(["Ctrl", "↓"], "3º toque: fim desse trecho (B40).", vai("B40")),
+   S(["Ctrl", "↓"], "4º toque: começo do último trecho (B45).", vai("B45")), S(["Ctrl", "↓"], "5º toque: chegou à ⚑. Cinco toques, nenhuma rolagem.", vai("B58"), 1800)],
+  [S([], "Começo em B5, na ponta da linha.", vai("B5"), 1100), S(["Ctrl", "→"], "Fim do 1º trecho da linha (D5).", vai("D5"), 1100), S(["Ctrl", "→"], "Começo do próximo (F5).", vai("F5"), 1000),
+   S(["Ctrl", "→"], "Fim dele (H5).", vai("H5"), 1000), S(["Ctrl", "→"], "Pula o vazio até J5...", vai("J5"), 900), S(["Ctrl", "→"], "...e chega à coluna K.", vai("K5"), 1100),
+   S(["Ctrl", "↓"], "Vira a esquina: desce até o fim do trecho (K12).", vai("K12"), 1000), S(["Ctrl", "↓"], "Começo do próximo (K16).", vai("K16"), 1000), S(["Ctrl", "↓"], "⚑ em K22.", vai("K22"), 1700)],
+  [S([], "O cursor está no meio da tabela.", vai("D8"), 1100), S(["Ctrl", "End"], "Ctrl+End: a última célula usada da aba, o canto do retângulo usado.", async function (H) { H.ws.getUsedRange(false).getLastCell().select(); }, 2000),
+   S(["Ctrl", "Home"], "Ctrl+Home: de qualquer lugar, direto para A1.", async function (H) { H.ws.getRange("A1").select(); }, 1800)],
+  [S(["F5"], "A tecla F5 abre a caixa Ir para.", vai("C6"), 1500),
+   S(["endereço", "Enter"], "Digita o endereço e Enter: o cursor vai direto, sem rolar. (Aqui, um baú de treino.)", async function (H) { var d = H.ws.getRange("AZ" + H.linha(10)); d.values = [["RUBI"]]; d.format.fill.color = "#F0B84A"; d.select(); }, 2200),
+   S(["F5", "endereço", "Enter"], "Para voltar, a tecla F5 de novo, com o endereço da resposta.", vai("C6"), 1500)],
+  [S([], "Topo da lista de 150 nomes.", vai("C5"), 1000), S(["Page Down"], "Uma tela inteira para baixo...", vai("C35")), S(["Page Down"], "...e mais uma. Os olhos leem enquanto desce.", vai("C65")),
+   S(["Page Down"], "Page Down é para LER a lista, tela por tela.", vai("C95")), S(["Page Up"], "Page Up sobe uma tela.", vai("C65"), 1600)],
+  [S([], "A senha está na aba seguinte.", vai("C5"), 1000),
+   S(["Ctrl", "Page Down"], "Ctrl+Page Down: próxima aba. (Senha de treino 0000.)", async function (H, ctx) { var b = ctx.workbook.worksheets.getItem("BAÚ"); b.getRange("B3").values = [["0000"]]; b.activate(); b.getRange("B3").select(); }, 2000),
+   S(["Ctrl", "Page Up"], "Ctrl+Page Up: volta para a aba anterior.", async function (H) { H.ws.activate(); H.r("C5").select(); }, 1300),
+   S(["0000", "Enter"], "Digita a senha na célula da resposta.", async function (H) { H.r("C5").values = [["0000"]]; }, 1600)],
+  [S([], "Começa na primeira peça.", vai("B5"), 1000), S(["Shift", "↓"], "Shift + setas vai pintando a seleção...", vai("B5:B6"), 900), S(["Shift", "↓"], "", vai("B5:B7"), 700),
+   S(["Shift", "↓"], "Olhe o rodapé do Excel: Soma 151, Média e Contagem destas 4, sem nenhuma fórmula.", vai("B5:B8"), 2600)],
+  [S([], "Seleciona os primeiros valores.", vai("C5:C9"), 1600), S(["botão direito na barra"], "Botão direito na barra de status abre a lista: marque Máximo e Contagem Numérica.", vai("C5:C9"), 2400),
+   S([], "Repare: a Contagem conta o texto \"—\"; a Contagem Numérica não.", vai("C5:C9"), 2200)],
+  [S(["borda ✥"], "Na BORDA da célula amarela o ponteiro vira seta de 4 pontas...", vai("B5"), 1500),
+   S(["arrastar"], "...arrasta, e o conteúdo MUDA de lugar.", async function (H) { H.r("F8").values = [["MOVA-ME"]]; H.r("B5").clear(); H.r("F8").select(); }, 1700),
+   S(["Ctrl", "borda", "arrastar"], "Com Ctrl, aparece um + na seta: o original fica e nasce uma CÓPIA.", async function (H) { H.r("F12").copyFrom(H.r("B10")); H.r("F12").select(); }, 2000)],
+  [S(["alça ✚"], "O quadradinho no canto da célula é a alça: o ponteiro vira cruz preta fina.", vai("B5"), 1600),
+   S(["arrastar ↓"], "Arrasta para baixo: o Excel conhece a sequência e continua sozinho.", async function (H) { H.r("B5").autoFill(H.r("B5:B11"), "FillDefault"); H.r("B5:B11").select(); }, 2200)]
+];
+MAGICAS.forEach(function (m, i) { m.demo = DEMOS[i]; });
 var CMD = { cod: 1, aba: ABA, titulo: "NAVEGAR <span>SEM PROCURAR</span>", resumo: "NAVEGAR SEM PROCURAR · seu resumo de navegação", magicas: MAGICAS, proxima: "a Corrida 2 (só teclado)" };
 
 var PERG = ["Qual atalho de hoje mais economizou o seu tempo? Por quê?",
