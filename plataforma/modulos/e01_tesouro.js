@@ -82,10 +82,12 @@ function mundo(usuario) {
 }
 
 // ------------------------------------------------------------------ montagem das abas
-function layout() { // linhas da aba CASO: { n, j, linha } para cada jogo e bônus
-  var L = [], lin = 7;
-  NIVEIS.forEach(function (Nv, n) { lin += 5; for (var j = 1; j <= 10; j++) L.push({ n: n, j: j, linha: lin++ }); });
-  lin += 3; for (var b = 0; b < 3; b++) L.push({ n: 5, j: b + 1, linha: lin++ });
+// aba CASO: cada nível é um cartão (cabeçalho, regra, exemplo e dicas) com os 10 jogos na horizontal: ALVO, RESPOSTA (verde) e ✔/✖
+var COLS = ["C", "D", "E", "F", "G", "H", "I", "J", "K", "L"], TOPO = 6, PASSO = 8;
+function layout() { // { n, j, linha (da resposta), col }; o status fica na linha de baixo
+  var L = [];
+  NIVEIS.forEach(function (Nv, n) { var r = TOPO + n * PASSO; for (var j = 1; j <= 10; j++) L.push({ n: n, j: j, linha: r + 4, col: COLS[j - 1] }); });
+  var rb = TOPO + 5 * PASSO + 1; for (var b = 0; b < 3; b++) L.push({ n: 5, j: b + 1, linha: rb + b * 2, col: "K" });
   return L;
 }
 var LAY = layout();
@@ -109,43 +111,51 @@ async function monta(W, aviso) {
     mp.getRange("BA1201:BH1600").format.fill.color = "#D9E1F2";
     var fimC = mp.getRange("BJ" + ULT); fimC.format.font.bold = true; fimC.format.fill.color = "#7A1F2B"; fimC.format.font.color = "#FFFFFF";
     await ctx.sync();
-    // ---------------- CASO
+    // ---------------- CASO (cartões por nível)
     aviso("Escrevendo o caso (2/3)...");
-    cs.showGridlines = false;
-    cs.getRange("B2").values = [["🏴‍☠️ CAÇA AO TESOURO · o mapa do pirata Barba-Ruiva"]]; cs.getRange("B2").format.font.size = 18; cs.getRange("B2").format.font.bold = true; cs.getRange("B2").format.font.color = "#7A1F2B";
-    cs.getRange("B3").values = [["O temido Barba-Ruiva escondeu seu tesouro na aba MAPA E01: mais de 1.600 linhas e 60 colunas de trilhas, ilhas, palavras perdidas e neblina. Navegue como um capitão: só com o teclado. O mouse afunda o navio."]];
-    cs.getRange("B4").values = [["Ctrl+Page Down vai para o MAPA; Ctrl+Page Up volta para cá. Digite só números inteiros na coluna verde. O PALCO confere na hora: ✔ certo, ✖ tente de novo."]];
-    cs.getRange("B3:B4").format.font.italic = true; cs.getRange("B4").format.font.color = "#4F6228";
-    var h = cs.getRange("B6:H6"); h.values = [["JOGO", "NÍVEL", "PONTOS", "RESPOSTA ✍️", "✔ / ✖", "ALVO", ""]]; h.format.fill.color = "#001838"; h.format.font.color = "#FFFFFF"; h.format.font.bold = true;
-    var lin = 7, COR = ["#1F4E79", "#4A5D7E", "#B5651D", "#7A1F2B", "#4F6228"];
+    cs.showGridlines = false; cs.tabColor = "#7A1F2B";
+    cs.getRange("A:A").format.columnWidth = 12; cs.getRange("B:B").format.columnWidth = 92; cs.getRange("C:L").format.columnWidth = 66; cs.getRange("M:M").format.columnWidth = 12;
+    var t = cs.getRange("B1:L1"); t.merge(); t.getCell(0, 0).values = [["🏴‍☠️  CAÇA AO TESOURO  ·  o mapa do pirata Barba-Ruiva"]];
+    var tb = cs.getRange("B1:L3"); tb.format.fill.color = "#14202E"; t.format.font.size = 20; t.format.font.bold = true; t.format.font.color = "#D9A441"; t.format.rowHeight = 38; t.format.verticalAlignment = "Center";
+    var hi = cs.getRange("B2:L2"); hi.merge(); hi.getCell(0, 0).values = [["Mais de 1.600 linhas de trilhas, ilhas, palavras perdidas e neblina na aba MAPA E01. Navegue como um capitão: só com o teclado. O mouse afunda o navio."]];
+    hi.format.font.color = "#F3E9D2"; hi.format.wrapText = true; hi.format.rowHeight = 32; hi.format.verticalAlignment = "Center";
+    var co = cs.getRange("B3:L3"); co.merge(); co.getCell(0, 0).values = [["⌨  Ctrl+Page Down → MAPA   ·   Ctrl+Page Up → volta aqui   ·   digite só números inteiros na linha verde   ·   ✔ certo   ✖ tente de novo"]];
+    co.format.font.color = "#9FE3D2"; co.format.font.size = 10; co.format.rowHeight = 22; co.format.verticalAlignment = "Center";
+    var COR = ["#1F4E79", "#4A5D7E", "#B5651D", "#7A1F2B", "#4F6228"], CLARO = ["#DCE8F4", "#E3E8F0", "#F8E9D8", "#F4E1E4", "#E6EDDA"], ICO = ["⚓", "🌫", "🏝", "🔎", "🌴"];
     NIVEIS.forEach(function (Nv, n) {
-      lin += 1;
-      var t = cs.getRange("B" + lin + ":H" + lin); t.values = [["NÍVEL " + (n + 1) + " · " + Nv.nome + " · " + Nv.dif + " · " + Nv.at, "", "", "", "", "", ""]];
-      t.format.fill.color = COR[n]; t.format.font.color = "#FFFFFF"; t.format.font.bold = true; t.format.font.size = 12;
-      cs.getRange("B" + (lin + 1)).values = [[Nv.regra]];
-      var ex = W.jogos[n][0];
-      cs.getRange("B" + (lin + 2)).values = [["Exemplo: " + (n === 0 ? "na coluna " + ex.alvo + " o último número da trilha é " + ex.resp + "." : n === 1 ? "a célula " + ex.alvo + " guarda o número " + ex.resp + "." :
-        n === 2 ? "a ilha que começa em " + ex.alvo + " soma " + ex.resp + "." : n === 3 ? "a palavra " + ex.alvo + " está na linha " + ex.resp + "." : "a ilha que começa em " + ex.alvo + " tem " + ex.resp + " células preenchidas.")]];
-      cs.getRange("B" + (lin + 2)).format.font.color = "#4F6228"; cs.getRange("B" + (lin + 2)).format.font.bold = true;
-      cs.getRange("B" + (lin + 3)).values = [["Dicas: " + W.dicas[n].map(function (d, i) { return "jogo " + (i + 1) + " entre " + d[0] + " e " + d[1]; }).join(" · ") + "."]];
-      cs.getRange("B" + (lin + 3)).format.font.italic = true; cs.getRange("B" + (lin + 3)).format.font.color = "#7F7F7F";
-      lin += 4;
-      var v = []; for (var j = 1; j <= 10; j++) v.push([j, n + 1, PONTOS[n], "", "", W.jogos[n][j].alvo, ""]);
-      cs.getRange("B" + lin + ":H" + (lin + 9)).values = v; cs.getRange("G" + lin + ":G" + (lin + 9)).format.font.bold = true;
-      cs.getRange("E" + lin + ":E" + (lin + 9)).format.fill.color = "#C6EFCE"; bordas(cs.getRange("B" + lin + ":G" + (lin + 9)));
-      lin += 10;
+      var r = TOPO + n * PASSO, ex = W.jogos[n][0];
+      var h = cs.getRange("B" + r + ":L" + r); h.format.fill.color = COR[n]; h.format.font.color = "#FFFFFF"; h.format.font.bold = true; h.format.rowHeight = 26; h.format.verticalAlignment = "Center";
+      var h1 = cs.getRange("B" + r + ":I" + r); h1.merge(); h1.getCell(0, 0).values = [[ICO[n] + "  NÍVEL " + (n + 1) + " · " + Nv.nome]]; h1.format.font.size = 13;
+      var h2 = cs.getRange("J" + r + ":L" + r); h2.merge(); h2.getCell(0, 0).values = [[Nv.dif + " · " + Nv.at + " · " + PONTOS[n] + " pts"]]; h2.format.horizontalAlignment = "Right"; h2.format.font.size = 10;
+      var rg = cs.getRange("B" + (r + 1) + ":L" + (r + 1)); rg.merge(); rg.getCell(0, 0).values = [[Nv.regra]]; rg.format.wrapText = true; rg.format.rowHeight = 46; rg.format.verticalAlignment = "Center"; rg.format.fill.color = CLARO[n]; rg.format.font.size = 10;
+      var e1 = cs.getRange("B" + (r + 2) + ":F" + (r + 2)); e1.merge();
+      e1.getCell(0, 0).values = [["★ Exemplo: " + (n === 0 ? "coluna " + ex.alvo + " → último número " + ex.resp : n === 1 ? ex.alvo + " → " + ex.resp : n === 2 ? "ilha em " + ex.alvo + " → soma " + ex.resp : n === 3 ? ex.alvo + " → linha " + ex.resp : "ilha em " + ex.alvo + " → " + ex.resp + " preenchidas")]];
+      e1.format.font.bold = true; e1.format.font.color = "#4F6228"; e1.format.font.size = 10;
+      var d1 = cs.getRange("G" + (r + 2) + ":L" + (r + 2)); d1.merge();
+      d1.getCell(0, 0).values = [["Dicas: " + W.dicas[n].map(function (d, i) { return "J" + (i + 1) + " " + d[0] + "–" + d[1]; }).join("  ·  ")]]; d1.format.font.italic = true; d1.format.font.color = "#7F7F7F"; d1.format.font.size = 9; d1.format.horizontalAlignment = "Right";
+      cs.getRange("B" + (r + 2) + ":L" + (r + 2)).format.rowHeight = 20; cs.getRange("B" + (r + 2) + ":L" + (r + 2)).format.verticalAlignment = "Center";
+      var lb = cs.getRange("B" + (r + 3) + ":B" + (r + 5)); lb.values = [[Nv.alvo.toUpperCase()], ["RESPOSTA ✍"], [""]]; lb.format.font.bold = true; lb.format.font.size = 9; lb.format.font.color = COR[n];
+      var al = cs.getRange("C" + (r + 3) + ":L" + (r + 3)); al.values = [W.jogos[n].slice(1).map(function (x) { return x.alvo; })];
+      al.format.fill.color = CLARO[n]; al.format.font.bold = true; al.format.font.color = COR[n];
+      var rs = cs.getRange("C" + (r + 4) + ":L" + (r + 4)); rs.format.fill.color = "#C6EFCE"; rs.format.font.bold = true; rs.format.font.size = 12; rs.format.rowHeight = 24;
+      cs.getRange("C" + (r + 5) + ":L" + (r + 5)).format.font.size = 11;
+      cs.getRange("C" + (r + 3) + ":L" + (r + 5)).format.horizontalAlignment = "Center"; cs.getRange("B" + (r + 3) + ":L" + (r + 5)).format.verticalAlignment = "Center";
+      ["EdgeTop", "EdgeBottom", "EdgeLeft", "EdgeRight", "InsideVertical"].forEach(function (b) { var x = cs.getRange("C" + (r + 3) + ":L" + (r + 4)).format.borders.getItem(b); x.style = "Continuous"; x.color = "#FFFFFF"; x.weight = "Thick"; });
+      var cx = cs.getRange("B" + r + ":L" + (r + 5)); ["EdgeLeft", "EdgeRight", "EdgeBottom"].forEach(function (b) { var x = cx.format.borders.getItem(b); x.style = "Continuous"; x.color = COR[n]; });
     });
-    lin += 1;
-    var tb = cs.getRange("B" + lin + ":H" + lin); tb.values = [["☠ BÔNUS · o segredo do mapa · " + PBONUS + " pontos cada (respondem a qualquer momento)", "", "", "", "", "", ""]];
-    tb.format.fill.color = "#D9A441"; tb.format.font.color = "#1B1B1B"; tb.format.font.bold = true; tb.format.font.size = 12;
-    lin += 2;
-    cs.getRange("B" + lin + ":H" + (lin + 2)).values = BONUS.map(function (b, i) { return ["Bônus " + (i + 1), "—", PBONUS, "", "", "", b]; });
-    cs.getRange("E" + lin + ":E" + (lin + 2)).format.fill.color = "#C6EFCE"; bordas(cs.getRange("B" + lin + ":H" + (lin + 2)));
-    cs.getRange("B:B").format.columnWidth = 60; cs.getRange("C:C").format.columnWidth = 44; cs.getRange("D:D").format.columnWidth = 50; cs.getRange("E:E").format.columnWidth = 90;
-    cs.getRange("F:F").format.columnWidth = 46; cs.getRange("G:G").format.columnWidth = 80; cs.getRange("H:H").format.columnWidth = 520;
-    cs.getRange("B7:G" + lin).format.horizontalAlignment = "Center"; cs.getRange("E7:E" + (lin + 2)).format.font.bold = true;
-    NIVEIS.forEach(function (Nv, n) { var t0 = LAY.filter(function (x) { return x.n === n; })[0].linha; cs.getRange("B" + (t0 - 4) + ":B" + (t0 - 1)).format.horizontalAlignment = "Left"; });
-    cs.activate(); cs.getRange("E" + LAY[0].linha).select();
+    var rb = TOPO + 5 * PASSO, bh = cs.getRange("B" + rb + ":L" + rb); bh.merge(); bh.getCell(0, 0).values = [["☠  SEGREDO DO MAPA · 3 bônus · " + PBONUS + " pontos cada · respondem a qualquer momento"]];
+    bh.format.fill.color = "#D9A441"; bh.format.font.color = "#14202E"; bh.format.font.bold = true; bh.format.font.size = 13; bh.format.rowHeight = 26; bh.format.verticalAlignment = "Center";
+    BONUS.forEach(function (q, i) {
+      var r = rb + 1 + i * 2;
+      cs.getRange("B" + r).values = [["BÔNUS " + (i + 1)]]; cs.getRange("B" + r).format.font.bold = true; cs.getRange("B" + r).format.font.color = "#8A5F10";
+      var qq = cs.getRange("C" + r + ":J" + r); qq.merge(); qq.getCell(0, 0).values = [[q]]; qq.format.wrapText = true; qq.format.font.size = 10;
+      cs.getRange("B" + r + ":L" + r).format.rowHeight = 44; cs.getRange("B" + r + ":L" + r).format.verticalAlignment = "Center"; cs.getRange("B" + r + ":L" + r).format.fill.color = "#FFF6DE";
+      var a = cs.getRange("K" + r); a.format.fill.color = "#C6EFCE"; a.format.font.bold = true; a.format.font.size = 12; a.format.horizontalAlignment = "Center";
+      ["EdgeTop", "EdgeBottom", "EdgeLeft", "EdgeRight"].forEach(function (b) { var x = a.format.borders.getItem(b); x.style = "Continuous"; x.color = "#FFFFFF"; x.weight = "Thick"; });
+      cs.getRange("L" + r).format.horizontalAlignment = "Center";
+    });
+    try { cs.freezePanes.freezeRows(3); } catch (e) {}
+    cs.activate(); cs.getRange(LAY[0].col + LAY[0].linha).select();
     aviso("Pronto (3/3).");
     await ctx.sync();
   });
@@ -237,19 +247,20 @@ return function (c) {
     PALCO.vigia(async function () {
       if (acabou) return;
       await Excel.run(async function (ctx) {
-        var ws = ctx.workbook.worksheets.getItem(CASO), a = LAY[0].linha, b = LAY[LAY.length - 1].linha;
-        var rg = ws.getRange("E" + a + ":E" + b); rg.load("values,formulas"); await ctx.sync();
+        var ws = ctx.workbook.worksheets.getItem(CASO), b = LAY[LAY.length - 1].linha + 1;
+        var rg = ws.getRange("A1:L" + b); rg.load("values,formulas"); await ctx.sync();
         var niv = [0, 0, 0, 0, 0], bon = 0, pts = 0, novos = [];
         LAY.forEach(function (x) {
-          var i = x.linha - a, v = rg.values[i][0], f = String(rg.formulas[i][0]), certo = x.n < 5 ? W.jogos[x.n][x.j].resp : W.bonus[x.j - 1], s = "";
+          var c = x.col.charCodeAt(0) - 65, v = rg.values[x.linha - 1][c], f = String(rg.formulas[x.linha - 1][c]), certo = x.n < 5 ? W.jogos[x.n][x.j].resp : W.bonus[x.j - 1], s = "";
           if (v !== "" && v != null) {
-            if (f.charAt(0) === "=") s = "✖ só número";
+            if (f.charAt(0) === "=") s = "✖ só nº";
             else if (Number(String(v).replace(/\./g, "").replace(",", ".")) === certo) { s = "✔"; if (x.n < 5) { niv[x.n]++; pts += PONTOS[x.n]; } else { bon++; pts += PBONUS; } }
             else s = "✖";
           }
-          if (ult[x.linha] !== s) { ult[x.linha] = s; novos.push([x.linha, s]); }
+          var onde = x.n < 5 ? x.col + (x.linha + 1) : "L" + x.linha;
+          if (ult[onde] !== s) { ult[onde] = s; novos.push([onde, s]); }
         });
-        novos.forEach(function (p) { var cel = ws.getRange("F" + p[0]); cel.values = [[p[1]]]; cel.format.font.color = p[1] === "✔" ? "#006100" : "#9C0006"; cel.format.font.bold = true; });
+        novos.forEach(function (p) { var cel = ws.getRange(p[0]); cel.values = [[p[1]]]; cel.format.font.color = p[1] === "✔" ? "#2E9E5B" : "#BC1F36"; cel.format.font.bold = true; });
         if (novos.length) await ctx.sync();
         var antes = st.pontos;
         st.niv = niv; st.bon = bon; st.pontos = Math.max(0, pts - CUSTO_PISTA * st.pap.length); salva();
