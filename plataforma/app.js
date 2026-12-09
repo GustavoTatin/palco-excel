@@ -96,10 +96,12 @@
   }
   // aviso de insígnia nova (aparece por alguns segundos, leva ao camarim)
   function avisaInsignia(aula, etapa) {
-    var t = document.createElement("button"); t.className = "brinde";
-    t.innerHTML = "<b>Insígnia nova</b><span>" + esc(aula) + " · abra seu perfil para ver</span>";
-    t.onclick = function () { t.remove(); abreCamarim(); };
-    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 6500);
+    var t = document.createElement("div"); t.className = "brinde"; t.setAttribute("role", "status");
+    t.innerHTML = '<i class="med">🏅</i><div class="tx"><b>Insígnia nova!</b><span>' + esc(aula) + ' · toque para ver no seu perfil</span></div><button class="x" aria-label="Fechar">✕</button><i class="t"></i>';
+    function fecha() { t.classList.add("sai"); setTimeout(function () { t.remove(); }, 300); }
+    t.onclick = function (e) { if (e.target.classList.contains("x")) { fecha(); return; } t.remove(); abreCamarim(); };
+    document.querySelectorAll(".brinde").forEach(function (x) { x.remove(); });
+    document.body.appendChild(t); setTimeout(fecha, 6500);
   }
 
   // teclas animadas; nivel 0 = todas visíveis, 1 = só a primeira, 2 = nenhuma
