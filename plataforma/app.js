@@ -8,7 +8,7 @@
   try { var s0 = JSON.parse(localStorage.getItem("palco_sessao") || "null"); if (s0) { S.token = s0.token; S.usuario = s0.usuario; } } catch (e) {}
 
   var CURSO = [ // títulos do plano de 27 encontros (dez/2026); encontro com mod fica ativo no mapa
-    { n: 1, t: "Ambiente do Excel e navegação", mod: "e01.js", et: 8 }, { n: 2, t: "Seleção, edição e estrutura da planilha" }, { n: 3, t: "Preenchimento, colar especial, classificação e filtro", mod: "e03.js", et: 6 },
+    { n: 1, t: "Ambiente do Excel e navegação", mod: "e01.js", et: 8 }, { n: 2, t: "Seleção, edição e estrutura da planilha", mod: "e02.js", et: 6 }, { n: 3, t: "Preenchimento, colar especial, classificação e filtro", mod: "e03.js", et: 6 },
     { n: 4, t: "Formatação de células e formatos numéricos", mod: "e04.js", et: 6 }, { n: 5, t: "Fórmulas e operadores", mod: "e05.js", et: 6 }, { n: 6, t: "Referências, vínculos e nomes", mod: "e06.js", et: 6 },
     { n: 7, t: "Funções matemáticas e estatísticas", mod: "e07.js", et: 5 }, { n: 8, t: "Operadores lógicos, SE e SE aninhado", mod: "e08.js", et: 5 }, { n: 9, t: "SOMASE, CONT.SE, MÉDIASE e formatação condicional", mod: "e09.js", et: 5 },
     { n: 10, t: "Datas e horas", mod: "e10.js", et: 5 }, { n: 11, t: "PROCV, PROCH, PROCX e validação de dados", mod: "e11.js", et: 5 }, { n: 12, t: "Gráficos e minigráficos", mod: "e12.js", et: 5 },
@@ -217,7 +217,7 @@
     return PALCO.modulos[a.n];
   }
   // MAPA 3D (07/12/2026): carrossel com as cenas do desafio de cada encontro (vídeos originais em cenas/)
-  var DESAFIO = { 1: "Caça ao Tesouro", 3: "Tesselas", 4: "O Baile de Máscaras", 5: "Refloresta: o Drone Colibri", 6: "Torre Viva", 7: "O Relógio da Estação" };
+  var DESAFIO = { 1: "Caça ao Tesouro", 2: "Maratona de Manipulação", 3: "Tesselas", 4: "O Baile de Máscaras", 5: "Refloresta: o Drone Colibri", 6: "Torre Viva", 7: "O Relógio da Estação" };
   var TEMA = { 8: "A Orquestra de uma Planilha Só", 9: "O Mapa da Água", 10: "A Volta ao Mundo em 80 Dias", 11: "O Laboratório de Cores", 12: "A Final ao Vivo" }; // desafios com tema definido, ainda em produção
   var CENA = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; // encontros com maquete em cenas/ (anim, giro e capa); os demais mostram o cartão lacrado
   var GLIFO = ["↖", "▭", "▽", "0,00", "=", "$", "Σ", "SE", "≥", "D/M", "PROC", "▁▃▅", "PDF", "▦", "#N/D", "BD", "DU", "Aa", "⌖", "{ }", "PQ", "%", "⟲", "◐", "VBA", "fx", "★"];

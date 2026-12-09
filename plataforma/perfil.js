@@ -9,6 +9,9 @@ var CAT = {
   1: { t: "Ambiente do Excel e navegação", forma: "circulo", cor: "#7A1F2B", icone: "bau", des: "desafio",
        nomes: { "": "Caçador de Tesouros" }, hab: "navegação pelo teclado, Ir para, barra de status e seleção da região atual",
        et: { diagnostico: "Diagnóstico · ponto de partida", aquec1: "Corrida 1 · só mouse", raiox: "Raio-X da janela", comando: "Navegar sem procurar", aquec2: "Corrida 2 · só teclado", pista: "Pista Ninja · Navegação", desafio: "Desafio Caça ao Tesouro", reflexao: "Reflexão" } },
+  2: { t: "Seleção, edição e estrutura da planilha", forma: "escudo", cor: "#2B6CB0", icone: "chave", des: "desafio",
+       nomes: { "": "Maratonista da Manipulação" }, hab: "seleção contínua e descontínua, inserir, excluir, ocultar e mover linhas, colunas e abas, congelar painéis e edição rápida",
+       et: { aquec1: "Pista de Atalhos 1 · rodada 1", comando: "Arrumar sem bagunçar", aquec2: "Pista de Atalhos 1 · rodada 2", pista: "Pista Ninja · Estrutura e edição", desafio: "Desafio Maratona de Manipulação", reflexao: "Reflexão" } },
   3: { t: "Preenchimento, colar especial, classificação e filtro", forma: "hex", cor: "#16807C", icone: "tesselas", des: "tesselas",
        nomes: { tesselas: "Mestre das Tesselas" }, hab: "preenchimento inteligente, colar especial, classificação e filtros",
        et: { aquec1: "Humano x Alça · rodada 1", comando: "Mágica ou Truque?", aquec2: "Humano x Alça · rodada 2", pista: "Pista Ninja", tesselas: "Desafio Tesselas", reflexao: "Reflexão" } },
@@ -106,6 +109,8 @@ var FORMAS = {
 };
 function icone(nome, cor) {
   var cr = "#F6EEDB";
+  if (nome === "chave") return '<g stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"><path d="M40 84 L70 54 Q64 40 74 32 Q84 24 94 28 L84 38 L88 46 L96 48 L104 38 Q108 50 100 58 Q90 66 78 62 L48 92 Q42 96 38 92 Q34 88 40 84 Z" fill="' + cr + '"/></g>' +
+    '<circle cx="42" cy="88" r="3" fill="#F0B84A"/><path d="M28 40 H52 M28 50 H46 M28 60 H40" stroke="#F0B84A" stroke-width="4" stroke-linecap="round"/>';
   if (nome === "bau") return '<g stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"><path d="M32 52 Q32 34 60 34 Q88 34 88 52 Z" fill="#A9743F"/><rect x="32" y="52" width="56" height="32" rx="3" fill="#8C6239"/>' +
     '<path d="M32 60 H88 M46 34 V84 M74 34 V84" stroke="#F0B84A" stroke-width="3"/><rect x="55" y="56" width="10" height="12" rx="2" fill="#F0B84A"/></g>' +
     '<path d="M40 30 L44 22 M60 26 V16 M80 30 L76 22" stroke="#F0B84A" stroke-width="3" stroke-linecap="round"/>';
@@ -194,7 +199,7 @@ var CORES_CELO = [
   { id: "lavanda", n: "Lavanda", c: "#A98BFF", g: ["#EDE6FF", "#A98BFF", "#4B2FA6"], r: 3 },
   { id: "ouro", n: "Ouro", c: "#FFD04F", g: ["#FFF6CF", "#FFD04F", "#9C6B00"], r: 4 }];
 var ACESS = [
-  { id: "nada", n: "Sem acessório" }, { id: "bone", n: "Boné do Palco", r: 1 }, { id: "pirata", n: "Chapéu do Barba-Ruiva", e: 1 },
+  { id: "nada", n: "Sem acessório" }, { id: "bone", n: "Boné do Palco", r: 1 }, { id: "pirata", n: "Chapéu do Barba-Ruiva", e: 1 }, { id: "faixa", n: "Faixa de Maratonista", e: 2 },
   { id: "coroa", n: "Coroa de Tesselas", e: 3 }, { id: "mascara", n: "Máscara do Baile", e: 4 },
   { id: "fones", n: "Fones do Sonar", e: 5 }, { id: "capacete", n: "Capacete da Torre", e: 6 },
   { id: "lupa", n: "Lupa do Relojoeiro", e: 7 }, { id: "batuta", n: "Batuta do Maestro", e: 8, et: "pista" },
@@ -216,6 +221,8 @@ function acessorio(a) {
   var k = 'stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"';
   if (a === "bone") return '<path d="M30 44 Q32 16 70 16 Q108 16 110 44 Z" fill="#0B2A4A" ' + k + '/><path d="M70 16 V44" stroke="#D9A441" stroke-width="3"/>' +
     '<path d="M100 42 Q124 40 132 48 Q118 52 100 50 Z" fill="#D9A441" ' + k + '/><circle cx="70" cy="16" r="4" fill="#D9A441" ' + k + "/>";
+  if (a === "faixa") return '<g ' + k + '><path d="M22 44 Q70 30 118 44 L116 56 Q70 42 24 56 Z" fill="#2B6CB0"/><path d="M116 50 L132 62 L124 64 L130 74 L114 58 Z" fill="#2B6CB0"/>' +
+    '<path d="M44 46 Q70 40 96 46" fill="none" stroke="#F3E9D2" stroke-width="3"/></g>';
   if (a === "pirata") return '<g ' + k + '><path d="M18 44 Q40 8 70 20 Q100 8 122 44 Q96 36 70 40 Q44 36 18 44 Z" fill="#1B1B1B"/><path d="M28 40 Q70 30 112 40" fill="none" stroke="#D9A441" stroke-width="3"/>' +
     '<circle cx="70" cy="27" r="6" fill="#F3E9D2"/><path d="M64 34 L76 34 M66 37 L74 37" stroke="#F3E9D2" stroke-width="2"/></g>';
   if (a === "coroa") return '<g ' + k + '><path d="M36 40 L40 14 L56 30 L70 8 L84 30 L100 14 L104 40 Z" fill="#16807C"/><path d="M56 30 L70 8 L84 30 L70 38 Z" fill="#F6EEDB"/>' +
