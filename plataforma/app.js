@@ -295,7 +295,7 @@
     }
     var cartoes = CURSO.map(function (a, i) {
       var g = new T.Group(), tex, video = null, poster = null;
-      if (DESAFIO[a.n]) {
+      if (DESAFIO[a.n] || TEMA[a.n]) { // maquete animada também para os desafios ainda em produção
         var base = BASE + "cenas/" + cod(a.n).toLowerCase();
         video = novoVideo(base + "-anim.mp4", true); tex = new T.VideoTexture(video); tex.colorSpace = T.SRGBColorSpace;
         var giro = novoVideo(base + "-giro.mp4", false), gtex = new T.VideoTexture(giro); gtex.colorSpace = T.SRGBColorSpace;
