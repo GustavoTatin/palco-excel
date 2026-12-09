@@ -10,8 +10,8 @@
   var CURSO = [ // títulos do plano de 27 encontros (dez/2026); encontro com mod fica ativo no mapa
     { n: 1, t: "Ambiente do Excel e navegação" }, { n: 2, t: "Seleção, edição e estrutura da planilha" }, { n: 3, t: "Preenchimento, colar especial, classificação e filtro", mod: "e03.js", et: 6 },
     { n: 4, t: "Formatação de células e formatos numéricos", mod: "e04.js", et: 6 }, { n: 5, t: "Fórmulas e operadores", mod: "e05.js", et: 6 }, { n: 6, t: "Referências, vínculos e nomes", mod: "e06.js", et: 6 },
-    { n: 7, t: "Funções matemáticas e estatísticas", mod: "e07.js", et: 5 }, { n: 8, t: "Operadores lógicos, SE e SE aninhado" }, { n: 9, t: "SOMASE, CONT.SE, MÉDIASE e formatação condicional" },
-    { n: 10, t: "Datas e horas" }, { n: 11, t: "PROCV, PROCH, PROCX e validação de dados" }, { n: 12, t: "Gráficos e minigráficos" },
+    { n: 7, t: "Funções matemáticas e estatísticas", mod: "e07.js", et: 5 }, { n: 8, t: "Operadores lógicos, SE e SE aninhado", mod: "e08.js", et: 5 }, { n: 9, t: "SOMASE, CONT.SE, MÉDIASE e formatação condicional", mod: "e09.js", et: 5 },
+    { n: 10, t: "Datas e horas", mod: "e10.js", et: 5 }, { n: 11, t: "PROCV, PROCH, PROCX e validação de dados", mod: "e11.js", et: 5 }, { n: 12, t: "Gráficos e minigráficos", mod: "e12.js", et: 5 },
     { n: 13, t: "Impressão e Estreia do Básico" }, { n: 14, t: "Tabelas, nomes, validação e proteção" }, { n: 15, t: "Lógica avançada, erros e auditoria" },
     { n: 16, t: "SOMASES, funções BD, Filtro Avançado e Subtotal" }, { n: 17, t: "Datas avançadas e dias úteis" }, { n: 18, t: "Texto, limpeza de dados e Preenchimento Relâmpago" },
     { n: 19, t: "Pesquisa e referência" }, { n: 20, t: "Matrizes dinâmicas, LET e LAMBDA" }, { n: 21, t: "Power Query: importar, tratar e atualizar" },
@@ -218,6 +218,7 @@
   }
   // MAPA 3D (07/12/2026): carrossel com as cenas do desafio de cada encontro (vídeos originais em cenas/)
   var DESAFIO = { 3: "Tesselas", 4: "O Baile de Máscaras", 5: "Refloresta: o Drone Colibri", 6: "Torre Viva", 7: "O Relógio da Estação" };
+  var TEMA = { 8: "A Orquestra de uma Planilha Só", 9: "O Mapa da Água", 10: "A Volta ao Mundo em 80 Dias", 11: "O Laboratório de Cores", 12: "A Final ao Vivo" }; // desafios com tema definido, ainda em produção
   var GLIFO = ["↖", "▭", "▽", "0,00", "=", "$", "Σ", "SE", "≥", "D/M", "PROC", "▁▃▅", "PDF", "▦", "#N/D", "BD", "DU", "Aa", "⌖", "{ }", "PQ", "%", "⟲", "◐", "VBA", "fx", "★"];
   var THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", THREE = null;
   function feitasDe(a) {
@@ -254,7 +255,7 @@
       var info = R.querySelector(".m3d-info"); info.classList.remove("troca"); void info.offsetWidth; info.classList.add("troca");
       $("m3dNum").textContent = cod(a.n) + (a.n <= 13 ? " · Básico" : " · Avançado");
       $("m3dTit").textContent = a.t;
-      $("m3dDes").textContent = DESAFIO[a.n] ? "Desafio · " + DESAFIO[a.n] : (a.n <= 2 ? "Feito em sala" : "Desafio em produção");
+      $("m3dDes").textContent = DESAFIO[a.n] ? "Desafio · " + DESAFIO[a.n] : TEMA[a.n] ? "Desafio · " + TEMA[a.n] + " (em produção)" : (a.n <= 2 ? "Feito em sala" : "Desafio em produção");
       $("m3dDes").className = "m3d-des" + (DESAFIO[a.n] ? "" : " off");
       $("m3dMed").style.width = (a.mod ? Math.round(f / a.et * 100) : 0) + "%";
       $("m3dEtp").textContent = a.mod ? f + " de " + a.et + " etapas" : (a.n <= 2 ? "em sala" : "em breve");

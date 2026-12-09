@@ -1,0 +1,154 @@
+// PALCO EXCEL · Encontro 08 · Operadores lógicos, SE e SE aninhado (motor comum: motor.js)
+// Etapas: Função Relâmpago 1 · O Excel decide (10 mágicas) · Função Relâmpago 2 · Pista Ninja · Reflexão · Desafio (em breve)
+var R = PALCO.R, esc = PALCO.esc;
+function U() { return PALCO.motor.u; }
+function col(v) { return v.map(function (x) { return [x]; }); }
+function fx(v, fns, re) { return function (c) { var u = U(); return u.eF(c.f) && u.igual(c.v, v) && [].concat(fns || []).every(function (n) { return u.temFn(c.f, n); }) && (!re || re.test(u.norm(c.f))); }; }
+var NOMES = ["Ana", "Bia", "Caio", "Davi", "Eva", "Gil"];
+function linhas(v) { return v.map(function (x, i) { return [NOMES[i], x]; }); }
+
+// ======================================================================= AQUECIMENTO · FUNÇÃO RELÂMPAGO (funções da E07, & e $)
+var AQ = {
+  cod: 8, aba: "AQUECIMENTO E08", titulo: "FUNÇÃO <span>RELÂMPAGO</span>", ic: "🎯",
+  regra1: "Cada pedido vira uma FÓRMULA na coluna D da aba AQUECIMENTO E08. Os dados estão em G2:H13 (notas, nome, limite, peças e caixa).",
+  dica: "Revisão da E07 e dos encontros anteriores: funções com Tab para aceitar a sugestão, & para juntar textos e F4 para travar o limite.",
+  apoio: "Os dados de apoio estão em G2:H13.",
+  monta: async function (ws) {
+    ws.getRange("G2:H13").values = [["ITEM", "VALOR"], ["NOTA A", 8.5], ["NOTA B", 6], ["NOTA C", 9.25], ["NOTA D", 4], ["NOTA E", 7], ["NOTA F", ""], ["", ""], ["NOME", "Ana"], ["LIMITE", 7], ["PEÇAS", 17], ["CAIXA", 5]];
+    ws.getRange("G2:H2").format.fill.color = "#001838"; ws.getRange("G2:H2").format.font.color = "#FFFFFF"; ws.getRange("G2:H2").format.font.bold = true;
+    ws.getRange("G3:H13").format.fill.color = "#E8EEF6"; ws.getRange("G3:G13").format.font.bold = true; ws.getRange("G:H").format.columnWidth = 70;
+  },
+  pedidos: [[
+    { p: "MÉDIA das notas (H3:H8)", k: ["=MÉDIA(", "H3:H8", ")"], ok: fx(6.95, "AVERAGE") },
+    { p: "MED das notas (H3:H8)", k: ["=MED(", "H3:H8", ")"], ok: fx(7, "MEDIAN") },
+    { p: "A maior nota (MÁXIMO)", k: ["=MÁXIMO(", "H3:H8", ")"], ok: fx(9.25, "MAX") },
+    { p: "A 2ª maior nota (MAIOR com k = 2)", k: ["=MAIOR(", "H3:H8", ";2)"], ok: fx(8.5, "LARGE") },
+    { p: "Quantas notas foram lançadas (CONT.NÚM)", k: ["=CONT.NÚM(", "H3:H8", ")"], ok: fx(5, "COUNT") },
+    { p: "A MÉDIA das notas arredondada com 1 casa (ARRED)", k: ["=ARRED(", "MÉDIA(H3:H8)", ";1)"], ok: fx(7, ["ROUND", "AVERAGE"]) },
+    { p: "Resto de PEÇAS ÷ CAIXA (MOD)", k: ["=MOD(", "H12", ";", "H13", ")"], ok: fx(2, "MOD") },
+    { p: "Caixas cheias: INT de PEÇAS ÷ CAIXA", k: ["=INT(", "H12/H13", ")"], ok: fx(3, "INT") },
+    { p: "Mensagem: o NOME (H10) & \" passou!\"", k: ["=", "H10", "&", "\" passou!\""], ok: fx("Ana passou!", [], /&/) },
+    { p: "NOTA A vezes o LIMITE travado ($H$11)", k: ["=", "H3", "*", "H11", "F4"], ok: fx(59.5, [], /\$H\$11/) },
+    { p: "Distância sem sinal entre NOTA B e NOTA D (ABS)", k: ["=ABS(", "H4-H6", ")"], ok: fx(2, "ABS") },
+    { p: "Posição da NOTA A no ranking das notas (ORDEM.EQ)", k: ["=ORDEM.EQ(", "H3", ";", "H3:H8", ")"], ok: fx(2, "RANK.EQ") }], [
+    { p: "MÉDIA das notas B a E (H4:H7)", ok: fx(6.5625, "AVERAGE") },
+    { p: "MED das notas B a E (H4:H7)", ok: fx(6.5, "MEDIAN") },
+    { p: "A menor nota (MÍNIMO)", ok: fx(4, "MIN") },
+    { p: "A 2ª menor nota (MENOR com k = 2)", ok: fx(6, "SMALL") },
+    { p: "Quantos itens têm nome em G3:G8 (CONT.VALORES)", ok: fx(6, "COUNTA") },
+    { p: "A MÉDIA de H4:H7 arredondada PARA CIMA, sem casas", ok: fx(7, ["ROUNDUP", "AVERAGE"]) },
+    { p: "Resto de PEÇAS ÷ 4 (MOD)", ok: fx(1, "MOD") },
+    { p: "INT de PEÇAS ÷ 4", ok: fx(4, "INT") },
+    { p: "Mensagem: \"Oi, \" & o NOME", ok: fx("Oi, Ana", [], /&/) },
+    { p: "NOTA B vezes o LIMITE travado", ok: fx(42, [], /\$H\$11/) },
+    { p: "Distância sem sinal entre NOTA E e NOTA C (ABS)", ok: fx(2.25, "ABS") },
+    { p: "Posição da NOTA C no ranking das notas (ORDEM.EQ)", ok: fx(1, "RANK.EQ") }]]
+};
+
+// ======================================================================= O EXCEL DECIDE (10 mágicas)
+var V8 = [["Ana", 1200, 1000], ["Bia", 950, 1000], ["Caio", 1000, 1000], ["Davi", 1500, 1200], ["Eva", 800, 900], ["Gil", 1300, 1300]];
+var P2 = [[5, 5], [3, 8], [10, 2]];
+var N3 = [7, 6.9, 8, 7, 10, 5], N4 = [8, 5.5, 7, 9, 6.9, 7.5], N5 = [6, 5.5, 7, 4, 6.5, 8], N6 = [150, 200, 350, 199.9, 500, 80], N7 = [3, 0, 5, "", 2, 0], N8 = [9.5, 7, 6.5, 9, 8.2, 3];
+var R10 = ["SIM", "não", "Sim", "sim", "NÃO", "talvez"];
+var MAGICAS = [
+  { fim: 10, t: "A PERGUNTA DE SIM OU NÃO", antes: [["VENDA", "META", "BATEU?"], ["1.200", "1.000", "?"], ["950", "1.000", "?"]], depois: [["VENDA", "META", "BATEU?"], ["1.200", "1.000", "VERDADEIRO"], ["950", "1.000", "FALSO"]],
+    ops: ["Olhou linha por linha e digitou VERDADEIRO", "Uma comparação: =C5>=D5 responde sozinha", "Pintou de verde quem bateu"], certa: 1,
+    keys: ["=", "C5", ">=", "D5", "Enter", "Ctrl+D"],
+    passos: ["Toda comparação é uma pergunta de sim ou não: =C5>=D5 responde VERDADEIRO (bateu a meta) ou FALSO.", "Escreva em E5, aperte Enter, selecione E5:E10 e use Ctrl+D para descer a pergunta para todos.", "Você não digita VERDADEIRO nem FALSO: quem responde é o Excel, e a resposta muda sozinha quando a venda muda."],
+    tarefa: "E5:E10 = a VENDA bateu a META? (=C5>=D5, copiado para baixo)",
+    cab: ["B4:E4", ["VENDEDOR", "VENDA", "META", "BATEU A META?"]], vals: [["B5:D10", V8]], alvo: "E5:E10",
+    conf: [{ a: "E5:E10", v: function (i) { return V8[i][1] >= V8[i][2]; }, re: />=/ }], sol: { "E5:E10": "=C5>=D5" } },
+  { fim: 7, t: "OS SEIS OPERADORES", antes: [["A", "B", "A<>B"], ["5", "5", "?"], ["3", "8", "?"]], depois: [["A", "B", "A<>B"], ["5", "5", "FALSO"], ["3", "8", "VERDADEIRO"]],
+    ops: ["Decorou a tabela de respostas", "Operadores = <> > < >= <= comparando B com C", "Usou a função SE em todas"], certa: 1,
+    keys: ["=", "B5", "<>", "C5", "·", "=", "B5", ">=", "C5"],
+    passos: ["São seis perguntas: = (igual), <> (diferente), > (maior), < (menor), >= (maior ou igual) e <= (menor ou igual).", "Em D5 escreva =B5=C5; em E5, =B5<>C5; e assim até I5. Depois selecione D5:I7 e use Ctrl+D.", "O diferente é <> (menor e maior juntos). O Excel não aceita ≠ nem => (o igual vem sempre depois)."],
+    tarefa: "D5:I7 = compare B com C usando, na ordem das colunas, =, <>, >, <, >= e <=.",
+    cab: ["B4:I4", ["A", "B", "=", "<>", ">", "<", ">=", "<="]], vals: [["B5:C7", P2]], alvo: "D5:I7",
+    conf: [{ a: "D5:I7", v: function (i, j) { var a = P2[i][0], b = P2[i][1]; return [a === b, a !== b, a > b, a < b, a >= b, a <= b][j]; } }],
+    sol: { "D5:D7": "=B5=C5", "E5:E7": "=B5<>C5", "F5:F7": "=B5>C5", "G5:G7": "=B5<C5", "H5:H7": "=B5>=C5", "I5:I7": "=B5<=C5" } },
+  { fim: 10, t: "A FRONTEIRA: > OU >= ?", antes: [["ALUNO", "NOTA", "APROVADO?"], ["Bia", "7", "?"]], depois: [["ALUNO", "NOTA", "APROVADO?"], ["Bia", "7", "VERDADEIRO"]],
+    ops: ["=C5>7: maior que 7", "=C5>=7: o 7 também passa", "=C5=7: só quem tirou 7"], certa: 1,
+    keys: ["=", "C5", ">=", "7", "Enter"],
+    passos: ["\"7 ou mais\" inclui o 7: o operador certo é >=. Em D5: =C5>=7.", "Selecione D5:D10 e Ctrl+D, ou dê duplo clique na alça de D5.", "Armadilha da fronteira: com >7, quem tirou exatamente 7 fica reprovado. Sempre teste o valor que está na fronteira."],
+    tarefa: "D5:D10 = o aluno foi aprovado? Aprova quem tirou 7 OU MAIS.",
+    cab: ["B4:D4", ["ALUNO", "NOTA", "APROVADO?"]], vals: [["B5:C10", linhas(N3)]], alvo: "D5:D10",
+    conf: [{ a: "D5:D10", v: function (i) { return N3[i] >= 7; }, re: />=/ }], sol: { "D5:D10": "=C5>=7" } },
+  { fim: 10, t: "O PRIMEIRO SE", antes: [["NOTA", "SITUAÇÃO"], ["8", "?"], ["5,5", "?"]], depois: [["NOTA", "SITUAÇÃO"], ["8", "APROVADO"], ["5,5", "RECUPERAÇÃO"]],
+    ops: ["Digitou APROVADO ou RECUPERAÇÃO em cada linha", "=SE(teste; se sim; se não), com os textos entre aspas", "Usou Localizar e Substituir"], certa: 1,
+    keys: ["=SE(", "C5>=7", ";", "\"APROVADO\"", ";", "\"RECUPERAÇÃO\"", ")"],
+    passos: ["O SE tem três partes: =SE(teste; resposta se VERDADEIRO; resposta se FALSO). Em D5: =SE(C5>=7;\"APROVADO\";\"RECUPERAÇÃO\").", "Digite =SE( e aperte Ctrl+Shift+A para ver o nome dos argumentos. Depois desça a fórmula até D10.", "Texto dentro da fórmula vai sempre entre aspas. Sem aspas, o Excel procura um nome e devolve #NOME?."],
+    tarefa: "D5:D10 = SE a nota for 7 ou mais, \"APROVADO\"; senão, \"RECUPERAÇÃO\".",
+    cab: ["B4:D4", ["ALUNO", "NOTA", "SITUAÇÃO"]], vals: [["B5:C10", linhas(N4)]], alvo: "D5:D10",
+    conf: [{ a: "D5:D10", v: function (i) { return N4[i] >= 7 ? "APROVADO" : "RECUPERAÇÃO"; }, fn: "IF" }], sol: { "D5:D10": "=IF(C5>=7,\"APROVADO\",\"RECUPERAÇÃO\")" } },
+  { fim: 10, t: "O LIMITE NA CÉLULA ($)", antes: [["NOTA", "MÍNIMA", "SITUAÇÃO"], ["6,5", "6", "?"]], depois: [["NOTA", "MÍNIMA", "SITUAÇÃO"], ["6,5", "6", "APROVADO"]],
+    ops: ["Escreveu o 6 dentro de cada SE", "Apontou para G4 e travou com F4 ($G$4)", "Copiou sem $ e foi corrigindo linha a linha"], certa: 1,
+    keys: ["=SE(", "C5>=", "G4", "F4", ";\"APROVADO\";\"RECUPERAÇÃO\")"],
+    passos: ["Regra que pode mudar não fica escondida na fórmula: a nota mínima mora em G4 e o SE aponta para ela: =SE(C5>=$G$4;\"APROVADO\";\"RECUPERAÇÃO\").", "Clique em G4 e aperte F4 para virar $G$4 antes de copiar até D10.", "Teste: troque G4 de 6 para 7 e veja a coluna inteira se refazer. Sem o $, a referência desceria junto e quebraria."],
+    tarefa: "D5:D10 = SE a nota for maior ou igual à MÍNIMA de G4 (travada), \"APROVADO\"; senão, \"RECUPERAÇÃO\".",
+    cab: ["B4:D4", ["ALUNO", "NOTA", "SITUAÇÃO"]], vals: [["B5:C10", linhas(N5)], ["F4:G4", [["MÍNIMA", 6]]]], alvo: "D5:D10",
+    conf: [{ a: "D5:D10", v: function (i) { return N5[i] >= 6 ? "APROVADO" : "RECUPERAÇÃO"; }, fn: "IF", ref: "$G$4" }], sol: { "D5:D10": "=IF(C5>=$G$4,\"APROVADO\",\"RECUPERAÇÃO\")" } },
+  { fim: 10, t: "SE COM CONTA", antes: [["VALOR", "A PAGAR"], ["350", "?"], ["150", "?"]], depois: [["VALOR", "A PAGAR"], ["350", "315"], ["150", "150"]],
+    ops: ["Fez o desconto na calculadora", "O SE devolve uma conta: C5*0,9 ou o próprio C5", "Criou outra coluna só com os 10%"], certa: 1,
+    keys: ["=SE(", "C5>=200", ";", "C5*0,9", ";", "C5", ")"],
+    passos: ["As respostas do SE podem ser contas: =SE(C5>=200;C5*0,9;C5) dá 10% de desconto a partir de 200 e cobra o valor cheio abaixo disso.", "Escreva em D5 e desça até D10. Confira a linha de 200: ela ganha o desconto (>=).", "Dentro da fórmula o decimal é com vírgula (0,9) e os argumentos são separados por ponto e vírgula."],
+    tarefa: "D5:D10 = valor a pagar: a partir de 200, VALOR × 0,9; abaixo de 200, o próprio VALOR.",
+    cab: ["B4:D4", ["PEDIDO", "VALOR", "A PAGAR"]], vals: [["B5:C10", N6.map(function (v, i) { return ["Pedido " + (i + 1), v]; })]], alvo: "D5:D10",
+    conf: [{ a: "D5:D10", v: function (i) { return N6[i] >= 200 ? N6[i] * 0.9 : N6[i]; }, fn: "IF" }], sol: { "D5:D10": "=IF(C5>=200,C5*0.9,C5)" } },
+  { fim: 10, t: "O SE QUE SE CALA (\"\")", antes: [["VENDAS", "BÔNUS"], ["3", "?"], ["0", "?"]], depois: [["VENDAS", "BÔNUS"], ["3", "150"], ["0", ""]],
+    ops: ["Apagou à mão o bônus de quem não vendeu", "=SE(C5>0;C5*50;\"\"): aspas vazias deixam em branco", "Pintou o zero com fonte branca"], certa: 1,
+    keys: ["=SE(", "C5>0", ";", "C5*50", ";", "\"\"", ")"],
+    passos: ["Duas aspas sem nada no meio (\"\") são um texto vazio: a célula parece em branco. Em D5: =SE(C5>0;C5*50;\"\").", "Desça a fórmula até D10. Quem vendeu ganha 50 por venda; quem não vendeu fica limpo.", "Célula vazia nos dados conta como zero no teste C5>0. Pintar o zero de branco engana: o zero continua lá."],
+    tarefa: "D5:D10 = SE as VENDAS forem maiores que 0, VENDAS × 50; senão, vazio (\"\").",
+    cab: ["B4:D4", ["VENDEDOR", "VENDAS", "BÔNUS"]], vals: [["B5:C10", linhas(N7)]], alvo: "D5:D10",
+    conf: [{ a: "D5:D10", v: function (i) { return typeof N7[i] === "number" && N7[i] > 0 ? N7[i] * 50 : ""; }, fn: "IF", re: /""/ }], sol: { "D5:D10": "=IF(C5>0,C5*50,\"\")" } },
+  { fim: 10, t: "SE DENTRO DE SE", antes: [["PONTOS", "MEDALHA"], ["9,5", "?"], ["7", "?"], ["6,5", "?"]], depois: [["PONTOS", "MEDALHA"], ["9,5", "OURO"], ["7", "PRATA"], ["6,5", "BRONZE"]],
+    ops: ["Um SE para OURO e outro para PRATA, em colunas separadas", "Um SE dentro do outro, começando pela faixa mais alta", "Classificou e digitou as medalhas"], certa: 1,
+    keys: ["=SE(", "C5>=9", ";\"OURO\";", "SE(", "C5>=7", ";\"PRATA\";\"BRONZE\"))"],
+    passos: ["Três respostas pedem dois testes: =SE(C5>=9;\"OURO\";SE(C5>=7;\"PRATA\";\"BRONZE\")). O segundo SE entra no lugar do \"se falso\".", "Feche os dois parênteses no fim e desça até D10. Cada ( precisa do seu ).", "A ordem manda: se você testar >=7 primeiro, quem fez 9,5 também para em PRATA. Comece pela faixa mais alta."],
+    tarefa: "D5:D10 = 9 ou mais: \"OURO\"; 7 ou mais: \"PRATA\"; abaixo disso: \"BRONZE\".",
+    cab: ["B4:D4", ["ATLETA", "PONTOS", "MEDALHA"]], vals: [["B5:C10", linhas(N8)]], alvo: "D5:D10",
+    conf: [{ a: "D5:D10", v: function (i) { return N8[i] >= 9 ? "OURO" : N8[i] >= 7 ? "PRATA" : "BRONZE"; }, re: /IF\(.*IF\(/ }], sol: { "D5:D10": "=IF(C5>=9,\"OURO\",IF(C5>=7,\"PRATA\",\"BRONZE\"))" } },
+  { fim: 11, t: "VERDADEIRO VALE 1", antes: [["VENDA", "META", "BATEU (1/0)"], ["1.200", "1.000", "?"], ["TOTAL", "", "?"]], depois: [["VENDA", "META", "BATEU (1/0)"], ["1.200", "1.000", "1"], ["TOTAL", "", "4"]],
+    ops: ["Contou nos dedos quem bateu", "(C5>=D5)*1 vira 1 ou 0, e a SOMA conta", "Usou CONT.VALORES na coluna"], certa: 1,
+    keys: ["=(", "C5>=D5", ")*1", "·", "=SOMA(", "E5:E10", ")"],
+    passos: ["Em contas, VERDADEIRO vale 1 e FALSO vale 0. Em E5: =(C5>=D5)*1 vira 1 para quem bateu a meta.", "Desça até E10 e, em E11, faça =SOMA(E5:E10) (Alt+= também serve): é a quantidade de quem bateu.", "Os parênteses importam: sem eles o Excel faria D5*1 antes de comparar."],
+    tarefa: "E5:E10 = (VENDA >= META) × 1; E11 = SOMA de E5:E10 (quantos bateram a meta).",
+    cab: ["B4:E4", ["VENDEDOR", "VENDA", "META", "BATEU (1/0)"]], vals: [["B5:D10", V8], ["B11", [["TOTAL"]]]], alvo: "E5:E11",
+    conf: [{ a: "E5:E10", v: function (i) { return V8[i][1] >= V8[i][2] ? 1 : 0; } }, { a: "E11", v: 4, fn: "SUM" }], sol: { "E5:E10": "=(C5>=D5)*1", "E11": "=SUM(E5:E10)" } },
+  { fim: 10, t: "MAIÚSCULA NÃO MUDA NADA (E O &)", antes: [["CONVIDADO", "RESPOSTA", "MENSAGEM"], ["Ana", "SIM", "?"], ["Bia", "não", "?"]], depois: [["CONVIDADO", "RESPOSTA", "MENSAGEM"], ["Ana", "SIM", "Ana confirmado"], ["Bia", "não", "Bia fora da lista"]],
+    ops: ["Padronizou tudo para minúsculas antes", "=SE(C5=\"sim\";B5&\" confirmado\";B5&\" fora da lista\")", "Um SE para SIM, outro para sim e outro para Sim"], certa: 1,
+    keys: ["=SE(", "C5=\"sim\"", ";", "B5&\" confirmado\"", ";", "B5&\" fora da lista\"", ")"],
+    passos: ["Comparando textos, o Excel não liga para maiúsculas: \"SIM\", \"Sim\" e \"sim\" passam no teste C5=\"sim\".", "O & cola textos: B5&\" confirmado\" vira \"Ana confirmado\". Repare no espaço dentro das aspas.", "Em D5: =SE(C5=\"sim\";B5&\" confirmado\";B5&\" fora da lista\") e desça até D10. \"talvez\" não é sim."],
+    tarefa: "D5:D10 = SE a resposta for sim (em qualquer caixa), NOME & \" confirmado\"; senão, NOME & \" fora da lista\".",
+    cab: ["B4:D4", ["CONVIDADO", "RESPOSTA", "MENSAGEM"]], vals: [["B5:C10", linhas(R10)]], alvo: "D5:D10",
+    conf: [{ a: "D5:D10", v: function (i) { return NOMES[i] + (U().semAcento(R10[i]) === "sim" ? " confirmado" : " fora da lista"); }, fn: "IF", re: /&/ }],
+    sol: { "D5:D10": "=IF(C5=\"sim\",B5&\" confirmado\",B5&\" fora da lista\")" } }
+];
+var CMD = { cod: 8, aba: "COMANDO E08", titulo: "O EXCEL <span>DECIDE</span>", resumo: "O EXCEL DECIDE · seu resumo de comparações e SE", magicas: MAGICAS, proxima: "a Função Relâmpago (rodada 2)" };
+
+var PERG = ["Explique com as suas palavras a diferença entre > e >=. Dê um exemplo do trabalho ou da escola em que trocar um pelo outro dá problema.",
+  "Por que guardar o limite (meta, nota mínima) numa célula travada é melhor do que digitar o número dentro do SE?",
+  "No SE dentro de SE, por que a ordem das condições importa? Use o exemplo das medalhas.",
+  "Onde você usaria VERDADEIRO = 1 para contar ou somar alguma coisa de verdade?"];
+
+// motor comum, carregado uma vez quando o aluno abre a primeira etapa
+function usa(f) {
+  return function (c) {
+    if (PALCO.motor) return f(PALCO.motor, c);
+    R.innerHTML = PALCO.topo("ENCONTRO <span>08</span>") + '<div class="msg">Carregando...</div>';
+    fetch("https://gustavotatin.github.io/palco-excel/plataforma/modulos/motor.js?v=" + Date.now()).then(function (r) { return r.text(); })
+      .then(function (js) { new Function("PALCO", js)(PALCO); f(PALCO.motor, c); })
+      .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
+  };
+}
+if (PALCO.teste) PALCO.teste.e08 = { AQ: AQ, CMD: CMD };
+
+PALCO.modulos[8] = {
+  etapas: [
+    { id: "aquec1", ic: "🎯", t: "Aquecimento · Função Relâmpago (rodada 1)", d: "12 pedidos de revisão (funções da E07, & e $), com as teclas à vista", min: 15, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec1", 1); }) },
+    { id: "comando", ic: "🚦", t: "O Excel decide", d: "10 mágicas: comparações, SE, SE dentro de SE e VERDADEIRO = 1", min: 35, abrir: usa(function (M, c) { M.comando(c, CMD); }) },
+    { id: "aquec2", ic: "🔥", t: "Função Relâmpago (rodada 2)", d: "12 pedidos gêmeos, agora sem cola", min: 5, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec2", 2); }) },
+    { id: "pista", ic: "🥷", t: "Pista Ninja · SE e lógica", d: "24 obstáculos, 3 por estação", min: 45, abrir: usa(function (M, c) { M.pista(c, "e08_pista.js"); }) },
+    { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) },
+    { id: "desafio", ic: "🎻", t: "Desafio A ORQUESTRA DE UMA PLANILHA SÓ", d: "em breve · reja uma orquestra que toca sem parar com as regras de SE", min: 70 }]
+};
