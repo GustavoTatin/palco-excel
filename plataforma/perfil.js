@@ -32,7 +32,7 @@ var CAT = {
        hab: "média e mediana, máximo, mínimo, maior e menor, contagens, arredondamentos, posição com empate, ciclos com MOD e SEQUÊNCIA",
        et: { aquec1: "Marco 1 de velocidade (fora do PALCO)", comando: "A função certa", aquec2: "Revisão Relâmpago", pista: "Pista Ninja · Funções", desafio: "Desafio O Relógio da Estação", reflexao: "Reflexão" } },
   8: { t: "Operadores lógicos, SE e SE aninhado", forma: "escudo", cor: "#6B3FA0", icone: "batuta", des: "desafio",
-       nomes: { "": "Maestro da Orquestra" }, hab: "comparações, SE, SE aninhado, VERDADEIRO e FALSO",
+       nomes: { orquestra: "Regente do Coreto", "": "Regente do Coreto" }, hab: "comparações e fronteiras, SE, pausa com \"\", SE aninhado, limite travado com $ e VERDADEIRO = 1",
        et: { aquec1: "Função Relâmpago · rodada 1", comando: "O Excel decide", aquec2: "Função Relâmpago · rodada 2", pista: "Pista Ninja · SE e lógica", desafio: "Desafio A Orquestra de uma Planilha Só", reflexao: "Reflexão" } },
   9: { t: "SOMASE, CONT.SE, MÉDIASE e formatação condicional", forma: "circulo", cor: "#1F7FA8", icone: "gota", des: "desafio",
        nomes: { "": "Cartógrafo das Águas" }, hab: "somas, contagens e médias por critério, curingas e formatação condicional",

@@ -141,6 +141,17 @@ function usa(f) {
       .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
   };
 }
+// desafio em arquivo próprio, carregado só quando o aluno entra nele
+var extras = {};
+function extra(arq, titulo) {
+  return function (c) {
+    if (extras[arq]) { extras[arq](c); return; }
+    R.innerHTML = PALCO.topo(titulo) + '<div class="msg">Carregando...</div>';
+    fetch("https://gustavotatin.github.io/palco-excel/plataforma/modulos/" + arq + "?v=" + Date.now()).then(function (r) { return r.text(); })
+      .then(function (js) { extras[arq] = new Function("PALCO", js)(PALCO); extras[arq](c); })
+      .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
+  };
+}
 if (PALCO.teste) PALCO.teste.e08 = { AQ: AQ, CMD: CMD };
 
 PALCO.modulos[8] = {
@@ -150,5 +161,5 @@ PALCO.modulos[8] = {
     { id: "aquec2", ic: "🔥", t: "Função Relâmpago (rodada 2)", d: "12 pedidos gêmeos, agora sem cola", min: 5, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec2", 2); }) },
     { id: "pista", ic: "🥷", t: "Pista Ninja · SE e lógica", d: "24 obstáculos, 3 por estação", min: 45, abrir: usa(function (M, c) { M.pista(c, "e08_pista.js"); }) },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) },
-    { id: "desafio", ic: "🎻", t: "Desafio A ORQUESTRA DE UMA PLANILHA SÓ", d: "em breve · reja uma orquestra que toca sem parar com as regras de SE", min: 70 }]
+    { id: "desafio", ic: "🎻", t: "Desafio A ORQUESTRA DE UMA PLANILHA SÓ", d: "7 fases ao vivo · reja a orquestra do coreto com comparações, SE, \"\", SE dentro de SE, $ e VERDADEIRO = 1", min: 70, abrir: extra("e08_orquestra.js", "A ORQUESTRA <span>DE UMA PLANILHA SÓ</span>") }]
 };

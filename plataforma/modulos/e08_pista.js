@@ -109,6 +109,6 @@ return {
   cod: 8, obst: OBST,
   estacoes: ["REVISÃO: & E $", "COMPARAÇÕES", "A FRONTEIRA", "SE SIMPLES", "SE COM CONTA E LIMITE", "VAZIO E MAIÚSCULAS", "SE DENTRO DE SE", "LÓGICO VIRA NÚMERO"],
   emo: ["🔗", "⚖️", "🚧", "🔀", "🧮", "🔇", "🧩", "🔢"],
-  aviso: { ic: "🎻", t: "Desafio A ORQUESTRA DE UMA PLANILHA SÓ (em breve)", d: "Você vai reger uma orquestra que toca sem parar: cada músico entra, cala e muda de intensidade pelas regras de SE que você escrever.",
-    msg: "Próxima parada: a Reflexão. O desafio A Orquestra de uma Planilha Só chega em breve." }
+  aviso: { ic: "🎻", t: "Desafio A ORQUESTRA DE UMA PLANILHA SÓ", d: "Agora é com você: a orquestra do coreto toca sem parar e cada músico entra, cala e muda de força pelas regras de SE que você escrever na partitura.",
+    msg: "Próxima parada: o desafio A Orquestra de uma Planilha Só (🎧 use fone). Depois, a Reflexão." }
 };
