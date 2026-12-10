@@ -123,6 +123,6 @@ return {
   estacoes: ["REVISÃO: SÉRIES", "DATA E HORA SÃO NÚMEROS", "HOJE E AGORA", "DESMONTAR A DATA E A HORA", "MONTAR COM DATA", "SOMAR E CONTAR DIAS", "A VIRADA DA MEIA-NOITE", "MINUTOS, DINHEIRO E SEMANA"],
   emo: ["🔁", "🔢", "📍", "🧩", "🧱", "➕", "🌙", "💰"],
   regra: "Só vale FÓRMULA (com a função certa) nas estações de conta; nas séries e no carimbo vale o valor certo. Valor digitado no lugar de fórmula não passa.",
-  aviso: { ic: "🌍", t: "Desafio A VOLTA AO MUNDO EM 80 DIAS (em breve)", d: "Você vai conduzir Phileas Fogg de Londres a Londres: cada porto é uma fórmula de data e hora, e as tempestades recalculam a viagem inteira.",
-    msg: "Próxima parada: a Reflexão. O desafio A Volta ao Mundo em 80 Dias chega em breve." }
+  aviso: { ic: "🌍", t: "Desafio A VOLTA AO MUNDO EM 80 DIAS", d: "Agora é com você: leve o Viajante de Londres a Londres antes das 20h45 do 80º dia. A fita da viagem é uma corrente de carimbos (DATA com o ano-espelho, dias + horas/24, MOD na meia-noite, × 1440 e × 24, domingo com DIA.DA.SEMANA), e o Detetive ataca à frente do navio: a fita tem que se ajustar sozinha.",
+    msg: "Próxima parada: o desafio A Volta ao Mundo em 80 Dias (🔊 som ligado: apito, trovão e o Big Ben do Clube). Depois, a Reflexão." }
 };

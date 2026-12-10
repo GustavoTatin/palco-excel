@@ -1,5 +1,5 @@
 // PALCO EXCEL · Encontro 10 · Datas e horas (motor comum: motor.js)
-// Etapas: Série Relâmpago 1 · O tempo é número (10 mágicas) · Série Relâmpago 2 · Pista Ninja · Reflexão · Desafio (em breve)
+// Etapas: Série Relâmpago 1 · O tempo é número (10 mágicas) · Série Relâmpago 2 · Pista Ninja · Reflexão · Desafio A Volta ao Mundo (e10_volta.js)
 var R = PALCO.R, esc = PALCO.esc;
 function U() { return PALCO.motor.u; }
 function fx(v, fns, re) { return function (c) { var u = U(); return u.eF(c.f) && u.igual(c.v, v) && [].concat(fns || []).every(function (n) { return u.temFn(c.f, n); }) && (!re || re.test(u.norm(c.f))); }; }
@@ -147,6 +147,17 @@ var PERG = ["Explique por que o Excel consegue somar 30 a uma data. O que é o n
   "Quando usar HOJE() e quando usar Ctrl+; ? Dê um exemplo de cada.",
   "Onde as contas × 1440 e × 24 aparecem no trabalho (cartão de ponto, ligações, hora extra)?"];
 
+// desafio em arquivo próprio, carregado só quando o aluno entra nele
+var extras = {};
+function extra(arq, titulo) {
+  return function (c) {
+    if (extras[arq]) { extras[arq](c); return; }
+    R.innerHTML = PALCO.topo(titulo) + '<div class="msg">Carregando...</div>';
+    fetch("https://gustavotatin.github.io/palco-excel/plataforma/modulos/" + arq + "?v=" + Date.now()).then(function (r) { return r.text(); })
+      .then(function (js) { extras[arq] = new Function("PALCO", js)(PALCO); extras[arq](c); })
+      .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
+  };
+}
 function usa(f) {
   return function (c) {
     if (PALCO.motor) return f(PALCO.motor, c);
@@ -165,5 +176,5 @@ PALCO.modulos[10] = {
     { id: "aquec2", ic: "🔥", t: "Série Relâmpago (rodada 2)", d: "12 pedidos gêmeos, agora sem cola", min: 5, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec2", 2); }) },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Datas e horas", d: "24 obstáculos, 3 por estação", min: 45, abrir: usa(function (M, c) { M.pista(c, "e10_pista.js"); }) },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) },
-    { id: "desafio", ic: "🌍", t: "Desafio A VOLTA AO MUNDO EM 80 DIAS", d: "em breve · leve Phileas Fogg de volta a Londres calculando datas e horas", min: 70 }]
+    { id: "desafio", ic: "🌍", t: "Desafio A VOLTA AO MUNDO EM 80 DIAS", d: "7 fases · leve o Viajante de Londres a Londres numa fita de carimbos: DATA e o ano-espelho, dias + horas/24, MOD na meia-noite, × 1440 e × 24, domingo com DIA.DA.SEMANA e a linha de data", min: 70, abrir: extra("e10_volta.js", "A VOLTA AO MUNDO <span>EM 80 DIAS</span>") }]
 };
