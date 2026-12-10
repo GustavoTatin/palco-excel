@@ -35,7 +35,7 @@ var CAT = {
        nomes: { orquestra: "Regente do Coreto", "": "Regente do Coreto" }, hab: "comparações e fronteiras, SE, pausa com \"\", SE aninhado, limite travado com $ e VERDADEIRO = 1",
        et: { aquec1: "Função Relâmpago · rodada 1", comando: "O Excel decide", aquec2: "Função Relâmpago · rodada 2", pista: "Pista Ninja · SE e lógica", desafio: "Desafio A Orquestra de uma Planilha Só", reflexao: "Reflexão" } },
   9: { t: "SOMASE, CONT.SE, MÉDIASE e formatação condicional", forma: "circulo", cor: "#1F7FA8", icone: "gota", des: "desafio",
-       nomes: { "": "Cartógrafo das Águas" }, hab: "somas, contagens e médias por critério, curingas e formatação condicional",
+       nomes: { mapa: "Cartógrafo das Águas", "": "Cartógrafo das Águas" }, hab: "somas, contagens e médias por critério, critério na célula com $, & e curingas, e formatação condicional que acompanha os dados",
        et: { aquec1: "Estilo Relâmpago · rodada 1", comando: "Critério é tudo", aquec2: "Estilo Relâmpago · rodada 2", pista: "Pista Ninja · Critérios e cores", desafio: "Desafio O Mapa da Água", reflexao: "Reflexão" } },
   10: { t: "Datas e horas", forma: "hex", cor: "#7A4B2A", icone: "globo", des: "desafio",
        nomes: { "": "Viajante dos 80 Dias" }, hab: "datas e horas como números, DATA, HOJE, AGORA e contas com tempo",
@@ -203,7 +203,7 @@ var ACESS = [
   { id: "coroa", n: "Coroa de Tesselas", e: 3 }, { id: "mascara", n: "Máscara do Baile", e: 4 },
   { id: "fones", n: "Fones do Sonar", e: 5 }, { id: "capacete", n: "Capacete da Torre", e: 6 },
   { id: "lupa", n: "Lupa do Relojoeiro", e: 7 }, { id: "batuta", n: "Batuta do Maestro", e: 8, et: "pista" },
-  { id: "sueste", n: "Chapéu das Águas", e: 9, et: "pista" }, { id: "cartola", n: "Cartola de Viajante", e: 10, et: "pista" },
+  { id: "sueste", n: "Chapéu das Águas", e: 9 }, { id: "cartola", n: "Cartola de Viajante", e: 10, et: "pista" },
   { id: "oculos", n: "Óculos do Laboratório", e: 11, et: "pista" }, { id: "headset", n: "Headset da Transmissão", e: 12, et: "pista" }];
 // et: "pista" = libera pela Pista Ninja enquanto o desafio do encontro está "em breve"; quando o desafio sair, apague o et.
 function liberadoCelo(item, calc) {

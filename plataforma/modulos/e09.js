@@ -161,6 +161,17 @@ function usa(f) {
       .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
   };
 }
+// desafio em arquivo próprio, carregado só quando o aluno entra nele
+var extras = {};
+function extra(arq, titulo) {
+  return function (c) {
+    if (extras[arq]) { extras[arq](c); return; }
+    R.innerHTML = PALCO.topo(titulo) + '<div class="msg">Carregando...</div>';
+    fetch("https://gustavotatin.github.io/palco-excel/plataforma/modulos/" + arq + "?v=" + Date.now()).then(function (r) { return r.text(); })
+      .then(function (js) { extras[arq] = new Function("PALCO", js)(PALCO); extras[arq](c); })
+      .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
+  };
+}
 if (PALCO.teste) PALCO.teste.e09 = { AQ: AQ, CMD: CMD };
 
 PALCO.modulos[9] = {
@@ -170,5 +181,5 @@ PALCO.modulos[9] = {
     { id: "aquec2", ic: "🔥", t: "Estilo Relâmpago (rodada 2)", d: "12 pedidos gêmeos, agora sem cola", min: 5, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec2", 2); }) },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Critérios e cores", d: "24 obstáculos, 3 por estação", min: 45, abrir: usa(function (M, c) { M.pista(c, "e09_pista.js"); }) },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) },
-    { id: "desafio", ic: "💧", t: "Desafio O MAPA DA ÁGUA", d: "em breve · pinte o mapa de Nova Lagoa com SOMASE, CONT.SE e formatação condicional", min: 70 }]
+    { id: "desafio", ic: "💧", t: "Desafio O MAPA DA ÁGUA", d: "7 camadas · desenhe o mapa de Nova Lagoa com CONT.SE, SOMASE, MÉDIASE, critério na célula, & e curingas, e a formatação condicional que se repinta sozinha", min: 70, abrir: extra("e09_mapa.js", "O MAPA <span>DA ÁGUA</span>") }]
 };

@@ -116,6 +116,6 @@ return {
   estacoes: ["CONT.SE", "SOMASE", "CRITÉRIO NA CÉLULA ($)", "OPERADOR E &", "MÉDIASE", "CURINGAS", "ÚNICO E CLASSIFICAR", "FORMATAÇÃO CONDICIONAL"],
   emo: ["🔢", "➕", "📌", "🔗", "⚖️", "🃏", "📋", "🎨"],
   regra: "Só vale FÓRMULA com a função certa; na estação 8 vale a regra de formatação condicional, conferida pelo tipo.",
-  aviso: { ic: "💧", t: "Desafio O MAPA DA ÁGUA (em breve)", d: "Você vai pintar o mapa de Nova Lagoa para mostrar onde a água está sendo desperdiçada: SOMASE, CONT.SE e formatação condicional que se repintam com os dados novos.",
-    msg: "Próxima parada: a Reflexão. O desafio O Mapa da Água chega em breve." }
+  aviso: { ic: "💧", t: "Desafio O MAPA DA ÁGUA", d: "Agora é com você: desenhe o mapa de Nova Lagoa e mostre ONDE a água se perde. Cada bairro resume os hidrômetros com CONT.SE, SOMASE e MÉDIASE, a sua formatação condicional pinta a cidade, e o Prefeito manda ofícios: o mapa tem que se repintar sozinho.",
+    msg: "Próxima parada: o desafio O Mapa da Água (🔊 som ligado: sirene e vinheta do Prefeito). Depois, a Reflexão." }
 };
