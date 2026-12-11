@@ -116,23 +116,39 @@
       await ate(function () { return R.querySelector(".caixa") !== velho; }, 20000); await dorme(400);
     }
   }
-  async function roda() {
-    var lista = [].slice.call(document.querySelectorAll("#enc input:checked")).map(function (x) { return +x.value; });
-    document.getElementById("btRoda").disabled = true; RES = []; liga();
-    for (var i = 0; i < lista.length; i++) { try { await encontro(lista[i]); } catch (e) { RES.push({ enc: "E" + lista[i], k: 0, t: "travou", erros: [e.message] }); } relatorio(); }
-    document.getElementById("st").textContent = "Terminou. Copie o relatório abaixo e mande para o Claude.";
+  function salva(fila) { try { localStorage.setItem("palco_autoteste_fila", JSON.stringify({ fila: fila, res: RES })); } catch (e) {} }
+  function lePendente() { try { return JSON.parse(localStorage.getItem("palco_autoteste_fila") || "null"); } catch (e) { return null; } }
+  async function roda(fila) {
+    if (!fila) { fila = [].slice.call(document.querySelectorAll("#enc input:checked")).map(function (x) { return +x.value; }); RES = []; }
+    document.getElementById("btRoda").disabled = true; liga();
+    PALCO.registra = async function () { return true; }; // teste não grava insígnia nem progresso
+    while (fila.length) {
+      var n = fila[0]; salva(fila);
+      try { await encontro(n); } catch (e) { RES.push({ enc: "E" + String(n).padStart(2, "0"), k: 0, t: "travou", erros: [e.message] }); }
+      fila.shift(); salva(fila); relatorio();
+      document.getElementById("st").textContent = "Terminou E" + String(n).padStart(2, "0") + ". Faltam: " + (fila.length ? fila.map(function (x) { return "E" + String(x).padStart(2, "0"); }).join(", ") : "nenhum");
+      await dorme(1500);
+    }
+    try { localStorage.removeItem("palco_autoteste_fila"); } catch (e) {}
+    document.getElementById("st").textContent = "Terminou tudo. Copie o relatório abaixo e mande para o Claude.";
     document.getElementById("btRoda").disabled = false;
   }
   painel.innerHTML = '<b>AUTOTESTE DO MODO FANTASMA</b> · ramo ' + RAMO + '<div id="enc" style="margin:6px 0">' +
     [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { return '<label style="margin-right:6px"><input type="checkbox" value="' + n + '"' + (n >= 3 ? " checked" : "") + '>E' + String(n).padStart(2, "0") + "</label>"; }).join("") +
     '</div><button id="btRoda">RODAR TESTE</button> <button id="btCopia">COPIAR RELATÓRIO</button><div id="st" style="margin:6px 0">Use uma pasta de trabalho nova. Não mexa na planilha enquanto roda (leva uns 30 a 40 minutos).</div>' +
     '<textarea id="saida" style="width:100%;height:160px;font-size:11px"></textarea>';
-  document.getElementById("btRoda").onclick = roda;
+  document.getElementById("btRoda").onclick = function () { roda(); };
   document.getElementById("btCopia").onclick = function () { var s = document.getElementById("saida"); s.select(); try { document.execCommand("copy"); document.getElementById("st").textContent = "Copiado."; } catch (e) {} };
   try { var velho = localStorage.getItem("palco_autoteste"); if (velho) escreve(velho); } catch (e) {}
   // carrega o PALCO por baixo (o mesmo do palco.yaml)
   (async function () {
     var css = await fetch(PAGES + "plataforma/app.css?v=" + Date.now()).then(function (r) { return r.text(); }); var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     var js = await fetch(PAGES + "plataforma/app.js?v=" + Date.now()).then(function (r) { return r.text(); }); new Function(js)();
+    var pend = lePendente();
+    if (pend && pend.fila && pend.fila.length) {
+      RES = pend.res || []; relatorio();
+      document.getElementById("st").textContent = "O painel recarregou no meio do teste. Pulo o E" + String(pend.fila[0]).padStart(2, "0") + " e sigo em 5 s...";
+      await dorme(5000); RES.push({ enc: "E" + String(pend.fila[0]).padStart(2, "0"), k: 0, t: "encontro interrompido", erros: ["o painel do Script Lab recarregou durante este encontro (encontro pulado)"] }); pend.fila.shift(); roda(pend.fila);
+    }
   })();
 })();
