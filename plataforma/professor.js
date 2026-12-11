@@ -53,7 +53,7 @@ function css() {
 }
 
 // servidor próprio da tela do professor (Apps Script "PALCO NOTAS", separado da API dos alunos); a senha não fica aqui
-var NOTAS_API = "";
+var NOTAS_API = "https://script.google.com/macros/s/AKfycbwZj6WD5K6trB8PkaOTkH1x76OzIn7Ir0-RJ_cofZ4Q1-2qlY6lMrRnUdStKHhEM6rGmw/exec";
 
 async function abrir() {
   css(); P.paraTudo();
