@@ -1,10 +1,7 @@
 // PALCO EXCEL · Encontro 13 · PISTA NINJA DE IMPRESSÃO (motor comum: motor.js; leitura da página em PALCO.e13imp, do e13.js)
-// 8 estações × 3 obstáculos: COM DICA · MEIA DICA · SEM DICA. A configuração de página é da aba inteira:
+// 8 estações de impressão × 3 obstáculos: COM DICA · MEIA DICA · SEM DICA. A configuração de página é da aba inteira:
 // cada obstáculo pede um estado diferente do anterior da mesma estação, para nunca passar sozinho.
 var u = PALCO.motor.u, I = PALCO.e13imp;
-function col(v) { return v.map(function (x) { return [x]; }); }
-function G(o) { o.pos = o.pos || ["H4", "M18"]; var f = async function (H, ctx) { return u.grafico(H, ctx, o); }; f.g = o; return f; }
-function busca(t, k, c) { for (var i = 0; i < t.length; i++) if (u.igual(t[i][0], k)) return t[i][c]; return null; }
 function pg(f) { return async function (H, ctx) { return f(await I.pagina(H, ctx), H); }; }
 function cm(x) { return x / 2.54 * 72; }
 function perto(a, b) { return Math.abs(a - b) < 1.5; }
@@ -16,34 +13,22 @@ function T(n, ini, o) {
     nf: [["B5:B" + f, "dd/mm/yyyy"], ["F5:F" + f, "\"R$\" #,##0.00"]], grade: "B4:F" + f, foco: "B4" }, o);
 }
 
-var EST = [["Urbana Flex", 34], ["Speed Pro", 12], ["Trilha X", 25], ["Kids Raio", 8], ["Cargo Max", 41], ["Kids Flor", 19], ["Speed Lite", 30], ["Trilha Kids", 5]];
-var EST2 = [["Urbana Flex", 9], ["Speed Pro", 22], ["Trilha X", 31], ["Kids Raio", 4], ["Cargo Max", 28], ["Kids Flor", 50]];
-var VEND = [["Urbana Flex", 3], ["Speed Pro", 1], ["Kids Raio", 4], ["Urbana Flex", 2], ["Trilha X", 2], ["Speed Pro", 2], ["Kids Raio", 5], ["Trilha X", 1], ["Urbana Flex", 6], ["Kids Raio", 2], ["Speed Pro", 1], ["Trilha X", 3]], QV = ["Urbana Flex", "Speed Pro", "Trilha X", "Kids Raio"];
-var PRECO = [["B01", 1290], ["B02", 4890], ["B03", 2790], ["B04", 690], ["B05", 3150], ["B06", 640]], QP = ["B04", "B01", "B06", "B02", "B05", "B03"];
-var NOMES = [["B01", "Urbana Flex"], ["B02", "Speed Pro"], ["B03", "Trilha X"], ["B04", "Kids Raio"], ["B05", "Cargo Max"], ["B06", "Kids Flor"]], QN = ["B03", "B09", "B05", "B01"];
-var TURNOS = [["Turno A", 48], ["Turno B", 52], ["Turno C", 39], ["Turno D", 45]];
-function sinal(x, a, b) { return x < a ? "CRÍTICO" : x < b ? "REPOR" : "OK"; }
-
 var OBST = [
-  // 1 · REVISÃO: SE E SOMASE
-  { e: 0, fim: 13, t: "ESTOQUE: D5:D12 = \"REPOR\" se o ESTOQUE for menor que o MÍNIMO (H5, travado); senão \"OK\".", keys: ["=SE(", "C5", "<", "H5", "F4", ";", "\"REPOR\"", ";", "\"OK\"", ")", "Ctrl+D"],
-    cab: ["B4:D4", ["MODELO", "ESTOQUE", "SINAL"]], vals: [["B5:C12", EST], ["H4", [["MÍNIMO"]]], ["H5", [[20]]]], viva: [["D5:D12", "IF(C5<$H$5,\"REPOR\",\"OK\")", "t"]],
-    conf: [{ a: "D5:D12", v: function (i) { return EST[i][1] < 20 ? "REPOR" : "OK"; }, fn: "IF", re: /\$H\$/ }] },
-  { e: 0, fim: 17, t: "VENDAS POR MODELO: C5:C8 = SOMASE das quantidades de cada modelo (pedidos em H5:I16).", keys: ["=SOMASE(", "H5:H16", "F4", ";", "B5", ";", "I5:I16", "F4", ")"],
-    cab: ["B4:C4", ["MODELO", "VENDIDAS"]], vals: [["B5:B8", col(QV)], ["H4:I4", [["MODELO", "QTD"]]], ["H5:I16", VEND]], viva: [["C5:C8", "SUMIF($H$5:$H$16,B5,$I$5:$I$16)", "n"]],
-    conf: [{ a: "C5:C8", v: function (i) { return VEND.filter(function (x) { return x[0] === QV[i]; }).reduce(function (s, x) { return s + x[1]; }, 0); }, fn: "SUMIF" }] },
-  { e: 0, fim: 11, t: "SINAL DO PÁTIO: D5:D10 = \"CRÍTICO\" abaixo de 10, \"REPOR\" abaixo de 30, senão \"OK\".", keys: ["?"],
-    cab: ["B4:D4", ["MODELO", "ESTOQUE", "SINAL"]], vals: [["B5:C10", EST2]], viva: [["D5:D10", "IF(C5<10,\"CRÍTICO\",IF(C5<30,\"REPOR\",\"OK\"))", "t"]],
-    conf: [{ a: "D5:D10", v: function (i) { return sinal(EST2[i][1], 10, 30); }, fn: "IF" }] },
-  // 2 · REVISÃO: PROCV, PROCX E GRÁFICO
-  { e: 1, fim: 11, t: "PREÇOS: C5:C10 = PROCV do preço de cada código na tabela H5:I10.", keys: ["=PROCV(", "B5", ";", "H5:I10", "F4", ";2;0)", "Ctrl+D"],
-    cab: ["B4:C4", ["CÓDIGO", "PREÇO"]], vals: [["B5:B10", col(QP)], ["H4:I4", [["CÓDIGO", "PREÇO"]]], ["H5:I10", PRECO]], viva: [["C5:C10", "VLOOKUP(B5,$H$5:$I$10,2,FALSE)", "n"]],
-    conf: [{ a: "C5:C10", v: function (i) { return busca(PRECO, QP[i], 1); }, fn: "VLOOKUP" }] },
-  { e: 1, fim: 11, t: "MODELOS: C5:C8 = PROCX do modelo de cada código (H5:I10); se não achar, \"SEM CADASTRO\".", keys: ["=PROCX(", "B5", ";", "H5:H10", "F4", ";", "I5:I10", "F4", ";", "\"SEM CADASTRO\"", ")"],
-    cab: ["B4:C4", ["CÓDIGO", "MODELO"]], vals: [["B5:B8", col(QN)], ["H4:I4", [["CÓDIGO", "MODELO"]]], ["H5:I10", NOMES]], viva: [["C5:C8", "XLOOKUP(B5,$H$5:$H$10,$I$5:$I$10,\"SEM CADASTRO\")", "t"]],
-    conf: [{ a: "C5:C8", v: function (i) { return busca(NOMES, QN[i], 1) || "SEM CADASTRO"; }, fn: "XLOOKUP" }] },
-  { e: 1, fim: 18, graf: true, t: "PRODUÇÃO POR TURNO: gráfico de COLUNAS de B4:C8 com o título \"Produção por turno\".", keys: ["?"],
-    cab: ["B4:C4", ["TURNO", "BICICLETAS"]], vals: [["B5:C8", TURNOS]], extra: G({ tipo: /Column/, series: 1, titulo: /producao por turno/ }) },
+  // 1 · PRÉVIA E LAYOUT (linhas de grade, títulos de linha e coluna, quebras)
+  T(20, 2, { e: 0, t: "Para conferir os dados no papel: imprima as LINHAS DE GRADE e os TÍTULOS de linha e coluna (1, 2, 3… e A, B, C…).", keys: ["Layout da Página", "Opções de Planilha", "Linhas de Grade: Imprimir", "Títulos: Imprimir"],
+    confere: pg(function (p) { return p.grade && p.titulos; }) }),
+  T(20, 3, { e: 0, t: "A quebra que já está aqui (acima de B9) corta o dia no meio. Remova essa quebra e faça a 2ª folha começar na linha de B15.", keys: ["Exibir", "Visualização da Quebra de Página", "B9", "Quebras", "Remover Quebra de Página", "B15", "Inserir Quebra de Página"],
+    monta: async function (H) { H.ws.horizontalPageBreaks.add(H.r("B9")); },
+    confere: async function (H, ctx) { return (await I.quebra(H, ctx, "B15")) && !(await I.quebra(H, ctx, "B9")); } }),
+  T(20, 4, { e: 0, t: "Folha limpa para a diretoria: SEM linhas de grade, COM os títulos de linha e coluna, e em PRETO E BRANCO.", keys: ["?"],
+    confere: pg(function (p) { return !p.grade && p.titulos && p.pb; }) }),
+  // 2 · PDF E COMENTÁRIOS (comentário x nota, hiperlink, área + orientação para o PDF)
+  T(12, 5, { e: 1, t: "Comentário (Ctrl+Alt+M) em F6: \"confirmar com o turno A\". Nota (Shift+F2) em F15: \"valor revisado\".", keys: ["F6", "Ctrl+Alt+M", "·", "F15", "Shift+F2"],
+    confere: async function (H, ctx) { return (await I.comentario(H, ctx, "F6")) && (await I.nota(H, ctx, "F15")); } }),
+  T(12, 0, { e: 1, t: "Em H5, crie um hiperlink \"→ ÚLTIMO DIA\" que leve à célula B16 desta aba.", keys: ["H5", "Ctrl+K", "Colocar neste Documento", "B16"],
+    confere: async function (H, ctx) { return (await I.destino(H, ctx, "H5")) === u.desloca("B16", H.off); } }),
+  T(16, 1, { e: 1, t: "Prepare o PDF da semana: área de impressão B4:D20 com a folha em PAISAGEM (depois é só a tecla F12 › PDF).", keys: ["?"],
+    confere: async function (H, ctx) { return (await I.area(H, ctx)) === u.desloca("B4:D20", H.off) && (await I.pagina(H, ctx)).orient === "landscape"; } }),
   // 3 · ORIENTAÇÃO E AJUSTE
   T(30, 1, { e: 2, t: "Deixe a aba em PAISAGEM com todas as colunas em 1 página de LARGURA.", keys: ["Layout da Página", "Orientação", "Paisagem", "Largura", "1 página"],
     confere: pg(function (p) { return p.orient === "landscape" && p.zoom.horizontalFitToPages === 1; }) }),
@@ -91,9 +76,9 @@ if (PALCO.teste) PALCO.teste.pista13 = { OBST: OBST };
 
 return {
   cod: 13, obst: OBST,
-  estacoes: ["REVISÃO: SE E SOMASE", "REVISÃO: BUSCA E GRÁFICO", "ORIENTAÇÃO E AJUSTE", "MARGENS", "ÁREA DE IMPRESSÃO", "IMPRIMIR TÍTULOS", "CABEÇALHO E RODAPÉ", "QUEBRAS, NOTAS E LINKS"],
-  emo: ["🚦", "🔍", "📄", "📏", "✂️", "🔁", "🏷️", "🔗"],
-  regra: "Nas estações de revisão só vale FÓRMULA. Nas de impressão, o PALCO lê a configuração de página da aba: use Ctrl+P para conferir antes.",
-  aviso: { ic: "🚲", t: "Desafio ESTREIA: A FÁBRICA DE BICICLETAS (em breve)", d: "Você vai montar do zero o controle de produção e vendas da Pedal Forte e provar que ele aguenta uma semana inteira de fábrica.",
-    msg: "Próxima parada: a Reflexão. O desafio da Pedal Forte chega em breve." }
+  estacoes: ["PRÉVIA E LAYOUT", "PDF E COMENTÁRIOS", "ORIENTAÇÃO E AJUSTE", "MARGENS", "ÁREA DE IMPRESSÃO", "IMPRIMIR TÍTULOS", "CABEÇALHO E RODAPÉ", "QUEBRAS, NOTAS E LINKS"],
+  emo: ["👁️", "📎", "📄", "📏", "✂️", "🔁", "🏷️", "🔗"],
+  regra: "O PALCO lê a configuração de página da aba inteira, os comentários, as notas e os links: use Ctrl+P para conferir antes. Cada obstáculo pede um estado novo, então nada passa sozinho.",
+  aviso: { ic: "🚲", t: "Desafio ESTREIA: A FÁBRICA DE BICICLETAS", d: "Você vai montar do zero o controle de produção e vendas da Pedal Forte e provar, dia a dia, que ele aguenta o Turno da Noite.",
+    msg: "Próxima parada: a Reflexão e depois o desafio da Pedal Forte." }
 };

@@ -1,5 +1,5 @@
 // PALCO EXCEL · Encontro 13 · Impressão e Estreia do Básico (motor comum: motor.js)
-// Etapas: Pronto para imprimir (10 comandos) · Pista Ninja · Reflexão · Desafio (em breve). Sem aquecimento (pedido do professor, 11/12/2026: rever o que já se sabe é perda de tempo).
+// Etapas: Pronto para imprimir (10 comandos) · Pista Ninja · Reflexão · Desafio A FÁBRICA DE BICICLETAS (e13_fabrica.js). Sem aquecimento (pedido do professor, 11/12/2026: rever o que já se sabe é perda de tempo).
 // Configuração de página é da ABA inteira: cada comando confere só a sua propriedade, e a volta da demo desfaz só ela.
 // PDF, CSV e Inspecionar Documento não têm API no Office.js: o comando 10 é confirmado pelo aluno (FIZ).
 var R = PALCO.R, esc = PALCO.esc;
@@ -11,8 +11,9 @@ function semAba(a) { return String(a || "").split(",").map(function (x) { return
 var IMP = {
   semAba: semAba,
   pagina: async function (H, ctx) {
-    var p = H.ws.pageLayout; p.load("orientation,leftMargin,rightMargin,topMargin,bottomMargin,centerHorizontally,centerVertically,zoom"); await ctx.sync();
-    return { orient: String(p.orientation).toLowerCase(), esq: p.leftMargin, dir: p.rightMargin, cima: p.topMargin, baixo: p.bottomMargin, ch: p.centerHorizontally, cv: p.centerVertically, zoom: p.zoom || {} };
+    var p = H.ws.pageLayout; p.load("orientation,leftMargin,rightMargin,topMargin,bottomMargin,centerHorizontally,centerVertically,zoom,printGridlines,printHeadings,blackAndWhite"); await ctx.sync();
+    return { orient: String(p.orientation).toLowerCase(), esq: p.leftMargin, dir: p.rightMargin, cima: p.topMargin, baixo: p.bottomMargin, ch: p.centerHorizontally, cv: p.centerVertically, zoom: p.zoom || {},
+      grade: !!p.printGridlines, titulos: !!p.printHeadings, pb: !!p.blackAndWhite };
   },
   area: async function (H, ctx) { var a = H.ws.pageLayout.getPrintAreaOrNullObject(); a.load("address"); await ctx.sync(); return a.isNullObject ? "" : semAba(a.address); },
   titLinhas: async function (H, ctx) { var r = H.ws.pageLayout.getPrintTitleRowsOrNullObject(); r.load("address"); await ctx.sync(); return r.isNullObject ? "" : semAba(r.address); },
@@ -24,16 +25,22 @@ var IMP = {
     var cs = pb.items.map(function (b) { var c = b.getCellAfterBreak(); c.load("rowIndex"); return c; }); await ctx.sync();
     return cs.some(function (c) { return c.rowIndex === alvo.rowIndex; });
   },
-  // comentário (Ctrl+Alt+M) ou nota (Shift+F2) na célula
-  anotada: async function (H, ctx, a) {
+  // comentário (Ctrl+Alt+M) ou nota (Shift+F2) na célula; comentario e nota separam os dois
+  anotada: async function (H, ctx, a) { return (await IMP.comentario(H, ctx, a)) || (await IMP.nota(H, ctx, a)); },
+  comentario: async function (H, ctx, a) {
     var r = H.r(a); r.load("address"); await ctx.sync();
-    try { var c = ctx.workbook.comments.getItemByCell(r.address); c.load("content"); await ctx.sync(); if (c.content) return true; } catch (e) {}
+    try { var c = ctx.workbook.comments.getItemByCell(r.address); c.load("content"); await ctx.sync(); return !!c.content; } catch (e) { return false; }
+  },
+  nota: async function (H, ctx, a) {
+    var r = H.r(a); r.load("address"); await ctx.sync();
     try {
       var ns = H.ws.notes; ns.load("items"); await ctx.sync();
       var ls = ns.items.map(function (n) { var l = n.getLocation(); l.load("address"); return l; }); await ctx.sync();
       var alvo = semAba(r.address); return ls.some(function (l) { return semAba(l.address) === alvo; });
     } catch (e) { return false; }
   },
+  // destino do hiperlink da célula, sem a aba e sem $ ("" se não houver link para dentro da pasta)
+  destino: async function (H, ctx, a) { var r = H.r(a); r.load("hyperlink"); await ctx.sync(); var h = r.hyperlink || {}; return h.documentReference ? semAba(String(h.documentReference).replace(/^#/, "").split(":")[0]) : ""; },
   apagaComentario: async function (H, ctx, a) {
     var r = H.r(a); r.load("address"); await ctx.sync();
     try { ctx.workbook.comments.getItemByCell(r.address).delete(); await ctx.sync(); } catch (e) {}
@@ -136,6 +143,17 @@ var PERG = ["Antes de imprimir uma tabela larga e comprida, quais ajustes você 
   "No desafio da Pedal Forte, que parte do controle deu mais trabalho e como você conferiu que ela continuava certa quando os dados mudaram?",
   "Olhando o Básico inteiro (E01 a E13): qual comando mais mudou o seu jeito de trabalhar e onde você vai usar primeiro?"];
 
+// desafio em arquivo próprio, carregado só quando o aluno entra nele (como no E12)
+var extras = {};
+function extra(arq, titulo) {
+  return function (c) {
+    if (extras[arq]) { extras[arq](c); return; }
+    R.innerHTML = PALCO.topo(titulo) + '<div class="msg">Carregando...</div>';
+    fetch("https://gustavotatin.github.io/palco-excel/plataforma/modulos/" + arq + "?v=" + Date.now()).then(function (r) { return r.text(); })
+      .then(function (js) { extras[arq] = new Function("PALCO", js)(PALCO); extras[arq](c); })
+      .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
+  };
+}
 function usa(f) {
   return function (c) {
     if (PALCO.motor) return f(PALCO.motor, c);
@@ -150,7 +168,7 @@ if (PALCO.teste) PALCO.teste.e13 = { CMD: CMD, IMP: IMP };
 PALCO.modulos[13] = {
   etapas: [
     { id: "comando", ic: "🖨️", t: "Pronto para imprimir", d: "10 comandos: Ctrl+P, orientação, margens, ajustar, área de impressão, títulos, cabeçalho e rodapé, quebras, comentários, hiperlinks e PDF", min: 35, abrir: usa(function (M, c) { M.comando(c, CMD); }) },
-    { id: "pista", ic: "🥷", t: "Pista Ninja · Impressão e revisão", d: "24 obstáculos, 3 por estação", min: 40, abrir: usa(function (M, c) { M.pista(c, "e13_pista.js"); }) },
+    { id: "pista", ic: "🥷", t: "Pista Ninja · Impressão", d: "24 obstáculos em 8 estações de impressão, 3 por estação", min: 40, abrir: usa(function (M, c) { M.pista(c, "e13_pista.js"); }) },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje e o seu Básico inteiro", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) },
-    { id: "desafio", ic: "🚲", t: "Desafio ESTREIA: A FÁBRICA DE BICICLETAS", d: "em breve · monte do zero o controle de produção e vendas da Pedal Forte e prove numa semana de fábrica", min: 70 }]
+    { id: "desafio", ic: "🚲", t: "Desafio ESTREIA: A FÁBRICA DE BICICLETAS", d: "7 dias de fábrica · monte do zero o controle de produção e vendas da Pedal Forte: cadastro formatado, custo com $, fechamento, sinal do pátio, SOMASE das lojas, balcão com PROCV e o relatório pronto para imprimir. Cada dia passa pelo Turno da Noite", min: 70, abrir: extra("e13_fabrica.js", "A FÁBRICA DE <span>BICICLETAS</span>") }]
 };
