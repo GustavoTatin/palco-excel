@@ -132,6 +132,8 @@ var MAGICAS = [
     tarefa: "Conserte o gráfico deste bloco: o eixo vertical precisa começar em 0.",
     cab: ["B4:C4", ["VENDEDOR", "VENDAS"]], vals: [["B5:C8", MENTE]],
     monta: function (H) { var g = U().criaGrafico(H, Excel.ChartType.columnClustered, "B4:C8", "MENTE", POS); g.title.text = "Davi vende muito mais!"; g.axes.valueAxis.minimum = 95; },
+    // na volta da demo, apaga o gráfico consertado antes de remontar (senão sobra um MENTE com mínimo 0 e o bloco confere sozinho)
+    desfaz: async function (H, ctx) { var g = H.ws.charts.getItemOrNullObject("MENTE_" + H.off); await ctx.sync(); if (!g.isNullObject) { g.delete(); await ctx.sync(); } },
     extra: G({ nome: "MENTE", minimo: 0 }) },
   { fim: 8, honra: true, t: "MINIGRÁFICOS", antes: [["VENDEDOR", "JAN … JUN"], ["Ana", "10 12 9 14 15 13"]], depois: [["VENDEDOR", "TENDÊNCIA"], ["Ana", "╱╲╱‾ (dentro da célula)"]],
     ops: ["Um gráfico grande para cada vendedor", "Inserir › Minigráficos › Linha: um gráfico dentro de cada célula", "Desenhou setas com o teclado"], certa: 1,
