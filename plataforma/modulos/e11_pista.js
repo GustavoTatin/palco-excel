@@ -136,6 +136,6 @@ return {
   estacoes: ["REVISÃO: OUTRA ABA E JANELAS", "PROCV EXATO", "A COLUNA CERTA E O $", "FAIXAS (APROXIMADA)", "PROCH", "PROCX", "VALIDAÇÃO DE DADOS", "A LISTA QUE CONSULTA"],
   emo: ["🗂️", "🎯", "📌", "📶", "↔️", "🔙", "🛡️", "🔽"],
   regra: "Só vale FÓRMULA de busca (a resposta digitada não passa); nas estações 7 e 8 a validação de dados também é conferida.",
-  aviso: { ic: "🎨", t: "Desafio O LABORATÓRIO DE CORES (em breve)", d: "Você vai criar as cores de uma fábrica de tintas: pigmentos escolhidos em listas, propriedades buscadas com PROCV, PROCH e PROCX, e o catálogo mudando no meio do caminho.",
-    msg: "Próxima parada: a Reflexão. O desafio O Laboratório de Cores chega em breve." }
+  aviso: { ic: "🎨", t: "Desafio O LABORATÓRIO DE CORES", d: "Agora é com você: envase as 10 latas da fábrica de tintas. Cada lata se monta com buscas no catálogo do Fornecedor (PROCV, PROCH e PROCX), a ficha se defende do Estagiário com validação, e o caminhão do lote novo embaralha o catálogo: as latas têm que acompanhar sozinhas.",
+    msg: "Próxima parada: a Reflexão. Depois, o desafio O Laboratório de Cores." }
 };

@@ -1,5 +1,5 @@
 // PALCO EXCEL · Encontro 11 · PROCV, PROCH, PROCX e validação de dados (motor comum: motor.js)
-// Etapas: Ampulheta Relâmpago 1 · Ache na tabela (10 mágicas) · Ampulheta Relâmpago 2 · Pista Ninja · Reflexão · Desafio (em breve)
+// Etapas: Ampulheta Relâmpago 1 · Ache na tabela (10 mágicas) · Ampulheta Relâmpago 2 · Pista Ninja · Reflexão · Desafio O Laboratório de Cores (e11_cores.js)
 var R = PALCO.R, esc = PALCO.esc;
 function U() { return PALCO.motor.u; }
 function fx(v, fns, re) { return function (c) { var u = U(); return u.eF(c.f) && u.igual(c.v, v) && [].concat(fns || []).every(function (n) { return u.temFn(c.f, n); }) && (!re || re.test(u.norm(c.f))); }; }
@@ -176,6 +176,17 @@ var PERG = ["Explique a diferença entre a busca EXATA e a APROXIMADA do PROCV. 
   "O que o PROCX faz que o PROCV não faz? Dê um exemplo.",
   "Como a validação de dados (lista, número, data) evita erros numa planilha do trabalho?"];
 
+// desafio em arquivo próprio, carregado só quando o aluno entra nele
+var extras = {};
+function extra(arq, titulo) {
+  return function (c) {
+    if (extras[arq]) { extras[arq](c); return; }
+    R.innerHTML = PALCO.topo(titulo) + '<div class="msg">Carregando...</div>';
+    fetch("https://gustavotatin.github.io/palco-excel/plataforma/modulos/" + arq + "?v=" + Date.now()).then(function (r) { return r.text(); })
+      .then(function (js) { extras[arq] = new Function("PALCO", js)(PALCO); extras[arq](c); })
+      .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
+  };
+}
 function usa(f) {
   return function (c) {
     if (PALCO.motor) return f(PALCO.motor, c);
@@ -194,5 +205,5 @@ PALCO.modulos[11] = {
     { id: "aquec2", ic: "🔥", t: "Ampulheta Relâmpago (rodada 2)", d: "12 pedidos gêmeos, agora sem cola", min: 5, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec2", 2); }) },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Busca e validação", d: "24 obstáculos, 3 por estação", min: 45, abrir: usa(function (M, c) { M.pista(c, "e11_pista.js"); }) },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) },
-    { id: "desafio", ic: "🎨", t: "Desafio O LABORATÓRIO DE CORES", d: "em breve · crie as cores de uma fábrica de tintas com PROCV, PROCX e listas validadas", min: 70 }]
+    { id: "desafio", ic: "🎨", t: "Desafio O LABORATÓRIO DE CORES", d: "7 fases · envase as latas de uma fábrica de tintas buscando no catálogo: PROCV exato, coluna certa e $, faixas com o aproximado, PROCH na cartela deitada, PROCX com \"SOB ENCOMENDA\", validação contra o Estagiário e a cartela da cliente em lista suspensa", min: 70, abrir: extra("e11_cores.js", "O LABORATÓRIO <span>DE CORES</span>") }]
 };

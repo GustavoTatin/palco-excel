@@ -41,7 +41,7 @@ var CAT = {
        nomes: { volta: "Viajante dos 80 Dias", "": "Viajante dos 80 Dias" }, hab: "datas e horas como números de série, DATA e o ano-espelho, somar dias e horas, virar a meia-noite com MOD, × 1440 e × 24, DIA.DA.SEMANA e dddd, HOJE e AGORA",
        et: { aquec1: "Série Relâmpago · rodada 1", comando: "O tempo é número", aquec2: "Série Relâmpago · rodada 2", pista: "Pista Ninja · Datas e horas", desafio: "Desafio A Volta ao Mundo em 80 Dias", reflexao: "Reflexão" } },
   11: { t: "PROCV, PROCH, PROCX e validação de dados", forma: "torre", cor: "#B0315A", icone: "tinta", des: "desafio",
-       nomes: { "": "Alquimista das Cores" }, hab: "PROCV, PROCH e PROCX exatos e aproximados e validação de dados",
+       nomes: { cores: "Alquimista das Cores", "": "Alquimista das Cores" }, hab: "PROCV exato e aproximado, coluna certa e tabela travada, PROCH, PROCX para a esquerda e com \"se não achar\", validação de lista, número e data",
        et: { aquec1: "Ampulheta Relâmpago · rodada 1", comando: "Ache na tabela", aquec2: "Ampulheta Relâmpago · rodada 2", pista: "Pista Ninja · Busca e validação", desafio: "Desafio O Laboratório de Cores", reflexao: "Reflexão" } },
   12: { t: "Gráficos e minigráficos", forma: "oito", cor: "#2D6B3F", icone: "tela", des: "desafio",
        nomes: { final: "Diretor da Transmissão", "": "Diretor da Transmissão" }, hab: "escolha do gráfico pela pergunta, seleção com Ctrl, séries e Alternar Linha/Coluna, categorias em ordem inversa, eixo honesto, dispersão e título ligado à célula",
@@ -207,7 +207,7 @@ var ACESS = [
   { id: "fones", n: "Fones do Sonar", e: 5 }, { id: "capacete", n: "Capacete da Torre", e: 6 },
   { id: "lupa", n: "Lupa do Relojoeiro", e: 7 }, { id: "batuta", n: "Batuta do Maestro", e: 8, et: "pista" },
   { id: "sueste", n: "Chapéu das Águas", e: 9 }, { id: "cartola", n: "Cartola de Viajante", e: 10 },
-  { id: "oculos", n: "Óculos do Laboratório", e: 11, et: "pista" }, { id: "headset", n: "Headset da Transmissão", e: 12 },
+  { id: "oculos", n: "Óculos do Laboratório", e: 11 }, { id: "headset", n: "Headset da Transmissão", e: 12 },
   // figurinos de ato: liberam quando o aluno vence o desafio de todos os encontros do ato
   { id: "ato-bastidores", n: "Figurino dos Bastidores", ato: [1, 2] }, { id: "ato-cenografo", n: "Figurino de Cenógrafo", ato: [3, 4] },
   { id: "ato-maquinista", n: "Figurino de Maquinista", ato: [5, 8] }, { id: "ato-iluminador", n: "Figurino de Iluminador", ato: [9, 12] },
