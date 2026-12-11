@@ -251,7 +251,7 @@ function arsenal(volta) {
   PALCO.paraTudo();
   var i = 0, p = 0, vivo = true, tm = null;
   R.innerHTML = PALCO.topo("O MAPA DOS <span>ATALHOS</span>") +
-    '<div class="caixa entra"><video class="ar-vid" id="arVid" src="https://gustavotatin.github.io/palco-excel/plataforma/cenas/e01-tesouro.mp4" controls playsinline preload="metadata"></video>' +
+    '<div class="caixa entra"><video class="ar-vid" id="arVid" src="https://gustavotatin.github.io/palco-excel/plataforma/cenas/e01-tesouro.mp4" poster="https://gustavotatin.github.io/palco-excel/plataforma/cenas/e01-tesouro.jpg" controls playsinline preload="metadata"></video>' +
     '<div class="ar-palco"><div class="ar-cab"><div class="ar-num" id="arN">1</div><div class="ar-tit" id="arT"></div></div>' +
     '<div class="ar-sub" id="arS"></div><div class="ar-nome">Caixa de Nome <b id="arNome">A1</b><span class="ar-f5" id="arF5"></span></div>' +
     '<div class="ar-grade" id="arG" style="grid-template-columns:repeat(' + AR_C + ',1fr)"></div>' +
