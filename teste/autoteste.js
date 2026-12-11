@@ -133,11 +133,57 @@
     document.getElementById("st").textContent = "Terminou tudo. Copie o relatório abaixo e mande para o Claude.";
     document.getElementById("btRoda").disabled = false;
   }
+  // ---------- parte 2: abre cada desafio, entra na 1ª fase e confere se monta as abas sem erro
+  async function desafio(n) {
+    var cod = "E" + String(n).padStart(2, "0"), a = PALCO.CURSO[n - 1], R = PALCO.R, r = { enc: cod, k: "desafio", t: "", erros: [], passos: [] };
+    if (!PALCO.modulos[n]) { var js = await fetch(PALCO.BASE + "modulos/" + a.mod + "?v=" + Date.now()).then(function (x) { return x.text(); }); new Function("PALCO", js)(PALCO); }
+    var et = PALCO.modulos[n].etapas.find(function (e) { return e.abrir && (e.id === "desafio" || /^Desafio/.test(e.t)); });
+    if (!et || !et.abrir) return;
+    r.t = et.t; cur = null;
+    var antes = await Excel.run(async function (ctx) { var w = ctx.workbook.worksheets; w.load("items/name"); await ctx.sync(); return w.items.map(function (x) { return x.name; }); });
+    function pega(m) { if (m && r.erros.indexOf(m) < 0) r.erros.push(m); }
+    function olho() { var tx = R.textContent, m = /Erro no Excel[^\n]{0,160}|Não consegui[^\n]{0,160}|Erro: [^\n]{0,160}/.exec(tx); if (m) pega(m[0].slice(0, 200)); }
+    var obs = new MutationObserver(olho); obs.observe(R, { subtree: true, childList: true, characterData: true });
+    var oe = function (ev) { var er = ev.error || ev.reason || {}; if (/telaMapa/.test(String(er.stack || ""))) return; pega("erro de JavaScript: " + (ev.message || er.message || er) + " · " + String(er.stack || "").split("\n").slice(1, 3).join(" ").replace(/\s+/g, " ").slice(0, 160)); };
+    window.addEventListener("error", oe); window.addEventListener("unhandledrejection", oe);
+    document.getElementById("st").textContent = "Abrindo o desafio do " + cod + "...";
+    PALCO.paraTudo(); et.abrir(cod); await dorme(4000);
+    for (var i = 0; i < 5; i++) {
+      var b = R.querySelector("#btNovo") || R.querySelector(".etapa.atual") || [].slice.call(R.querySelectorAll("#btGo,#btT")).find(function (x) { return !x.disabled; });
+      if (!b) break;
+      r.passos.push((b.textContent || "").trim().slice(0, 30)); b.click();
+      document.getElementById("st").textContent = "Desafio " + cod + ": cliquei em " + r.passos[r.passos.length - 1];
+      await dorme(6000);
+    }
+    await dorme(6000); olho();
+    var depois = await Excel.run(async function (ctx) { var w = ctx.workbook.worksheets; w.load("items/name"); await ctx.sync(); return w.items.map(function (x) { return x.name; }); });
+    r.abas = depois.filter(function (x) { return antes.indexOf(x) < 0; });
+    obs.disconnect(); window.removeEventListener("error", oe); window.removeEventListener("unhandledrejection", oe);
+    PALCO.paraTudo(); RES.push(r);
+  }
+  function relDesafios() {
+    var L = ["# AUTOTESTE PALCO · DESAFIOS (abrir e montar a 1ª fase) · ramo " + RAMO + " · " + new Date().toLocaleString("pt-BR"), ""];
+    RES.forEach(function (r) {
+      L.push("- " + r.enc + " · " + r.t + (r.erros.length || !r.abas.length ? "" : " · OK"));
+      L.push("    - cliques: " + (r.passos.join(" → ") || "nenhum botão encontrado"));
+      L.push("    - abas novas: " + (r.abas.join(", ") || "NENHUMA"));
+      r.erros.forEach(function (e) { L.push("    - ERRO " + e); });
+    });
+    escreve(L.join("\n"));
+  }
+  async function rodaDesafios() {
+    var lista = [].slice.call(document.querySelectorAll("#enc input:checked")).map(function (x) { return +x.value; }).filter(function (n) { return n <= 10; });
+    document.getElementById("btDes").disabled = true; RES = []; PALCO.registra = async function () { return true; };
+    for (var i = 0; i < lista.length; i++) { try { await desafio(lista[i]); } catch (e) { RES.push({ enc: "E" + lista[i], t: "travou", erros: [e.message], passos: [], abas: [] }); } relDesafios(); }
+    document.getElementById("st").textContent = "Terminou tudo (desafios). Copie o relatório abaixo e mande para o Claude.";
+    document.getElementById("btDes").disabled = false;
+  }
   painel.innerHTML = '<b>AUTOTESTE DO MODO FANTASMA</b> · ramo ' + RAMO + '<div id="enc" style="margin:6px 0">' +
     [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { return '<label style="margin-right:6px"><input type="checkbox" value="' + n + '"' + (n >= 3 ? " checked" : "") + '>E' + String(n).padStart(2, "0") + "</label>"; }).join("") +
-    '</div><button id="btRoda">RODAR TESTE</button> <button id="btCopia">COPIAR RELATÓRIO</button><div id="st" style="margin:6px 0">Use uma pasta de trabalho nova. Não mexa na planilha enquanto roda (leva uns 30 a 40 minutos).</div>' +
+    '</div><button id="btRoda">RODAR TESTE</button> <button id="btDes">TESTAR DESAFIOS</button> <button id="btCopia">COPIAR RELATÓRIO</button><div id="st" style="margin:6px 0">Use uma pasta de trabalho nova. Não mexa na planilha enquanto roda (leva uns 30 a 40 minutos).</div>' +
     '<textarea id="saida" style="width:100%;height:160px;font-size:11px"></textarea>';
   document.getElementById("btRoda").onclick = function () { roda(); };
+  document.getElementById("btDes").onclick = function () { rodaDesafios(); };
   document.getElementById("btCopia").onclick = function () { var s = document.getElementById("saida"); s.select(); try { document.execCommand("copy"); document.getElementById("st").textContent = "Copiado."; } catch (e) {} };
   try { var velho = localStorage.getItem("palco_autoteste"); if (velho) escreve(velho); } catch (e) {}
   // carrega o PALCO por baixo (o mesmo do palco.yaml)
