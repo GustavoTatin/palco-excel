@@ -44,7 +44,7 @@ var CAT = {
        nomes: { cores: "Alquimista das Cores", "": "Alquimista das Cores" }, hab: "PROCV exato e aproximado, coluna certa e tabela travada, PROCH, PROCX para a esquerda e com \"se não achar\", validação de lista, número e data",
        et: { aquec1: "Ampulheta Relâmpago · rodada 1", comando: "Ache na tabela", aquec2: "Ampulheta Relâmpago · rodada 2", pista: "Pista Ninja · Busca e validação", desafio: "Desafio O Laboratório de Cores", reflexao: "Reflexão" } },
   12: { t: "Gráficos e minigráficos", forma: "oito", cor: "#2D6B3F", icone: "tela", des: "desafio",
-       nomes: { "": "Diretor da Transmissão" }, hab: "escolha do gráfico, séries, eixos e minigráficos",
+       nomes: { final: "Diretor da Transmissão", "": "Diretor da Transmissão" }, hab: "escolha do gráfico pela pergunta, seleção com Ctrl, séries e Alternar Linha/Coluna, categorias em ordem inversa, eixo honesto, dispersão e título ligado à célula",
        et: { aquec1: "Busca Relâmpago · rodada 1", comando: "O gráfico certo", aquec2: "Busca Relâmpago · rodada 2", pista: "Pista Ninja · Gráficos", desafio: "Desafio A Final ao Vivo", reflexao: "Reflexão" } }
 };
 var TITULOS = { 1: "Ambiente do Excel e navegação", 2: "Seleção, edição e estrutura da planilha", 3: "Preenchimento, colar especial, classificação e filtro", 4: "Formatação de células e formatos numéricos", 5: "Fórmulas e operadores", 6: "Referências, vínculos e nomes", 7: "Funções matemáticas e estatísticas", 8: "Operadores lógicos, SE e SE aninhado", 9: "SOMASE, CONT.SE, MÉDIASE e formatação condicional", 10: "Datas e horas", 11: "PROCV, PROCH, PROCX e validação de dados", 12: "Gráficos e minigráficos", 13: "Impressão e Estreia do Básico", 14: "Tabelas, nomes, validação e proteção", 15: "Lógica avançada, erros e auditoria", 16: "SOMASES, funções BD, Filtro Avançado e Subtotal", 17: "Datas avançadas e dias úteis", 18: "Texto, limpeza de dados e Preenchimento Relâmpago", 19: "Pesquisa e referência", 20: "Matrizes dinâmicas, LET e LAMBDA", 21: "Power Query: importar, tratar e atualizar", 22: "Funções financeiras e análise de hipóteses", 23: "Tabelas e gráficos dinâmicos", 24: "Painel: controles de formulário e gráficos avançados", 25: "Macros e VBA", 26: "IA no Excel e automação moderna", 27: "Grande Final" };
@@ -207,7 +207,7 @@ var ACESS = [
   { id: "fones", n: "Fones do Sonar", e: 5 }, { id: "capacete", n: "Capacete da Torre", e: 6 },
   { id: "lupa", n: "Lupa do Relojoeiro", e: 7 }, { id: "batuta", n: "Batuta do Maestro", e: 8, et: "pista" },
   { id: "sueste", n: "Chapéu das Águas", e: 9 }, { id: "cartola", n: "Cartola de Viajante", e: 10 },
-  { id: "oculos", n: "Óculos do Laboratório", e: 11 }, { id: "headset", n: "Headset da Transmissão", e: 12, et: "pista" },
+  { id: "oculos", n: "Óculos do Laboratório", e: 11 }, { id: "headset", n: "Headset da Transmissão", e: 12 },
   // figurinos de ato: liberam quando o aluno vence o desafio de todos os encontros do ato
   { id: "ato-bastidores", n: "Figurino dos Bastidores", ato: [1, 2] }, { id: "ato-cenografo", n: "Figurino de Cenógrafo", ato: [3, 4] },
   { id: "ato-maquinista", n: "Figurino de Maquinista", ato: [5, 8] }, { id: "ato-iluminador", n: "Figurino de Iluminador", ato: [9, 12] },
