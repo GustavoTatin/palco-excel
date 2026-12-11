@@ -94,6 +94,14 @@
       PALCO.camarim.abrir();
     } catch (e) { R.innerHTML += '<div class="msg erro">Não consegui abrir o perfil: ' + esc(e.message) + "</div>"; }
   }
+  // tela do professor (só aparece para as contas livres; o servidor confere de novo na ação "turma")
+  async function abreProfessor() {
+    paraTudo();
+    try {
+      if (!PALCO.professor) { var js = await fetch(BASE + "professor.js?v=" + Date.now()).then(function (r) { return r.text(); }); new Function("PALCO", js)(PALCO); }
+      PALCO.professor.abrir();
+    } catch (e) { R.innerHTML += '<div class="msg erro">Não consegui abrir a tela do professor: ' + esc(e.message) + "</div>"; }
+  }
   // aviso de insígnia nova (aparece por alguns segundos, leva ao camarim)
   function avisaInsignia(aula, etapa) {
     var t = document.createElement("div"); t.className = "brinde"; t.setAttribute("role", "status");
@@ -179,7 +187,7 @@
 
   var PALCO = window.PALCO = {
     R: R, S: S, esc: esc, fmt: fmt, som: som, topo: topo, ligaSair: ligaSair, registra: registra, vigia: vigia, paraTudo: paraTudo,
-    api: api, telaMapa: function () { telaMapa(); }, guardaAvatar: guardaAvatar, abreCamarim: abreCamarim, BASE: BASE,
+    api: api, CURSO: CURSO, telaMapa: function () { telaMapa(); }, guardaAvatar: guardaAvatar, abreCamarim: abreCamarim, BASE: BASE,
     teclas: teclas, celebra: celebra, serial: serial, tabelaHTML: tabelaHTML, aba: aba, livre: livre, ligaZerar: ligaZerar, pedeSenhaProf: pedeSenhaProf, modulos: {},
     voltar: function () { paraTudo(); telaAula(aulaAtual); }
   };
@@ -248,6 +256,11 @@
       '<button class="m3d-bt" id="m3dBt"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg><span>Continuar</span></button></div></div>' +
       '<div class="m3d-dica"><kbd>←</kbd><kbd>→</kbd> para trocar de encontro · arraste a maquete para girar</div></div>';
     ligaSair();
+    if (livre()) {
+      var bp = document.createElement("button"); bp.className = "sec"; bp.id = "btProf"; bp.textContent = "PROFESSOR · NOTAS";
+      bp.style.cssText = "display:block;flex:none;margin:0 0 10px auto;padding:7px 12px;font-size:12px";
+      bp.onclick = abreProfessor; R.querySelector(".topo").insertAdjacentElement("afterend", bp);
+    }
     var $ = function (id) { return document.getElementById(id); };
     var tr = $("m3dTr");
     CURSO.forEach(function (a, i) {
