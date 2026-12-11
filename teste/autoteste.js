@@ -172,7 +172,7 @@
     escreve(L.join("\n"));
   }
   async function rodaDesafios() {
-    var lista = [].slice.call(document.querySelectorAll("#enc input:checked")).map(function (x) { return +x.value; }).filter(function (n) { return n <= 10; });
+    var lista = [].slice.call(document.querySelectorAll("#enc input:checked")).map(function (x) { return +x.value; });
     document.getElementById("btDes").disabled = true; RES = []; PALCO.registra = async function () { return true; };
     for (var i = 0; i < lista.length; i++) { try { await desafio(lista[i]); } catch (e) { RES.push({ enc: "E" + lista[i], t: "travou", erros: [e.message], passos: [], abas: [] }); } relDesafios(); }
     document.getElementById("st").textContent = "Terminou tudo (desafios). Copie o relatório abaixo e mande para o Claude.";

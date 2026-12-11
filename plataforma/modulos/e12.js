@@ -1,5 +1,5 @@
 // PALCO EXCEL · Encontro 12 · Gráficos e minigráficos (motor comum: motor.js)
-// Etapas: Busca Relâmpago 1 · O gráfico certo (10 mágicas) · Busca Relâmpago 2 · Pista Ninja · Reflexão · Desafio (em breve)
+// Etapas: Busca Relâmpago 1 · O gráfico certo (10 mágicas) · Busca Relâmpago 2 · Pista Ninja · Reflexão · Desafio A Final ao Vivo (e12_final.js)
 // Minigráficos não têm API no Office.js: pelo link a mágica 10 é confirmada pelo aluno (FIZ); a versão VBA confere.
 var R = PALCO.R, esc = PALCO.esc;
 function U() { return PALCO.motor.u; }
@@ -182,6 +182,17 @@ var PERG = ["Para cada pergunta, qual gráfico você escolheria e por quê: comp
   "Como um gráfico pode enganar? Conte como você consertou o gráfico que mentia.",
   "Por que um gráfico ligado aos dados é melhor do que a imagem de um gráfico?"];
 
+// desafio em arquivo próprio, carregado só quando o aluno entra nele
+var extras = {};
+function extra(arq, titulo) {
+  return function (c) {
+    if (extras[arq]) { extras[arq](c); return; }
+    R.innerHTML = PALCO.topo(titulo) + '<div class="msg">Carregando...</div>';
+    fetch("https://gustavotatin.github.io/palco-excel/plataforma/modulos/" + arq + "?v=" + Date.now()).then(function (r) { return r.text(); })
+      .then(function (js) { extras[arq] = new Function("PALCO", js)(PALCO); extras[arq](c); })
+      .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
+  };
+}
 function usa(f) {
   return function (c) {
     if (PALCO.motor) return f(PALCO.motor, c);
@@ -200,5 +211,5 @@ PALCO.modulos[12] = {
     { id: "aquec2", ic: "🔥", t: "Busca Relâmpago (rodada 2)", d: "12 pedidos gêmeos, agora sem cola", min: 5, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec2", 2); }) },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Gráficos", d: "24 obstáculos, 3 por estação", min: 45, abrir: usa(function (M, c) { M.pista(c, "e12_pista.js"); }) },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) },
-    { id: "desafio", ic: "📺", t: "Desafio A FINAL AO VIVO", d: "em breve · dirija a arte da transmissão da final de futsal pondo no telão o gráfico que responde cada pergunta", min: 70 }]
+    { id: "desafio", ic: "📺", t: "Desafio A FINAL AO VIVO", d: "7 fases · dirija a arte da transmissão da final de futsal: colunas com Ctrl, linhas com o minuto no eixo, pizza sem o TOTAL, barras com o 1º no topo, Alternar Linha/Coluna, dispersão com o X certo e o Canal Rival", min: 70, abrir: extra("e12_final.js", "A FINAL <span>AO VIVO</span>") }]
 };

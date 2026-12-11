@@ -99,6 +99,6 @@ return {
   estacoes: ["REVISÃO: BUSCA E RESUMO", "COLUNAS", "LINHAS", "PIZZA E ROSCA", "BARRAS, DISPERSÃO E ÁREA", "SÉRIES", "TÍTULOS, RÓTULOS E EIXOS", "O GRÁFICO CERTO"],
   emo: ["🔍", "📊", "📈", "🥧", "📉", "🔀", "🏷️", "❓"],
   regra: "Vale o gráfico do tipo certo, feito a partir dos dados do bloco; quando ele passa, o PALCO o arruma ao lado dos dados.",
-  aviso: { ic: "📺", t: "Desafio A FINAL AO VIVO (em breve)", d: "Você vai dirigir a arte da transmissão da final de futsal: cada pergunta do narrador pede o gráfico certo no telão, ligado aos dados do jogo lance a lance.",
-    msg: "Próxima parada: a Reflexão. O desafio A Final ao Vivo chega em breve." }
+  aviso: { ic: "📺", t: "Desafio A FINAL AO VIVO", d: "Agora é com você: dirija a arte da transmissão da final de futsal. Cada pergunta do narrador pede o gráfico certo no telão, e ele tem que acompanhar cada lance do jogo. No fim, o Canal Rival mente com gráficos e você conserta no ar.",
+    msg: "Próxima parada: o desafio A Final ao Vivo (🔊 som ligado: apito, vinheta e torcida). Depois, a Reflexão." }
 };
