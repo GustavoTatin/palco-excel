@@ -207,16 +207,24 @@ var ACESS = [
   { id: "fones", n: "Fones do Sonar", e: 5 }, { id: "capacete", n: "Capacete da Torre", e: 6 },
   { id: "lupa", n: "Lupa do Relojoeiro", e: 7 }, { id: "batuta", n: "Batuta do Maestro", e: 8, et: "pista" },
   { id: "sueste", n: "Chapéu das Águas", e: 9 }, { id: "cartola", n: "Cartola de Viajante", e: 10 },
-  { id: "oculos", n: "Óculos do Laboratório", e: 11, et: "pista" }, { id: "headset", n: "Headset da Transmissão", e: 12, et: "pista" }];
+  { id: "oculos", n: "Óculos do Laboratório", e: 11, et: "pista" }, { id: "headset", n: "Headset da Transmissão", e: 12, et: "pista" },
+  // figurinos de ato: liberam quando o aluno vence o desafio de todos os encontros do ato
+  { id: "ato-bastidores", n: "Figurino dos Bastidores", ato: [1, 2] }, { id: "ato-cenografo", n: "Figurino de Cenógrafo", ato: [3, 4] },
+  { id: "ato-maquinista", n: "Figurino de Maquinista", ato: [5, 8] }, { id: "ato-iluminador", n: "Figurino de Iluminador", ato: [9, 12] },
+  { id: "ato-estreia", n: "Figurino da Estreia", ato: [13, 13] }, { id: "ato-engenheiro", n: "Figurino de Engenheiro de Cena", ato: [14, 16] },
+  { id: "ato-dramaturgo", n: "Figurino de Dramaturgo", ato: [17, 20] }, { id: "ato-diretor", n: "Figurino de Diretor", ato: [21, 24] },
+  { id: "ato-efeitos", n: "Figurino de Mestre dos Efeitos", ato: [25, 26] }, { id: "ato-formatura", n: "Figurino Excel Completo", ato: [27, 27] }];
+function venceuE(n, calc) { return !!(calc.porE[n] && Object.keys(calc.porE[n]).some(function (k) { return etapaDesafio(n, k); })); }
 // et: "pista" = libera pela Pista Ninja enquanto o desafio do encontro está "em breve"; quando o desafio sair, apague o et.
 function liberadoCelo(item, calc) {
   if (!VITRINE && P.livre && P.livre()) return true;   // conta livre (zruela): todas as cores e acessórios
+  if (item.ato) { for (var q = item.ato[0]; q <= item.ato[1]; q++) if (!venceuE(q, calc)) return false; return true; }
   if (item.e) return !!(calc.porE[item.e] && Object.keys(calc.porE[item.e]).some(function (k) { return item.et ? k === item.et : etapaDesafio(item.e, k); }));
   return calc.rank.i >= (item.r || 0);
 }
 function celoPadrao(calc) {
   var ac = "nada";
-  ACESS.forEach(function (a) { if (a.e && liberadoCelo(a, calc)) ac = a.id; });
+  ACESS.forEach(function (a) { if ((a.e || a.ato) && liberadoCelo(a, calc)) ac = a.id; });
   if (ac === "nada" && calc.rank.i >= 1) ac = "bone";
   return { cor: "papel", acess: ac };
 }
@@ -244,6 +252,7 @@ var CELO_EXPR = ["feliz", "comemorando", "uau", "pensativo", "determinado", "ops
   "acenando", "apontando", "pulando", "medalha", "correndo", "joinha", "sentado", "surpreso"];
 var CELO_ACESS = { pirata: "pirata", faixa: "faixa", bone: "bone", coroa: "coroa", mascara: "mascara", fones: "fones", capacete: "capacete",
   lupa: "lupa", batuta: "batuta", sueste: "sueste", cartola: "cartola", oculos: "oculos", headset: "headset" };
+["bastidores", "cenografo", "maquinista", "iluminador", "estreia", "engenheiro", "dramaturgo", "diretor", "efeitos", "formatura"].forEach(function (k) { CELO_ACESS["ato-" + k] = "ato-" + k; });
 var CELO_FILTRO = { papel: "", menta: "hue-rotate(28deg) saturate(1.1)", ceu: "hue-rotate(62deg)", pessego: "hue-rotate(-140deg) saturate(1.25)",
   lavanda: "hue-rotate(112deg)", ouro: "hue-rotate(-112deg) saturate(1.7) brightness(1.08)" };
 function celoArq(cfg, humor) {
@@ -751,7 +760,7 @@ function editar(calc) {
     return '<button type="button" data-cor="' + c.id + '" style="background:' + c.c + '" aria-pressed="' + (rascunho.celo.cor === c.id) + '"' + (ok ? "" : " disabled") +
       ' title="' + esc(c.n + (ok ? "" : ": libera no nível " + RANKS[c.r].n)) + '" aria-label="' + esc(c.n) + '">' + (ok ? "" : "🔒") + "</button>"; }).join("");
   var acs = ACESS.map(function (a) {
-    var ok = liberadoCelo(a, calc), req = a.e ? (a.et ? "conclua a Pista Ninja do " : "vença o desafio do ") + codE(a.e) : a.r ? "nível " + RANKS[a.r].n : "";
+    var ok = liberadoCelo(a, calc), req = a.ato ? "vença os desafios de " + codE(a.ato[0]) + (a.ato[1] > a.ato[0] ? " a " + codE(a.ato[1]) : "") : a.e ? (a.et ? "conclua a Pista Ninja do " : "vença o desafio do ") + codE(a.e) : a.r ? "nível " + RANKS[a.r].n : "";
     return '<button type="button" data-ac="' + a.id + '" aria-pressed="' + (rascunho.celo.acess === a.id) + '"' + (ok ? "" : " disabled") + ' title="' + esc(ok ? a.n : "Para liberar: " + req) + '">' + (ok ? "" : "🔒 ") + esc(a.n) + "</button>"; }).join("");
   var campo = function (id, rot, val, max, area) {
     return '<label for="' + id + '">' + rot + '<span class="conta" id="' + id + 'N"></span></label>' + (area ? '<textarea id="' + id + '" maxlength="' + max + '">' + esc(val) + "</textarea>"
