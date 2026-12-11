@@ -39,7 +39,7 @@ function desloca(a, off) {
 // desloca os endereços citados nos textos; teclas F1 a F12 escritas como "tecla F11" ficam como estão
 function dTxtM(t, off) {
   return String(t).replace(/(^|[^A-Za-z0-9_\[])(\$?)([B-M])(\$?)(\d+)\b/g, function (m, pre, d1, c, d2, l, pos, s) {
-    if (c === "F" && !d1 && !d2 && +l >= 1 && +l <= 12 && (/tecla $/i.test(s.slice(Math.max(0, pos - 6), pos + pre.length)) || ((l === "2" || l === "3" || l === "4" || l === "9") && s.charAt(pos + m.length) !== ":" && pre !== ":"))) return m;
+    if (c === "F" && !d1 && !d2 && +l >= 1 && +l <= 12 && (/tecla $/i.test(s.slice(Math.max(0, pos - 6), pos + pre.length)) || /(Alt|Shift|Ctrl|Fn)\+$/i.test(s.slice(Math.max(0, pos - 6), pos + pre.length)) || ((l === "2" || l === "3" || l === "4" || l === "9") && s.charAt(pos + m.length) !== ":" && pre !== ":"))) return m;
     return pre + d1 + c + d2 + (+l + off);
   });
 }

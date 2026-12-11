@@ -1,0 +1,24 @@
+name: PALCO AUTOTESTE
+description: Testa sozinho o modo fantasma do PALCO (E01–E12) no Excel de verdade e gera um relatório para copiar.
+host: EXCEL
+api_set: {}
+script:
+  content: |
+    (window as any).PALCO_RAMO = "claude/project-thread-0tqvwc";
+    fetch("https://raw.githubusercontent.com/gustavotatin/palco-excel/claude/project-thread-0tqvwc/teste/autoteste.js?v=" + Date.now())
+      .then((r) => r.text())
+      .then((js) => new Function(js)())
+      .catch((e) => { document.getElementById("teste").textContent = "Não consegui carregar o autoteste: " + e; });
+  language: typescript
+template:
+  content: |
+    <div id="teste" style="padding:10px;font-family:Segoe UI,Arial;background:#FFF6D6;color:#222;font-size:12px">Carregando o autoteste...</div>
+    <div id="app" style="padding:16px;font-family:Segoe UI,Arial;color:#F3E9D2;background:#001838;min-height:100vh">Carregando o PALCO EXCEL...</div>
+  language: html
+style:
+  content: |
+    body { margin: 0; background: #001838; }
+  language: css
+libraries: |
+  https://appsforoffice.microsoft.com/lib/1/hosted/office.js
+  @types/office-js

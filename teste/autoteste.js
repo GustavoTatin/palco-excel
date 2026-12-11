@@ -1,0 +1,138 @@
+// PALCO · AUTOTESTE do modo fantasma (E01–E12) no Excel de verdade.
+// Roda dentro do Script Lab: aperta "VER O PALCO FAZER" em cada comando, fotografa a planilha antes e depois,
+// confere se a demo deixou a tarefa certa e se o desfazer voltou tudo ao começo. Não muda o PALCO dos alunos.
+(function () {
+  var RAMO = window.PALCO_RAMO || "main";
+  var PAGES = "https://gustavotatin.github.io/palco-excel/";
+  var RAW = "https://raw.githubusercontent.com/gustavotatin/palco-excel/" + RAMO + "/";
+  var F0 = window.fetch.bind(window);
+  window.fetch = function (u, o) { if (typeof u === "string" && u.indexOf(PAGES) === 0 && /\.(js|css)(\?|$)/.test(u)) u = RAW + u.slice(PAGES.length); return F0(u, o); };
+  var ST = window.setTimeout.bind(window), cur = null, RES = [];
+  function dorme(ms) { return new Promise(function (r) { ST(r, ms); }); }
+  async function ate(fn, ms) { var t = Date.now(); while (Date.now() - t < ms) { try { var x = fn(); if (x) return x; } catch (e) {} await dorme(150); } return null; }
+  var painel = document.getElementById("teste");
+
+  // ---------- foto da pasta: abas, nomes e, nas abas do teste, fórmulas, formatos, gráficos, filtro, ocultas, FC, validação
+  async function foto() {
+    return Excel.run(async function (ctx) {
+      var wss = ctx.workbook.worksheets; wss.load("items/name"); var nms = ctx.workbook.names; nms.load("items/name,items/formula");
+      await ctx.sync();
+      var out = { abas: wss.items.map(function (w) { return w.name; }).join(" | "), nomes: nms.items.map(function (n) { return n.name + "=" + n.formula; }).join(" | "), det: {} };
+      for (var i = 0; i < wss.items.length; i++) {
+        var w = wss.items[i]; if (!/^(COMANDO|JAN$|FEV$|MAR$|AJUSTE$|FILIAL)/.test(w.name)) continue;
+        var u = w.getUsedRangeOrNullObject(false); u.load("address,formulas,numberFormat");
+        var ch = w.charts; ch.load("items/name"); var af = w.autoFilter; af.load("enabled");
+        var fz = w.freezePanes.getLocationOrNullObject(); fz.load("address");
+        await ctx.sync();
+        var d = { graficos: ch.items.map(function (c) { return c.name; }).join(","), filtro: af.enabled, congela: fz.isNullObject ? "" : fz.address };
+        for (var g = 0; g < ch.items.length; g++) { try { var ax = ch.items[g].axes.valueAxis; ax.load("minimum"); await ctx.sync(); d["min " + ch.items[g].name] = ax.minimum; } catch (e) {} }
+        if (!u.isNullObject) {
+          d.addr = u.address; d.f = u.formulas; d.nf = u.numberFormat;
+          var cp = u.getCellProperties({ format: { fill: { color: true }, font: { color: true, bold: true } } });
+          var rp = u.getRowProperties({ rowHidden: true }), kp = u.getColumnProperties({ columnHidden: true });
+          var cf = u.conditionalFormats.getCount(), dv = u.dataValidation; dv.load("type");
+          await ctx.sync();
+          d.fmt = cp.value.map(function (l) { return l.map(function (c) { return c.format.fill.color + "/" + c.format.font.color + "/" + (c.format.font.bold ? "N" : ""); }); });
+          d.linhasOcultas = rp.value.map(function (r, j) { return r.rowHidden ? j : -1; }).filter(function (j) { return j >= 0; }).join(",");
+          d.colunasOcultas = kp.value.map(function (r, j) { return r.columnHidden ? j : -1; }).filter(function (j) { return j >= 0; }).join(",");
+          d.regrasFC = cf.value; d.validacao = dv.type;
+        }
+        out.det[w.name] = d;
+      }
+      return out;
+    });
+  }
+  function difere(a, b) {
+    var L = [];
+    if (a.abas !== b.abas) L.push("ordem das abas: antes [" + a.abas + "] depois [" + b.abas + "]");
+    if (a.nomes !== b.nomes) L.push("nomes: antes [" + a.nomes + "] depois [" + b.nomes + "]");
+    Object.keys(Object.assign({}, a.det, b.det)).forEach(function (n) {
+      var x = a.det[n] || {}, y = b.det[n] || {};
+      ["graficos", "filtro", "congela", "addr", "linhasOcultas", "colunasOcultas", "regrasFC", "validacao"].concat(Object.keys(x).filter(function (k) { return k.indexOf("min ") === 0; })).forEach(function (k) {
+        if (String(x[k]) !== String(y[k])) L.push(n + " · " + k + ": antes " + JSON.stringify(x[k]) + " depois " + JSON.stringify(y[k]));
+      });
+      if (x.addr === y.addr && x.f) { var cel = [];
+        [["f", "conteúdo"], ["nf", "formato de número"], ["fmt", "cor/fonte"]].forEach(function (p) { (x[p[0]] || []).forEach(function (l, i) { l.forEach(function (v, j) { if (String(v) !== String(((y[p[0]] || [])[i] || [])[j])) cel.push(p[1] + " lin+" + i + " col+" + j + ": " + JSON.stringify(v) + " → " + JSON.stringify(((y[p[0]] || [])[i] || [])[j])); }); }); });
+        if (cel.length) L.push(n + " (" + x.addr + ") " + cel.length + " células mudaram: " + cel.slice(0, 6).join(" ; "));
+      }
+    });
+    return L;
+  }
+  // segura o 1º passo da demo até a foto do "antes" (tirada logo depois de o PALCO montar o bloco)
+  window.setTimeout = function (fn, ms) {
+    var a = [].slice.call(arguments, 2), f = document.querySelector("#fan.ao-vivo");
+    if (cur && f && !f.dataset.foto) { f.dataset.foto = "1"; var p = foto().then(function (x) { cur.antes = x; }, function (e) { cur.erros.push("foto antes: " + e.message); });
+      return ST(function () { p.then(function () { fn.apply(null, a); }); }, ms); }
+    return ST.apply(null, [fn, ms].concat(a));
+  };
+  function liga() {
+    PALCO.teste = PALCO.teste || {};
+    PALCO.teste.fantasma = async function (fase, Mg, checa) {
+      if (!cur) return;
+      try { var c = await checa(Mg); if (fase === "fim") cur.confereDemo = c; else cur.confereDesfeito = c; } catch (e) { cur.erros.push("confere (" + fase + "): " + e.message); }
+      if (fase === "desfeito") { try { cur.depois = await foto(); } catch (e) { cur.erros.push("foto depois: " + e.message); } }
+      cur.honra = !!Mg.honra;
+    };
+  }
+  function escreve(t) { document.getElementById("saida").value = t; try { localStorage.setItem("palco_autoteste", t); } catch (e) {} }
+  function relatorio() {
+    var v = (window.Office && Office.context && Office.context.diagnostics) ? Office.context.diagnostics.platform + " " + Office.context.diagnostics.version : "?";
+    var L = ["# AUTOTESTE PALCO modo fantasma · ramo " + RAMO + " · Excel " + v + " · " + new Date().toLocaleString("pt-BR"), ""], ok = 0, ruim = 0;
+    RES.forEach(function (r) {
+      var p = [];
+      if (r.semDemo) p.push("sem demonstração (não testado)");
+      r.erros.forEach(function (e) { p.push("ERRO " + e); });
+      if (!r.semDemo && !r.honra && r.confereDemo === false) p.push("a demo NÃO deixou a tarefa certa (confere=falso)" + (r.honra ? " [esperado: recurso só por FIZ]" : ""));
+      if (!r.honra && r.confereDesfeito === true) p.push("depois do desfazer o bloco JÁ CONFERE (ficaria verde sozinho)");
+      if (r.antes && r.depois) difere(r.antes, r.depois).forEach(function (d) { p.push("SOBROU: " + d); });
+      else if (!r.semDemo) p.push("sem fotos para comparar");
+      if (r.honra) p.push("(recurso que o PALCO não enxerga: confere só pelo botão FIZ; ver o passo a passo na mão)");
+      if (p.length) { ruim++; L.push("- " + r.enc + " cmd " + r.k + " · " + r.t); p.forEach(function (x) { L.push("    - " + x); }); } else { ok++; L.push("- " + r.enc + " cmd " + r.k + " · OK"); }
+    });
+    L.splice(1, 0, "Comandos OK: " + ok + " · com aviso: " + ruim);
+    escreve(L.join("\n"));
+  }
+  async function encontro(n) {
+    var cod = "E" + String(n).padStart(2, "0"), a = PALCO.CURSO[n - 1];
+    if (!PALCO.modulos[n]) { var js = await fetch(PALCO.BASE + "modulos/" + a.mod + "?v=" + Date.now()).then(function (r) { return r.text(); }); new Function("PALCO", js)(PALCO); }
+    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("palco_cmd") === 0) localStorage.removeItem(k); }); } catch (e) {}
+    var et = PALCO.modulos[n].etapas.find(function (e) { return e.id === "comando"; });
+    PALCO.paraTudo(); et.abrir(cod);
+    var R = PALCO.R;
+    if (!(await ate(function () { return R.querySelector(".trilha"); }, 30000))) { RES.push({ enc: cod, k: 0, t: "não abriu a etapa de comandos", erros: ["tela não abriu"] }); return; }
+    var N = R.querySelectorAll(".trilha i").length;
+    for (var k = 0; k < N; k++) {
+      var t = (R.querySelector(".tarefa") || {}).textContent || "?";
+      cur = { enc: cod, k: k + 1, t: t, erros: [] };
+      document.getElementById("st").textContent = "Rodando " + cod + " · comando " + (k + 1) + " de " + N + " · " + t;
+      var obs = new MutationObserver(function () { var tx = R.textContent; var m = /Não consegui mostrar este passo[^.]*\([^)]*\)/.exec(tx) || /Erro no Excel: [^\n]{0,160}/.exec(tx); if (m && cur.erros.indexOf(m[0]) < 0) cur.erros.push(m[0]); });
+      obs.observe(R, { subtree: true, childList: true, characterData: true });
+      var bv = document.getElementById("btVer");
+      if (!bv) cur.semDemo = true;
+      else { bv.click(); var fim = await ate(function () { return /VER DE NOVO/.test(bv.textContent) && !bv.disabled; }, 240000); if (!fim) cur.erros.push("a demo não terminou em 4 minutos"); }
+      await dorme(300); obs.disconnect(); RES.push(cur); cur = null; relatorio();
+      var velho = R.querySelector(".caixa");
+      await dorme(500); var bp = document.getElementById("btPula"); if (bp) bp.click();
+      await ate(function () { return R.querySelector(".caixa") !== velho; }, 20000); await dorme(400);
+    }
+  }
+  async function roda() {
+    var lista = [].slice.call(document.querySelectorAll("#enc input:checked")).map(function (x) { return +x.value; });
+    document.getElementById("btRoda").disabled = true; RES = []; liga();
+    for (var i = 0; i < lista.length; i++) { try { await encontro(lista[i]); } catch (e) { RES.push({ enc: "E" + lista[i], k: 0, t: "travou", erros: [e.message] }); } relatorio(); }
+    document.getElementById("st").textContent = "Terminou. Copie o relatório abaixo e mande para o Claude.";
+    document.getElementById("btRoda").disabled = false;
+  }
+  painel.innerHTML = '<b>AUTOTESTE DO MODO FANTASMA</b> · ramo ' + RAMO + '<div id="enc" style="margin:6px 0">' +
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { return '<label style="margin-right:6px"><input type="checkbox" value="' + n + '"' + (n >= 3 ? " checked" : "") + '>E' + String(n).padStart(2, "0") + "</label>"; }).join("") +
+    '</div><button id="btRoda">RODAR TESTE</button> <button id="btCopia">COPIAR RELATÓRIO</button><div id="st" style="margin:6px 0">Use uma pasta de trabalho nova. Não mexa na planilha enquanto roda (leva uns 30 a 40 minutos).</div>' +
+    '<textarea id="saida" style="width:100%;height:160px;font-size:11px"></textarea>';
+  document.getElementById("btRoda").onclick = roda;
+  document.getElementById("btCopia").onclick = function () { var s = document.getElementById("saida"); s.select(); try { document.execCommand("copy"); document.getElementById("st").textContent = "Copiado."; } catch (e) {} };
+  try { var velho = localStorage.getItem("palco_autoteste"); if (velho) escreve(velho); } catch (e) {}
+  // carrega o PALCO por baixo (o mesmo do palco.yaml)
+  (async function () {
+    var css = await fetch(PAGES + "plataforma/app.css?v=" + Date.now()).then(function (r) { return r.text(); }); var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+    var js = await fetch(PAGES + "plataforma/app.js?v=" + Date.now()).then(function (r) { return r.text(); }); new Function(js)();
+  })();
+})();
