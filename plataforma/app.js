@@ -94,7 +94,7 @@
       PALCO.camarim.abrir();
     } catch (e) { R.innerHTML += '<div class="msg erro">Não consegui abrir o perfil: ' + esc(e.message) + "</div>"; }
   }
-  // tela do professor (só aparece para as contas livres; o servidor confere de novo na ação "turma")
+  // tela do professor (só aparece para as contas livres; os dados exigem a senha do professor no servidor de notas)
   async function abreProfessor() {
     paraTudo();
     try {

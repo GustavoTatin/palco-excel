@@ -1,5 +1,5 @@
 // PALCO EXCEL · Tela do professor: desempenho da turma e nota pelas insígnias.
-// Carregado sob demanda pelo app.js, só para as contas livres (ZéRuela). O servidor confere de novo quem pede (ação "turma").
+// Carregado sob demanda pelo app.js, só para as contas livres (ZéRuela). Os dados vêm do Apps Script "PALCO NOTAS", que exige a senha do professor.
 // Nenhum dado de aluno fica neste arquivo: tudo vem do servidor na hora.
 var P = PALCO, esc = P.esc, CURSO = P.CURSO;
 
@@ -52,23 +52,38 @@ function css() {
   document.head.appendChild(s);
 }
 
+// servidor próprio da tela do professor (Apps Script "PALCO NOTAS", separado da API dos alunos); a senha não fica aqui
+var NOTAS_API = "";
+
 async function abrir() {
   css(); P.paraTudo();
+  if (!NOTAS_API) return erro("O servidor de notas (PALCO NOTAS) ainda não foi publicado.");
+  var senha = ""; try { senha = sessionStorage.getItem("palco_prof") || ""; } catch (e) {}
+  if (!senha) return pedeSenha();
   P.R.innerHTML = P.topo("PALCO <span>EXCEL</span>") + '<div class="msg">Buscando a turma...</div>';
   P.ligaSair();
   var j;
-  try { j = await P.api("turma"); } catch (e) { return erro("Sem conexão com o servidor da plataforma. (" + e.message + ")"); }
-  if (!j || !j.ok) {
-    if (/inv[aá]lida/i.test((j && j.erro) || "")) return erro("O servidor ainda não tem a ação \"turma\". Cole a função acaoTurma no Apps Script e publique uma nova versão.");
-    return erro((j && j.erro) || "Não deu para buscar a turma.");
-  }
-  D.alunos = j.alunos || [];
+  try { j = await fetch(NOTAS_API, { method: "POST", body: JSON.stringify({ senha: senha }) }).then(function (r) { return r.json(); }); }
+  catch (e) { return erro("Sem conexão com o servidor de notas. (" + e.message + ")"); }
+  if (!j || !j.ok) { try { sessionStorage.removeItem("palco_prof"); } catch (e) {} return pedeSenha((j && j.erro) || "Não deu para buscar a turma."); }
+  D.alunos = (j.alunos || []).filter(function (a) { return ["zruela", "zeruela"].indexOf(String(a.usuario).normalize("NFD").replace(/[^a-z]/gi, "").toLowerCase()) < 0; });
   if (!D.ate) {   // padrão: até o último encontro em que alguém concluiu alguma etapa
     var ult = 0;
     D.alunos.forEach(function (a) { Object.keys(a.progresso || {}).forEach(function (k) { var n = parseInt(k.split("/")[0].replace(/\D/g, ""), 10) || 0; if (a.progresso[k] && a.progresso[k].concluida && n > ult) ult = n; }); });
     D.ate = Math.max(D.de, Math.min(ult || ativos().slice(-1)[0].n, ativos().slice(-1)[0].n));
   }
   desenha();
+}
+function pedeSenha(msg) {
+  P.R.innerHTML = P.topo("PALCO <span>EXCEL</span>") + '<div class="caixa"><div class="etiq">Professor · notas da turma</div><label>SENHA DO PROFESSOR</label>' +
+    '<input id="prfSenha" type="password" maxlength="40"><div class="linha"><button id="prfOk">ENTRAR</button><button class="sec" id="prfMapa">◄ MAPA</button></div>' +
+    (msg ? '<div class="msg erro">' + esc(msg) + "</div>" : "") + "</div>";
+  P.ligaSair();
+  var i = document.getElementById("prfSenha"); i.focus();
+  function vai() { try { sessionStorage.setItem("palco_prof", i.value); } catch (e) {} abrir(); }
+  document.getElementById("prfOk").onclick = vai;
+  i.onkeydown = function (e) { if (e.key === "Enter") vai(); };
+  document.getElementById("prfMapa").onclick = function () { P.telaMapa(); };
 }
 function erro(t) {
   P.R.innerHTML = P.topo("PALCO <span>EXCEL</span>") + '<div class="msg erro">' + esc(t) + '</div><div class="linha"><button class="sec" id="prfMapa">◄ MAPA DO CURSO</button></div>';
