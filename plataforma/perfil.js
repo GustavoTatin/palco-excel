@@ -107,7 +107,10 @@ var FORMAS = {
   torre: "M60 5 L101 32 V106 Q101 114 93 114 H27 Q19 114 19 106 V32 Z",
   oito: "M41 7 H79 L113 41 V79 L79 113 H41 L7 79 V41 Z"
 };
-function icone(nome, cor) {
+// ícones realistas (Gemini, recortados) dos emblemas; o cartão em canvas usa o desenho vetorial (vet = true)
+var ICONE_IMG = { relogio: 1, batuta: 1, gota: 1, globo: 1, tinta: 1, tela: 1 };
+function icone(nome, cor, vet) {
+  if (!vet && ICONE_IMG[nome]) return '<image href="' + (P.BASE || SITE + "plataforma/") + "insignias/" + nome + '.webp" x="22" y="22" width="76" height="76"/>';
   var cr = "#F6EEDB";
   if (nome === "chave") return '<g stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"><path d="M40 84 L70 54 Q64 40 74 32 Q84 24 94 28 L84 38 L88 46 L96 48 L104 38 Q108 50 100 58 Q90 66 78 62 L48 92 Q42 96 38 92 Q34 88 40 84 Z" fill="' + cr + '"/></g>' +
     '<circle cx="42" cy="88" r="3" fill="#F0B84A"/><path d="M28 40 H52 M28 50 H46 M28 60 H40" stroke="#F0B84A" stroke-width="4" stroke-linecap="round"/>';
@@ -150,17 +153,17 @@ function icone(nome, cor) {
   return '<text x="60" y="70" text-anchor="middle" font-family="Bricolage Grotesque,Segoe UI,Arial" font-weight="800" font-size="30" fill="' + cr + '">' + esc(nome) + "</text>";
 }
 // broche grande (emblema do encontro)
-function pinEmblema(n, tier, px, bloq) {
+function pinEmblema(n, tier, px, bloq, vet) {
   var c = CAT[n] || { forma: "circulo", cor: "#3A4D68", icone: codE(n) }, id = "pe" + (++uid), d = FORMAS[c.forma];
   var cor = bloq ? "#1A2C47" : c.cor;
   var s = '<svg class="pin" viewBox="0 0 120 120" width="' + px + '" height="' + px + '" role="img" aria-label="Insígnia ' + esc(nomeEmblema(n)) + '"><defs>' + metalGrad(id + "m", bloq ? 0 : tier) +
     '<radialGradient id="' + id + 'e" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="' + cor + '" stop-opacity=".75"/><stop offset=".6" stop-color="' + cor + '"/></radialGradient>' +
     '<clipPath id="' + id + 'c"><path d="' + d + '"/></clipPath></defs>';
-  if (bloq) return s + '<path d="' + d + '" fill="#132339" stroke="#2E4A6B" stroke-width="4" stroke-dasharray="7 6"/><g opacity=".22">' + icone(c.icone, cor) + "</g></svg>";
+  if (bloq) return s + '<path d="' + d + '" fill="#132339" stroke="#2E4A6B" stroke-width="4" stroke-dasharray="7 6"/><g opacity=".22">' + icone(c.icone, cor, vet) + "</g></svg>";
   s += '<path d="' + d + '" fill="' + c.cor + '" transform="translate(0 4)" opacity=".0"/>';
   s += '<path d="' + d + '" fill="url(#' + id + 'e)" stroke="url(#' + id + 'm)" stroke-width="9" stroke-linejoin="round"/>';
   s += '<path d="' + d + '" fill="none" stroke="url(#' + id + 'm)" stroke-width="2.2" transform="translate(60 60) scale(.8) translate(-60 -60)" opacity=".9"/>';
-  s += '<g clip-path="url(#' + id + 'c)">' + icone(c.icone, cor) + '<path d="M-10 40 L70 -20 L95 -20 L5 60 Z" fill="#fff" opacity=".16"/></g>';
+  s += '<g clip-path="url(#' + id + 'c)">' + icone(c.icone, cor, vet) + '<path d="M-10 40 L70 -20 L95 -20 L5 60 Z" fill="#fff" opacity=".16"/></g>';
   s += '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="1.5" opacity=".55"/>';
   return s + "</svg>";
 }
@@ -473,7 +476,7 @@ async function desenhaCartao(cv, pf, calc, pin) {
   x.fillStyle = "#5b3a22"; x.fillRect(0, H - 116, 470, 46); x.fillStyle = "#D9A441"; x.fillRect(0, H - 120, 470, 5);
   for (var t = 0; t < 470; t += 94) { x.fillStyle = "#6b4529"; x.fillRect(t + 47, H - 115, 47, 45); }
   var cc = pf.celo && pf.celo.cor ? pf.celo : celoPadrao(calc);
-  if (pin) { var im = await svgImg(pinEmblema(pin.n, pin.tier, 300)); x.save(); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowOffsetY = 14; x.shadowBlur = 18; x.drawImage(im, 85, 90, 300, 300); x.restore(); }
+  if (pin) { var im = await svgImg(pinEmblema(pin.n, pin.tier, 300, false, true)); x.save(); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowOffsetY = 14; x.shadowBlur = 18; x.drawImage(im, 85, 90, 300, 300); x.restore(); }
   else {
     var ci = await urlImg(CELO_URL + celoArq(cc, "pulando") + ".webp");
     if (ci) { var cw = 300, ch = cw * ci.height / ci.width; x.save(); x.filter = CELO_FILTRO[cc.cor] || "none"; x.drawImage(ci, 235 - cw / 2, 400 - ch, cw, ch); x.restore(); }
@@ -499,7 +502,7 @@ async function desenhaCartao(cv, pf, calc, pin) {
   x.fillText(pin ? "Encontro " + pin.n + ": " + tituloE(pin.n) : mil(calc.xp) + " XP   ·   " + calc.pins.length + " insígnias   ·   " + calc.estrelas + " estrelas", X, y);
   // fileira de broches
   var fila = pin ? etapasDe(pin.n).filter(function (id) { return calc.porE[pin.n] && calc.porE[pin.n][id] && !etapaDesafio(pin.n, id); }).map(function (id) { return pinEtapa(pin.n, id, calc.porE[pin.n][id].tier, 64); })
-    : calc.emblemas.slice(-8).map(function (e) { return pinEmblema(e.n, e.tier, 64); });
+    : calc.emblemas.slice(-8).map(function (e) { return pinEmblema(e.n, e.tier, 64, false, true); });
   for (var i = 0; i < fila.length && i < 8; i++) { var ip = await svgImg(fila[i]); x.drawImage(ip, X + i * 74, y + 26, 64, 64); }
   // célula selecionada com alça (a marca do Celo)
   x.strokeStyle = "#1E7145"; x.lineWidth = 5; x.strokeRect(1094.5, 34.5, 70, 34); x.fillStyle = "#1E7145"; x.fillRect(1158, 62, 11, 11); x.strokeStyle = "#fff"; x.lineWidth = 2; x.strokeRect(1158, 62, 11, 11);
