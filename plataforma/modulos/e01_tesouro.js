@@ -191,6 +191,128 @@ function medalha(st) {
   return [0, "Latão · complete os níveis 1 e 2 (meta crítica)"];
 }
 
+// ------------------------------------------------------------------ arsenal: os atalhos da caça, animados numa mini planilha
+// Cada demonstração repete o atalho do nível na mini planilha: o cursor, a seleção e a barra de status fazem o que o Excel faz.
+var AR_CSS = ".ar-palco{background:radial-gradient(ellipse at 50% 30%,#1F5C7A,#0B2A3C);border:2px solid #8C6239;border-radius:14px;padding:12px;position:relative;overflow:hidden}" +
+  ".ar-vid{width:100%;border-radius:10px;display:block;margin-bottom:10px;background:#000}" +
+  ".ar-cab{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ar-num{background:#F0B84A;color:#1B1B1B;font-weight:800;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:0 0 26px}" +
+  ".ar-tit{font-weight:800;color:#F3E9D2;letter-spacing:1px}.ar-sub{font-size:12px;color:#F3E9D2;opacity:.85;min-height:32px;margin-bottom:8px}" +
+  ".ar-nome{display:flex;gap:6px;align-items:center;font:12px Consolas,monospace;margin-bottom:6px}.ar-nome b{background:#F3E9D2;color:#1B1B1B;padding:2px 8px;border-radius:4px;min-width:54px;text-align:center;transition:background .3s}" +
+  ".ar-nome b.pisca{background:#F0B84A}.ar-f5{background:#F3E9D2;color:#1B1B1B;border-radius:6px;padding:2px 8px;font:12px Consolas,monospace;opacity:0;transition:opacity .3s}.ar-f5.v{opacity:1}" +
+  ".ar-grade{display:grid;gap:2px;background:rgba(243,233,210,.12);padding:2px;border-radius:6px;position:relative}" +
+  ".ar-c{height:20px;border-radius:2px;background:rgba(11,42,60,.75);font:10px Consolas,monospace;color:#F3E9D2;display:flex;align-items:center;justify-content:center;transition:background .35s,box-shadow .35s}" +
+  ".ar-c.ch{background:#6B5A3E}.ar-c.vd{background:#3E7A3A}.ar-c.sel{background:rgba(46,158,91,.75);box-shadow:inset 0 0 0 1px #8FE3A8}.ar-c.cur{box-shadow:inset 0 0 0 3px #F0B84A,0 0 10px #F0B84A;z-index:2}" +
+  ".ar-c.alvo{animation:arAlvo 1s infinite alternate}@keyframes arAlvo{to{background:#B8733A}}" +
+  ".ar-st{display:flex;gap:10px;justify-content:flex-end;font:11px Consolas,monospace;color:#F3E9D2;background:rgba(0,0,0,.35);border-radius:4px;padding:4px 8px;margin-top:6px;min-height:15px}" +
+  ".ar-st span{opacity:0;transition:opacity .4s}.ar-st span.v{opacity:1;color:#F0B84A}" +
+  ".ar-keys{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:10px;min-height:40px}" +
+  ".ar-k{background:linear-gradient(#FFF8E7,#E9DCC0);color:#1B1B1B;border-radius:7px;padding:6px 12px;font-weight:800;font-size:15px;box-shadow:0 4px 0 #8C6239;transition:transform .12s,box-shadow .12s,background .12s;min-width:22px;text-align:center}" +
+  ".ar-k.dn{transform:translateY(4px);box-shadow:0 0 0 #8C6239;background:#F0B84A}.ar-mais{color:#F3E9D2;font-weight:800}" +
+  ".ar-pts{display:flex;gap:6px;justify-content:center;margin-top:10px}.ar-pts i{width:9px;height:9px;border-radius:50%;background:rgba(243,233,210,.3);cursor:pointer}.ar-pts i.on{background:#F0B84A}" +
+  ".ar-lupa{position:absolute;font-size:22px;transition:left .5s,top .5s;pointer-events:none;z-index:3}";
+
+var AR_C = 6, AR_L = 10;
+function arCel(l, c) { return l * AR_C + c; }
+function arBloco(l1, c1, l2, c2, tipo, buracos) {
+  var o = {}; for (var l = l1; l <= l2; l++) for (var c = c1; c <= c2; c++) o[arCel(l, c)] = tipo;
+  (buracos || []).forEach(function (p) { delete o[arCel(p[0], p[1])]; }); return o;
+}
+function arJunta() { var o = {}; for (var i = 0; i < arguments.length; i++) for (var k in arguments[i]) o[k] = arguments[i][k]; return o; }
+function arEnd(l, c) { return String.fromCharCode(65 + c) + (l + 1); }
+
+// passo: { k: teclas apertadas, cur: [l,c], sel: [l1,c1,l2,c2], f5: "E9", st: true, lupa: [l,c], txt: legenda, ms }
+var ARSENAL = [
+  { tit: "AS TRILHAS · Ctrl+↓", sub: "Cada toque salta até a borda do trecho. Tem buraco? O próximo toque pula para o começo do trecho seguinte.",
+    cel: arJunta(arBloco(0, 1, 2, 1, "ch"), arBloco(5, 1, 7, 1, "ch"), arBloco(9, 1, 9, 1, "ch")),
+    passos: [{ cur: [0, 1] }, { k: ["Ctrl", "↓"], cur: [2, 1], txt: "Fim do trecho." }, { k: ["Ctrl", "↓"], cur: [5, 1], txt: "Começo do próximo trecho." },
+      { k: ["Ctrl", "↓"], cur: [7, 1], txt: "Fim de novo." }, { k: ["Ctrl", "↓"], cur: [9, 1], txt: "O último número da trilha!" }] },
+  { tit: "A NEBLINA · tecla F5", sub: "Sabe o endereço? Não procure. F5 (ou a Caixa de Nome), digite o endereço e Enter: o cursor vai direto.",
+    cel: arBloco(4, 0, 9, 5, "nb"),
+    passos: [{ cur: [0, 0] }, { k: ["F5"], cur: [0, 0], f5: "E9", txt: "Ir para: E9" }, { k: ["Enter"], cur: [8, 4], alvo: [8, 4], txt: "Chegou, sem rolar." }] },
+  { tit: "AS ILHAS DE AREIA · Ctrl+Shift+setas", sub: "Do canto da ilha, Ctrl+Shift+→ estende até a borda; Ctrl+Shift+↓ desce até o fim. A barra de status faz a conta.",
+    cel: arBloco(2, 1, 6, 4, "ch"),
+    passos: [{ cur: [2, 1] }, { k: ["Ctrl", "Shift", "→"], cur: [2, 1], sel: [2, 1, 2, 4], txt: "A primeira linha da ilha." },
+      { k: ["Ctrl", "Shift", "↓"], cur: [2, 1], sel: [2, 1, 6, 4], st: true, txt: "A ilha inteira. Olhe a barra de status!" }] },
+  { tit: "AS PALAVRAS PERDIDAS · Ctrl+L", sub: "Localizar: digite a palavra e Localizar próxima. A Caixa de Nome mostra o endereço.",
+    cel: arJunta(arBloco(0, 0, 9, 5, "lt")), letras: true,
+    passos: [{ cur: [0, 0] }, { k: ["Ctrl", "L"], cur: [0, 0], f5: "LUNETA", lupa: [0, 0], txt: "Localizar: LUNETA" },
+      { k: ["Enter"], cur: [6, 3], lupa: [6, 3], alvo: [6, 3], txt: "Achou: linha 7." }] },
+  { tit: "AS ILHAS VERDES · Ctrl+T", sub: "Ilha com buracos: Ctrl+Shift+↓ para no buraco. Ctrl+T seleciona a região atual inteira, com buracos e tudo.",
+    cel: arBloco(1, 1, 7, 4, "vd", [[3, 2], [5, 3], [2, 4]]),
+    passos: [{ cur: [1, 2] }, { k: ["Ctrl", "Shift", "↓"], cur: [1, 2], sel: [1, 2, 2, 2], txt: "Parou no buraco." },
+      { k: ["Ctrl", "T"], cur: [1, 2], sel: [1, 1, 7, 4], st: true, txt: "A ilha toda de uma vez." }] },
+  { tit: "BÔNUS · Ctrl+End", sub: "Ctrl+End leva à última célula usada da planilha. Ctrl+Home volta para A1.",
+    cel: arJunta(arBloco(0, 0, 3, 2, "ch"), arBloco(6, 3, 9, 5, "vd")),
+    passos: [{ cur: [0, 0] }, { k: ["Ctrl", "End"], cur: [9, 5], txt: "A última célula usada." }, { k: ["Ctrl", "Home"], cur: [0, 0], txt: "De volta ao A1." }] }];
+var AR_LETRAS = "ÂNCORA MASTRO CORAL POLVO TIMÃO GAIVOTA SEREIA CANHÃO".split(" ");
+
+function arsenal(volta) {
+  if (!document.getElementById("arcss")) { var s = document.createElement("style"); s.id = "arcss"; s.textContent = AR_CSS; document.head.appendChild(s); }
+  PALCO.paraTudo();
+  var i = 0, p = 0, vivo = true, tm = null;
+  R.innerHTML = PALCO.topo("O MAPA DOS <span>ATALHOS</span>") +
+    '<div class="caixa entra"><video class="ar-vid" id="arVid" src="https://gustavotatin.github.io/palco-excel/plataforma/cenas/e01-tesouro.mp4" controls playsinline preload="metadata"></video>' +
+    '<div class="ar-palco"><div class="ar-cab"><div class="ar-num" id="arN">1</div><div class="ar-tit" id="arT"></div></div>' +
+    '<div class="ar-sub" id="arS"></div><div class="ar-nome">Caixa de Nome <b id="arNome">A1</b><span class="ar-f5" id="arF5"></span></div>' +
+    '<div class="ar-grade" id="arG" style="grid-template-columns:repeat(' + AR_C + ',1fr)"></div>' +
+    '<div class="ar-st" id="arSt"><span>Média: 55</span><span>Contagem: 20</span><span>Soma: 1.100</span></div>' +
+    '<div class="ar-keys" id="arK"></div><div class="ar-pts" id="arP">' + ARSENAL.map(function (_, j) { return '<i data-i="' + j + '"></i>'; }).join("") + "</div></div>" +
+    '<div class="dica" style="margin-top:8px">Cada ilha do desafio pede um destes atalhos. Toque nas bolinhas para rever um deles.</div></div>' +
+    '<div class="linha"><button class="sec" id="arV">VOLTAR</button></div>';
+  var vid = document.getElementById("arVid"); vid.onerror = function () { vid.style.display = "none"; };
+  var G = document.getElementById("arG"), cels = [];
+  for (var k = 0; k < AR_C * AR_L; k++) { var d = document.createElement("div"); d.className = "ar-c"; G.appendChild(d); cels.push(d); }
+  var lupa = document.createElement("div"); lupa.className = "ar-lupa"; lupa.textContent = "🔍"; G.appendChild(lupa);
+  function sai() { vivo = false; clearTimeout(tm); }
+  document.getElementById("arV").onclick = function () { sai(); vid.pause(); volta(); };
+  PALCO.ligaSair();
+  document.getElementById("arP").onclick = function (e) { var j = e.target.dataset.i; if (j == null) return; clearTimeout(tm); i = +j; p = 0; cena(); };
+
+  function cena() {
+    var A = ARSENAL[i];
+    document.getElementById("arN").textContent = i < 5 ? i + 1 : "☠";
+    document.getElementById("arT").textContent = A.tit; document.getElementById("arS").textContent = A.sub;
+    document.querySelectorAll("#arP i").forEach(function (x, j) { x.classList.toggle("on", j === i); });
+    var n = 0;
+    cels.forEach(function (c, k) {
+      var t = A.cel[k]; c.className = "ar-c" + (t === "ch" || t === "nb" ? " ch" : t === "vd" ? " vd" : ""); c.textContent = "";
+      if (t === "ch" || t === "vd") c.textContent = 10 + ((k * 37) % 90);
+      if (t === "nb") { c.textContent = 100 + ((k * 53) % 899); c.style.opacity = ".55"; } else c.style.opacity = "";
+      if (t === "lt") c.textContent = (k === arCel(6, 3)) ? "LUNETA" : AR_LETRAS[(k * 7) % AR_LETRAS.length].slice(0, 4);
+      if (t === "lt") c.style.fontSize = k === arCel(6, 3) ? "9px" : "8px"; else c.style.fontSize = "";
+    });
+    passo();
+  }
+  function passo() {
+    if (!vivo || !document.getElementById("arG")) return;
+    var A = ARSENAL[i], P = A.passos[p], K = document.getElementById("arK");
+    K.innerHTML = (P.k || []).map(function (t, j) { return (j ? '<span class="ar-mais">+</span>' : "") + '<div class="ar-k">' + t + "</div>"; }).join("");
+    var ks = K.querySelectorAll(".ar-k");
+    setTimeout(function () { ks.forEach(function (x) { x.classList.add("dn"); }); }, 250);
+    setTimeout(function () {
+      ks.forEach(function (x) { x.classList.remove("dn"); });
+      cels.forEach(function (c) { c.classList.remove("cur", "sel", "alvo"); });
+      if (P.sel) for (var l = P.sel[0]; l <= P.sel[2]; l++) for (var c = P.sel[1]; c <= P.sel[3]; c++) cels[arCel(l, c)].classList.add("sel");
+      if (P.alvo) cels[arCel(P.alvo[0], P.alvo[1])].classList.add("alvo");
+      cels[arCel(P.cur[0], P.cur[1])].classList.add("cur");
+      var nome = document.getElementById("arNome");
+      nome.textContent = arEnd(P.cur[0], P.cur[1]);
+      nome.classList.add("pisca"); setTimeout(function () { nome.classList.remove("pisca"); }, 400);
+      var f5 = document.getElementById("arF5"); f5.textContent = P.f5 ? (A.letras ? "🔍 " : "Ir para: ") + P.f5 : ""; f5.classList.toggle("v", !!P.f5);
+      document.querySelectorAll("#arSt span").forEach(function (x) { x.classList.toggle("v", !!P.st); });
+      lupa.style.display = P.lupa ? "" : "none";
+      if (P.lupa) { var ref = cels[arCel(P.lupa[0], P.lupa[1])]; lupa.style.left = (ref.offsetLeft + ref.offsetWidth - 14) + "px"; lupa.style.top = (ref.offsetTop - 12) + "px"; }
+      if (P.txt) document.getElementById("arS").textContent = P.txt;
+    }, 450);
+    tm = setTimeout(function () {
+      p++;
+      if (p >= A.passos.length) { p = 0; i = (i + 1) % ARSENAL.length; tm = setTimeout(cena, 900); return; }
+      passo();
+    }, P.ms || 1700);
+  }
+  cena();
+}
+
 return function (c) {
   injeta();
   var U = PALCO.S.usuario, W = mundo(U), CH = "palco_tesouro1_" + U, st = null, acabou = false;
@@ -207,9 +329,10 @@ return function (c) {
       "<li>Cada nível treina um atalho. Leia o exemplo, resolva os 10 jogos e digite só o número. ✔ ou ✖ aparece na hora.</li>" +
       "<li>Você tem " + (DURACAO / 60) + " minutos. O 🦜 papagaio faz uma pergunta que ajuda a pensar, e custa " + CUSTO_PISTA + " pontos.</li></ol>" +
       '<div class="etiq" style="margin-top:10px">Metas</div><div class="dica">🥉 Crítica: níveis 1 e 2 completos (Ctrl+setas e tecla F5) · 🥈 Desejável: níveis 3 e 4 (barra de status e Localizar) · 🥇 Excelente: nível 5 e os 3 bônus (região atual e Ctrl+End).</div>' +
-      '<div class="linha">' + (tem ? '<button id="btCont">CONTINUAR A CAÇA ▶</button><button class="sec" id="btNovo">RECOMEÇAR</button>' : '<button id="btNovo">ZARPAR ▶</button>') + "</div>" +
+      '<div class="linha"><button class="sec" id="btMapa">🗺️ VER O MAPA DOS ATALHOS</button></div>' + '<div class="linha">' + (tem ? '<button id="btCont">CONTINUAR A CAÇA ▶</button><button class="sec" id="btNovo">RECOMEÇAR</button>' : '<button id="btNovo">ZARPAR ▶</button>') + "</div>" +
       '<div class="msg" id="m" style="display:none"></div></div><div class="linha"><button class="sec" id="btV">VOLTAR</button></div>';
     PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
+    document.getElementById("btMapa").onclick = function () { arsenal(abertura); };
     if (tem) document.getElementById("btCont").onclick = function () { st = ant; jogo(); };
     document.getElementById("btNovo").onclick = async function () {
       var m = document.getElementById("m"); m.style.display = ""; this.disabled = true;
