@@ -17,6 +17,7 @@
     { n: 19, t: "Pesquisa e referência" }, { n: 20, t: "Matrizes dinâmicas, LET e LAMBDA" }, { n: 21, t: "Power Query: importar, tratar e atualizar" },
     { n: 22, t: "Funções financeiras e análise de hipóteses" }, { n: 23, t: "Tabelas e gráficos dinâmicos" }, { n: 24, t: "Painel: controles de formulário e gráficos avançados" },
     { n: 25, t: "Macros e VBA" }, { n: 26, t: "IA no Excel e automação moderna" }, { n: 27, t: "Grande Final" }];
+  Object.assign(CURSO[12], { mod: "e13.js", et: 5 }); // E13 (11/12/2026): ligado aqui para não conflitar com os PRs abertos que mexem na linha de E10–E12
 
   // ------------------------------------------------------------------ utilidades
   function guardaSessao() { try { localStorage.setItem("palco_sessao", JSON.stringify({ token: S.token, usuario: S.usuario })); } catch (e) {} }
