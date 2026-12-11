@@ -137,6 +137,38 @@ var MAGICAS = [
       var p = PROD.filter(function (x) { return u.igual(r.values[0][0], x[1]); })[0];
       return String(dv.type).toLowerCase() === "list" && u.fonteLista(dv) === u.desloca("C5:C10", H.off) && u.igual(r.values[0][0], "Mochila") && !!p && u.eF(r.formulas[0][1]) && u.igual(r.values[0][1], p[2]) && /XLOOKUP|VLOOKUP/.test(u.norm(r.formulas[0][1])); } }
 ];
+// ------------------------------------------------------------------ MODO FANTASMA: o PALCO faz cada comando na planilha real, desfaz e passa a vez
+function passo(k, d, a, ms) { return { k: k, d: d, a: a, ms: ms || 2400 }; }
+function vai(a) { return async function (H) { H.r(a).select(); }; }
+// gabarito (sol) na planilha: um = só a 1ª célula; tudo = a faixa inteira, copiada como a alça
+function um(k, d, chave, ms) { return passo(k, d, async function (H, ctx, Mg) { PALCO.motor.u.escreveSol(H, Mg.sol, chave, true); H.r(chave.split(":")[0]).select(); }, ms); }
+function tudo(k, d, chaves, ms) { return passo(k, d, async function (H, ctx, Mg) { var c = [].concat(chaves || Object.keys(Mg.sol)); PALCO.motor.u.escreveSol(H, Mg.sol, c); H.r(c[c.length - 1]).select(); }, ms); }
+function cola(k, d, a, f, ms) { return passo(k, d, async function (H) { var o = {}; o[a] = f; PALCO.motor.u.escreveSol(H, o, a); H.r(a.split(":")[0]).select(); }, ms); }
+function lista(a) { return async function (H) { H.r(a).dataValidation.clear(); H.r(a).dataValidation.rule = { list: { inCellDropDown: true, source: "=" + PALCO.motor.u.desloca("$C$5:$C$10", H.off) } }; H.r(a).select(); }; }
+var DEMOS = [
+  [um(["=PROCV(", "G5", ";", "B5:E10", "F4", ";2;", "FALSO", ")"], "=PROCV(o que procurar; a tabela travada; a coluna; FALSO). FALSO = só o código exato.", "H5:H7", 3000),
+   tudo(["Ctrl", "D"], "Desce: cada código acha o seu produto.")],
+  [um(["=PROCV(", "G5", ";", "B5:E10", "F4", ";3;0)"], "Coluna 3 = PREÇO. A tabela travada com F4 não anda quando a fórmula desce.", "H5:H7", 2800),
+   tudo([";4;0)"], "Coluna 4 = ESTOQUE, na coluna do lado. Tudo copiado para baixo.")],
+  [um(["=PROCV(", "C5", ";", "G5:H8", "F4", ";2;", "VERDADEIRO", ")"], "VERDADEIRO = aproximado: acha a faixa em que o peso cai (a tabela começa no menor valor).", "D5:D10", 3000),
+   tudo(["Ctrl", "D"], "Desce: cada pacote no frete da sua faixa.")],
+  [um(["=PROCH(", "C9", ";", "C5:F6", "F4", ";2;0)"], "PROCH é o PROCV deitado: procura na primeira LINHA e devolve a linha 2.", "D9:D12", 2800),
+   tudo(["Ctrl", "D"], "Desce até D12.")],
+  [cola(["=PROCX(", "G5", ";", "C5:C10", "F4", ";", "B5:B10", "F4", ")"], "=PROCX(o que procurar; onde procurar; o que devolver). O produto está à ESQUERDA do código, e tudo bem.", "H5", "=XLOOKUP(G5,$C$5:$C$10,$B$5:$B$10)", 3000),
+   cola(["Ctrl", "D"], "Desce até H7.", "H5:H7", "=XLOOKUP(G5,$C$5:$C$10,$B$5:$B$10)")],
+  [cola(["=PROCX(", "G5", ";", "B5:B10", ";", "C5:C10", ";", "\"NÃO CADASTRADO\"", ")"], "O 4º argumento do PROCX diz o que mostrar quando não acha: nada de #N/D.", "H5", "=XLOOKUP(G5,$B$5:$B$10,$C$5:$C$10,\"NÃO CADASTRADO\")", 3000),
+   cola(["Ctrl", "D"], "Desce até H8: o P99 mostra NÃO CADASTRADO.", "H5:H8", "=XLOOKUP(G5,$B$5:$B$10,$C$5:$C$10,\"NÃO CADASTRADO\")")],
+  [passo(["G5", "Dados", "Validação de Dados", "Lista", "Fonte: C5:C10", "OK"], "G5 › Dados › Validação de Dados › Permitir: Lista › Fonte: os produtos de C5:C10.", lista("G5"), 3000),
+   passo(["Alt+↓"], "Alt+↓ abre a lista: escolhe Estojo, sem digitar e sem errar.", async function (H) { H.r("G5").values = [["Estojo"]]; H.r("G5").select(); }, 2400)],
+  [passo(["G5:G8", "Dados", "Validação de Dados", "Número inteiro", "entre 1 e 100"], "G5:G8 › Validação de Dados › Número inteiro, entre 1 e 100.", async function (H) { var v = H.r("G5:G8").dataValidation; v.clear(); v.rule = { wholeNumber: { formula1: 1, formula2: 100, operator: "Between" } }; H.r("G5:G8").select(); }, 3000),
+   passo(["Mensagem de entrada"], "Aba Mensagem de entrada: o aviso aparece quando a célula é selecionada.", async function (H) { H.r("G5:G8").dataValidation.prompt = { showPrompt: true, title: "QTD", message: "Digite um número inteiro de 1 a 100." }; H.r("G5").select(); }, 2800)],
+  [passo(["G5:G8", "Validação de Dados", "Data", "maior ou igual a", "01/01/2026"], "G5:G8 › Validação de Dados › Data, maior ou igual a 01/01/2026.", async function (H) { var v = H.r("G5:G8").dataValidation; v.clear(); v.rule = { date: { formula1: S(2026, 1, 1), operator: "GreaterThanOrEqualTo" } }; H.r("G5:G8").select(); }, 3000),
+   passo(["Alerta de erro", "Parar"], "Aba Alerta de erro, estilo Parar, com título e mensagem: data de 2025 é recusada.", async function (H) { H.r("G5:G8").dataValidation.errorAlert = { showAlert: true, style: "Stop", title: "Data inválida", message: "Só datas de 2026 em diante." }; H.r("G5").select(); }, 2800)],
+  [passo(["G5", "Validação", "Lista", "C5:C10"], "G5 vira lista suspensa dos produtos.", lista("G5"), 2600),
+   cola(["H5", "=PROCX(", "G5", ";", "C5:C10", ";", "D5:D10", ")"], "H5 = PROCX do produto escolhido: devolve o preço.", "H5", "=XLOOKUP(G5,C5:C10,D5:D10)", 2800),
+   passo(["Alt+↓"], "Escolhe Mochila na lista: o preço aparece sozinho.", async function (H) { H.r("G5").values = [["Mochila"]]; H.r("G5:H5").select(); }, 2400)]
+];
+MAGICAS.forEach(function (m, i) { m.demo = DEMOS[i]; });
 var CMD = { cod: 11, aba: "COMANDO E11", titulo: "ACHE <span>NA TABELA</span>", resumo: "ACHE NA TABELA · seu resumo de PROCV, PROCH, PROCX e validação", magicas: MAGICAS, proxima: "a Ampulheta Relâmpago (rodada 2)" };
 
 var PERG = ["Explique a diferença entre a busca EXATA e a APROXIMADA do PROCV. Quando a aproximada é a certa?",

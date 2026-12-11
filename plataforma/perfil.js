@@ -14,7 +14,7 @@ var CAT = {
        et: { aquec1: "Pista de Atalhos 1 · rodada 1", comando: "Arrumar sem bagunçar", aquec2: "Pista de Atalhos 1 · rodada 2", pista: "Pista Ninja · Estrutura e edição", desafio: "Desafio Maratona de Manipulação", reflexao: "Reflexão" } },
   3: { t: "Preenchimento, colar especial, classificação e filtro", forma: "hex", cor: "#16807C", icone: "tesselas", des: "tesselas",
        nomes: { tesselas: "Mestre das Tesselas" }, hab: "preenchimento inteligente, colar especial, classificação e filtros",
-       et: { aquec1: "Humano x Alça · rodada 1", comando: "Mágica ou Truque?", aquec2: "Humano x Alça · rodada 2", pista: "Pista Ninja", tesselas: "Desafio Tesselas", reflexao: "Reflexão" } },
+       et: { aquec1: "Humano x Alça · rodada 1", comando: "Deixe o Excel trabalhar", aquec2: "Humano x Alça · rodada 2", pista: "Pista Ninja", tesselas: "Desafio Tesselas", reflexao: "Reflexão" } },
   4: { t: "Formatação de células e formatos numéricos", forma: "escudo", cor: "#A3245E", icone: "mascara", des: "layout",
        nomes: { baile: "Detetive do Baile de Máscaras", oz: "Viajante da Estrada de Oz", painel: "Arquiteto do Painel", "": "Detetive do Baile de Máscaras" },
        hab: "formatos numéricos personalizados, datas, horas e a diferença entre valor e aparência",

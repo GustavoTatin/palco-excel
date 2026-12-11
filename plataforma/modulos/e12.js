@@ -140,6 +140,39 @@ var MAGICAS = [
     tarefa: "Em I5:I8, crie minigráficos de LINHA com os dados C5:H8 (um por vendedor) e aperte FIZ.",
     cab: ["B4:I4", ["VENDEDOR", "JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "TENDÊNCIA"]], vals: [["B5:H8", MINI]], alvo: "I5:I8" }
 ];
+// ------------------------------------------------------------------ MODO FANTASMA: o PALCO faz cada comando na planilha real, desfaz e passa a vez
+function passo(k, d, a, ms) { return { k: k, d: d, a: a, ms: ms || 2400 }; }
+function vai(a) { return async function (H) { H.r(a).select(); }; }
+// gabarito (sol) na planilha: um = só a 1ª célula; tudo = a faixa inteira, copiada como a alça
+function um(k, d, chave, ms) { return passo(k, d, async function (H, ctx, Mg) { PALCO.motor.u.escreveSol(H, Mg.sol, chave, true); H.r(chave.split(":")[0]).select(); }, ms); }
+function tudo(k, d, chaves, ms) { return passo(k, d, async function (H, ctx, Mg) { var c = [].concat(chaves || Object.keys(Mg.sol)); PALCO.motor.u.escreveSol(H, Mg.sol, c); H.r(c[c.length - 1]).select(); }, ms); }
+function graf(tipo, a, porLinha) { return async function (H) { var g = PALCO.motor.u.criaGrafico(H, Excel.ChartType[tipo], a, "DEMO", POS, porLinha ? false : undefined); g.name = "PALCO_" + Date.now(); }; }
+async function novo(H, ctx, Mg) { return PALCO.motor.u.graficoNovo(H.ws, ctx, Mg.antesGraf); }
+var DEMOS = [
+  [passo(["B4:C10"], "Seleciona a tabela inteira, com o cabeçalho.", vai("B4:C10"), 1400),
+   passo(["Alt+F1"], "Alt+F1: um gráfico de colunas em 1 segundo, ao lado da tabela.", graf("columnClustered", "B4:C10"), 2800)],
+  [passo(["B4:C16"], "Seleciona os 12 meses.", vai("B4:C16"), 1400),
+   passo(["Inserir", "Gráfico de Linhas"], "Inserir › Linhas: a linha mostra a tendência no tempo, subindo e descendo.", graf("line", "B4:C16"), 2800)],
+  [passo(["B4:C9"], "Seleciona o orçamento.", vai("B4:C9"), 1400),
+   passo(["Inserir", "Pizza"], "Inserir › Pizza: cada fatia é uma parte do todo. Funciona com poucas partes.", graf("pie", "B4:C9"), 2800)],
+  [passo(["B4:C9"], "Seleciona os cursos: nomes compridos.", vai("B4:C9"), 1400),
+   passo(["Inserir", "Barras"], "Inserir › Barras: deitadas, os nomes cabem e dá para ler.", graf("barClustered", "B4:C9"), 2800)],
+  [passo(["B4:C14"], "Seleciona HORAS DE ESTUDO e NOTA.", vai("B4:C14"), 1400),
+   passo(["Inserir", "Dispersão (X Y)"], "Inserir › Dispersão: cada aluno é um ponto. Mais horas, nota mais alta.", graf("xyscatter", "B4:C14"), 2800)],
+  [passo(["B4:C10"], "Seleciona a água acumulada.", vai("B4:C10"), 1400),
+   passo(["Inserir", "Gráficos Recomendados", "Área"], "Gráficos Recomendados › Área: o volume crescendo, com a área cheia embaixo da linha.", graf("area", "B4:C10"), 2800)],
+  [passo(["B4:F7", "Alt+F1"], "Alt+F1: o Excel escolheu as LOJAS como séries (3 cores).", graf("columnClustered", "B4:F7", true), 2800),
+   passo(["Design do Gráfico", "Alternar Linha/Coluna"], "Design do Gráfico › Alternar Linha/Coluna: agora os 4 MESES são as séries.", async function (H, ctx, Mg) { var g = await novo(H, ctx, Mg); if (g) g.setData(H.r("B4:F7"), Excel.ChartSeriesBy.columns); }, 2800)],
+  [passo(["Alt+F1"], "Alt+F1 com B4:C8.", graf("columnClustered", "B4:C8"), 2200),
+   passo(["clique no título", "Vendas por loja"], "Clica no título e escreve: Vendas por loja.", async function (H, ctx, Mg) { var g = await novo(H, ctx, Mg); if (g) { g.title.text = "Vendas por loja"; g.title.visible = true; } }, 2400),
+   passo(["botão +", "Rótulos de Dados"], "Botão + › Rótulos de Dados: o número em cima de cada coluna.", async function (H, ctx, Mg) { var g = await novo(H, ctx, Mg); if (g) { var s = g.series; s.load("items"); await ctx.sync(); s.items.forEach(function (x) { x.hasDataLabels = true; }); } }, 2600)],
+  [passo(["clique no eixo vertical"], "Olha o eixo: começa em 95. Uma diferença de 3 vendas parece enorme.", vai("B4:C8"), 2600),
+   passo(["Ctrl+1", "Limites › Mínimo", "0"], "Clica no eixo, Ctrl+1 › Limites › Mínimo: 0. Agora as colunas contam a verdade.", async function (H) { H.ws.charts.getItem("MENTE_" + H.off).axes.valueAxis.minimum = 0; }, 3000)],
+  [passo(["I5:I8"], "O Excel não deixa o PALCO desenhar minigráficos. Veja o caminho: seleciona I5:I8.", vai("I5:I8"), 2600),
+   passo(["Inserir", "Minigráficos", "Linha", "C5:H8"], "Inserir › Minigráficos › Linha › Intervalo de dados C5:H8 › OK: um gráfico pequeno dentro de cada célula.", vai("C5:H8"), 3200)]
+];
+MAGICAS.forEach(function (m, i) { m.demo = DEMOS[i]; });
+MAGICAS[8].graf = true; // o PALCO cria o gráfico que mente: na volta da demo ele é refeito, sem apagar os gráficos dos comandos anteriores
 var CMD = { cod: 12, aba: "COMANDO E12", titulo: "O GRÁFICO <span>CERTO</span>", resumo: "O GRÁFICO CERTO · seu resumo de gráficos e minigráficos", magicas: MAGICAS, proxima: "a Busca Relâmpago (rodada 2)" };
 
 var PERG = ["Para cada pergunta, qual gráfico você escolheria e por quê: comparar vendas de lojas; mostrar a temperatura no ano; mostrar as partes de um orçamento.",

@@ -194,126 +194,52 @@ function bloco(ws, off) { return { getRange: function (a) { return ws.getRange(d
 // desloca os endereços citados nos textos (B5:B24, E5...); a coluna F fica de fora por causa da tecla F5
 function dTxt(t, off) { return String(t).replace(/\b([B-H])(\d+)\b/g, function (m, c, l) { return c + (+l + off); }); }
 
-function comando(c) {
-  var k = 0, est = 0, t0 = performance.now(), acertou = false, tSua = 0;
-  var prox = 4, off = 0, criada = false; // a aba COMANDO cresce de cima para baixo: um bloco por mágica
-  function offDe(M) { return prox + M.passos.length; }
-  function mostra() {
-    PALCO.paraTudo(); relogio(t0);
-    var M = MAGICAS[k];
-    R.innerHTML = topoEtapa("VALOR <span>x APARÊNCIA</span>", true) +
-      '<div class="trilha">' + MAGICAS.map(function (x, i) { return '<i class="' + (i < k ? "feito" : i === k ? "atual" : "") + '"></i>'; }).join("") + "</div>" +
-      '<div class="caixa obst entra"><div class="etiq">Mágica ' + (k + 1) + " de " + MAGICAS.length + '</div><div class="tarefa">' + esc(M.t) + "</div>" +
-      '<div class="antesdepois"><div><small>ANTES</small>' + PALCO.tabelaHTML(M.antes, true) + '</div><div class="seta">➜</div><div><small>DEPOIS</small>' +
-      PALCO.tabelaHTML(M.depois, true) + "</div></div>" +
-      '<div id="zona"><div class="dica">Como foi feito? Escolha antes de ver o truque:</div><div class="opcoes">' +
-      M.ops.map(function (o, i) { return '<button class="sec op" data-i="' + i + '">' + esc(o) + "</button>"; }).join("") + "</div></div>" +
-      '<div class="estrelas" id="est"></div></div><div class="linha"><button class="sec" id="btV">VOLTAR</button><button class="sec" id="btPula">PULAR ▶</button></div>';
-    PALCO.ligaSair();
-    document.getElementById("subt").textContent = "⭐ " + est + " de " + MAGICAS.length * 3;
-    document.getElementById("btV").onclick = PALCO.voltar;
-    document.getElementById("btPula").onclick = avanca;
-    R.querySelectorAll(".op").forEach(function (b) {
-      b.onclick = function () {
-        acertou = +b.dataset.i === M.certa;
-        R.querySelectorAll(".op").forEach(function (x) { x.disabled = true; if (+x.dataset.i === M.certa) x.classList.add("certo"); });
-        if (!acertou) b.classList.add("errado");
-        PALCO.som(acertou ? "ok" : "erro");
-        revela(M);
-      };
-    });
-  }
-  function revela(M) {
-    var z = document.getElementById("zona");
-    z.insertAdjacentHTML("beforeend", '<div class="entra" style="margin-top:12px"><div class="etiq">' + (acertou ? "Acertou! É truque:" : "Era truque:") + '</div>' +
-      '<div class="teclas" id="tec"></div><ol class="passos">' + M.passos.map(function (p) { return "<li>" + esc(dTxt(p, offDe(M))) + "</li>"; }).join("") + "</ol>" +
-      '<div class="linha"><button id="btSua">SUA VEZ ▶ fazer na planilha</button></div></div>');
-    PALCO.teclas(document.getElementById("tec"), M.keys, 0);
-    document.getElementById("btSua").onclick = function () { suaVez(M); };
-  }
-  async function suaVez(M) {
-    try {
-      if (!criada) { await PALCO.aba("COMANDO E04"); criada = true; prox = 4; }
-      else await Excel.run(async function (ctx) { var v = ctx.workbook.worksheets.getItemOrNullObject("COMANDO E04"); await ctx.sync(); if (v.isNullObject) { ctx.workbook.worksheets.add("COMANDO E04"); prox = 4; await ctx.sync(); } });
-      await Excel.run(async function (ctx) {
-        var ws = ctx.workbook.worksheets.getItem("COMANDO E04");
-        ws.activate();
-        if (prox === 4) {
-          var t = ws.getRange("B2"); t.values = [["VALOR x APARÊNCIA · seu resumo de formatação"]];
-          t.format.font.bold = true; t.format.font.size = 16; t.format.font.color = "#A0442F";
-          ws.getRange("B:G").format.columnWidth = 95;
-        }
-        var base = prox, P = M.passos.length; off = offDe(M);
-        var tit = ws.getRange("B" + base + ":G" + base);
-        tit.values = [["MÁGICA " + (k + 1) + " · " + M.t, "", "", "", "", ""]];
-        tit.format.fill.color = "#001838"; tit.format.font.color = "#FFFFFF"; tit.format.font.bold = true;
-        ws.getRange("B" + (base + 1)).values = [["TAREFA: " + dTxt(M.tarefa, off)]];
-        ws.getRange("B" + (base + 1)).format.font.color = "#A0442F"; ws.getRange("B" + (base + 1)).format.font.bold = true;
-        ws.getRange("B" + (base + 2)).values = [["TECLAS: " + M.keys.join(" + ")]];
-        ws.getRange("B" + (base + 2)).format.font.italic = true;
-        ws.getRange("B" + (base + 3) + ":B" + (base + 2 + P)).values = M.passos.map(function (p, i) { return [(i + 1) + ". " + dTxt(p, off)]; });
-        ws.getRange("B" + (base + 3) + ":B" + (base + 2 + P)).format.font.color = "#4F6228";
-        // tabela começa depois de uma linha em branco (para Classificar/Filtro/Remover duplicatas acharem só ela)
-        M.base = base;
-        var W = bloco(ws, off);
-        M.monta(W);
-        var cab = W.getRange("B4:G4"); cab.format.font.bold = true;
-        prox = M.fim + off + 3;
-        W.getRange("B4").select();
-        await ctx.sync();
-      });
-    } catch (e) { alertaErro(e); return; }
-    var z = document.getElementById("zona");
-    z.innerHTML = '<div class="etiq">Sua vez</div><div class="tarefa" style="font-size:16px">' + esc(dTxt(M.tarefa, off)) + '</div><div class="teclas" id="tec"></div>' +
-      '<div class="dica">Na aba COMANDO E04, o bloco da mágica ' + (k + 1) + ' foi montado embaixo dos anteriores, com o passo a passo. Faça lá; eu confiro sozinho. No fim, a aba vira o seu resumo de comandos.</div>';
-    PALCO.teclas(document.getElementById("tec"), M.keys, 1);
-    tSua = performance.now();
-    var feito = false;
-    PALCO.vigia(async function () {
-      if (feito) return;
-      await Excel.run(async function (ctx) {
-        var ws = ctx.workbook.worksheets.getItem("COMANDO E04");
-        if (await M.confere.call(M, bloco(ws, off), ctx)) {
-          feito = true;
-          var tt = ws.getRange("B" + M.base + ":G" + M.base);
-          tt.format.fill.color = "#2E9E5B"; ws.getRange("G" + M.base).values = [["✔ FEITO"]];
-          await ctx.sync();
-          var e = 1 + (acertou ? 1 : 0) + (performance.now() - tSua < 60000 ? 1 : 0);
-          est += e; PALCO.som("ok");
-          PALCO.celebra(document.getElementById("est"), "⭐".repeat(e), 900);
-          setTimeout(avanca, 1100);
-        }
-      });
-    }, 700);
-  }
-  function alertaErro(e) { var z = document.getElementById("zona"); if (z) z.insertAdjacentHTML("beforeend", '<div class="msg erro">Erro no Excel: ' + esc(e.message) + "</div>"); }
-  async function fim() {
-    PALCO.paraTudo(); PALCO.som("fim"); apagaPonto();
-    var tempo = (performance.now() - t0) / 1000;
-    R.innerHTML = PALCO.topo("MÁGICAS <span>REVELADAS</span>") + '<div class="caixa entra"><div class="placar"><div><b>' + fmt(tempo * 1000) +
-      '</b><small>TEMPO</small></div><div><b>' + est + "/" + MAGICAS.length * 3 + '</b><small>ESTRELAS</small></div><div><b>10/10</b><small>MÁGICAS</small></div></div>' +
-      '<div class="msg" id="m">Gravando...</div><div class="linha"><button id="btV">VOLTAR À AULA</button></div></div>';
-    PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
-    var ok = await PALCO.registra(c, "comando", { concluida: true, estrelas: est, tempo_s: Math.round(tempo), detalhes: {} });
-    document.getElementById("m").textContent = (ok ? "Gravado! Agora a rodada 2 do Dedo Rápido está liberada." : "Guardado para enviar depois.") + " Sua aba COMANDO E04 virou um resumo dos 10 formatos: salve a pasta para consultar depois.";
-  }
-  // ponto de parada: quem sai no meio continua de onde parou
-  var CH = "palco_cmd4_" + PALCO.S.usuario;
-  function salvaPonto() { try { localStorage.setItem(CH, JSON.stringify({ k: k, est: est, prox: prox })); } catch (e) {} }
-  function apagaPonto() { try { localStorage.removeItem(CH); } catch (e) {} }
-  function avanca() { k++; salvaPonto(); if (k < MAGICAS.length) mostra(); else fim(); }
-  var ck = null; try { ck = JSON.parse(localStorage.getItem(CH) || "null"); } catch (e) {}
-  if (ck && ck.k > 0 && ck.k < MAGICAS.length) {
-    R.innerHTML = PALCO.topo("VALOR <span>x APARÊNCIA</span>") + '<div class="caixa entra"><div class="etiq">Você parou na mágica ' + (ck.k + 1) + ' de ' + MAGICAS.length + '</div>' +
-      '<div class="tarefa" style="font-size:16px">⭐ ' + ck.est + ' estrelas até aqui. Quer continuar de onde parou?</div>' +
-      '<div class="dica" style="margin-top:8px">Continuar mantém a aba COMANDO com os blocos já feitos. Recomeçar apaga a aba e volta para a mágica 1.</div>' +
-      '<div class="linha"><button id="btCont">CONTINUAR ▶</button><button class="sec" id="btZero">RECOMEÇAR</button></div></div>' +
-      '<div class="linha"><button class="sec" id="btV">VOLTAR</button></div>';
-    PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
-    document.getElementById("btCont").onclick = function () { k = ck.k; est = ck.est; prox = ck.prox; criada = true; mostra(); };
-    document.getElementById("btZero").onclick = function () { apagaPonto(); mostra(); };
-  } else mostra();
+// ------------------------------------------------------------------ MODO FANTASMA (motor.js): o PALCO faz cada comando na planilha real, desfaz e passa a vez
+function S(k, d, a, ms) { return { k: k, d: d, a: a, ms: ms }; }
+function vai(a) { return async function (H) { H.r(a).select(); }; }
+function poe(a, v, sel) { return async function (H) { H.r(a).values = v; H.r(sel || a).select(); }; }
+function forma(a, f, sel) { return async function (H) { H.r(a).formulas = f.map(function (l) { return l.map(function (x) { return typeof x === "string" && x.charAt(0) === "=" ? PALCO.motor.u.desloca(x, H.off) : x; }); }); H.r(sel || a).select(); }; }
+// as mágicas deste encontro passam a usar o motor: o bloco chega com o desloca daqui
+function noMotor(lista, demos) {
+  lista.forEach(function (m, i) {
+    var mo = m.monta, co = m.confere; m.demo = demos[i];
+    m.monta = async function (H) { mo.call(m, bloco(H.ws, H.off)); };
+    m.confere = function (H, ctx) { return co.call(m, bloco(H.ws, H.off), ctx); };
+  });
 }
+function comando(c) {
+  if (PALCO.motor) return PALCO.motor.comando(c, CMD);
+  R.innerHTML = PALCO.topo(CMD.titulo) + '<div class="msg">Carregando...</div>';
+  fetch("https://gustavotatin.github.io/palco-excel/plataforma/modulos/motor.js?v=" + Date.now()).then(function (r) { return r.text(); })
+    .then(function (js) { new Function("PALCO", js)(PALCO); PALCO.motor.comando(c, CMD); })
+    .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
+}
+function nf(a, n, f) { return async function (H) { H.r(a).numberFormat = Array.from({ length: n }, function () { return [f]; }); H.r(a).select(); }; }
+var DEMOS = [
+  [S([], "Seleciona os preços.", vai("C5:C10"), 1100),
+   S(["Ctrl", "Shift", "$"], "Ctrl+Shift+$: formato Moeda. O R$ é só aparência; a barra de fórmulas continua com o número puro.", nf("C5:C10", 6, "R$ #,##0.00"), 2400)],
+  [S(["Ctrl", "Shift", "%"], "Seleciona os descontos e Ctrl+Shift+%: 0,1234 vira 12%.", nf("C5:C10", 6, "0%"), 1800),
+   S(["Aumentar Casas Decimais"], "Aumentar Casas Decimais uma vez: 12,3%. O valor guardado continua 0,1234.", nf("C5:C10", 6, "0.0%"), 2200)],
+  [S([], "Seleciona as datas de entrega.", vai("C5:C9"), 1100),
+   S(["Formato de Número", "Data Longa"], "Caixa Formato de Número > Data Longa: a mesma data, por extenso.", async function (H) { H.r("C5:C9").numberFormat = Array.from({ length: 5 }, function () { return ['[$-416]dddd, d "de" mmmm "de" yyyy']; }); H.r("C:C").format.autofitColumns(); H.r("C5:C9").select(); }, 2400)],
+  [S(["Ctrl", "1", "Personalizado"], "Seleciona os CEPs e Ctrl+1 > Número > Personalizado.", vai("C5:C9"), 1500),
+   S(["00000-000"], "Tipo 00000-000: cada 0 é um algarismo obrigatório. O zero da frente voltou.", nf("C5:C9", 5, "00000-000"), 2400)],
+  [S(["Ctrl", "1", "Número"], "Seleciona os saldos e Ctrl+1 > Número.", vai("C5:C10"), 1500),
+   S(["-1.234,10 vermelho"], "Separador de 1000 e negativos em vermelho. Se o sinal mudar, a cor muda sozinha.", nf("C5:C10", 6, "#,##0.00;[Red]-#,##0.00"), 2400)],
+  [S(["Ctrl", "1", "Personalizado"], "Seleciona os pesos e Ctrl+1 > Personalizado.", vai("C5:C10"), 1500),
+   S(["0,0\" kg\""], "Tipo 0,0\" kg\": o texto vai entre aspas. Aparece kg e o número continua número.", nf("C5:C10", 6, '0.0" kg"'), 2400)],
+  [S([], "Seleciona B4:F4 (o título está em B4).", vai("B4:F4"), 1300),
+   S(["Ctrl", "1", "Alinhamento", "Centralizar na seleção"], "Ctrl+1 > Alinhamento > Centralizar na seleção: no meio, sem mesclar nada.", async function (H) { H.r("B4:F4").format.horizontalAlignment = "CenterAcrossSelection"; }, 2400)],
+  [S([], "Seleciona os cabeçalhos compridos.", vai("B4:E4"), 1100),
+   S(["Página Inicial", "Quebrar Texto"], "Quebrar Texto Automaticamente: a linha cresce e o texto cabe na coluna.", async function (H) { H.r("B4:E4").format.wrapText = true; H.r("B4:E4").format.autofitRows(); }, 2400)],
+  [S([], "Seleciona o cabeçalho azul B4:D4.", vai("B4:D4"), 1200),
+   S(["Pincel de Formatação", "Arrastar"], "Pincel de Formatação e passa por F4:H4: só a formatação foi junto, os textos ficaram.", async function (H) { var d = H.r("F4:H4"); d.copyFrom(H.r("B4:D4"), "Formats"); d.select(); }, 2400)],
+  [S([], "Seleciona a tabela inteira.", vai("B4:D9"), 1100),
+   S(["Página Inicial", "Bordas", "Todas as Bordas"], "Bordas > Todas as Bordas: diferente das linhas de grade, essas saem na impressão.", async function (H) { var r = H.r("B4:D9"); ["EdgeTop", "EdgeBottom", "EdgeLeft", "EdgeRight", "InsideHorizontal", "InsideVertical"].forEach(function (b) { var x = r.format.borders.getItem(b); x.style = "Continuous"; x.color = "#000000"; }); }, 2400)]
+];
+noMotor(MAGICAS, DEMOS);
+MAGICAS[8].cabPropria = true; // o cabeçalho azul é o modelo do Pincel: o motor não pinta por cima
+var CMD = { cod: 4, aba: "COMANDO E04", titulo: "VALOR <span>x APARÊNCIA</span>", resumo: "VALOR x APARÊNCIA · seu resumo de formatação", magicas: MAGICAS, proxima: "a rodada 2 do Dedo Rápido", dTxt: dTxt };
 
 // ======================================================================= REFLEXÃO
 function reflexao(c) {
@@ -350,7 +276,7 @@ function extra(arq, titulo) {
 PALCO.modulos[4] = {
   etapas: [
     { id: "aquec1", ic: "⚡", t: "Aquecimento · Dedo Rápido (rodada 1)", d: "12 formatos contra o relógio, com cola", min: 15, abrir: function (c) { rodada(c, "aquec1", 1); } },
-    { id: "comando", ic: "🎭", t: "Valor x Aparência", d: "10 mágicas: adivinhe, veja o truque e faça você", min: 35, abrir: comando },
+    { id: "comando", ic: "🎭", t: "Valor x Aparência", d: "10 mágicas: o PALCO faz na sua planilha, desfaz e você repete", min: 35, abrir: comando },
     { id: "aquec2", ic: "🔥", t: "Dedo Rápido (rodada 2)", d: "Os mesmos 12, agora de cabeça", min: 5, abrir: function (c) { rodada(c, "aquec2", 2); } },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Formatação", d: "24 obstáculos, 3 por comando", min: 45, abrir: extra("e04_pista.js", "PISTA <span>NINJA</span>") },
     { id: "layout", ic: "🕵️", t: "Desafio O BAILE DE MÁSCARAS", d: "7 noites · 70 dossiês · descubra quem mente usando os formatos como lentes", min: 70, abrir: extra("e04_baile.js", "O BAILE <span>DE MÁSCARAS</span>") },

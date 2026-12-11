@@ -124,6 +124,36 @@ var MAGICAS = [
     conf: [{ a: "D5:D10", v: function (i) { return NOMES[i] + (U().semAcento(R10[i]) === "sim" ? " confirmado" : " fora da lista"); }, fn: "IF", re: /&/ }],
     sol: { "D5:D10": "=IF(C5=\"sim\",B5&\" confirmado\",B5&\" fora da lista\")" } }
 ];
+// ------------------------------------------------------------------ MODO FANTASMA: o PALCO faz cada comando na planilha real, desfaz e passa a vez
+function passo(k, d, a, ms) { return { k: k, d: d, a: a, ms: ms || 2400 }; }
+function vai(a) { return async function (H) { H.r(a).select(); }; }
+// gabarito (sol) na planilha: um = só a 1ª célula; tudo = a faixa inteira, copiada como a alça
+function um(k, d, chave, ms) { return passo(k, d, async function (H, ctx, Mg) { PALCO.motor.u.escreveSol(H, Mg.sol, chave, true); H.r(chave.split(":")[0]).select(); }, ms); }
+function tudo(k, d, chaves, ms) { return passo(k, d, async function (H, ctx, Mg) { var c = [].concat(chaves || Object.keys(Mg.sol)); PALCO.motor.u.escreveSol(H, Mg.sol, c); H.r(c[c.length - 1]).select(); }, ms); }
+var DEMOS = [
+  [um(["=", "C5", ">=", "D5", "Enter"], "Em E5: =C5>=D5. A resposta é uma pergunta de sim ou não: VERDADEIRO ou FALSO.", "E5:E10"),
+   tudo(["Ctrl", "D"], "Seleciona E5:E10 e Ctrl+D: a pergunta desce, cada linha com a sua venda e a sua meta.")],
+  [um(["=", "B5", "=", "C5"], "Em D5: =B5=C5 (é igual?). Em E5: =B5<>C5 (é diferente?).", "D5:D7"),
+   tudo([">", "<", ">=", "<="], "Os seis operadores, um por coluna, copiados para baixo: =, <>, >, <, >= e <=.")],
+  [um(["=", "C5", ">=", "7"], "Em D5: =C5>=7. Quem tirou 7 também aprova: por isso >= e não >.", "D5:D10"),
+   tudo(["Ctrl", "D"], "Desce até D10. Olhe o aluno com 7 exato: VERDADEIRO.")],
+  [um(["=SE(", "C5>=7", ";", "\"APROVADO\"", ";", "\"RECUPERAÇÃO\"", ")"], "=SE(pergunta; se sim; se não). Texto vai entre aspas.", "D5:D10", 2800),
+   tudo(["Ctrl", "D"], "Desce: cada aluno recebe a sua palavra.")],
+  [um(["=SE(", "C5>=", "G4", "F4", ";\"APROVADO\";\"RECUPERAÇÃO\")"], "A nota mínima fica em G4, travada com F4: $G$4.", "D5:D10", 2800),
+   tudo(["Ctrl", "D"], "Desce. Agora troque a MÍNIMA em G4: a turma inteira muda sozinha.")],
+  [um(["=SE(", "C5>=200", ";", "C5*0,9", ";", "C5", ")"], "O SE também devolve conta: a partir de 200, VALOR × 0,9; abaixo, o próprio VALOR.", "D5:D10", 2800),
+   tudo(["Ctrl", "D"], "Desce até D10.")],
+  [um(["=SE(", "C5>0", ";", "C5*50", ";", "\"\"", ")"], "\"\" (aspas coladas) é o vazio: sem venda, a célula fica em branco em vez de 0.", "D5:D10", 2800),
+   tudo(["Ctrl", "D"], "Desce até D10.")],
+  [um(["=SE(", "C5>=9", ";\"OURO\";", "SE(", "C5>=7", ";\"PRATA\";\"BRONZE\"))"], "Um SE dentro do outro: 9 ou mais é OURO; senão, o segundo SE decide entre PRATA e BRONZE.", "D5:D10", 3000),
+   tudo(["Ctrl", "D"], "Desce até D10.")],
+  [um(["=(", "C5>=D5", ")*1"], "(VENDA>=META)*1: VERDADEIRO vira 1 e FALSO vira 0.", "E5:E10"),
+   tudo([], "Desce até E10.", ["E5:E10"], 1800),
+   tudo(["=SOMA(", "E5:E10", ")"], "E11 = SOMA dos uns: quantos bateram a meta.", ["E11"])],
+  [um(["=SE(", "C5=\"sim\"", ";", "B5&\" confirmado\"", ";", "B5&\" fora da lista\"", ")"], "C5=\"sim\" não liga para maiúscula: SIM, Sim e sim passam. O & cola o nome no texto.", "D5:D10", 3000),
+   tudo(["Ctrl", "D"], "Desce até D10.")]
+];
+MAGICAS.forEach(function (m, i) { m.demo = DEMOS[i]; });
 var CMD = { cod: 8, aba: "COMANDO E08", titulo: "O EXCEL <span>DECIDE</span>", resumo: "O EXCEL DECIDE · seu resumo de comparações e SE", magicas: MAGICAS, proxima: "a Função Relâmpago (rodada 2)" };
 
 var PERG = ["Explique com as suas palavras a diferença entre > e >=. Dê um exemplo do trabalho ou da escola em que trocar um pelo outro dá problema.",

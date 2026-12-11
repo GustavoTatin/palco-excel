@@ -243,112 +243,57 @@ function dTxt(t, off) {
   });
 }
 
-function comando(c) {
-  injeta();
-  var ABA = "COMANDO E06", k = 0, est = 0, t0 = performance.now(), acertou = false, tSua = 0;
-  var prox = 4, off = 0, criada = false;
-  function offDe(M) { return prox + M.passos.length; }
-  function mostra() {
-    PALCO.paraTudo(); relogio(t0);
-    var M = MAGICAS[k];
-    R.innerHTML = topoEtapa("PARA ONDE A FÓRMULA <span>OLHA?</span>", true) +
-      '<div class="trilha">' + MAGICAS.map(function (x, i) { return '<i class="' + (i < k ? "feito" : i === k ? "atual" : "") + '"></i>'; }).join("") + "</div>" +
-      '<div class="caixa obst entra"><div class="etiq">Mágica ' + (k + 1) + " de " + MAGICAS.length + '</div><div class="tarefa">' + esc(M.t) + "</div>" +
-      '<div class="antesdepois"><div><small>ANTES</small>' + PALCO.tabelaHTML(M.antes, true) + '</div><div class="seta">➜</div><div><small>DEPOIS</small>' + PALCO.tabelaHTML(M.depois, true) + "</div></div>" +
-      '<div id="zona"><div class="dica">Como foi feito? Escolha antes de ver o truque:</div><div class="opcoes">' +
-      M.ops.map(function (o, i) { return '<button class="sec op" data-i="' + i + '">' + esc(o) + "</button>"; }).join("") + "</div></div>" +
-      '<div class="estrelas" id="est"></div></div><div class="linha"><button class="sec" id="btV">VOLTAR</button><button class="sec" id="btPula">PULAR ▶</button></div>';
-    PALCO.ligaSair();
-    document.getElementById("subt").textContent = "⭐ " + est + " de " + MAGICAS.length * 3;
-    document.getElementById("btV").onclick = PALCO.voltar;
-    document.getElementById("btPula").onclick = avanca;
-    R.querySelectorAll(".op").forEach(function (b) {
-      b.onclick = function () {
-        acertou = +b.dataset.i === M.certa;
-        R.querySelectorAll(".op").forEach(function (x) { x.disabled = true; if (+x.dataset.i === M.certa) x.classList.add("certo"); });
-        if (!acertou) b.classList.add("errado");
-        PALCO.som(acertou ? "ok" : "erro"); revela(M);
-      };
-    });
-  }
-  function revela(M) {
-    var z = document.getElementById("zona");
-    z.insertAdjacentHTML("beforeend", '<div class="entra" style="margin-top:12px"><div class="etiq">' + (acertou ? "Acertou! É truque:" : "Era truque:") + '</div>' +
-      '<div class="teclas" id="tec"></div><ol class="passos">' + M.passos.map(function (p) { return "<li>" + esc(dTxt(p, offDe(M))) + "</li>"; }).join("") + "</ol>" +
-      '<div class="linha"><button id="btSua">SUA VEZ ▶ fazer na planilha</button></div></div>');
-    PALCO.teclas(document.getElementById("tec"), M.keys, 0);
-    document.getElementById("btSua").onclick = function () { suaVez(M); };
-  }
-  async function suaVez(M) {
-    try {
-      if (!criada) { await PALCO.aba(ABA); criada = true; prox = 4; }
-      else await Excel.run(async function (ctx) { var v = ctx.workbook.worksheets.getItemOrNullObject(ABA); await ctx.sync(); if (v.isNullObject) { ctx.workbook.worksheets.add(ABA); prox = 4; await ctx.sync(); } });
-      off = offDe(M);
-      if (M.prepara) await M.prepara(off);
-      await Excel.run(async function (ctx) {
-        var ws = ctx.workbook.worksheets.getItem(ABA); ws.activate();
-        if (prox === 4) { var t = ws.getRange("B2"); t.values = [["PARA ONDE A FÓRMULA OLHA? · seu resumo de referências"]]; t.format.font.bold = true; t.format.font.size = 16; t.format.font.color = "#A0442F"; ws.getRange("B:K").format.columnWidth = 80; }
-        var base = prox, P = M.passos.length;
-        var tit = ws.getRange("B" + base + ":K" + base); tit.values = [["MÁGICA " + (k + 1) + " · " + M.t, "", "", "", "", "", "", "", "", ""]];
-        tit.format.fill.color = "#001838"; tit.format.font.color = "#FFFFFF"; tit.format.font.bold = true;
-        ws.getRange("B" + (base + 1)).values = [["TAREFA: " + dTxt(M.tarefa, off)]]; ws.getRange("B" + (base + 1)).format.font.color = "#A0442F"; ws.getRange("B" + (base + 1)).format.font.bold = true;
-        ws.getRange("B" + (base + 2)).values = [["TECLAS: " + M.keys.join(" + ")]]; ws.getRange("B" + (base + 2)).format.font.italic = true;
-        ws.getRange("B" + (base + 3) + ":B" + (base + 2 + P)).values = M.passos.map(function (p, i) { return [(i + 1) + ". " + dTxt(p, off)]; });
-        ws.getRange("B" + (base + 3) + ":B" + (base + 2 + P)).format.font.color = "#4F6228";
-        M.base = base; M.off = off;
-        var W = bloco(ws, off); M.monta.call(M, W);
-        var cab = W.getRange("B4:K4"); cab.format.font.bold = true; cab.format.fill.color = "#E8EEF6";
-        prox = M.fim + off + 3;
-        W.getRange("B5").select();
-        await ctx.sync();
-      });
-    } catch (e) { var z0 = document.getElementById("zona"); if (z0) z0.insertAdjacentHTML("beforeend", '<div class="msg erro">Erro no Excel: ' + esc(e.message) + "</div>"); return; }
-    var z = document.getElementById("zona");
-    z.innerHTML = '<div class="etiq">Sua vez</div><div class="tarefa" style="font-size:16px">' + esc(dTxt(M.tarefa, off)) + '</div><div class="teclas" id="tec"></div>' +
-      '<div class="dica">Na aba COMANDO E06, o bloco da mágica ' + (k + 1) + ' foi montado embaixo dos anteriores, com o passo a passo. Faça lá; eu confiro sozinho. No fim, a aba vira o seu resumo de referências.</div>';
-    PALCO.teclas(document.getElementById("tec"), M.keys, 1);
-    tSua = performance.now();
-    var feito = false;
-    PALCO.vigia(async function () {
-      if (feito) return;
-      await Excel.run(async function (ctx) {
-        var ws = ctx.workbook.worksheets.getItem(ABA);
-        if (await M.confere.call(M, bloco(ws, off), ctx)) {
-          feito = true;
-          var tt = ws.getRange("B" + M.base + ":K" + M.base); tt.format.fill.color = "#2E9E5B"; ws.getRange("K" + M.base).values = [["✔ FEITO"]];
-          await ctx.sync();
-          var e = 1 + (acertou ? 1 : 0) + (performance.now() - tSua < 90000 ? 1 : 0);
-          est += e; PALCO.som("ok"); PALCO.celebra(document.getElementById("est"), "⭐".repeat(e), 900);
-          setTimeout(avanca, 1100);
-        }
-      });
-    }, 900);
-  }
-  async function fim() {
-    PALCO.paraTudo(); PALCO.som("fim"); apagaPonto();
-    var tempo = (performance.now() - t0) / 1000;
-    R.innerHTML = PALCO.topo("MÁGICAS <span>REVELADAS</span>") + '<div class="caixa entra"><div class="placar"><div><b>' + fmt(tempo * 1000) +
-      '</b><small>TEMPO</small></div><div><b>' + est + "/" + MAGICAS.length * 3 + '</b><small>ESTRELAS</small></div><div><b>10/10</b><small>MÁGICAS</small></div></div>' +
-      '<div class="msg" id="m">Gravando...</div><div class="linha"><button id="btV">VOLTAR À AULA</button></div></div>';
-    PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
-    var ok = await PALCO.registra(c, "comando", { concluida: true, estrelas: est, tempo_s: Math.round(tempo), detalhes: {} });
-    document.getElementById("m").textContent = (ok ? "Gravado! Agora a rodada 2 do Cadeado Relâmpago está liberada." : "Guardado para enviar depois.") + " Sua aba COMANDO E06 virou um resumo das referências: salve a pasta para consultar depois.";
-  }
-  var CH = "palco_cmd6_" + PALCO.S.usuario;
-  function salvaPonto() { try { localStorage.setItem(CH, JSON.stringify({ k: k, est: est, prox: prox })); } catch (e) {} }
-  function apagaPonto() { try { localStorage.removeItem(CH); } catch (e) {} }
-  function avanca() { k++; salvaPonto(); if (k < MAGICAS.length) mostra(); else fim(); }
-  var ck = null; try { ck = JSON.parse(localStorage.getItem(CH) || "null"); } catch (e) {}
-  if (ck && ck.k > 0 && ck.k < MAGICAS.length) {
-    R.innerHTML = PALCO.topo("PARA ONDE A FÓRMULA <span>OLHA?</span>") + '<div class="caixa entra"><div class="etiq">Você parou na mágica ' + (ck.k + 1) + ' de ' + MAGICAS.length + '</div>' +
-      '<div class="tarefa" style="font-size:16px">⭐ ' + ck.est + ' estrelas até aqui. Quer continuar de onde parou?</div>' +
-      '<div class="dica" style="margin-top:8px">Continuar mantém a aba COMANDO E06 com os blocos já feitos. Recomeçar apaga a aba e volta para a mágica 1.</div>' +
-      '<div class="linha"><button id="btCont">CONTINUAR ▶</button><button class="sec" id="btZero">RECOMEÇAR</button></div></div><div class="linha"><button class="sec" id="btV">VOLTAR</button></div>';
-    PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
-    document.getElementById("btCont").onclick = function () { k = ck.k; est = ck.est; prox = ck.prox; criada = true; mostra(); };
-    document.getElementById("btZero").onclick = function () { apagaPonto(); mostra(); };
-  } else mostra();
+// ------------------------------------------------------------------ MODO FANTASMA (motor.js): o PALCO faz cada comando na planilha real, desfaz e passa a vez
+function S(k, d, a, ms) { return { k: k, d: d, a: a, ms: ms }; }
+function vai(a) { return async function (H) { H.r(a).select(); }; }
+function poe(a, v, sel) { return async function (H) { H.r(a).values = v; H.r(sel || a).select(); }; }
+function forma(a, f, sel) { return async function (H) { H.r(a).formulas = f.map(function (l) { return l.map(function (x) { return typeof x === "string" && x.charAt(0) === "=" ? PALCO.motor.u.desloca(x, H.off) : x; }); }); H.r(sel || a).select(); }; }
+// as mágicas deste encontro passam a usar o motor: o bloco chega com o desloca daqui
+function noMotor(lista, demos) {
+  lista.forEach(function (m, i) {
+    var mo = m.monta, co = m.confere; m.demo = demos[i];
+    m.monta = async function (H) { mo.call(m, bloco(H.ws, H.off)); };
+    m.confere = function (H, ctx) { return co.call(m, bloco(H.ws, H.off), ctx); };
+  });
 }
+function comando(c) {
+  if (PALCO.motor) return PALCO.motor.comando(c, CMD);
+  R.innerHTML = PALCO.topo(CMD.titulo) + '<div class="msg">Carregando...</div>';
+  fetch("https://gustavotatin.github.io/palco-excel/plataforma/modulos/motor.js?v=" + Date.now()).then(function (r) { return r.text(); })
+    .then(function (js) { new Function("PALCO", js)(PALCO); PALCO.motor.comando(c, CMD); })
+    .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
+}
+var LET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function linhas(n, f) { return Array.from({ length: n }, function (x, i) { return f(i); }); }
+var DEMOS = [
+  [S(["=B5+10"], "Em C5: =B5+10, a célula da esquerda mais 10.", forma("C5", [["=B5+10"]]), 2000),
+   S(["arrastar a alça →"], "Arrasta a alça até H5: D5 virou =C5+10, E5 =D5+10... o endereço ANDA junto.", forma("C5:H5", [linhas(6, function (j) { return "=" + LET[1 + j] + "5+10"; })], "H5"), 2400),
+   S(["=B5*2", "arrastar ↓"], "Para baixo é igual: =B5*2 em B6 e arrasta até B10.", forma("B6:B10", linhas(5, function (i) { return ["=B" + (5 + i) + "*2"]; }), "B10"), 2400)],
+  [S(["=C5*F5", "arrastar ↓"], "=C5*F5 e arrasta: em D6 virou =C6*F6, e F6 está vazia. Comissão zero!", forma("D5:D10", linhas(6, function (i) { return ["=C" + (5 + i) + "*F" + (5 + i)]; }), "D6"), 2600),
+   S(["F2", "F4", "→ $F$5"], "Em D5, F2 e F4 no F5: =C5*$F$5. O $ é um cadeado.", forma("D5", [["=C5*$F$5"]]), 2200),
+   S(["arrastar ↓"], "Arrasta de novo: a venda anda, a taxa fica presa.", forma("D5:D10", linhas(6, function (i) { return ["=C" + (5 + i) + "*$F$5"]; }), "D10"), 2400)],
+  [S(["=", "B5", "F4"], "= , clica em B5 e F4: $B$5, coluna e linha presas.", forma("D5", [["=$B$5"]]), 1800),
+   S(["F4"], "F4 de novo: B$5, só a linha presa.", forma("E5", [["=B$5"]]), 1600),
+   S(["F4"], "De novo: $B5, só a coluna presa.", forma("F5", [["=$B5"]]), 1600),
+   S(["F4"], "De novo: B5, solta. O $ trava o que vem logo depois dele.", forma("G5", [["=B5"]]), 2000)],
+  [S(["=$B5*C$4"], "Em C5: =$B5*C$4. $B prende a coluna da esquerda; $4 prende a linha de cima.", forma("C5", [["=$B5*C$4"]]), 2600),
+   S(["copiar", "colar em C5:K13"], "Copia C5 e cola em C5:K13: uma fórmula só faz a tabuada inteira.", forma("C5:K13", linhas(9, function (i) { return linhas(9, function (j) { return "=$B" + (5 + i) + "*" + LET[2 + j] + "$4"; }); }), "K13"), 2600)],
+  [S(["=", "guia FILIAL NORTE", "C5", "+", "guia FILIAL SUL", "C5"], "= , guia FILIAL NORTE, C5, + , guia FILIAL SUL, C5. As aspas aparecem porque o nome tem espaço.", async function (H) { var l = H.linha(5); H.r("D5").formulas = [["='FILIAL NORTE'!C" + l + "+'FILIAL SUL'!C" + l]]; H.r("D5").select(); }, 2800),
+   S(["arrastar ↓"], "Arrasta para baixo: a referência à outra aba também anda.", async function (H) { H.r("D5:D10").formulas = linhas(6, function (i) { var l = H.linha(5 + i); return ["='FILIAL NORTE'!C" + l + "+'FILIAL SUL'!C" + l]; }); H.r("D10").select(); }, 2400)],
+  [S(["=SOMA(", "guia JAN", "Shift+guia MAR", "C5", ")"], "=SOMA( , guia JAN, Shift + guia MAR, C5: =SOMA(JAN:MAR!C5). Desce a fórmula.", async function (H) { H.r("C5:C10").formulas = linhas(6, function (i) { return ["=SUM(JAN:MAR!C" + H.linha(5 + i) + ")"]; }); H.r("C5").select(); }, 2800),
+   S(["arrastar a guia AJUSTE"], "Arrasta a guia AJUSTE para entre JAN e MAR: ela entra sozinha na soma.", async function (H, ctx) { var m = ctx.workbook.worksheets.getItem("MAR"); m.load("position"); await ctx.sync(); ctx.workbook.worksheets.getItem("AJUSTE").position = m.position; await ctx.sync(); H.ws.activate(); H.r("C5:C10").select(); }, 2800)],
+  [S(["clique F5", "Caixa de Nome", "DOLAR", "Enter"], "Clica em F5 e, na Caixa de Nome, digita DOLAR e Enter.", async function (H, ctx) { ctx.workbook.names.add("DOLAR", H.r("$F$5")); H.r("F5").select(); }, 2400),
+   S(["=C5*DOLAR"], "=C5*DOLAR e arrasta: o nome não anda. É um cadeado que se lê.", async function (H) { H.r("D5:D10").formulas = linhas(6, function (i) { return ["=C" + H.linha(5 + i) + "*DOLAR"]; }); H.r("D10").select(); }, 2600)],
+  [S(["Ctrl+N", "1500", "Ctrl+B"], "Este o PALCO não faz sozinho: precisa de um arquivo novo, o FORNECEDOR.xlsx, com 1500 em A1.", vai("D5"), 3000),
+   S(["Ctrl+C", "Colar Vínculo"], "Copia A1 de lá e, aqui em D5, Colar › Colar Vínculo. A fórmula fica assim:", poe("D5", [["'=[FORNECEDOR.xlsx]Planilha1!$A$1"]]), 3200)],
+  [S(["D5", "Ctrl", "["], "D5 e Ctrl+[: o Excel pula para as células de onde D5 puxa (F7 e F8).", vai("F7:F8"), 2400),
+   S(["Ctrl", "["], "Ctrl+[ de novo: chega nos números digitados, H9 e H10.", vai("H9:H10"), 2200),
+   S(["corrigir"], "A NOTA diz que o certo é 440: corrige só o H9. O TOTAL vira 1180.", poe("H9", [[440]], "D5"), 2400)],
+  [S(["B5:C8", "Ctrl+X"], "Seleciona B5:C8 e Ctrl+X.", vai("B5:C8"), 1500),
+   S(["F5", "Ctrl+V"], "Clica em F5 e Ctrl+V: os TOTAIS continuam certos e passam a olhar para F e G.", async function (H) { H.r("B5:C8").moveTo(H.r("F5")); H.r("D5").select(); }, 2800)]
+];
+noMotor(MAGICAS, DEMOS);
+var CMD = { cod: 6, aba: "COMANDO E06", titulo: "PARA ONDE A FÓRMULA <span>OLHA?</span>", resumo: "PARA ONDE A FÓRMULA OLHA? · seu resumo de referências", magicas: MAGICAS, proxima: "a rodada 2 do Cadeado Relâmpago", dTxt: dTxt };
 
 // ======================================================================= REFLEXÃO
 function reflexao(c) {
@@ -388,7 +333,7 @@ if (PALCO.teste) PALCO.teste.e06 = { CADEADOS: CADEADOS, iguaisF: iguaisF, norm:
 PALCO.modulos[6] = {
   etapas: [
     { id: "aquec1", ic: "🔒", t: "Aquecimento · Cadeado Relâmpago (rodada 1)", d: "12 referências com clique e F4, outra aba e nome, com as teclas à vista", min: 15, abrir: function (c) { rodada(c, "aquec1", 1); } },
-    { id: "comando", ic: "🧭", t: "Para onde a fórmula olha?", d: "10 mágicas: adivinhe, veja o truque e faça você", min: 35, abrir: comando },
+    { id: "comando", ic: "🧭", t: "Para onde a fórmula olha?", d: "10 mágicas: o PALCO faz na sua planilha, desfaz e você repete", min: 35, abrir: comando },
     { id: "aquec2", ic: "🔥", t: "Cadeado Relâmpago (rodada 2)", d: "12 referências gêmeas, agora sem cola", min: 5, abrir: function (c) { rodada(c, "aquec2", 2); } },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Referências", d: "24 obstáculos, 3 por tipo de referência", min: 45, abrir: extra("e06_pista.js", "PISTA <span>NINJA</span>") },
     { id: "desafio", ic: "🏢", t: "Desafio TORRE VIVA", d: "7 fases · ligue o Edifício Aurora com referências e resista aos eventos do Seu Jair", min: 70, abrir: extra("e06_torre.js", "TORRE <span>VIVA</span>") },

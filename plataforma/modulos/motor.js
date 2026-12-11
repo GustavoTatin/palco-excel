@@ -1,7 +1,7 @@
 // PALCO EXCEL · MOTOR DAS AULAS (E08 em diante)
 // O mesmo roteiro das E03–E07, movido por configuração: cada encontro só descreve o conteúdo.
 //   M.rodada(c, AQ, id, n)  aquecimento cronometrado (rodada 1 com as teclas; rodada 2 gêmea, sem cola)
-//   M.comando(c, CMD)       10 mágicas: adivinhe, veja o truque e faça você (blocos empilhados na aba COMANDO)
+//   M.comando(c, CMD)       10 mágicas no modo fantasma: o PALCO faz na planilha, desfaz e o aluno repete (blocos empilhados na aba COMANDO)
 //   M.pista(c, arquivo)     Pista Ninja 8 × 3 (com dica, meia dica, sem dica), carregada sob demanda
 //   M.reflexao(c, PERG)     4 perguntas abertas
 // Conferência declarativa: conf = [{ a, v, f, fn, re, nf, t, ok }] (ver passa()).
@@ -37,10 +37,30 @@ function desloca(a, off) {
   }).join('"');
 }
 // desloca os endereços citados nos textos; teclas F1 a F12 escritas como "tecla F11" ficam como estão
-function dTxt(t, off) {
+function dTxtM(t, off) {
   return String(t).replace(/(^|[^A-Za-z0-9_\[])(\$?)([B-M])(\$?)(\d+)\b/g, function (m, pre, d1, c, d2, l, pos, s) {
     if (c === "F" && !d1 && !d2 && +l >= 1 && +l <= 12 && (/tecla $/i.test(s.slice(Math.max(0, pos - 6), pos + pre.length)) || ((l === "2" || l === "3" || l === "4" || l === "9") && s.charAt(pos + m.length) !== ":" && pre !== ":"))) return m;
     return pre + d1 + c + d2 + (+l + off);
+  });
+}
+// copia uma fórmula como a alça faz: endereços sem $ andam di linhas e dj colunas (textos entre aspas ficam)
+function copia(f, di, dj) {
+  if (!di && !dj) return f;
+  return String(f).split('"').map(function (p, i) {
+    if (i % 2) return p;
+    var g = []; p = p.replace(/'[^']+'!/g, function (m) { g.push(m); return "\u0001" + (g.length - 1) + "\u0002"; });
+    return p.replace(/(^|[^A-Za-z0-9_.])(\$?)([A-Z]{1,3})(\$?)(\d+)(?![0-9(A-Za-z_])/g, function (m, pre, d1, c, d2, l) {
+      var n = 0; for (var k = 0; k < c.length; k++) n = n * 26 + c.charCodeAt(k) - 64;
+      if (!d1) { n += dj; c = ""; while (n > 0) { var r = (n - 1) % 26; c = String.fromCharCode(65 + r) + c; n = Math.floor((n - 1) / 26); } }
+      return pre + d1 + c + d2 + (d2 ? l : +l + di);
+    }).replace(/\u0001(\d+)\u0002/g, function (m, k) { return g[+k]; });
+  }).join('"');
+}
+// escreve o gabarito (sol) no bloco: a 1ª célula de cada chave (so1) ou a faixa inteira, copiada como a alça
+function escreveSol(H, sol, chaves, so1) {
+  [].concat(chaves || Object.keys(sol)).forEach(function (a) {
+    var f = sol[a], ini = a.split(":")[0], d = so1 ? [1, 1] : tam(a);
+    H.r(so1 ? ini : a).formulas = serie(d[0], function (i) { return serie(d[1], function (j) { return desloca(copia(f, i, j), H.off); }); });
   });
 }
 var CSS = ".trilha i[data-t]{cursor:pointer}.trilha i[data-t]:hover{outline:2px solid #D9A441}.trilha i.pulado{background:#7F6A3A}" +
@@ -299,6 +319,7 @@ function cel(a) { var m = /^\$?([A-Z]+)\$?(\d+)$/.exec(String(a).trim()); var c 
 // mágica = { t, antes, depois, ops, certa, keys, passos, tarefa, fim, (cab, vals, forms, nf, alvo, nomes, monta), (conf | confere, extra), honra }
 M.comando = function (c, CMD) {
   injeta();
+  var dTxt = CMD.dTxt || dTxtM; // E03–E07 trazem o próprio (lá a tecla F5 não anda com o bloco)
   var MAG = CMD.magicas, ABA = CMD.aba, k = 0, est = 0, notas = [], vis = [], t0 = performance.now(), acertou = false, tSua = 0, prox = 4, off = 0, criada = false;
   function offDe(Mg) { return prox + Mg.passos.length; }
   // trilha clicável: volta a um comando já feito (refazer guarda a melhor nota) ou pulado
@@ -347,6 +368,7 @@ M.comando = function (c, CMD) {
       if (!criada) { await PALCO.aba(ABA); criada = true; prox = 4; }
       else await Excel.run(async function (ctx) { var v = ctx.workbook.worksheets.getItemOrNullObject(ABA); await ctx.sync(); if (v.isNullObject) { ctx.workbook.worksheets.add(ABA); prox = 4; await ctx.sync(); } });
       off = offDe(Mg);
+      if (Mg.prepara) await Mg.prepara(off); // abas de apoio e nomes (E06), fora do bloco
       await Excel.run(async function (ctx) {
         var ws = ctx.workbook.worksheets.getItem(ABA); ws.activate();
         if (prox === 4) { var t = ws.getRange("B2"); t.values = [[CMD.resumo]]; t.format.font.bold = true; t.format.font.size = 16; t.format.font.color = "#A0442F"; ws.getRange("B:K").format.columnWidth = 84; }
@@ -361,7 +383,7 @@ M.comando = function (c, CMD) {
         var H = kit(ws, off, k % 8, ctx);
         if (Mg.graf) { var ch = ws.charts; ch.load("items/name"); await ctx.sync(); Mg.antesGraf = ch.items.map(function (g) { return g.name; }); }
         await montaBloco(Mg, H, ctx);
-        var cab = H.r("B4:K4"); cab.format.font.bold = true; if (!Mg.cab) cab.format.fill.color = "#E8EEF6";
+        var cab = H.r("B4:K4"); cab.format.font.bold = true; if (!Mg.cab && !Mg.cabPropria) cab.format.fill.color = "#E8EEF6";
         prox = Mg.fim + off + 3;
         H.r(Mg.foco || "B5").select();
         await ctx.sync();
@@ -405,20 +427,35 @@ M.comando = function (c, CMD) {
       leg.classList.remove("troca"); void leg.offsetWidth; leg.classList.add("troca"); leg.textContent = dTxt(P.d, Mg.off);
       PALCO.teclas(document.getElementById("tec"), P.k || [], 0);
       await espera(450);
-      try { await Excel.run(async function (ctx) { var ws = ctx.workbook.worksheets.getItem(ABA), H = kit(ws, Mg.off, k % 8, ctx); await P.a(H, ctx); await ctx.sync(); }); }
+      try { await Excel.run(async function (ctx) { var ws = ctx.workbook.worksheets.getItem(ABA), H = kit(ws, Mg.off, k % 8, ctx); await P.a(H, ctx, Mg); await ctx.sync(); }); }
       catch (e) { leg.textContent = "Não consegui mostrar este passo no seu Excel (" + e.message + ")."; }
       PALCO.som("ok");
       await espera(P.ms || 1500);
       if (el) el.className = "feito";
     }
+    var T = PALCO.teste && PALCO.teste.fantasma; // gancho de teste: confere o fim da demo e a volta ao começo
+    if (T) await T("fim", Mg, checa);
     st.textContent = "DESFAZENDO PARA A SUA VEZ..."; await espera(700);
     await reinicia(Mg);
+    if (T) await T("desfeito", Mg, checa);
     fan.classList.remove("ao-vivo"); st.textContent = "PALCO NA SUA PLANILHA"; n.textContent = "";
     leg.textContent = "Pronto: a planilha voltou ao começo. Agora faça você, com as mesmas teclas.";
     PALCO.teclas(document.getElementById("tec"), Mg.keys, 0);
   }
+  function checa(Mg2) { return Excel.run(async function (ctx) { var ws = ctx.workbook.worksheets.getItem(ABA), H = kit(ws, Mg2.off, k % 8, ctx); H.antesGraf = Mg2.antesGraf; return confere(Mg2, H, ctx); }); }
   // volta o bloco ao estado inicial (limpa as linhas do bloco, solta painéis, reexibe e monta de novo)
   async function reinicia(Mg) {
+    // o que o clear() não desfaz: filtro, gráficos novos, validação e mesclagem (cada um à parte: um erro não trava o resto)
+    var faxina = [
+      function (ws) { ws.autoFilter.remove(); },
+      function (ws, ctx) { var ch = ws.charts; ch.load("items/name"); return ctx.sync().then(function () { ch.items.forEach(function (g) { if (!Mg.antesGraf || Mg.antesGraf.indexOf(g.name) < 0) g.delete(); }); }); },
+      function (ws) { var rr = ws.getRange((Mg.off + 4) + ":" + (Mg.fim + Mg.off + 8)); rr.dataValidation.clear(); rr.unmerge(); rr.conditionalFormats.clearAll(); }
+    ];
+    if (Mg.prepara) try { await Mg.prepara(Mg.off); } catch (e) {}
+    for (var f = 0; f < faxina.length; f++) {
+      if (f === 1 && !Mg.limpaGraf && !Mg.graf) continue;
+      try { await Excel.run(async function (ctx) { var ws = ctx.workbook.worksheets.getItem(ABA); await faxina[f](ws, ctx); await ctx.sync(); }); } catch (e) {}
+    }
     try {
       await Excel.run(async function (ctx) {
         var ws = ctx.workbook.worksheets.getItem(ABA); ws.activate();
@@ -429,7 +466,7 @@ M.comando = function (c, CMD) {
         var H = kit(ws, Mg.off, k % 8, ctx);
         if (Mg.desfaz) await Mg.desfaz(H, ctx);
         await montaBloco(Mg, H, ctx);
-        var cab = H.r("B4:K4"); cab.format.font.bold = true; if (!Mg.cab) cab.format.fill.color = "#E8EEF6";
+        var cab = H.r("B4:K4"); cab.format.font.bold = true; if (!Mg.cab && !Mg.cabPropria) cab.format.fill.color = "#E8EEF6";
         H.r(Mg.foco || "B5").select();
         await ctx.sync();
       });
@@ -541,7 +578,7 @@ function pista(c, P) {
         ban.values = [[P.emo[O.e] + "  ESTAÇÃO " + (O.e + 1) + " · " + P.estacoes[O.e] + "  ·  obstáculo " + (k + 1) + "/" + NO + "  ·  " + niv[0], "", "", "", "", "", "", "⏳ valendo"]];
         ban.format.fill.color = COR[O.e]; ban.format.font.color = "#FFFFFF"; ban.format.font.bold = true; ban.format.font.size = 12; ban.format.rowHeight = 26;
         ban.format.verticalAlignment = "Center"; ws.getRange("I" + base).format.horizontalAlignment = "Right";
-        var tar = ws.getRange("B" + (base + 1)); tar.values = [["🎯 " + dTxt(O.t, off)]];
+        var tar = ws.getRange("B" + (base + 1)); tar.values = [["🎯 " + dTxtM(O.t, off)]];
         tar.format.font.bold = true; tar.format.font.color = COR[O.e]; tar.format.font.size = 11;
         ws.getRange("B" + (base + 1) + ":I" + (base + 1)).format.fill.color = TINTA[O.e];
         var H = kit(ws, off, O.e, ctx);
@@ -551,7 +588,7 @@ function pista(c, P) {
         H.r(O.foco || "B5").select();
         await ctx.sync();
       });
-      document.getElementById("tar").textContent = dTxt(O.t, off);
+      document.getElementById("tar").textContent = dTxtM(O.t, off);
       document.getElementById("dq").textContent = "Bloco " + (k + 1) + " montado na aba " + ABA + " (linha " + base + "). As cores reagem ao que você faz: verde = certo, vermelho = falta.";
     } catch (e) { var m = document.getElementById("m"); if (m) { m.style.display = ""; m.className = "msg erro"; m.textContent = "Erro no Excel: " + e.message; } return; }
     t0 = performance.now();
@@ -677,6 +714,6 @@ M.reflexao = function (c, perg) {
 };
 
 // ------------------------------------------------------------------ ferramentas para os conteúdos
-M.u = { semAcento: semAcento, igual: igual, eF: eF, norm: norm, temFn: temFn, sp: sp, col: col, serie: serie, soma: soma, desloca: desloca, dTxt: dTxt,
-  passa: passa, regrasCF: regrasCF, validacao: validacao, fonteLista: fonteLista, grafico: grafico, criaGrafico: criaGrafico, graficoNovo: graficoNovo, COR: COR, OK: OK, RUIM: RUIM };
+M.u = { semAcento: semAcento, igual: igual, eF: eF, norm: norm, temFn: temFn, sp: sp, col: col, serie: serie, soma: soma, desloca: desloca, dTxt: dTxtM,
+  passa: passa, copia: copia, escreveSol: escreveSol, regrasCF: regrasCF, validacao: validacao, fonteLista: fonteLista, grafico: grafico, criaGrafico: criaGrafico, graficoNovo: graficoNovo, COR: COR, OK: OK, RUIM: RUIM };
 PALCO.motor = M;

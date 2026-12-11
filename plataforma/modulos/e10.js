@@ -140,6 +140,40 @@ var MAGICAS = [
     conf: [{ a: "C5:C10", v: function (i) { return sem(W10[i]); }, fn: "WEEKDAY" }, { a: "D5:D10", v: function (i) { return W10[i]; }, nf: /dddd/i }],
     sol: { "C5:C10": "=WEEKDAY(B5)", "D5:D10": "=B5" }, nfSol: { "D5:D10": "dddd" } }
 ];
+// ------------------------------------------------------------------ MODO FANTASMA: o PALCO faz cada comando na planilha real, desfaz e passa a vez
+function passo(k, d, a, ms) { return { k: k, d: d, a: a, ms: ms || 2400 }; }
+function vai(a) { return async function (H) { H.r(a).select(); }; }
+// gabarito (sol) na planilha: um = só a 1ª célula; tudo = a faixa inteira, copiada como a alça
+function um(k, d, chave, ms) { return passo(k, d, async function (H, ctx, Mg) { PALCO.motor.u.escreveSol(H, Mg.sol, chave, true); H.r(chave.split(":")[0]).select(); }, ms); }
+function tudo(k, d, chaves, ms) { return passo(k, d, async function (H, ctx, Mg) { var c = [].concat(chaves || Object.keys(Mg.sol)); PALCO.motor.u.escreveSol(H, Mg.sol, c); H.r(c[c.length - 1]).select(); }, ms); }
+function nfm(a, f) { return function (H) { var p = a.split(":"), x = /([A-Z]+)(\d+)/.exec(p[0]), y = /([A-Z]+)(\d+)/.exec(p[1] || p[0]); var nl = +y[2] - +x[2] + 1, nc = y[1].charCodeAt(0) - x[1].charCodeAt(0) + 1;
+  H.r(a).numberFormat = Array.from({ length: nl }, function () { return Array.from({ length: nc }, function () { return f; }); }); }; }
+var DEMOS = [
+  [um(["=", "B5", "Enter"], "Em C5: =B5. O Excel copia até a aparência de data.", "C5:C8"),
+   passo(["Ctrl+~"], "Ctrl+~ (formato Geral) e desce: a data vira o número de dias desde 1900.", async function (H, ctx, Mg) { PALCO.motor.u.escreveSol(H, Mg.sol, "C5:C8"); nfm("C5:C8", "General")(H); H.r("C5:C8").select(); }, 2800),
+   tudo(["=", "B8", "-", "B5"], "Data é número, então dá para subtrair: E5 = B8 − B5, os dias entre a primeira e a última.", ["E5"])],
+  [passo(["=", "B5", "Ctrl+~"], "C5:C8 = a hora em Geral: meio-dia é 0,5. A hora é uma FRAÇÃO do dia.", async function (H, ctx, Mg) { PALCO.motor.u.escreveSol(H, Mg.sol, "C5:C8"); nfm("C5:C8", "General")(H); H.r("C5:C8").select(); }, 2800),
+   tudo(["=", "B5", "*24"], "× 24 transforma a fração em horas decimais: 0,5 × 24 = 12.", ["D5:D8"], 2600)],
+  [passo(["=HOJE()"], "C5 = HOJE(): a data de hoje, que muda sozinha amanhã.", async function (H) { H.r("C5").formulas = [["=TODAY()"]]; nfm("C5", "dd/mm/yyyy")(H); H.r("C5").select(); }, 2200),
+   passo(["=AGORA()"], "C6 = AGORA(): data e hora, que mudam a cada cálculo.", async function (H) { H.r("C6").formulas = [["=NOW()"]]; nfm("C6", "dd/mm/yyyy hh:mm")(H); H.r("C6").select(); }, 2200),
+   passo(["Ctrl+;", "·", "Ctrl+Shift+:"], "Ctrl+; e Ctrl+Shift+: escrevem a data e a hora FIXAS, que não mudam mais.", async function (H) { var h = hoje(); H.r("C7:C8").values = [[h], [agora() - h]]; nfm("C7", "dd/mm/yyyy")(H); nfm("C8", "hh:mm")(H); H.r("C8").select(); }, 2800)],
+  [um(["=DIA(", "B5", ")"], "C5 = DIA(B5), D5 = MÊS(B5) e E5 = ANO(B5).", "C5:C10"),
+   tudo(["Ctrl", "D"], "As três desmontam cada data em pedaços, linha por linha.")],
+  [um(["=HORA(", "B5", ")"], "C5 = HORA, D5 = MINUTO, E5 = SEGUNDO: o mesmo jeito, agora com horários.", "C5:C10"),
+   tudo(["Ctrl", "D"], "Desce até a linha 10.")],
+  [um(["=DATA(", "B5", ";", "C5", ";", "D5", ")"], "=DATA(ANO; MÊS; DIA) monta a data com os pedaços.", "E5:E10", 2600),
+   tudo(["Ctrl", "D"], "Desce: mês 13 ou dia 32 não dão erro, a DATA transborda para o mês seguinte.")],
+  [um(["=", "B5", "+", "C5"], "Data + número = data: o PEDIDO mais o PRAZO dá a ENTREGA.", "D5:D10"),
+   tudo(["Ctrl", "D"], "Desce até D10.", ["D5:D10"], 1800),
+   tudo(["=DIAS(", "D5", ";", "B5", ")"], "=DIAS(fim; início) conta os dias entre as duas.", ["E5:E10"])],
+  [um(["=MOD(", "C5", "-", "B5", ";1)"], "Fim − início fica negativo quando o turno vira a meia-noite. MOD(...;1) conserta.", "D5:D10", 2800),
+   tudo(["Ctrl", "D"], "Desce até D10.")],
+  [tudo(["=", "B5", "*1440"], "× 1440 (minutos do dia) transforma a duração em minutos.", ["C5:C10"], 2600),
+   tudo(["=", "B5", "*24*", "G4", "F4"], "× 24 dá horas, e × VALOR/H travado em G4 dá o dinheiro.", ["D5:D10"], 2800)],
+  [tudo(["=DIA.DA.SEMANA(", "B5", ")"], "=DIA.DA.SEMANA(B5): 1 é domingo, 7 é sábado.", ["C5:C10"], 2600),
+   passo(["=", "B5", "Ctrl+1", "dddd"], "=B5 e Ctrl+1 › Personalizado › dddd: o nome do dia, e o valor continua sendo a data.", async function (H, ctx, Mg) { PALCO.motor.u.escreveSol(H, Mg.sol, "D5:D10"); nfm("D5:D10", "dddd")(H); H.r("D5:D10").select(); }, 2800)]
+];
+MAGICAS.forEach(function (m, i) { m.demo = DEMOS[i]; });
 var CMD = { cod: 10, aba: "COMANDO E10", titulo: "O TEMPO <span>É NÚMERO</span>", resumo: "O TEMPO É NÚMERO · seu resumo de datas e horas", magicas: MAGICAS, proxima: "a Série Relâmpago (rodada 2)" };
 
 var PERG = ["Explique por que o Excel consegue somar 30 a uma data. O que é o número de série?",

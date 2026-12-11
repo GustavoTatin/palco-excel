@@ -145,6 +145,38 @@ var MAGICAS = [
     cab: ["B4:E4", ["REGIÃO", "PRODUTO", "VALOR", "% DA META"]], vals: [["B5:D16", V9], ["E5:E16", PCT]], nf: [["E5:E16", "0%"]],
     extra: async function (H, ctx) { var d = await U().regrasCF(H, ctx, "D5:D16"), e = await U().regrasCF(H, ctx, "E5:E16"); return d.indexOf("databar") >= 0 && e.indexOf("iconset") >= 0; } }
 ];
+// ------------------------------------------------------------------ MODO FANTASMA: o PALCO faz cada comando na planilha real, desfaz e passa a vez
+function passo(k, d, a, ms) { return { k: k, d: d, a: a, ms: ms || 2400 }; }
+function vai(a) { return async function (H) { H.r(a).select(); }; }
+// gabarito (sol) na planilha: um = só a 1ª célula; tudo = a faixa inteira, copiada como a alça
+function um(k, d, chave, ms) { return passo(k, d, async function (H, ctx, Mg) { PALCO.motor.u.escreveSol(H, Mg.sol, chave, true); H.r(chave.split(":")[0]).select(); }, ms); }
+function tudo(k, d, chaves, ms) { return passo(k, d, async function (H, ctx, Mg) { var c = [].concat(chaves || Object.keys(Mg.sol)); PALCO.motor.u.escreveSol(H, Mg.sol, c); H.r(c[c.length - 1]).select(); }, ms); }
+var DEMOS = [
+  [um(["=CONT.SE(", "B5:B16", ";", "\"Norte\"", ")"], "=CONT.SE(onde procurar; o que contar): quantas vendas são do Norte.", "G5"),
+   tudo(["Enter"], "Em G6, o mesmo com \"Sul\".")],
+  [um(["=SOMASE(", "B5:B16", ";\"Norte\";", "D5:D16", ")"], "=SOMASE(onde está o critério; critério; o que somar): só os valores do Norte.", "G5", 2800),
+   tudo(["Enter"], "Em G6, o critério está em outra coluna: só as Camisetas.", ["G6"])],
+  [um(["=SOMASE(", "B5:B16", "F4", ";", "F5", ";", "D5:D16", "F4", ")"], "O critério aponta para F5, e os dois intervalos ficam travados com F4.", "G5:G7", 2800),
+   tudo(["Ctrl", "D"], "Desce até G7: o critério anda (F6, F7) e os dados ficam parados.")],
+  [tudo(["=CONT.SE(", "D5:D16", ";\">100\")"], "O operador vai no critério, entre aspas: \">100\" conta os valores acima de 100.", ["G5"], 2600),
+   tudo(["=SOMASE(", "D5:D16", ";\">100\")"], "Sem o terceiro argumento, o SOMASE soma o próprio intervalo.", ["G6"])],
+  [tudo(["=CONT.SE(", "D5:D16", ";", "\">\"", "&", "G4", ")"], "\">\"&G4: o operador entre aspas, a célula fora. O critério acompanha o LIMITE.", ["G5"], 2800),
+   tudo(["=SOMASE("], "O mesmo no SOMASE. Troque o LIMITE em G4 e veja os dois mudarem.", ["G6"])],
+  [um(["=MÉDIASE(", "B5:B16", "F4", ";", "F5", ";", "D5:D16", "F4", ")"], "MÉDIASE tem a forma do SOMASE e devolve a média só das linhas do critério.", "G5:G7", 2800),
+   tudo(["Ctrl", "D"], "Desce até G7: cada região com a sua média.")],
+  [tudo(["=CONT.SE(", "B5:B12", ";\"CAM*\")"], "O * vale qualquer pedaço: CAM* pega todo código que começa com CAM.", ["G5"], 2600),
+   tudo(["=SOMASE(", "\"TEN*\""], "No SOMASE também: TEN* soma a QTD de todos os tênis.", ["G6"]),
+   tudo(["\"TEN-4?\""], "O ? vale UMA letra só: TEN-4? pega TEN-40 e TEN-42.", ["G7"])],
+  [passo(["=CLASSIFICAR(", "ÚNICO(", "B5:B16", "))"], "=CLASSIFICAR(ÚNICO(B5:B16)): cada região uma vez, em ordem, derramando para baixo.", async function (H) { H.r("F5").formulas = [[PALCO.motor.u.desloca("=SORT(UNIQUE(B5:B16))", H.off)]]; H.r("F5").select(); }, 2800),
+   passo(["=SOMASE(", "B5:B16;", "F5#", ";D5:D16)"], "Em G5, F5# é a lista inteira que derramou: os totais derramam junto.", async function (H) { H.r("G5").formulas = [[PALCO.motor.u.desloca("=SUMIF(B5:B16,F5#,D5:D16)", H.off)]]; H.r("G5").select(); }, 2800)],
+  [passo(["Formatação Condicional", "Limpar Regras"], "Seleciona D5:D16 › Formatação Condicional › Limpar Regras: a escala de cores errada sai.", async function (H) { H.r("D5:D16").conditionalFormats.clearAll(); H.r("D5:D16").select(); }, 2400),
+   passo(["Realçar Regras", "É Maior do que", "200"], "Realçar Regras das Células › É Maior do que › 200: a regra pinta sozinha e repinta quando o valor muda.", async function (H) {
+     var cf = H.r("D5:D16").conditionalFormats.add(Excel.ConditionalFormatType.cellValue);
+     cf.cellValue.format.fill.color = "#C6EFCE"; cf.cellValue.format.font.color = "#006100"; cf.cellValue.rule = { formula1: "200", operator: "GreaterThan" }; }, 2800)],
+  [passo(["D5:D16", "Formatação Condicional", "Barras de Dados"], "VALOR › Barras de Dados: uma barra do tamanho de cada valor.", async function (H) { var cf = H.r("D5:D16").conditionalFormats.add(Excel.ConditionalFormatType.dataBar); cf.dataBar.positiveFormat.fillColor = "#1F3A5F"; H.r("D5:D16").select(); }, 2600),
+   passo(["E5:E16", "Conjunto de Ícones"], "% DA META › Conjunto de Ícones: setas de bom, médio e ruim, sem ler número.", async function (H) { var cf = H.r("E5:E16").conditionalFormats.add(Excel.ConditionalFormatType.iconSet); cf.iconSet.style = "ThreeArrows"; H.r("E5:E16").select(); }, 2600)]
+];
+MAGICAS.forEach(function (m, i) { m.demo = DEMOS[i]; });
 var CMD = { cod: 9, aba: "COMANDO E09", titulo: "CRITÉRIO <span>É TUDO</span>", resumo: "CRITÉRIO É TUDO · seu resumo de SOMASE, CONT.SE, MÉDIASE e formatação condicional", magicas: MAGICAS, proxima: "o Estilo Relâmpago (rodada 2)" };
 
 var PERG = ["Quando usar CONT.SE e quando usar SOMASE? Dê um exemplo de cada no seu dia a dia ou no trabalho.",

@@ -189,111 +189,54 @@ function dTxt(t, off) {
   });
 }
 
-function comando(c) {
-  injeta();
-  var ABA = "COMANDO E07", k = 0, est = 0, t0 = performance.now(), acertou = false, tSua = 0;
-  var prox = 4, off = 0, criada = false;
-  function offDe(M) { return prox + M.passos.length; }
-  function mostra() {
-    PALCO.paraTudo(); relogio(t0);
-    var M = MAGICAS[k];
-    R.innerHTML = topoEtapa("A FUNÇÃO <span>CERTA</span>", true) +
-      '<div class="trilha">' + MAGICAS.map(function (x, i) { return '<i class="' + (i < k ? "feito" : i === k ? "atual" : "") + '"></i>'; }).join("") + "</div>" +
-      '<div class="caixa obst entra"><div class="etiq">Mágica ' + (k + 1) + " de " + MAGICAS.length + '</div><div class="tarefa">' + esc(M.t) + "</div>" +
-      '<div class="antesdepois"><div><small>ANTES</small>' + PALCO.tabelaHTML(M.antes, true) + '</div><div class="seta">➜</div><div><small>DEPOIS</small>' + PALCO.tabelaHTML(M.depois, true) + "</div></div>" +
-      '<div id="zona"><div class="dica">Como foi feito? Escolha antes de ver o truque:</div><div class="opcoes">' +
-      M.ops.map(function (o, i) { return '<button class="sec op" data-i="' + i + '">' + esc(o) + "</button>"; }).join("") + "</div></div>" +
-      '<div class="estrelas" id="est"></div></div><div class="linha"><button class="sec" id="btV">VOLTAR</button><button class="sec" id="btPula">PULAR ▶</button></div>';
-    PALCO.ligaSair();
-    document.getElementById("subt").textContent = "⭐ " + est + " de " + MAGICAS.length * 3;
-    document.getElementById("btV").onclick = PALCO.voltar;
-    document.getElementById("btPula").onclick = avanca;
-    R.querySelectorAll(".op").forEach(function (b) {
-      b.onclick = function () {
-        acertou = +b.dataset.i === M.certa;
-        R.querySelectorAll(".op").forEach(function (x) { x.disabled = true; if (+x.dataset.i === M.certa) x.classList.add("certo"); });
-        if (!acertou) b.classList.add("errado");
-        PALCO.som(acertou ? "ok" : "erro"); revela(M);
-      };
-    });
-  }
-  function revela(M) {
-    var z = document.getElementById("zona");
-    z.insertAdjacentHTML("beforeend", '<div class="entra" style="margin-top:12px"><div class="etiq">' + (acertou ? "Acertou! É assim:" : "Era assim:") + '</div>' +
-      '<div class="teclas" id="tec"></div><ol class="passos">' + M.passos.map(function (p) { return "<li>" + esc(dTxt(p, offDe(M))) + "</li>"; }).join("") + "</ol>" +
-      '<div class="linha"><button id="btSua">SUA VEZ ▶ fazer na planilha</button></div></div>');
-    PALCO.teclas(document.getElementById("tec"), M.keys, 0);
-    document.getElementById("btSua").onclick = function () { suaVez(M); };
-  }
-  async function suaVez(M) {
-    try {
-      if (!criada) { await PALCO.aba(ABA); criada = true; prox = 4; }
-      else await Excel.run(async function (ctx) { var v = ctx.workbook.worksheets.getItemOrNullObject(ABA); await ctx.sync(); if (v.isNullObject) { ctx.workbook.worksheets.add(ABA); prox = 4; await ctx.sync(); } });
-      off = offDe(M);
-      await Excel.run(async function (ctx) {
-        var ws = ctx.workbook.worksheets.getItem(ABA); ws.activate();
-        if (prox === 4) { var t = ws.getRange("B2"); t.values = [["A FUNÇÃO CERTA · seu resumo de funções matemáticas e estatísticas"]]; t.format.font.bold = true; t.format.font.size = 16; t.format.font.color = "#A0442F"; ws.getRange("B:K").format.columnWidth = 80; }
-        var base = prox, P = M.passos.length;
-        var tit = ws.getRange("B" + base + ":K" + base); tit.values = [["MÁGICA " + (k + 1) + " · " + M.t, "", "", "", "", "", "", "", "", ""]];
-        tit.format.fill.color = "#001838"; tit.format.font.color = "#FFFFFF"; tit.format.font.bold = true;
-        ws.getRange("B" + (base + 1)).values = [["TAREFA: " + dTxt(M.tarefa, off)]]; ws.getRange("B" + (base + 1)).format.font.color = "#A0442F"; ws.getRange("B" + (base + 1)).format.font.bold = true;
-        ws.getRange("B" + (base + 2)).values = [["TECLAS: " + M.keys.join(" + ")]]; ws.getRange("B" + (base + 2)).format.font.italic = true;
-        ws.getRange("B" + (base + 3) + ":B" + (base + 2 + P)).values = M.passos.map(function (p, i) { return [(i + 1) + ". " + dTxt(p, off)]; });
-        ws.getRange("B" + (base + 3) + ":B" + (base + 2 + P)).format.font.color = "#4F6228";
-        M.base = base; M.off = off;
-        var W = bloco(ws, off); M.monta.call(M, W);
-        var cab = W.getRange("B4:K4"); cab.format.font.bold = true; cab.format.fill.color = "#E8EEF6";
-        prox = M.fim + off + 3;
-        W.getRange("B5").select();
-        await ctx.sync();
-      });
-    } catch (e) { var z0 = document.getElementById("zona"); if (z0) z0.insertAdjacentHTML("beforeend", '<div class="msg erro">Erro no Excel: ' + esc(e.message) + "</div>"); return; }
-    var z = document.getElementById("zona");
-    z.innerHTML = '<div class="etiq">Sua vez</div><div class="tarefa" style="font-size:16px">' + esc(dTxt(M.tarefa, off)) + '</div><div class="teclas" id="tec"></div>' +
-      '<div class="dica">Na aba COMANDO E07, o bloco da mágica ' + (k + 1) + ' foi montado embaixo dos anteriores, com o passo a passo. Faça lá; eu confiro sozinho. No fim, a aba vira o seu resumo de funções.</div>';
-    PALCO.teclas(document.getElementById("tec"), M.keys, 1);
-    tSua = performance.now();
-    var feito = false;
-    PALCO.vigia(async function () {
-      if (feito) return;
-      await Excel.run(async function (ctx) {
-        var ws = ctx.workbook.worksheets.getItem(ABA);
-        if (await M.confere.call(M, bloco(ws, off), ctx)) {
-          feito = true;
-          var tt = ws.getRange("B" + M.base + ":K" + M.base); tt.format.fill.color = "#2E9E5B"; ws.getRange("K" + M.base).values = [["✔ FEITO"]];
-          await ctx.sync();
-          var e = 1 + (acertou ? 1 : 0) + (performance.now() - tSua < 90000 ? 1 : 0);
-          est += e; PALCO.som("ok"); PALCO.celebra(document.getElementById("est"), "⭐".repeat(e), 900);
-          setTimeout(avanca, 1100);
-        }
-      });
-    }, 900);
-  }
-  async function fim() {
-    PALCO.paraTudo(); PALCO.som("fim"); apagaPonto();
-    var tempo = (performance.now() - t0) / 1000;
-    R.innerHTML = PALCO.topo("MÁGICAS <span>REVELADAS</span>") + '<div class="caixa entra"><div class="placar"><div><b>' + fmt(tempo * 1000) +
-      '</b><small>TEMPO</small></div><div><b>' + est + "/" + MAGICAS.length * 3 + '</b><small>ESTRELAS</small></div><div><b>10/10</b><small>MÁGICAS</small></div></div>' +
-      '<div class="msg" id="m">Gravando...</div><div class="linha"><button id="btV">VOLTAR À AULA</button></div></div>';
-    PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
-    var ok = await PALCO.registra(c, "comando", { concluida: true, estrelas: est, tempo_s: Math.round(tempo), detalhes: {} });
-    document.getElementById("m").textContent = (ok ? "Gravado! Agora a Revisão Relâmpago está liberada." : "Guardado para enviar depois.") + " Sua aba COMANDO E07 virou um resumo das funções: salve a pasta para consultar depois.";
-  }
-  var CH = "palco_cmd7_" + PALCO.S.usuario;
-  function salvaPonto() { try { localStorage.setItem(CH, JSON.stringify({ k: k, est: est, prox: prox })); } catch (e) {} }
-  function apagaPonto() { try { localStorage.removeItem(CH); } catch (e) {} }
-  function avanca() { k++; salvaPonto(); if (k < MAGICAS.length) mostra(); else fim(); }
-  var ck = null; try { ck = JSON.parse(localStorage.getItem(CH) || "null"); } catch (e) {}
-  if (ck && ck.k > 0 && ck.k < MAGICAS.length) {
-    R.innerHTML = PALCO.topo("A FUNÇÃO <span>CERTA</span>") + '<div class="caixa entra"><div class="etiq">Você parou na mágica ' + (ck.k + 1) + ' de ' + MAGICAS.length + '</div>' +
-      '<div class="tarefa" style="font-size:16px">⭐ ' + ck.est + ' estrelas até aqui. Quer continuar de onde parou?</div>' +
-      '<div class="dica" style="margin-top:8px">Continuar mantém a aba COMANDO E07 com os blocos já feitos. Recomeçar apaga a aba e volta para a mágica 1.</div>' +
-      '<div class="linha"><button id="btCont">CONTINUAR ▶</button><button class="sec" id="btZero">RECOMEÇAR</button></div></div><div class="linha"><button class="sec" id="btV">VOLTAR</button></div>';
-    PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
-    document.getElementById("btCont").onclick = function () { k = ck.k; est = ck.est; prox = ck.prox; criada = true; mostra(); };
-    document.getElementById("btZero").onclick = function () { apagaPonto(); mostra(); };
-  } else mostra();
+// ------------------------------------------------------------------ MODO FANTASMA (motor.js): o PALCO faz cada comando na planilha real, desfaz e passa a vez
+function S(k, d, a, ms) { return { k: k, d: d, a: a, ms: ms }; }
+function vai(a) { return async function (H) { H.r(a).select(); }; }
+function poe(a, v, sel) { return async function (H) { H.r(a).values = v; H.r(sel || a).select(); }; }
+function forma(a, f, sel) { return async function (H) { H.r(a).formulas = f.map(function (l) { return l.map(function (x) { return typeof x === "string" && x.charAt(0) === "=" ? PALCO.motor.u.desloca(x, H.off) : x; }); }); H.r(sel || a).select(); }; }
+// as mágicas deste encontro passam a usar o motor: o bloco chega com o desloca daqui
+function noMotor(lista, demos) {
+  lista.forEach(function (m, i) {
+    var mo = m.monta, co = m.confere; m.demo = demos[i];
+    m.monta = async function (H) { mo.call(m, bloco(H.ws, H.off)); };
+    m.confere = function (H, ctx) { return co.call(m, bloco(H.ws, H.off), ctx); };
+  });
 }
+function comando(c) {
+  if (PALCO.motor) return PALCO.motor.comando(c, CMD);
+  R.innerHTML = PALCO.topo(CMD.titulo) + '<div class="msg">Carregando...</div>';
+  fetch("https://gustavotatin.github.io/palco-excel/plataforma/modulos/motor.js?v=" + Date.now()).then(function (r) { return r.text(); })
+    .then(function (js) { new Function("PALCO", js)(PALCO); PALCO.motor.comando(c, CMD); })
+    .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
+}
+function linhas(n, f) { return Array.from({ length: n }, function (x, i) { return f(i); }); }
+var DEMOS = [
+  [S(["=MÉ", "Tab"], "Digita =MÉ: aparece a lista. Seta até MÉDIA e Tab aceita a sugestão.", vai("D6"), 2200),
+   S(["C5:C10", ")", "Enter"], "Seleciona os valores, fecha o parêntese, Enter. Em D5, do mesmo jeito, a SOMA.", forma("D5:D6", [["=SUM(C5:C10)"], ["=AVERAGE(C5:C10)"]], "D6"), 2600)],
+  [S(["=MÉDIA("], "D5 = MÉDIA: o salário do dono puxa todo mundo para cima.", forma("D5", [["=AVERAGE(C5:C10)"]]), 2200),
+   S(["=MED(", "C5:C10", ")"], "D6 = MED: o valor do meio. Esse é o salário típico da equipe.", forma("D6", [["=MEDIAN(C5:C10)"]]), 2600)],
+  [S(["=MÁXIMO("], "F5 = MÁXIMO: o 1º lugar.", forma("F5", [["=MAX(C5:C12)"]]), 1800),
+   S(["=MAIOR(", "C5:C12", ";", "2", ")"], "F6 e F7 = MAIOR com k = 2 e k = 3: o 2º e o 3º.", forma("F6:F7", [["=LARGE(C5:C12,2)"], ["=LARGE(C5:C12,3)"]], "F7"), 2400),
+   S(["=MÍNIMO(", "·", "=MENOR("], "F8 = MÍNIMO (último) e F9 = MENOR com k = 2 (penúltimo).", forma("F8:F9", [["=MIN(C5:C12)"], ["=SMALL(C5:C12,2)"]], "F9"), 2400)],
+  [S(["=CONT.NÚM(", "C5:C14", ")"], "CONT.NÚM conta só os números: quem tem nota.", forma("F5", [["=COUNT(C5:C14)"]]), 2000),
+   S(["=CONT.VALORES("], "CONT.VALORES conta tudo que não está vazio: \"faltou\" também conta.", forma("F6", [["=COUNTA(C5:C14)"]]), 2200),
+   S(["=CONTAR.VAZIO("], "CONTAR.VAZIO conta os vazios: quem falta lançar.", forma("F7", [["=COUNTBLANK(C5:C14)"]]), 2200)],
+  [S(["=ARRED(", "C5", ";", "2", ")"], "D5:D7 = ARRED(preço; 2): o número muda de verdade, não só a aparência.", forma("D5:D7", linhas(3, function (i) { return ["=ROUND(C" + (5 + i) + ",2)"]; }), "D7"), 2600),
+   S(["=SOMA("], "D8 = SOMA dos arredondados: agora a conta fecha.", forma("D8", [["=SUM(D5:D7)"]]), 2200)],
+  [S(["=ARREDONDAR.PARA.CIMA(", "C5/40", ";", "0", ")"], "Ônibus: 87 ÷ 40 para CIMA = 3. Ninguém fica para trás.", forma("D5", [["=ROUNDUP(C5/40,0)"]]), 2400),
+   S(["=ARREDONDAR.PARA.BAIXO("], "Caixas completas: 100 ÷ 12 para BAIXO = 8.", forma("D6", [["=ROUNDDOWN(C6/12,0)"]]), 2200),
+   S(["=INT(", "·", "=ARREDONDAR.PARA.BAIXO("], "Com negativo eles brigam: INT(−2,5) = −3; PARA.BAIXO(−2,5; 0) = −2.", forma("D7:D8", [["=INT(C7)"], ["=ROUNDDOWN(C8,0)"]], "D8"), 2600)],
+  [S(["=ABS(", "C5", "−", "F5", "F4", ")"], "=ABS(C5−$F$5): a distância até o alvo, sem sinal. F4 trava o alvo.", forma("D5", [["=ABS(C5-$F$5)"]]), 2400),
+   S(["arrastar ↓"], "Desce: cada dia mede a sua distância até o mesmo alvo.", forma("D5:D10", linhas(6, function (i) { return ["=ABS(C" + (5 + i) + "-$F$5)"]; }), "D10"), 2200)],
+  [S(["=ORDEM.EQ(", "C5", ";", "C5:C10", "F4", ";", "0", ")"], "=ORDEM.EQ(C5; $C$5:$C$10; 0): a posição de C5 na lista travada, do maior para o menor.", forma("D5", [["=RANK.EQ(C5,$C$5:$C$10,0)"]]), 2800),
+   S(["arrastar ↓"], "Desce: quem empata divide a posição, e a seguinte pula.", forma("D5:D10", linhas(6, function (i) { return ["=RANK.EQ(C" + (5 + i) + ",$C$5:$C$10,0)"]; }), "D10"), 2400)],
+  [S(["=INT(", "C5/60", ")"], "Horas inteiras: =INT(C5/60).", forma("D5:D8", linhas(4, function (i) { return ["=INT(C" + (5 + i) + "/60)"]; }), "D5:D8"), 2200),
+   S(["=MOD(", "C5", ";", "60", ")"], "Minutos que sobram: =MOD(C5;60), o resto da divisão por 60.", forma("E5:E8", linhas(4, function (i) { return ["=MOD(C" + (5 + i) + ",60)"]; }), "E5:E8"), 2400)],
+  [S(["=SEQUÊNCIA(", "10", ")"], "Em C5: =SEQUÊNCIA(10). Uma fórmula só derrama de 1 a 10 para baixo.", forma("C5", [["=SEQUENCE(10)"]], "C5:C14"), 2600),
+   S(["=ALEATÓRIOENTRE(", "1;6", ")", "F9"], "Em E5: =ALEATÓRIOENTRE(1;6), um dado. F9 sorteia de novo.", forma("E5", [["=RANDBETWEEN(1,6)"]]), 2600)]
+];
+noMotor(MAGICAS, DEMOS);
+var CMD = { cod: 7, aba: "COMANDO E07", titulo: "A FUNÇÃO <span>CERTA</span>", resumo: "A FUNÇÃO CERTA · seu resumo de funções matemáticas e estatísticas", magicas: MAGICAS, proxima: "a Revisão Relâmpago", dTxt: dTxt };
 
 // ======================================================================= REFLEXÃO
 function reflexao(c) {
@@ -333,7 +276,7 @@ if (PALCO.teste) PALCO.teste.e07 = { REV: REV, MAGICAS: MAGICAS, dTxt: dTxt, des
 
 PALCO.modulos[7] = {
   etapas: [
-    { id: "comando", ic: "🧮", t: "A função certa", d: "10 mágicas: adivinhe como foi feito, veja a função e faça você", min: 35, abrir: comando },
+    { id: "comando", ic: "🧮", t: "A função certa", d: "10 mágicas: o PALCO faz na sua planilha, desfaz e você repete", min: 35, abrir: comando },
     { id: "aquec2", ic: "⚡", t: "Revisão Relâmpago", d: "porcentagem como conta e os formatos Contábil, Fração, Científico e Texto", min: 5, abrir: revisao },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Funções", d: "24 obstáculos, 3 por estação", min: 45, abrir: extra("e07_pista.js", "PISTA <span>NINJA</span>") },
     { id: "desafio", ic: "🕰️", t: "Desafio O RELÓGIO DA ESTAÇÃO", d: "7 fases · monte as peças do relógio centenário e gire o tempo até a meia-noite da festa", min: 70, abrir: extra("e07_relogio.js", "O RELÓGIO <span>DA ESTAÇÃO</span>") },
