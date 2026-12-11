@@ -41,7 +41,7 @@ var CAT = {
        nomes: { volta: "Viajante dos 80 Dias", "": "Viajante dos 80 Dias" }, hab: "datas e horas como números de série, DATA e o ano-espelho, somar dias e horas, virar a meia-noite com MOD, × 1440 e × 24, DIA.DA.SEMANA e dddd, HOJE e AGORA",
        et: { aquec1: "Série Relâmpago · rodada 1", comando: "O tempo é número", aquec2: "Série Relâmpago · rodada 2", pista: "Pista Ninja · Datas e horas", desafio: "Desafio A Volta ao Mundo em 80 Dias", reflexao: "Reflexão" } },
   11: { t: "PROCV, PROCH, PROCX e validação de dados", forma: "torre", cor: "#B0315A", icone: "tinta", des: "desafio",
-       nomes: { "": "Alquimista das Cores" }, hab: "PROCV, PROCH e PROCX exatos e aproximados e validação de dados",
+       nomes: { cores: "Alquimista das Cores", "": "Alquimista das Cores" }, hab: "PROCV exato e aproximado, coluna certa e tabela travada, PROCH, PROCX para a esquerda e com \"se não achar\", validação de lista, número e data",
        et: { aquec1: "Ampulheta Relâmpago · rodada 1", comando: "Ache na tabela", aquec2: "Ampulheta Relâmpago · rodada 2", pista: "Pista Ninja · Busca e validação", desafio: "Desafio O Laboratório de Cores", reflexao: "Reflexão" } },
   12: { t: "Gráficos e minigráficos", forma: "oito", cor: "#2D6B3F", icone: "tela", des: "desafio",
        nomes: { "": "Diretor da Transmissão" }, hab: "escolha do gráfico, séries, eixos e minigráficos",
@@ -107,7 +107,10 @@ var FORMAS = {
   torre: "M60 5 L101 32 V106 Q101 114 93 114 H27 Q19 114 19 106 V32 Z",
   oito: "M41 7 H79 L113 41 V79 L79 113 H41 L7 79 V41 Z"
 };
-function icone(nome, cor) {
+// ícones realistas (Gemini, recortados) dos emblemas; o cartão em canvas usa o desenho vetorial (vet = true)
+var ICONE_IMG = { relogio: 1, batuta: 1, gota: 1, globo: 1, tinta: 1, tela: 1 };
+function icone(nome, cor, vet) {
+  if (!vet && ICONE_IMG[nome]) return '<image href="' + (P.BASE || SITE + "plataforma/") + "insignias/" + nome + '.webp" x="22" y="22" width="76" height="76"/>';
   var cr = "#F6EEDB";
   if (nome === "chave") return '<g stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"><path d="M40 84 L70 54 Q64 40 74 32 Q84 24 94 28 L84 38 L88 46 L96 48 L104 38 Q108 50 100 58 Q90 66 78 62 L48 92 Q42 96 38 92 Q34 88 40 84 Z" fill="' + cr + '"/></g>' +
     '<circle cx="42" cy="88" r="3" fill="#F0B84A"/><path d="M28 40 H52 M28 50 H46 M28 60 H40" stroke="#F0B84A" stroke-width="4" stroke-linecap="round"/>';
@@ -150,17 +153,17 @@ function icone(nome, cor) {
   return '<text x="60" y="70" text-anchor="middle" font-family="Bricolage Grotesque,Segoe UI,Arial" font-weight="800" font-size="30" fill="' + cr + '">' + esc(nome) + "</text>";
 }
 // broche grande (emblema do encontro)
-function pinEmblema(n, tier, px, bloq) {
+function pinEmblema(n, tier, px, bloq, vet) {
   var c = CAT[n] || { forma: "circulo", cor: "#3A4D68", icone: codE(n) }, id = "pe" + (++uid), d = FORMAS[c.forma];
   var cor = bloq ? "#1A2C47" : c.cor;
   var s = '<svg class="pin" viewBox="0 0 120 120" width="' + px + '" height="' + px + '" role="img" aria-label="Insígnia ' + esc(nomeEmblema(n)) + '"><defs>' + metalGrad(id + "m", bloq ? 0 : tier) +
     '<radialGradient id="' + id + 'e" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="' + cor + '" stop-opacity=".75"/><stop offset=".6" stop-color="' + cor + '"/></radialGradient>' +
     '<clipPath id="' + id + 'c"><path d="' + d + '"/></clipPath></defs>';
-  if (bloq) return s + '<path d="' + d + '" fill="#132339" stroke="#2E4A6B" stroke-width="4" stroke-dasharray="7 6"/><g opacity=".22">' + icone(c.icone, cor) + "</g></svg>";
+  if (bloq) return s + '<path d="' + d + '" fill="#132339" stroke="#2E4A6B" stroke-width="4" stroke-dasharray="7 6"/><g opacity=".22">' + icone(c.icone, cor, vet) + "</g></svg>";
   s += '<path d="' + d + '" fill="' + c.cor + '" transform="translate(0 4)" opacity=".0"/>';
   s += '<path d="' + d + '" fill="url(#' + id + 'e)" stroke="url(#' + id + 'm)" stroke-width="9" stroke-linejoin="round"/>';
   s += '<path d="' + d + '" fill="none" stroke="url(#' + id + 'm)" stroke-width="2.2" transform="translate(60 60) scale(.8) translate(-60 -60)" opacity=".9"/>';
-  s += '<g clip-path="url(#' + id + 'c)">' + icone(c.icone, cor) + '<path d="M-10 40 L70 -20 L95 -20 L5 60 Z" fill="#fff" opacity=".16"/></g>';
+  s += '<g clip-path="url(#' + id + 'c)">' + icone(c.icone, cor, vet) + '<path d="M-10 40 L70 -20 L95 -20 L5 60 Z" fill="#fff" opacity=".16"/></g>';
   s += '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="1.5" opacity=".55"/>';
   return s + "</svg>";
 }
@@ -204,16 +207,24 @@ var ACESS = [
   { id: "fones", n: "Fones do Sonar", e: 5 }, { id: "capacete", n: "Capacete da Torre", e: 6 },
   { id: "lupa", n: "Lupa do Relojoeiro", e: 7 }, { id: "batuta", n: "Batuta do Maestro", e: 8, et: "pista" },
   { id: "sueste", n: "Chapéu das Águas", e: 9 }, { id: "cartola", n: "Cartola de Viajante", e: 10 },
-  { id: "oculos", n: "Óculos do Laboratório", e: 11, et: "pista" }, { id: "headset", n: "Headset da Transmissão", e: 12, et: "pista" }];
+  { id: "oculos", n: "Óculos do Laboratório", e: 11 }, { id: "headset", n: "Headset da Transmissão", e: 12, et: "pista" },
+  // figurinos de ato: liberam quando o aluno vence o desafio de todos os encontros do ato
+  { id: "ato-bastidores", n: "Figurino dos Bastidores", ato: [1, 2] }, { id: "ato-cenografo", n: "Figurino de Cenógrafo", ato: [3, 4] },
+  { id: "ato-maquinista", n: "Figurino de Maquinista", ato: [5, 8] }, { id: "ato-iluminador", n: "Figurino de Iluminador", ato: [9, 12] },
+  { id: "ato-estreia", n: "Figurino da Estreia", ato: [13, 13] }, { id: "ato-engenheiro", n: "Figurino de Engenheiro de Cena", ato: [14, 16] },
+  { id: "ato-dramaturgo", n: "Figurino de Dramaturgo", ato: [17, 20] }, { id: "ato-diretor", n: "Figurino de Diretor", ato: [21, 24] },
+  { id: "ato-efeitos", n: "Figurino de Mestre dos Efeitos", ato: [25, 26] }, { id: "ato-formatura", n: "Figurino Excel Completo", ato: [27, 27] }];
+function venceuE(n, calc) { return !!(calc.porE[n] && Object.keys(calc.porE[n]).some(function (k) { return etapaDesafio(n, k); })); }
 // et: "pista" = libera pela Pista Ninja enquanto o desafio do encontro está "em breve"; quando o desafio sair, apague o et.
 function liberadoCelo(item, calc) {
   if (!VITRINE && P.livre && P.livre()) return true;   // conta livre (zruela): todas as cores e acessórios
+  if (item.ato) { for (var q = item.ato[0]; q <= item.ato[1]; q++) if (!venceuE(q, calc)) return false; return true; }
   if (item.e) return !!(calc.porE[item.e] && Object.keys(calc.porE[item.e]).some(function (k) { return item.et ? k === item.et : etapaDesafio(item.e, k); }));
   return calc.rank.i >= (item.r || 0);
 }
 function celoPadrao(calc) {
   var ac = "nada";
-  ACESS.forEach(function (a) { if (a.e && liberadoCelo(a, calc)) ac = a.id; });
+  ACESS.forEach(function (a) { if ((a.e || a.ato) && liberadoCelo(a, calc)) ac = a.id; });
   if (ac === "nada" && calc.rank.i >= 1) ac = "bone";
   return { cor: "papel", acess: ac };
 }
@@ -241,6 +252,7 @@ var CELO_EXPR = ["feliz", "comemorando", "uau", "pensativo", "determinado", "ops
   "acenando", "apontando", "pulando", "medalha", "correndo", "joinha", "sentado", "surpreso"];
 var CELO_ACESS = { pirata: "pirata", faixa: "faixa", bone: "bone", coroa: "coroa", mascara: "mascara", fones: "fones", capacete: "capacete",
   lupa: "lupa", batuta: "batuta", sueste: "sueste", cartola: "cartola", oculos: "oculos", headset: "headset" };
+["bastidores", "cenografo", "maquinista", "iluminador", "estreia", "engenheiro", "dramaturgo", "diretor", "efeitos", "formatura"].forEach(function (k) { CELO_ACESS["ato-" + k] = "ato-" + k; });
 var CELO_FILTRO = { papel: "", menta: "hue-rotate(28deg) saturate(1.1)", ceu: "hue-rotate(62deg)", pessego: "hue-rotate(-140deg) saturate(1.25)",
   lavanda: "hue-rotate(112deg)", ouro: "hue-rotate(-112deg) saturate(1.7) brightness(1.08)" };
 function celoArq(cfg, humor) {
@@ -473,7 +485,7 @@ async function desenhaCartao(cv, pf, calc, pin) {
   x.fillStyle = "#5b3a22"; x.fillRect(0, H - 116, 470, 46); x.fillStyle = "#D9A441"; x.fillRect(0, H - 120, 470, 5);
   for (var t = 0; t < 470; t += 94) { x.fillStyle = "#6b4529"; x.fillRect(t + 47, H - 115, 47, 45); }
   var cc = pf.celo && pf.celo.cor ? pf.celo : celoPadrao(calc);
-  if (pin) { var im = await svgImg(pinEmblema(pin.n, pin.tier, 300)); x.save(); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowOffsetY = 14; x.shadowBlur = 18; x.drawImage(im, 85, 90, 300, 300); x.restore(); }
+  if (pin) { var im = await svgImg(pinEmblema(pin.n, pin.tier, 300, false, true)); x.save(); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowOffsetY = 14; x.shadowBlur = 18; x.drawImage(im, 85, 90, 300, 300); x.restore(); }
   else {
     var ci = await urlImg(CELO_URL + celoArq(cc, "pulando") + ".webp");
     if (ci) { var cw = 300, ch = cw * ci.height / ci.width; x.save(); x.filter = CELO_FILTRO[cc.cor] || "none"; x.drawImage(ci, 235 - cw / 2, 400 - ch, cw, ch); x.restore(); }
@@ -499,7 +511,7 @@ async function desenhaCartao(cv, pf, calc, pin) {
   x.fillText(pin ? "Encontro " + pin.n + ": " + tituloE(pin.n) : mil(calc.xp) + " XP   ·   " + calc.pins.length + " insígnias   ·   " + calc.estrelas + " estrelas", X, y);
   // fileira de broches
   var fila = pin ? etapasDe(pin.n).filter(function (id) { return calc.porE[pin.n] && calc.porE[pin.n][id] && !etapaDesafio(pin.n, id); }).map(function (id) { return pinEtapa(pin.n, id, calc.porE[pin.n][id].tier, 64); })
-    : calc.emblemas.slice(-8).map(function (e) { return pinEmblema(e.n, e.tier, 64); });
+    : calc.emblemas.slice(-8).map(function (e) { return pinEmblema(e.n, e.tier, 64, false, true); });
   for (var i = 0; i < fila.length && i < 8; i++) { var ip = await svgImg(fila[i]); x.drawImage(ip, X + i * 74, y + 26, 64, 64); }
   // célula selecionada com alça (a marca do Celo)
   x.strokeStyle = "#1E7145"; x.lineWidth = 5; x.strokeRect(1094.5, 34.5, 70, 34); x.fillStyle = "#1E7145"; x.fillRect(1158, 62, 11, 11); x.strokeStyle = "#fff"; x.lineWidth = 2; x.strokeRect(1158, 62, 11, 11);
@@ -748,7 +760,7 @@ function editar(calc) {
     return '<button type="button" data-cor="' + c.id + '" style="background:' + c.c + '" aria-pressed="' + (rascunho.celo.cor === c.id) + '"' + (ok ? "" : " disabled") +
       ' title="' + esc(c.n + (ok ? "" : ": libera no nível " + RANKS[c.r].n)) + '" aria-label="' + esc(c.n) + '">' + (ok ? "" : "🔒") + "</button>"; }).join("");
   var acs = ACESS.map(function (a) {
-    var ok = liberadoCelo(a, calc), req = a.e ? (a.et ? "conclua a Pista Ninja do " : "vença o desafio do ") + codE(a.e) : a.r ? "nível " + RANKS[a.r].n : "";
+    var ok = liberadoCelo(a, calc), req = a.ato ? "vença os desafios de " + codE(a.ato[0]) + (a.ato[1] > a.ato[0] ? " a " + codE(a.ato[1]) : "") : a.e ? (a.et ? "conclua a Pista Ninja do " : "vença o desafio do ") + codE(a.e) : a.r ? "nível " + RANKS[a.r].n : "";
     return '<button type="button" data-ac="' + a.id + '" aria-pressed="' + (rascunho.celo.acess === a.id) + '"' + (ok ? "" : " disabled") + ' title="' + esc(ok ? a.n : "Para liberar: " + req) + '">' + (ok ? "" : "🔒 ") + esc(a.n) + "</button>"; }).join("");
   var campo = function (id, rot, val, max, area) {
     return '<label for="' + id + '">' + rot + '<span class="conta" id="' + id + 'N"></span></label>' + (area ? '<textarea id="' + id + '" maxlength="' + max + '">' + esc(val) + "</textarea>"
