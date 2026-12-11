@@ -124,7 +124,7 @@ var MAGICAS = [
     passos: ["Selecione G5:G8 › Validação de Dados › Permitir: Data › Dados: maior ou igual a › Data inicial: 01/01/2026.", "Na aba Alerta de erro, estilo Parar, com título e mensagem (\"Só datas de 2026 em diante\"): a data errada é recusada.", "Os estilos Aviso e Informações deixam a pessoa insistir. Parar não deixa."],
     tarefa: "G5:G8: aceitar só datas a partir de 01/01/2026, com Alerta de erro no estilo Parar, título e mensagem.",
     cab: CABP, vals: [["B5:E10", PROD], ["G4", [["ENTREGA"]]]], nf: [["G5:G8", "dd/mm/yyyy"]], alvo: "G5:G8", foco: "G5",
-    extra: async function (H, ctx) { var dv = await U().validacao(H, ctx, "G5:G8"); try { var d = dv.rule.date, f1 = d.formula1, v = typeof f1 === "number" ? f1 : Number(f1);
+    extra: async function (H, ctx) { var dv = await U().validacao(H, ctx, "G5:G8"); try { var d = dv.rule.date, f1 = d.formula1, v = typeof f1 === "number" ? f1 : Number(String(f1).replace(/^=/, ""));
       var data = v === S(2026, 1, 1) || /2026-01-01|01\/01\/2026/.test(String(f1));
       return String(dv.type).toLowerCase() === "date" && /greaterthanorequal/i.test(d.operator) && data && dv.errorAlert.showAlert && /stop/i.test(dv.errorAlert.style) && String(dv.errorAlert.message || "").length > 0; } catch (e) { return false; } } },
   { fim: 10, t: "A LISTA QUE CONSULTA", antes: [["ESCOLHA", "PREÇO"], ["▾", "?"]], depois: [["ESCOLHA", "PREÇO"], ["Mochila ▾", "129,90"]], semLO: true,
@@ -162,7 +162,7 @@ var DEMOS = [
    passo(["Alt+↓"], "Alt+↓ abre a lista: escolhe Estojo, sem digitar e sem errar.", async function (H) { H.r("G5").values = [["Estojo"]]; H.r("G5").select(); }, 2400)],
   [passo(["G5:G8", "Dados", "Validação de Dados", "Número inteiro", "entre 1 e 100"], "G5:G8 › Validação de Dados › Número inteiro, entre 1 e 100.", async function (H) { var v = H.r("G5:G8").dataValidation; v.clear(); v.rule = { wholeNumber: { formula1: 1, formula2: 100, operator: "Between" } }; H.r("G5:G8").select(); }, 3000),
    passo(["Mensagem de entrada"], "Aba Mensagem de entrada: o aviso aparece quando a célula é selecionada.", async function (H) { H.r("G5:G8").dataValidation.prompt = { showPrompt: true, title: "QTD", message: "Digite um número inteiro de 1 a 100." }; H.r("G5").select(); }, 2800)],
-  [passo(["G5:G8", "Validação de Dados", "Data", "maior ou igual a", "01/01/2026"], "G5:G8 › Validação de Dados › Data, maior ou igual a 01/01/2026.", async function (H) { var v = H.r("G5:G8").dataValidation; v.clear(); v.rule = { date: { formula1: S(2026, 1, 1), operator: "GreaterThanOrEqualTo" } }; H.r("G5:G8").select(); }, 3000),
+  [passo(["G5:G8", "Validação de Dados", "Data", "maior ou igual a", "01/01/2026"], "G5:G8 › Validação de Dados › Data, maior ou igual a 01/01/2026.", async function (H) { var v = H.r("G5:G8").dataValidation; v.clear(); v.rule = { date: { formula1: "2026-01-01", operator: "GreaterThanOrEqualTo" } }; H.r("G5:G8").select(); }, 3000),
    passo(["Alerta de erro", "Parar"], "Aba Alerta de erro, estilo Parar, com título e mensagem: data de 2025 é recusada.", async function (H) { H.r("G5:G8").dataValidation.errorAlert = { showAlert: true, style: "Stop", title: "Data inválida", message: "Só datas de 2026 em diante." }; H.r("G5").select(); }, 2800)],
   [passo(["G5", "Validação", "Lista", "C5:C10"], "G5 vira lista suspensa dos produtos.", lista("G5"), 2600),
    cola(["H5", "=PROCX(", "G5", ";", "C5:C10", ";", "D5:D10", ")"], "H5 = PROCX do produto escolhido: devolve o preço.", "H5", "=XLOOKUP(G5,C5:C10,D5:D10)", 2800),

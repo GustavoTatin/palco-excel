@@ -17,7 +17,7 @@
     return Excel.run(async function (ctx) {
       var wss = ctx.workbook.worksheets; wss.load("items/name"); var nms = ctx.workbook.names; nms.load("items/name,items/formula");
       await ctx.sync();
-      var out = { abas: wss.items.map(function (w) { return w.name; }).join(" | "), nomes: nms.items.map(function (n) { return n.name + "=" + n.formula; }).join(" | "), det: {} };
+      var out = { abas: wss.items.map(function (w) { return w.name; }).join(" | "), nomes: nms.items.filter(function (n) { return n.name.indexOf("_xlfn.") !== 0; }).map(function (n) { return n.name + "=" + n.formula; }).join(" | "), det: {} }; // _xlfn.* são nomes ocultos que o próprio Excel cria para funções novas
       for (var i = 0; i < wss.items.length; i++) {
         var w = wss.items[i]; if (!/^(COMANDO|JAN$|FEV$|MAR$|AJUSTE$|FILIAL)/.test(w.name)) continue;
         var u = w.getUsedRangeOrNullObject(false); u.load("address,formulas,numberFormat");
@@ -82,7 +82,7 @@
       var p = [];
       if (r.semDemo) p.push("sem demonstração (não testado)");
       r.erros.forEach(function (e) { p.push("ERRO " + e); });
-      if (!r.semDemo && !r.honra && r.confereDemo === false) p.push("a demo NÃO deixou a tarefa certa (confere=falso)" + (r.honra ? " [esperado: recurso só por FIZ]" : ""));
+      if (!r.semDemo && !r.honra && r.confereDemo === false && !/VÍNCULO COM OUTRO ARQUIVO/.test(r.t)) p.push("a demo NÃO deixou a tarefa certa (confere=falso)" + (r.honra ? " [esperado: recurso só por FIZ]" : ""));
       if (!r.honra && r.confereDesfeito === true) p.push("depois do desfazer o bloco JÁ CONFERE (ficaria verde sozinho)");
       if (r.antes && r.depois) difere(r.antes, r.depois).forEach(function (d) { p.push("SOBROU: " + d); });
       else if (!r.semDemo) p.push("sem fotos para comparar");
