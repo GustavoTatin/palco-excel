@@ -1,10 +1,9 @@
 // PALCO EXCEL · Encontro 13 · Impressão e Estreia do Básico (motor comum: motor.js)
-// Etapas: Check-up do Básico 1 · Pronto para imprimir (10 comandos) · Check-up do Básico 2 · Pista Ninja · Reflexão · Desafio (em breve)
+// Etapas: Pronto para imprimir (10 comandos) · Pista Ninja · Reflexão · Desafio (em breve). Sem aquecimento (pedido do professor, 11/12/2026: rever o que já se sabe é perda de tempo).
 // Configuração de página é da ABA inteira: cada comando confere só a sua propriedade, e a volta da demo desfaz só ela.
 // PDF, CSV e Inspecionar Documento não têm API no Office.js: o comando 10 é confirmado pelo aluno (FIZ).
 var R = PALCO.R, esc = PALCO.esc;
 function U() { return PALCO.motor.u; }
-function fx(v, fns, re) { return function (c) { var u = U(); return u.eF(c.f) && u.igual(c.v, v) && [].concat(fns || []).every(function (n) { return u.temFn(c.f, n); }) && (!re || re.test(u.norm(c.f))); }; }
 function S(a, m, d) { return PALCO.serial(a, m, d); }
 
 // ======================================================================= LEITURA DA CONFIGURAÇÃO DE PÁGINA (usada também pela Pista)
@@ -48,47 +47,6 @@ var IMP = {
   }
 };
 PALCO.e13imp = IMP;
-
-// ======================================================================= AQUECIMENTO · CHECK-UP DO BÁSICO (revisão de E07 a E12)
-var AQ = {
-  cod: 13, aba: "AQUECIMENTO E13", titulo: "CHECK-UP DO <span>BÁSICO</span>", ic: "🩺",
-  regra1: "Cada pedido vira uma FÓRMULA na coluna D. O catálogo da Pedal Forte está em G2:L8 (código, modelo, categoria, preço, vendidas e lançamento).",
-  dica: "Revisão de E07 a E12: funções, SE, SOMASE/CONT.SE/MÉDIASE, datas, PROCV e PROCX. Critério de texto vai entre aspas.",
-  apoio: "Catálogo em G2:L8.",
-  monta: async function (ws) {
-    ws.getRange("G2:L8").values = [["CÓDIGO", "MODELO", "CATEGORIA", "PREÇO", "VENDIDAS", "LANÇAMENTO"],
-      ["B01", "Urbana Flex", "URBANA", 1290, 64, S(2025, 3, 10)], ["B02", "Speed Pro", "SPEED", 4890, 18, S(2025, 8, 22)], ["B03", "Trilha X", "MOUNTAIN", 2790, 37, S(2024, 11, 5)],
-      ["B04", "Kids Raio", "INFANTIL", 690, 85, S(2025, 5, 30)], ["B05", "Cargo Max", "URBANA", 3150, 22, S(2026, 1, 15)], ["B06", "Kids Flor", "INFANTIL", 640, 71, S(2025, 10, 2)]];
-    ws.getRange("L3:L8").numberFormat = [["dd/mm/yyyy"], ["dd/mm/yyyy"], ["dd/mm/yyyy"], ["dd/mm/yyyy"], ["dd/mm/yyyy"], ["dd/mm/yyyy"]];
-    ws.getRange("G2:L2").format.fill.color = "#001838"; ws.getRange("G2:L2").format.font.color = "#FFFFFF"; ws.getRange("G2:L2").format.font.bold = true;
-    ws.getRange("G3:L8").format.fill.color = "#E8EEF6"; ws.getRange("G:L").format.columnWidth = 78; ws.getRange("H:H").format.columnWidth = 92;
-  },
-  pedidos: [[
-    { p: "Total de bicicletas VENDIDAS", k: ["=SOMA(", "K3:K8", ")"], ok: fx(297, "SUM") },
-    { p: "PREÇO médio, arredondado sem casas", k: ["=ARRED(", "MÉDIA(", "J3:J8", ")", ";0)"], ok: fx(2242, ["ROUND", "AVERAGE"]) },
-    { p: "O maior número de VENDIDAS", k: ["=MÁXIMO(", "K3:K8", ")"], ok: fx(85, "MAX") },
-    { p: "Quantos modelos venderam 50 ou mais (CONT.SE)", k: ["=CONT.SE(", "K3:K8", ";", "\">=50\"", ")"], ok: fx(3, "COUNTIF") },
-    { p: "VENDIDAS da categoria URBANA (SOMASE)", k: ["=SOMASE(", "I3:I8", ";", "\"URBANA\"", ";", "K3:K8", ")"], ok: fx(86, "SUMIF") },
-    { p: "PREÇO médio da categoria INFANTIL (MÉDIASE)", k: ["=MÉDIASE(", "I3:I8", ";", "\"INFANTIL\"", ";", "J3:J8", ")"], ok: fx(665, "AVERAGEIF") },
-    { p: "PREÇO do código B03 (PROCV exato)", k: ["=PROCV(", "\"B03\"", ";", "G3:L8", ";4;0)"], ok: fx(2790, "VLOOKUP") },
-    { p: "CÓDIGO da Cargo Max (PROCX)", k: ["=PROCX(", "\"Cargo Max\"", ";", "H3:H8", ";", "G3:G8", ")"], ok: fx("B05", "XLOOKUP") },
-    { p: "\"PREMIUM\" se o PREÇO do B02 (J4) passa de 3000; senão \"POPULAR\"", k: ["=SE(", "J4>3000", ";", "\"PREMIUM\"", ";", "\"POPULAR\"", ")"], ok: fx("PREMIUM", "IF") },
-    { p: "Dias entre o lançamento da Trilha X (L5) e o da Cargo Max (L7)", k: ["=DIAS(", "L7", ";", "L5", ")"], ok: fx(436) },
-    { p: "Faturamento do B04: PREÇO × VENDIDAS", k: ["=", "J6", "*", "K6"], ok: fx(58650) },
-    { p: "O ANO de lançamento da Speed Pro", k: ["=ANO(", "L4", ")"], ok: fx(2025, "YEAR") }], [
-    { p: "Soma de todos os PREÇOS", ok: fx(13450, "SUM") },
-    { p: "Média de VENDIDAS, arredondada sem casas", ok: fx(50, ["ROUND", "AVERAGE"]) },
-    { p: "O menor PREÇO", ok: fx(640, "MIN") },
-    { p: "Quantos modelos são da categoria INFANTIL", ok: fx(2, "COUNTIF") },
-    { p: "VENDIDAS da categoria INFANTIL", ok: fx(156, "SUMIF") },
-    { p: "PREÇO médio da categoria URBANA", ok: fx(2220, "AVERAGEIF") },
-    { p: "VENDIDAS do código B06 (PROCV)", ok: fx(71, "VLOOKUP") },
-    { p: "MODELO do código B02 (PROCX)", ok: fx("Speed Pro", "XLOOKUP") },
-    { p: "\"REPOR\" se as VENDIDAS do B04 (K6) passam de 80; senão \"OK\"", ok: fx("REPOR", "IF") },
-    { p: "Dias entre o lançamento da Urbana Flex (L3) e o da Kids Flor (L8)", ok: fx(206) },
-    { p: "Faturamento do B02: PREÇO × VENDIDAS", ok: fx(88020) },
-    { p: "O MÊS de lançamento da Kids Raio", ok: fx(5, "MONTH") }]]
-};
 
 // ======================================================================= PRONTO PARA IMPRIMIR (10 comandos)
 // cada bloco traz a produção de dezembro (30 linhas em B4:G34), larga demais para uma folha em pé
@@ -171,7 +129,7 @@ var MAGICAS = [
     demo: [passo(["F12", "Tipo: PDF"], "O Excel não deixa o PALCO salvar arquivos. Veja o caminho: tecla F12 › Tipo: PDF › Opções › Planilha ativa.", vai("B4:G34"), 3200),
       passo(["Arquivo", "Informações", "Inspecionar Documento"], "Arquivo › Informações › Verificar Problemas › Inspecionar Documento: confira o que vai junto antes de enviar.", vai("B4"), 3200)] }, 9)
 ];
-var CMD = { cod: 13, aba: "COMANDO E13", titulo: "PRONTO PARA <span>IMPRIMIR</span>", resumo: "PRONTO PARA IMPRIMIR · seu resumo de impressão, PDF, comentários e hiperlinks", magicas: MAGICAS, proxima: "o Check-up do Básico (rodada 2)" };
+var CMD = { cod: 13, aba: "COMANDO E13", titulo: "PRONTO PARA <span>IMPRIMIR</span>", resumo: "PRONTO PARA IMPRIMIR · seu resumo de impressão, PDF, comentários e hiperlinks", magicas: MAGICAS, proxima: "a Pista Ninja" };
 
 var PERG = ["Antes de imprimir uma tabela larga e comprida, quais ajustes você faz e em que ordem? Por quê?",
   "Qual a diferença entre Congelar Painéis e Imprimir Títulos? E entre comentário e nota?",
@@ -187,13 +145,11 @@ function usa(f) {
       .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
   };
 }
-if (PALCO.teste) PALCO.teste.e13 = { AQ: AQ, CMD: CMD, IMP: IMP };
+if (PALCO.teste) PALCO.teste.e13 = { CMD: CMD, IMP: IMP };
 
 PALCO.modulos[13] = {
   etapas: [
-    { id: "aquec1", ic: "🩺", t: "Aquecimento · Check-up do Básico (rodada 1)", d: "12 pedidos de revisão de E07 a E12, com as teclas à vista", min: 15, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec1", 1); }) },
     { id: "comando", ic: "🖨️", t: "Pronto para imprimir", d: "10 comandos: Ctrl+P, orientação, margens, ajustar, área de impressão, títulos, cabeçalho e rodapé, quebras, comentários, hiperlinks e PDF", min: 35, abrir: usa(function (M, c) { M.comando(c, CMD); }) },
-    { id: "aquec2", ic: "🔥", t: "Check-up do Básico (rodada 2)", d: "12 pedidos gêmeos, agora sem cola", min: 5, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec2", 2); }) },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Impressão e revisão", d: "24 obstáculos, 3 por estação", min: 40, abrir: usa(function (M, c) { M.pista(c, "e13_pista.js"); }) },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje e o seu Básico inteiro", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) },
     { id: "desafio", ic: "🚲", t: "Desafio ESTREIA: A FÁBRICA DE BICICLETAS", d: "em breve · monte do zero o controle de produção e vendas da Pedal Forte e prove numa semana de fábrica", min: 70 }]
