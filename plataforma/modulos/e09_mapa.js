@@ -454,6 +454,7 @@ return function mapaDaAgua(c) {
   function E_(k) { return estado(M, k, oN(k), st.evL, st.evA); }
   var tela = 0;
   function nova() { PALCO.paraTudo(); tela++; return tela; }
+  if (PALCO.teste) PALCO.teste.vivo = { cod: 9, ch: CH, st: function () { return st; }, escreveSol: function (k) { return escreveSol(k); } }; // autoteste
   function vivo(m) { return m === tela; }
 
   // ============================================================ EXCEL

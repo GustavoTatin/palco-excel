@@ -178,12 +178,73 @@
     document.getElementById("st").textContent = "Terminou tudo (desafios). Copie o relatório abaixo e mande para o Claude.";
     document.getElementById("btDes").disabled = false;
   }
+  // ---------- parte 3: resolve as fases dos desafios com a solução que o próprio módulo calcula (a mesma do PULAR)
+  var TESTA = /DAR CORDA|LIGAR E TESTAR|ZARPAR|ENVASAR|CORTA|TOCAR|RONDA|CONFERIR/i, ENTRA = /^\W*(IR |ABRIR|ENTRAR|COMEÇAR)/i;
+  function botao(re) { return [].slice.call(PALCO.R.querySelectorAll("button")).find(function (b) { return re.test(b.textContent.trim()); }); }
+  function msgTela() { var m = [].slice.call(PALCO.R.querySelectorAll(".msg,[id=ms],[id=inst],[id=log]")).map(function (x) { return x.textContent.trim(); }).filter(Boolean).join(" | "); return m.replace(/\s+/g, " ").slice(0, 300); }
+  async function resolve(n) {
+    var cod = "E" + String(n).padStart(2, "0"), a = PALCO.CURSO[n - 1], R = PALCO.R, r = { enc: cod, t: "", fases: [], erros: [] }; RES.push(r);
+    try { Object.keys(localStorage).forEach(function (k) { if (/^palco_(torre6|relogio7|orq8|mapa9|volta10|cores11|final12)_/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+    if (!PALCO.modulos[n]) { var js = await fetch(PALCO.BASE + "modulos/" + a.mod + "?v=" + Date.now()).then(function (x) { return x.text(); }); new Function("PALCO", js)(PALCO); }
+    var et = PALCO.modulos[n].etapas.find(function (e) { return e.abrir && (e.id === "desafio" || /^Desafio/.test(e.t)); });
+    if (!et) return; r.t = et.t; PALCO.teste.vivo = null;
+    PALCO.paraTudo(); et.abrir(cod); await dorme(4000);
+    for (var k = 1; k <= 7; k++) {
+      var F = { k: k, ok: false, nota: "" };
+      document.getElementById("st").textContent = "Resolvendo " + cod + " · fase " + k + " de 7";
+      var mp = await ate(function () { return R.querySelectorAll(".etapa").length >= 7 ? R.querySelectorAll(".etapa") : null; }, 30000);
+      if (!mp) { F.nota = "não achei o mapa das fases"; r.fases.push(F); break; }
+      var el = mp[k - 1]; if (!/atual|feita/.test(el.className)) { F.nota = "fase trancada no mapa (" + el.className + ")"; r.fases.push(F); break; }
+      el.click(); await dorme(2500);
+      var go = await ate(function () { var b = botao(ENTRA); return b && !b.disabled ? b : null; }, 15000);
+      if (!go) { F.nota = "não achei o botão de entrar na fase"; r.fases.push(F); break; }
+      go.click();
+      var tb = await ate(function () { return botao(TESTA); }, 40000);
+      var V = PALCO.teste.vivo;
+      if (!V) { F.nota = "o desafio não expôs a solução ao autoteste"; r.fases.push(F); break; }
+      var tela = msgTela(); if (/Erro no Excel/.test(tela)) { F.nota = "ao montar: " + tela; r.fases.push(F); break; }
+      try { await V.escreveSol(k); } catch (e) { F.nota = "erro ao escrever a solução: " + e.message; r.fases.push(F); break; }
+      var t0 = Date.now(), ultimo = 0;
+      while (Date.now() - t0 < (window.AT_LIM || 150000)) {
+        var x = (V.st().fase || {})[k];
+        if (x && x.venceu) { F.ok = true; F.falhas = x.falhas || 0; break; }
+        var b = botao(TESTA); if (b && !b.disabled && Date.now() - ultimo > 9000) { ultimo = Date.now(); b.click(); }
+        await dorme(800);
+      }
+      if (!F.ok) { var x2 = (V.st().fase || {})[k] || {}; F.falhas = x2.falhas || 0; F.nota = "o PALCO não deu a fase como vencida em 2,5 min" + (F.falhas ? " (" + F.falhas + " teste(s) com falha)" : "") + ". Tela: " + msgTela(); }
+      else if (F.falhas) F.nota = "venceu, mas antes contou " + F.falhas + " falha(s)";
+      r.fases.push(F); relResolve();
+      var volta = await ate(function () { return botao(/◄ MAPA/) || botao(/MAPA/); }, 20000); if (volta) volta.click();
+      await dorme(3000);
+    }
+    PALCO.paraTudo();
+  }
+  function relResolve() {
+    var L = ["# AUTOTESTE PALCO · RESOLVER DESAFIOS (solução escrita pelo teste) · ramo " + RAMO + " · " + new Date().toLocaleString("pt-BR"), ""];
+    RES.forEach(function (r) {
+      var ok = r.fases.filter(function (f) { return f.ok; }).length;
+      L.push("- " + r.enc + " · " + r.t + " · " + ok + " de 7 fases aceitas");
+      r.fases.forEach(function (f) { L.push("    - fase " + f.k + ": " + (f.ok ? "OK" : "FALHOU") + (f.nota ? " · " + f.nota : "")); });
+      r.erros.forEach(function (e) { L.push("    - ERRO " + e); });
+    });
+    escreve(L.join("\n"));
+  }
+  async function rodaResolver() {
+    var lista = [].slice.call(document.querySelectorAll("#enc input:checked")).map(function (x) { return +x.value; }).filter(function (n) { return n >= 6 && n <= 11; });
+    document.getElementById("btRes").disabled = true; RES = []; PALCO.teste = PALCO.teste || {}; PALCO.registra = async function () { return true; };
+    var oc = window.confirm; window.confirm = function () { return true; };
+    for (var i = 0; i < lista.length; i++) { try { await resolve(lista[i]); } catch (e) { RES.push({ enc: "E" + lista[i], t: "travou", fases: [], erros: [e.message] }); } relResolve(); }
+    window.confirm = oc;
+    document.getElementById("st").textContent = "Terminou tudo (resolver). Copie o relatório abaixo e mande para o Claude.";
+    document.getElementById("btRes").disabled = false;
+  }
   painel.innerHTML = '<b>AUTOTESTE DO MODO FANTASMA</b> · ramo ' + RAMO + '<div id="enc" style="margin:6px 0">' +
     [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { return '<label style="margin-right:6px"><input type="checkbox" value="' + n + '"' + (n >= 3 ? " checked" : "") + '>E' + String(n).padStart(2, "0") + "</label>"; }).join("") +
-    '</div><button id="btRoda">RODAR TESTE</button> <button id="btDes">TESTAR DESAFIOS</button> <button id="btCopia">COPIAR RELATÓRIO</button><div id="st" style="margin:6px 0">Use uma pasta de trabalho nova. Não mexa na planilha enquanto roda (leva uns 30 a 40 minutos).</div>' +
+    '</div><button id="btRoda">RODAR TESTE</button> <button id="btDes">TESTAR DESAFIOS</button> <button id="btRes">RESOLVER DESAFIOS (E06–E11)</button> <button id="btCopia">COPIAR RELATÓRIO</button><div id="st" style="margin:6px 0">Use uma pasta de trabalho nova. Não mexa na planilha enquanto roda (leva uns 30 a 40 minutos).</div>' +
     '<textarea id="saida" style="width:100%;height:160px;font-size:11px"></textarea>';
   document.getElementById("btRoda").onclick = function () { roda(); };
   document.getElementById("btDes").onclick = function () { rodaDesafios(); };
+  document.getElementById("btRes").onclick = function () { rodaResolver(); };
   document.getElementById("btCopia").onclick = function () { var s = document.getElementById("saida"); s.select(); try { document.execCommand("copy"); document.getElementById("st").textContent = "Copiado."; } catch (e) {} };
   try { var velho = localStorage.getItem("palco_autoteste"); if (velho) escreve(velho); } catch (e) {}
   // carrega o PALCO por baixo (o mesmo do palco.yaml)

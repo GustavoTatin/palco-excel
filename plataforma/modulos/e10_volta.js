@@ -371,6 +371,7 @@ return function voltaAoMundo(c) {
   function aberta(k) { return k === 1 || feita(k - 1) || !!(PALCO.livre && PALCO.livre()); }
   var tela = 0;
   function nova() { PALCO.paraTudo(); tela++; return tela; }
+  if (PALCO.teste) PALCO.teste.vivo = { cod: 10, ch: CH, st: function () { return st; }, escreveSol: function (k) { return escreveSol(k); } }; // autoteste
   function vivo(m) { return m === tela; }
 
   // ============================================================ EXCEL

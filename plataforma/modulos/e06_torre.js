@@ -578,6 +578,7 @@ return function torre(c) {
   function aberta(k) { return k === 1 || feita(k - 1) || !!(PALCO.livre && PALCO.livre()); }
   var tela = 0;
   function nova() { PALCO.paraTudo(); tela++; return tela; }
+  if (PALCO.teste) PALCO.teste.vivo = { cod: 6, ch: CH, st: function () { return st; }, escreveSol: async function (k) { await prepara(k); if (k === 2) { await executa(opsDecorado2(P, nomeAndar(1))); st.disjNovo = true; } if (k <= 5) await executa(solucao(P, FA, CE, k, await le())); } }; // igual ao PULAR, sem marcar PULOU // autoteste: escreve a solução da fase sem marcar PULOU
   function vivo(m) { return m === tela; }
 
   // ============================================================ EXCEL: executar operações e ler o prédio

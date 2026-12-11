@@ -403,6 +403,7 @@ return function relogio(c) {
   function aberta(k) { return k === 1 || feita(k - 1) || !!(PALCO.livre && PALCO.livre()); }
   var tela = 0;
   function nova() { PALCO.paraTudo(); tela++; return tela; }
+  if (PALCO.teste) PALCO.teste.vivo = { cod: 7, ch: CH, st: function () { return st; }, escreveSol: async function (k) { await prepara(k); await escreve(null, solucao(k)); } }; // igual ao PULAR, sem marcar PULOU // autoteste
   function vivo(m) { return m === tela; }
 
   // ============================================================ EXCEL: montar, ler, escrever
