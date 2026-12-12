@@ -629,6 +629,45 @@ return function torre(c) {
       });
     }
   }
+  // ---- foto do prédio (fase 7): guardada quando a vistoria começa com tudo aceso; restaurada quando ela reprova
+  function fotoDe(L) {
+    return { desl: JSON.parse(JSON.stringify(st.desl || {})), abas: L.abas.map(function (a) { return { id: a.id, nome: a.nome, pos: a.pos, f: a.f }; }) };
+  }
+  async function restaura() {
+    var F7 = st.foto7; if (!F7) return;
+    await insiste(async function () {
+      await Excel.run(async function (ctx) {
+        var wss = ctx.workbook.worksheets; wss.load("items/name,items/id"); await ctx.sync();
+        var ids = {}; F7.abas.forEach(function (a) { ids[a.id] = a; });
+        var vivas = {}; wss.items.forEach(function (w) { vivas[w.id] = true; });
+        var abas7 = F7.abas.filter(function (a) { return vivas[a.id]; }); // aba que o aluno apagou não tem como voltar
+        // 1) abas do prédio criadas durante a vistoria (guindaste) saem
+        wss.items.forEach(function (w) { if (!ids[w.id] && eDoPredio(w.name)) { w.delete(); delete st.desl[w.id]; } });
+        await ctx.sync();
+        // 2) células demolidas voltam (inserir empurrando para baixo desfaz o "excluir puxando para cima")
+        abas7.forEach(function (a) {
+          var agora = (st.desl || {})[a.id] || [], antes = (F7.desl || {})[a.id] || [], w = wss.getItem(a.id);
+          for (var i = agora.length - 1; i >= antes.length; i--) {
+            var end = A(agora[i][0], agora[i][1]), g = w.getRange(end); g.insert("Down");
+            var c = w.getRange(end); c.format.fill.color = COR.caixa; c.format.font.color = "#FFFFFF"; c.format.font.bold = true; c.numberFormat = [['"⚡"0']];
+            ["EdgeTop", "EdgeBottom", "EdgeLeft", "EdgeRight"].forEach(function (b) { try { c.format.borders.getItem(b).style = "None"; } catch (e) {} });
+          }
+        });
+        await ctx.sync();
+        abas7.forEach(function (a) { st.desl[a.id] = ((F7.desl || {})[a.id] || []).slice(); }); salva(); // se o Excel falhar depois daqui, não insere de novo
+        // 3) nomes das guias (primeiro um nome provisório, para não colidir), 4) ordem, 5) fórmulas
+        abas7.forEach(function (a, i) { var w = wss.getItem(a.id); w.name = "tv_tmp_" + i; });
+        await ctx.sync();
+        abas7.forEach(function (a) { wss.getItem(a.id).name = a.nome; });
+        await ctx.sync();
+        abas7.slice().sort(function (x, y) { return x.pos - y.pos; }).forEach(function (a) { wss.getItem(a.id).position = a.pos; });
+        await ctx.sync();
+        abas7.forEach(function (a) { if (a.f && a.f.length) wss.getItem(a.id).getRange("A1:" + A(a.f.length, a.f[0].length)).formulas = a.f; });
+        await ctx.sync();
+      });
+    });
+    st.desl = JSON.parse(JSON.stringify(F7.desl || {})); salva(); tinta = {};
+  }
   function resolve(x, L) { return typeof x === "function" ? x(L) : (x || []); }
   async function novaAba(nome, antesDe, depoisDe) { // cria a aba no lugar certo (se já existir, apaga antes)
     await Excel.run(async function (ctx) {
@@ -992,13 +1031,15 @@ return function torre(c) {
       '<div class="msg" id="ms">Lendo o prédio...</div><div class="dica" id="dz" style="margin-top:6px;display:' + (x.dica ? "" : "none") + '">💡 ' + esc(F.dica) + "</div></div>" +
       '<div class="linha"><button id="btT" disabled>' + (k === 7 ? "🧯 CHAMAR A VISTORIA" : "⚡ LIGAR E TESTAR") + '</button></div>' +
       '<div class="linha"><button class="sec" id="btM">◄ MAPA</button><button class="sec" id="btIr">📍 IR PARA A ABA</button><button class="sec" id="btD"' + (x.dica ? " disabled" : "") + ">💡 PISTA (−" + PISTA + ")</button></div>" +
-      '<div class="linha"><button class="sec" id="btB">📖 BRIEFING</button>' + (k <= 3 ? '<button class="sec" id="btR">↺ REMONTAR ' + (k === 3 ? "A FACHADA" : "O ANDAR 1") + "</button>" : "") + "</div>";
+      '<div class="linha"><button class="sec" id="btB">📖 BRIEFING</button>' + (k <= 3 ? '<button class="sec" id="btR">↺ REMONTAR ' + (k === 3 ? "A FACHADA" : "O ANDAR 1") + "</button>" : k === 7 && st.foto7 ? '<button class="sec" id="btR">↺ RESTAURAR O PRÉDIO</button>' : "") + "</div>";
     PALCO.ligaSair();
     desenha(document.getElementById("cv"), E, minha);
     document.getElementById("btM").onclick = mapa; document.getElementById("btB").onclick = function () { briefing(k); };
     document.getElementById("btIr").onclick = function () { irPara(F.aba); };
     document.getElementById("btD").onclick = function () { x.dica = true; salva(); document.getElementById("dz").style.display = ""; this.disabled = true; };
-    var br = document.getElementById("btR"); if (br) br.onclick = async function () { if (!confirm("Apagar e montar de novo? Os fios desta aba serão perdidos.")) return; this.disabled = true; await prepara(k, true); montagem(k); };
+    var br = document.getElementById("btR"); if (br) br.onclick = async function () {
+      if (k === 7) { if (!confirm("Voltar o prédio inteiro para como estava antes da vistoria?")) return; this.disabled = true; try { await restaura(); } catch (e) {} montagem(k); return; }
+      if (!confirm("Apagar e montar de novo? Os fios desta aba serão perdidos.")) return; this.disabled = true; await prepara(k, true); montagem(k); };
     document.getElementById("btT").onclick = function () { teste(k); };
     var ocupado = false;
     PALCO.vigia(async function () {
@@ -1050,6 +1091,7 @@ return function torre(c) {
     var r0 = await julgaAgora();
     // prédio quebrado não vai para o teste: um evento novo em cima de um defeito velho só destrói mais
     if (k !== 6 && !r0.J.tudo) { fala("Ainda há lâmpadas apagadas: volte para a montagem."); await dorme(1500); montagem(k); return; }
+    if (k === 7) { st.foto7 = fotoDe(r0.L); salva(); }
     if (k <= 5) { anota("⚡ Corrente ligada."); await corrente(k === 3 ? ABA.fach : nomeAndar(1)); }
     for (var i = 0; i < passos.length; i++) {
       if (parou || !vivo(minha)) return;
@@ -1118,9 +1160,10 @@ return function torre(c) {
     if (k === 7 || k === 6) { if (g) g.falhas++; } else x.falhas++;
     if (k === 6) x.falhas = Object.keys(x.missoes).reduce(function (s, m) { return s + (x.missoes[m].falhas || 0); }, 0);
     salva(); PALCO.som("erro"); fx.treme = 12;
-    var b = document.getElementById("bal"); if (b) { b.className = "tv-balao"; b.textContent = "Opa! O prédio não aguentou: " + (typeof J === "string" ? J : (J.n.errado + J.n.falso + J.n.erro + J.n.vazio) + " lâmpada(s) caíram") + ". As vermelhas, roxas e pretas mostram onde. Conserte e teste de novo (dados novos)."; }
+    if (k === 7 && st.foto7) { var bx = document.getElementById("bal"); if (bx) bx.textContent = "A vistoria reprovou. Desfazendo o estrago: o prédio volta a como estava antes da vistoria..."; try { await restaura(); } catch (e) {} }
+    var b = document.getElementById("bal"); if (b) { b.className = "tv-balao"; b.textContent = "Opa! O prédio não aguentou: " + (typeof J === "string" ? J : (J.n.errado + J.n.falso + J.n.erro + J.n.vazio) + " lâmpada(s) caíram") + (k === 7 && st.foto7 ? ". O prédio voltou a como estava antes da vistoria. Tente de novo (missões novas)." : ". As vermelhas, roxas e pretas mostram onde. Conserte e teste de novo (dados novos)."); }
     var mis = document.getElementById("mis"); if (mis) mis.style.display = "none";
-    var lin = document.getElementById("lnFim"); if (lin) lin.innerHTML = '<button id="btV2">🔧 ' + (k === 6 ? "TENTAR DE NOVO" : "CONSERTAR") + '</button><button class="sec" id="btMp">◄ MAPA</button>';
+    var lin = document.getElementById("lnFim"); if (lin) lin.innerHTML = '<button id="btV2">🔧 ' + (k === 6 || (k === 7 && st.foto7) ? "TENTAR DE NOVO" : "CONSERTAR") + '</button><button class="sec" id="btMp">◄ MAPA</button>';
     var bv = document.getElementById("btV2"); if (bv) bv.onclick = function () { k === 6 ? teste(k) : montagem(k); };
     var bm = document.getElementById("btMp"); if (bm) bm.onclick = mapa;
   }
