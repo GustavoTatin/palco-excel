@@ -1,5 +1,5 @@
 // PALCO EXCEL · Encontro 13 · Impressão e Estreia do Básico (motor comum: motor.js)
-// Etapas: Pronto para imprimir (10 comandos) · Pista Ninja · Reflexão · Desafio A FÁBRICA DE BICICLETAS (e13_fabrica.js). Sem aquecimento (pedido do professor, 11/12/2026: rever o que já se sabe é perda de tempo).
+// Etapas: Impressão Relâmpago 1 (aquecimento) · Pronto para imprimir (10 comandos) · Impressão Relâmpago 2 · Pista Ninja · Reflexão · Desafio A FÁBRICA DE BICICLETAS (e13_fabrica.js). Aquecimento de volta em 12/12/2026 (pedido do professor): o professor demonstra os comandos NOVOS da aula junto com a turma (nada de revisão).
 // Configuração de página é da ABA inteira: cada comando confere só a sua propriedade, e a volta da demo desfaz só ela.
 // PDF, CSV e Inspecionar Documento não têm API no Office.js: o comando 10 é confirmado pelo aluno (FIZ).
 var R = PALCO.R, esc = PALCO.esc;
@@ -54,6 +54,72 @@ var IMP = {
   }
 };
 PALCO.e13imp = IMP;
+
+// ======================================================================= AQUECIMENTO · IMPRESSÃO RELÂMPAGO (os comandos NOVOS da E13, demonstrados junto com o professor)
+// Como nas aulas anteriores: rodada 1 com as teclas à vista (antes dos 10 comandos) e rodada 2 gêmea, sem cola (depois deles).
+// Cada pedido é uma configuração da página da aba AQUECIMENTO E13 (a resposta fica em Layout da Página); o 12 é um hiperlink na célula D16.
+// O PALCO lê a configuração uma vez por conferência e divide a leitura entre os pedidos.
+function pagina(ctx, ws) {
+  if (!ctx._palcoP13) {
+    var pl = ws.pageLayout; pl.load("orientation,leftMargin,rightMargin,topMargin,bottomMargin,centerHorizontally,centerVertically,zoom,printGridlines,printHeadings,blackAndWhite");
+    var hf = pl.headersFooters.defaultForAllPages; hf.load("leftHeader,centerHeader,rightHeader,leftFooter,centerFooter,rightFooter");
+    var ar = pl.getPrintAreaOrNullObject(); ar.load("address");
+    var tl = pl.getPrintTitleRowsOrNullObject(); tl.load("address");
+    var tc = pl.getPrintTitleColumnsOrNullObject(); tc.load("address");
+    ctx._palcoP13 = { pl: pl, hf: hf, ar: ar, tl: tl, tc: tc };
+  }
+  return ctx._palcoP13;
+}
+function end(x) { return x.isNullObject ? "" : semAba(x.address); }
+function perto(a, b) { return Math.abs(Number(a) - b) <= 1.5; }
+function PG(teste) { return { fora: "Layout da Página", prep: pagina, ok: function (x, q, h) { return !!teste(h); } }; }
+function LK(alvo) { // hiperlink na célula da resposta levando a uma célula desta aba
+  return { prep: function (ctx, ws) { var r = ws.getRange("D16"); r.load("hyperlink"); return r; },
+    ok: function (x, q, r) { var h = r.hyperlink || {}, d = String(h.documentReference || "").replace(/^#/, ""); return semAba(d.split(":")[0]) === alvo; } };
+}
+function Q(p, k, x) { x.p = p; if (k) x.k = k; return x; }
+var AQ = {
+  cod: 13, aba: "AQUECIMENTO E13", titulo: "IMPRESSÃO <span>RELÂMPAGO</span>", ic: "🖨️", t3: 300, t2: 480, linhas: 40,
+  regra1: "Os comandos novos da aula, juntos com o professor: cada pedido muda a configuração de impressão desta aba (a produção em H4:M30). Confira tudo no Ctrl+P.",
+  regra2: "Os mesmos comandos com outros valores, agora sem cola. Quantas vezes mais rápido você ficou?",
+  dica: "Quase tudo mora em Layout da Página (orientação, margens, área, títulos, quebras) ou em Ctrl+P › Configurar Página. Cabeçalho e rodapé: Inserir › Cabeçalho e Rodapé.",
+  apoio: "Use Ctrl+P para ver a prévia depois de cada pedido.",
+  monta: async function (ws, ctx, n) {
+    var v = IMP.producao(26, n === 2 ? 3 : 0), cab = ws.getRange("H4:M4");
+    ws.getRange("H4:M30").values = [["DATA", "TURNO", "MODELO", "QTD", "CUSTO UN.", "TOTAL"]].concat(v);
+    cab.format.fill.color = "#001838"; cab.format.font.color = "#FFFFFF"; cab.format.font.bold = true;
+    ws.getRange("H5:H30").numberFormat = v.map(function () { return ["dd/mm/yyyy"]; });
+    ws.getRange("L5:M30").numberFormat = v.map(function () { return ["\"R$\" #,##0.00", "\"R$\" #,##0.00"]; });
+    ws.getRange("H5:M30").format.fill.color = "#E8EEF6"; ws.getRange("H:M").format.columnWidth = 78; ws.getRange("J:J").format.columnWidth = 96;
+    ws.getRange("H3").values = [["🚲 PRODUÇÃO DA PEDAL FORTE (o que vai para o papel)"]]; ws.getRange("H3").format.font.bold = true; ws.getRange("H3").format.font.color = "#A0442F";
+    await ctx.sync();
+  },
+  pedidos: [[
+    Q("Folha deitada (paisagem)", ["Layout da Página", "Orientação", "Paisagem"], PG(function (h) { return String(h.pl.orientation).toLowerCase() === "landscape"; })),
+    Q("Margens ESTREITAS", ["Layout da Página", "Margens", "Estreita"], PG(function (h) { return perto(h.pl.leftMargin, 18) && perto(h.pl.rightMargin, 18) && perto(h.pl.topMargin, 54); })),
+    Q("Centralizar a tabela na HORIZONTAL da folha", ["Margens", "Margens Personalizadas", "Horizontal ☑"], PG(function (h) { return h.pl.centerHorizontally === true; })),
+    Q("Ajustar a LARGURA em 1 página", ["Layout da Página", "Largura", "1 página"], PG(function (h) { return (h.pl.zoom || {}).horizontalFitToPages === 1; })),
+    Q("Área de impressão só na produção (H4:M30)", ["H4:M30", "Área de Impressão", "Definir"], PG(function (h) { return end(h.ar) === "H4:M30"; })),
+    Q("A linha 4 (cabeçalho) repete no topo de cada página", ["Imprimir Títulos", "Linhas a repetir", "$4:$4"], PG(function (h) { return end(h.tl) === "4:4"; })),
+    Q("Cabeçalho central: PEDAL FORTE", ["Inserir", "Cabeçalho e Rodapé", "centro", "PEDAL FORTE"], PG(function (h) { return /pedal forte/i.test(h.hf.centerHeader || ""); })),
+    Q("Rodapé com o número da página", ["Rodapé", "Número de Página", "&[Página]"], PG(function (h) { return /&P/i.test((h.hf.leftFooter || "") + (h.hf.centerFooter || "") + (h.hf.rightFooter || "")); })),
+    Q("Imprimir as linhas de grade", ["Layout da Página", "Linhas de Grade", "Imprimir ☑"], PG(function (h) { return h.pl.printGridlines === true; })),
+    Q("Imprimir os títulos de linha e coluna (A, B, 1, 2…)", ["Layout da Página", "Títulos", "Imprimir ☑"], PG(function (h) { return h.pl.printHeadings === true; })),
+    Q("Imprimir em preto e branco", ["Configurar Página", "Planilha", "Preto e branco ☑"], PG(function (h) { return h.pl.blackAndWhite === true; })),
+    Q("Na sua célula (D16): um hiperlink que leva à célula H4", ["D16", "Ctrl+K", "Colocar neste Documento", "H4"], LK("H4"))], [
+    Q("Folha deitada (paisagem)", null, PG(function (h) { return String(h.pl.orientation).toLowerCase() === "landscape"; })),
+    Q("Margens LARGAS", null, PG(function (h) { return perto(h.pl.leftMargin, 72) && perto(h.pl.rightMargin, 72) && perto(h.pl.topMargin, 72); })),
+    Q("Centralizar a tabela na VERTICAL da folha", null, PG(function (h) { return h.pl.centerVertically === true; })),
+    Q("Escala de 80%", null, PG(function (h) { return (h.pl.zoom || {}).scale === 80; })),
+    Q("Área de impressão só em H4:K30", null, PG(function (h) { return end(h.ar) === "H4:K30"; })),
+    Q("As colunas H e I repetem à esquerda de cada página", null, PG(function (h) { return end(h.tc) === "H:I"; })),
+    Q("Cabeçalho à DIREITA: RELATÓRIO", null, PG(function (h) { return /relat[oó]rio/i.test(h.hf.rightHeader || ""); })),
+    Q("Rodapé \"Página X de Y\"", null, PG(function (h) { var f = (h.hf.leftFooter || "") + (h.hf.centerFooter || "") + (h.hf.rightFooter || ""); return /&P/i.test(f) && /&N/i.test(f); })),
+    Q("Imprimir as linhas de grade", null, PG(function (h) { return h.pl.printGridlines === true; })),
+    Q("Imprimir os títulos de linha e coluna", null, PG(function (h) { return h.pl.printHeadings === true; })),
+    Q("Imprimir em preto e branco", null, PG(function (h) { return h.pl.blackAndWhite === true; })),
+    Q("Na sua célula (D16): um hiperlink que leva à célula M30", null, LK("M30"))]]
+};
 
 // ======================================================================= PRONTO PARA IMPRIMIR (10 comandos)
 // cada bloco traz a produção de dezembro (30 linhas em B4:G34), larga demais para uma folha em pé
@@ -163,11 +229,13 @@ function usa(f) {
       .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
   };
 }
-if (PALCO.teste) PALCO.teste.e13 = { CMD: CMD, IMP: IMP };
+if (PALCO.teste) PALCO.teste.e13 = { CMD: CMD, IMP: IMP, AQ: AQ };
 
 PALCO.modulos[13] = {
   etapas: [
+    { id: "aquec1", ic: "🖨️", t: "Aquecimento · Impressão Relâmpago (rodada 1)", d: "12 configurações de impressão da aula de hoje, feitas junto com o professor e com as teclas à vista", min: 15, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec1", 1); }) },
     { id: "comando", ic: "🖨️", t: "Pronto para imprimir", d: "10 comandos: Ctrl+P, orientação, margens, ajustar, área de impressão, títulos, cabeçalho e rodapé, quebras, comentários, hiperlinks e PDF", min: 35, abrir: usa(function (M, c) { M.comando(c, CMD); }) },
+    { id: "aquec2", ic: "🔥", t: "Impressão Relâmpago (rodada 2)", d: "12 configurações gêmeas, outros valores, agora sem cola", min: 5, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec2", 2); }) },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Impressão", d: "24 obstáculos em 8 estações de impressão, 3 por estação", min: 40, abrir: usa(function (M, c) { M.pista(c, "e13_pista.js"); }) },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje e o seu Básico inteiro", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) },
     { id: "desafio", ic: "🚲", t: "Desafio ESTREIA: A FÁBRICA DE BICICLETAS", d: "7 dias de fábrica · monte do zero o controle de produção e vendas da Pedal Forte: cadastro formatado, custo com $, fechamento, sinal do pátio, SOMASE das lojas, balcão com PROCV e o relatório pronto para imprimir. Cada dia passa pelo Turno da Noite", min: 70, abrir: extra("e13_fabrica.js", "A FÁBRICA DE <span>BICICLETAS</span>") }]
