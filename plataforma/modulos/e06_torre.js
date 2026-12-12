@@ -127,6 +127,9 @@ function ajusta(pos, desl) { var r = pos[0], c = pos[1]; (desl || []).forEach(fu
 
 // ---------------------------------------------------------------- o juiz: estado de cada lâmpada
 // fase: escopo do que conta; st: { disjNovo, desl: { idDaAba: [[linha, coluna], ...] } }
+// qual disjuntor vale: o novo (C7) só depois da missão E se C7 tiver número; senão o velho (C6).
+// (o estado fica salvo no navegador: numa pasta nova o C7 ainda é "—" e não pode apagar os medidores)
+function disjAtivo(a, st) { return st && st.disjNovo && isFinite(k(a, 7, 3)) ? 7 : 6; }
 function julgaAndar(P, a, Etrue, op, st, out) {
   var desl = (st.desl || {})[a.id], perda = k(a, 4, 3);
   P.alas.forEach(function (ala, ia) {
@@ -136,7 +139,7 @@ function julgaAndar(P, a, Etrue, op, st, out) {
     });
   });
   if (op.aptos) {
-    var cons = k(a, 5, 3), dj = k(a, st.disjNovo ? 7 : 6, 3);
+    var cons = k(a, 5, 3), dj = k(a, disjAtivo(a, st), 3);
     P.aptos.forEach(function (ap, j) {
       var pm = ajusta(ap.mor, desl), pd = ajusta(ap.med, desl), m = pega(a, pm[0], pm[1]), x = pega(a, pd[0], pd[1]);
       var mor = eForm(m.f) ? NaN : num(m.v), esp = mor * cons * dj;
@@ -268,10 +271,10 @@ function roteiro(fase, P, FA, U, n, L, st) {
     var p2 = outro(g, k(aba(L, a1), 4, 3), [0.5, 1, 1.5, 2, 2.5]), c2 = outro(g, k(aba(L, a1), 5, 3), [60, 80, 100, 120, 150, 180]);
     s.push({ fala: "Troquei a fiação do corredor: agora cada trecho perde " + String(p2).replace(".", ",") + " V.", anim: "raio", ops: [{ op: "set", aba: a1, end: "C4", v: p2 }] });
     s.push({ fala: "Chegou a conta: cada morador gasta " + c2 + " W.", anim: "jair", ops: [{ op: "set", aba: a1, end: "C5", v: c2 }] });
-    var dj = st && st.disjNovo ? "C7" : "C6";
+    var novo = disjAtivo(aba(L, a1), st) === 7, dj = novo ? "C7" : "C6";
     s.push({ fala: "Vou desligar o disjuntor. Apartamento que continuar aceso tem fio falso!", anim: "raio", ops: [{ op: "set", aba: a1, end: dj, v: 0 }] });
     s.push({ fala: "Liguei de novo.", anim: "raio", ops: [{ op: "set", aba: a1, end: dj, v: 1 }] });
-    if (!(st && st.disjNovo)) s.push({ missao: "disjuntor", tempo: 90, fala: "DISJUNTOR NOVO! Instalei o novo em C7. Em 90 s o velho (C6) vai ficar desligado PARA SEMPRE. Religue os medidores no novo.",
+    if (!novo) s.push({ missao: "disjuntor", tempo: 90, fala: "DISJUNTOR NOVO! Instalei o novo em C7. Em 90 s o velho (C6) vai ficar desligado PARA SEMPRE. Religue os medidores no novo.",
       antes: [{ op: "set", aba: a1, end: "C7", v: 1 }, { op: "rot", aba: a1, end: "B7", v: "DISJUNTOR NOVO ⚡" }],
       depois: [{ op: "set", aba: a1, end: "C6", v: 0 }, { op: "rot", aba: a1, end: "B6", v: "DISJUNTOR VELHO · DESLIGADO" }], marca: "disjNovo" });
     s.push({ fala: "Teste do disjuntor novo: desliguei.", anim: "raio", ops: [{ op: "set", aba: a1, end: "C7", v: 0 }] });
@@ -773,7 +776,7 @@ return function torre(c) {
     });
   }
   // fio vivo: linha da célula selecionada até a célula de onde ela puxa
-  var ultFio = "", fioAba = null;
+  var ultFio = "", fioLimpas = {};
   function refsDe(f) { var s = String(f || "").replace(/"[^"]*"/g, "").replace(/'[^']*'!\$?[A-Z]+\$?\d+(:\$?[A-Z]+\$?\d+)?/gi, "").replace(/[A-Z0-9_.À-ɏ]+!\$?[A-Z]+\$?\d+(:\$?[A-Z]+\$?\d+)?/gi, ""), m, v = [], re = /(^|[^A-Z0-9_$])\$?([A-Z]{1,3})\$?(\d+)(?![0-9(])/gi; while ((m = re.exec(s))) v.push((m[2] + m[3]).toUpperCase()); return v; }
   function esperadoDe(l) {
     if (l.tipo === "trecho") { var ala = P.alas[l.ala], d = st.desl[l.id], t = l.i ? ajusta(ala.trechos[l.i - 1], d) : null; return t ? A(t[0], t[1]) : null; }
@@ -786,22 +789,14 @@ return function torre(c) {
     var l = J.lamps.filter(function (x) { return semAcento(x.aba) === semAcento(at.aba) && A(x.r, x.c) === at.end; })[0];
     var chave = at.aba + "!" + at.end + "|" + (l ? l.f : "");
     if (chave === ultFio) return; ultFio = chave;
-    if (fioAba) await limpaFx(fioAba, "tvfio_");
-    fioAba = null;
+    // apaga setas de versões antigas que tenham ficado na aba (uma vez por aba)
+    if (!fioLimpas[at.aba]) { fioLimpas[at.aba] = true; try { await limpaFx(at.aba, "tvfio_"); } catch (e) {} }
     if (!l) { out("Selecione uma lâmpada (trecho, medidor, janela) para ver de onde ela puxa."); return; }
     if (!eForm(l.f)) { out(l.st === "falso" ? "🟣 " + at.end + " tem um NÚMERO digitado: fio pintado, não está ligado em nada." : "⬜ " + at.end + " ainda sem fio."); return; }
     var refs = refsDe(l.f), esp = esperadoDe(l), alvo = refs[0];
     var ok = esp ? refs.indexOf(esp) >= 0 : l.st === "ok";
     out((ok ? "✔ " : "✖ ") + at.end + " puxa de " + (refs.length ? refs.join(", ") : "outra aba ou nome") + (esp ? (ok ? " (o vizinho certo)" : " · deveria puxar de " + esp + (l.tipo === "trecho" ? " (o trecho anterior)" : l.tipo === "medidor" ? " (os moradores ao lado)" : "")) : "") + (l.st === "ok" ? " · 💡 aceso" : " · " + l.st), ok);
-    if (!alvo) return;
-    fioAba = at.aba;
-    await anima(at.aba, async function (ws, ctx) {
-      var p = await pos(ws, ctx, [at.end, alvo]), s = ws.shapes.addLine(p[0].x, p[0].y, p[1].x, p[1].y, "Straight");
-      s.name = "tvfio_1"; s.lineFormat.color = ok ? "#27AE60" : "#E74C3C"; s.lineFormat.weight = 3;
-      try { s.line.endArrowheadStyle = "Triangle"; } catch (e) {}
-      var b = forma(ws, "ellipse", p[1].x, p[1].y, 10, 10, ok ? "#27AE60" : "#E74C3C"); b.name = "tvfio_2";
-      await ctx.sync();
-    });
+    // sem setas na planilha (atrapalhavam): o caminho do fio fica só no texto do painel
   }
 
   // ============================================================ O PRÉDIO EM CORTE (painel)
@@ -897,10 +892,10 @@ return function torre(c) {
   async function prepara(k, refaz) {
     var a1 = nomeAndar(1);
     if (refaz || !(await existe(a1))) {
-      await novaAba(a1); tinta = {}; await executa(opsAndar(P, a1));
+      await novaAba(a1); tinta = {}; await executa(opsAndar(P, a1)); st.disjNovo = false; st.desl = {};
       if (k >= 2 && !refaz) { await executa(solucao(P, FA, CE, 1, null)); }
       if (k >= 3 && !refaz) { await executa(opsDecorado2(P, a1)); await executa(solucao(P, FA, CE, 2, null)); st.disjNovo = true; salva(); }
-      st.montada = {}; if (refaz) { st.disjNovo = false; st.desl = {}; } salva();
+      st.montada = {}; salva();
     }
     if (k === 2 && !st.montada[2]) { await executa(opsDecorado2(P, a1)); st.montada[2] = true; salva(); }
     if (k === 3 && (refaz || !(await existe(ABA.fach)))) { await novaAba(ABA.fach, null, a1); await executa(opsFachada(FA, diaHora(FA, "DIA0|" + U, 19))); }
