@@ -1,5 +1,5 @@
 // PALCO EXCEL · Encontro 13 · Impressão e Estreia do Básico (motor comum: motor.js)
-// Etapas: Pronto para imprimir (10 comandos) · Pista Ninja · Reflexão · Desafio A FÁBRICA DE BICICLETAS (e13_fabrica.js). Sem aquecimento (pedido do professor, 11/12/2026: rever o que já se sabe é perda de tempo).
+// Etapas: Gráfico Relâmpago 1 (aquecimento) · Pronto para imprimir (10 comandos) · Gráfico Relâmpago 2 · Pista Ninja · Reflexão · Desafio A FÁBRICA DE BICICLETAS (e13_fabrica.js). Aquecimento de volta em 12/12/2026 (pedido do professor): revisão da E12 feita junto com a turma.
 // Configuração de página é da ABA inteira: cada comando confere só a sua propriedade, e a volta da demo desfaz só ela.
 // PDF, CSV e Inspecionar Documento não têm API no Office.js: o comando 10 é confirmado pelo aluno (FIZ).
 var R = PALCO.R, esc = PALCO.esc;
@@ -54,6 +54,95 @@ var IMP = {
   }
 };
 PALCO.e13imp = IMP;
+
+// ======================================================================= AQUECIMENTO · GRÁFICO RELÂMPAGO (revisão da E12, feito junto com o professor)
+// Como nas aulas anteriores: rodada 1 com as teclas à vista (antes dos comandos) e rodada 2 gêmea, sem cola (depois dos comandos).
+// Cada pedido é um gráfico: a resposta fica na aba (→ gráfico), e o PALCO confere o tipo, o título, a legenda e o eixo dos gráficos da aba.
+// Os 2 gráficos que o PALCO cria pronto (A MENTIRA e O TIPO ERRADO) têm nome PALCO_ e não contam como gráfico do aluno.
+function sa(t) { return String(t == null ? "" : t).normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase(); }
+function graficos(ctx, ws) { // um só load por conferência, dividido por todos os pedidos
+  if (!ctx._palcoG13) { var ch = ws.charts; ch.load("items/name,items/chartType,items/title/text,items/legend/position"); ctx._palcoG13 = ch; }
+  return ctx._palcoG13;
+}
+function GR(tipo, titulo, legenda) { // um gráfico do aluno com esse tipo (e título / legenda, se pedidos)
+  return { fora: "gráfico", prep: graficos, ok: function (x, q, h) {
+    return h.items.some(function (g) { return !/^PALCO_/.test(g.name) && tipo.test(String(g.chartType)) && (!titulo || titulo.test(sa(g.title.text))) && (!legenda || String(g.legend.position) === legenda); }); } };
+}
+function PR(nome, o) { // um gráfico que o PALCO criou pronto: eixo começando em 0 ou tipo trocado
+  return { fora: "gráfico " + nome.replace("PALCO_", ""), prep: function (ctx, ws) { var g = ws.charts.getItemOrNullObject(nome); g.load("name,chartType"); if (o.minimo != null) g.axes.valueAxis.load("minimum"); return g; },
+    ok: function (x, q, g) { return !g.isNullObject && (!o.tipo || o.tipo.test(String(g.chartType))) && (o.minimo == null || g.axes.valueAxis.minimum === o.minimo); } };
+}
+function Q(p, k, x) { x.p = p; if (k) x.k = k; return x; }
+// os dados de cada rodada (gêmeos: mesmo comando, outro assunto)
+var AQD = [null, {
+  col: ["MÊS", "VENDAS", [["JAN", 120], ["FEV", 150], ["MAR", 90], ["ABR", 170], ["MAI", 210], ["JUN", 180]]],
+  lin: ["MÊS", "TEMP. (°C)", [["JAN", 28], ["FEV", 29], ["MAR", 27], ["ABR", 24], ["MAI", 21], ["JUN", 19], ["JUL", 18], ["AGO", 20], ["SET", 22], ["OUT", 24], ["NOV", 26], ["DEZ", 27]]],
+  piz: ["GASTO", "R$", [["Aluguel", 1200], ["Mercado", 800], ["Transporte", 300], ["Lazer", 250], ["Outros", 150]]],
+  bar: ["CURSO", "INSCRITOS", [["Técnico em Mecatrônica", 42], ["Técnico em Logística", 35], ["Assistente Administrativo", 58], ["Eletricista de Manutenção", 27], ["Operador de Empilhadeira", 64]]],
+  dis: ["HORAS DE ESTUDO", "NOTA", [[1, 4.5], [2, 5], [2.5, 6], [3, 6.5], [4, 7], [4.5, 7.5], [5, 8], [6, 8.5], [7, 9], [8, 9.5]]],
+  are: ["MÊS", "ACUMULADO", [["JAN", 30], ["FEV", 55], ["MAR", 85], ["ABR", 100], ["MAI", 110], ["JUN", 115]]],
+  men: ["VENDEDOR", "VENDAS", [["Ana", 97], ["Bia", 98], ["Caio", 99], ["Davi", 100]]],
+  tip: ["MÊS", "VISITAS", [["JAN", 310], ["FEV", 290], ["MAR", 350], ["ABR", 400], ["MAI", 380], ["JUN", 420], ["JUL", 460], ["AGO", 440]]],
+  tLin: "Temperatura no ano", tBar: "Inscritos por curso", tDis: "Estudo e nota",
+  txt: ["as VENDAS de cada mês", "a TEMPERATURA ao longo do ano", "para onde vai o dinheiro (GASTOS)", "INSCRITOS por CURSO (nomes compridos)", "HORAS DE ESTUDO contra NOTA", "o ACUMULADO crescendo"]
+}, {
+  col: ["TURNO", "PEÇAS", [["Manhã", 340], ["Tarde", 310], ["Noite", 260]]],
+  lin: ["MÊS", "CHUVA (mm)", [["JAN", 240], ["FEV", 215], ["MAR", 180], ["ABR", 75], ["MAI", 70], ["JUN", 55], ["JUL", 45], ["AGO", 40], ["SET", 80], ["OUT", 125], ["NOV", 145], ["DEZ", 200]]],
+  piz: ["O DIA", "HORAS", [["Sono", 8], ["Trabalho", 8], ["Estudo", 3], ["Transporte", 2], ["Lazer", 3]]],
+  bar: ["CIDADE", "ALUNOS", [["Suzano", 48], ["Mogi das Cruzes", 31], ["Poá", 17], ["Ferraz de Vasconcelos", 22], ["Itaquaquecetuba", 26]]],
+  dis: ["KM DE TREINO", "TEMPO (min)", [[10, 62], [15, 58], [20, 55], [25, 53], [30, 50], [35, 49], [40, 47], [45, 46]]],
+  are: ["SEMANA", "INSCRITOS", [["S1", 12], ["S2", 30], ["S3", 47], ["S4", 60], ["S5", 71], ["S6", 78]]],
+  men: ["LINHA", "PEÇAS", [["Linha 1", 196], ["Linha 2", 198], ["Linha 3", 199], ["Linha 4", 200]]],
+  tip: ["DIA", "PEDIDOS", [["SEG", 42], ["TER", 38], ["QUA", 51], ["QUI", 47], ["SEX", 60], ["SÁB", 72], ["DOM", 30]]],
+  tLin: "Chuva no ano", tBar: "Alunos por cidade", tDis: "Treino e tempo",
+  txt: ["as PEÇAS de cada turno", "a CHUVA ao longo do ano", "as HORAS do dia", "ALUNOS por CIDADE (nomes compridos)", "KM DE TREINO contra TEMPO", "os INSCRITOS crescendo"]
+}];
+// onde fica cada bloco de dados na aba (as colunas B:E são da lista de pedidos)
+var AQB = { col: "G2", lin: "J2", piz: "M2", bar: "P2", dis: "S2", are: "V2", men: "G22", tip: "J22" };
+function blocoG(ws, a, d) {
+  var m = /^([A-Z]+)(\d+)$/.exec(a), c1 = m[1], r1 = +m[2], c2 = String.fromCharCode(c1.charCodeAt(0) + 1), r2 = r1 + d[2].length;
+  ws.getRange(c1 + r1 + ":" + c2 + r2).values = [[d[0], d[1]]].concat(d[2]);
+  var cab = ws.getRange(c1 + r1 + ":" + c2 + r1); cab.format.fill.color = "#001838"; cab.format.font.color = "#FFFFFF"; cab.format.font.bold = true;
+  ws.getRange(c1 + (r1 + 1) + ":" + c2 + r2).format.fill.color = "#E8EEF6";
+  return c1 + r1 + ":" + c2 + r2;
+}
+function faixa(k, n) { var d = AQD[n][k]; return AQB[k] + ":" + String.fromCharCode(AQB[k].charCodeAt(0) + 1) + (+AQB[k].slice(1) + d[2].length); }
+function rodadaG(n) {
+  var d = AQD[n], t = function (s) { return new RegExp(sa(s).split(" ")[0]); }, um = n === 1;
+  return [
+    Q("COLUNAS: " + d.txt[0] + " (" + faixa("col", n) + ")", um && [faixa("col", n), "Alt+F1"], GR(/^Column/)),
+    Q("LINHAS: " + d.txt[1] + " (" + faixa("lin", n) + ")", um && [faixa("lin", n), "Inserir", "Linhas"], GR(/^Line/)),
+    Q("PIZZA: " + d.txt[2] + " (" + faixa("piz", n) + ")", um && [faixa("piz", n), "Inserir", "Pizza"], GR(/^(Pie|Doughnut)/)),
+    Q("BARRAS: " + d.txt[3] + " (" + faixa("bar", n) + ")", um && [faixa("bar", n), "Inserir", "Barras"], GR(/^Bar/)),
+    Q("DISPERSÃO: " + d.txt[4] + " (" + faixa("dis", n) + ")", um && [faixa("dis", n), "Inserir", "Dispersão"], GR(/^XY/)),
+    Q("ÁREA: " + d.txt[5] + " (" + faixa("are", n) + ")", um && [faixa("are", n), "Inserir", "Área"], GR(/^Area/)),
+    Q("Título do gráfico de LINHAS: \"" + d.tLin + "\"", um && ["clique no título", "digite", "Enter"], GR(/^Line/, t(d.tLin))),
+    Q("Legenda da PIZZA embaixo", um && ["+ (Elementos)", "Legenda", "Abaixo"], GR(/^(Pie|Doughnut)/, null, "Bottom")),
+    Q("Título do gráfico de BARRAS: \"" + d.tBar + "\"", um && ["clique no título", "digite", "Enter"], GR(/^Bar/, t(d.tBar))),
+    Q("Título da DISPERSÃO: \"" + d.tDis + "\"", um && ["clique no título", "digite", "Enter"], GR(/^XY/, t(d.tDis))),
+    Q("O gráfico A MENTIRA (pronto): o eixo vertical começa em 0", um && ["Ctrl+1 no eixo", "Mínimo", "0"], PR("PALCO_MENTIRA", { minimo: 0 })),
+    Q("O gráfico O TIPO ERRADO (pizza pronta): vira LINHAS", um && ["Design", "Alterar Tipo", "Linhas"], PR("PALCO_TIPO", { tipo: /^Line/ }))];
+}
+var AQ = {
+  cod: 13, aba: "AQUECIMENTO E13", titulo: "GRÁFICO <span>RELÂMPAGO</span>", ic: "📊", t3: 420, t2: 660,
+  regra1: "Cada pedido é um GRÁFICO feito com os dados da direita (G em diante). Selecione o bloco certo e use o comando da E12. Vamos juntos!",
+  regra2: "Pedidos gêmeos, outros dados e nenhuma cola. Quantas vezes mais rápido você ficou?",
+  dica: "Revisão da E12: colunas comparam, linhas mostram o tempo, pizza mostra as partes, barras aguentam nome comprido e dispersão cruza duas medidas. Eixo honesto começa em 0.",
+  apoio: "Os dados estão de G2 em diante; A MENTIRA e O TIPO ERRADO já estão prontos embaixo.",
+  monta: async function (ws, ctx, n) {
+    var d = AQD[n];
+    ws.getRange("G:X").format.columnWidth = 64; ws.getRange("P:P").format.columnWidth = 150;
+    ws.getRange("G1").values = [["📊 DADOS PARA OS GRÁFICOS"]]; ws.getRange("G1").format.font.bold = true; ws.getRange("G1").format.font.color = "#A0442F";
+    Object.keys(AQB).forEach(function (k) { blocoG(ws, AQB[k], d[k]); });
+    ws.getRange("G21").values = [["🛠️ GRÁFICOS PRONTOS PARA CONSERTAR"]]; ws.getRange("G21").format.font.bold = true; ws.getRange("G21").format.font.color = "#A0442F";
+    var m = ws.charts.add(Excel.ChartType.columnClustered, ws.getRange(faixa("men", n)), Excel.ChartSeriesBy.columns);
+    m.name = "PALCO_MENTIRA"; m.title.text = "A MENTIRA"; m.axes.valueAxis.minimum = d.men[2][0][1] - 2; m.setPosition("G32", "L46");
+    var p = ws.charts.add(Excel.ChartType.pie, ws.getRange(faixa("tip", n)), Excel.ChartSeriesBy.columns);
+    p.name = "PALCO_TIPO"; p.title.text = "O TIPO ERRADO"; p.setPosition("N32", "S46");
+    await ctx.sync();
+  },
+  pedidos: [rodadaG(1), rodadaG(2)]
+};
 
 // ======================================================================= PRONTO PARA IMPRIMIR (10 comandos)
 // cada bloco traz a produção de dezembro (30 linhas em B4:G34), larga demais para uma folha em pé
@@ -163,11 +252,13 @@ function usa(f) {
       .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
   };
 }
-if (PALCO.teste) PALCO.teste.e13 = { CMD: CMD, IMP: IMP };
+if (PALCO.teste) PALCO.teste.e13 = { CMD: CMD, IMP: IMP, AQ: AQ };
 
 PALCO.modulos[13] = {
   etapas: [
+    { id: "aquec1", ic: "📊", t: "Aquecimento · Gráfico Relâmpago (rodada 1)", d: "12 gráficos de revisão da E12 (colunas, linhas, pizza, barras, dispersão, área, títulos, legenda e eixo honesto), com as teclas à vista", min: 15, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec1", 1); }) },
     { id: "comando", ic: "🖨️", t: "Pronto para imprimir", d: "10 comandos: Ctrl+P, orientação, margens, ajustar, área de impressão, títulos, cabeçalho e rodapé, quebras, comentários, hiperlinks e PDF", min: 35, abrir: usa(function (M, c) { M.comando(c, CMD); }) },
+    { id: "aquec2", ic: "🔥", t: "Gráfico Relâmpago (rodada 2)", d: "12 gráficos gêmeos, outros dados, agora sem cola", min: 5, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec2", 2); }) },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Impressão", d: "24 obstáculos em 8 estações de impressão, 3 por estação", min: 40, abrir: usa(function (M, c) { M.pista(c, "e13_pista.js"); }) },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje e o seu Básico inteiro", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) },
     { id: "desafio", ic: "🚲", t: "Desafio ESTREIA: A FÁBRICA DE BICICLETAS", d: "7 dias de fábrica · monte do zero o controle de produção e vendas da Pedal Forte: cadastro formatado, custo com $, fechamento, sinal do pátio, SOMASE das lojas, balcão com PROCV e o relatório pronto para imprimir. Cada dia passa pelo Turno da Noite", min: 70, abrir: extra("e13_fabrica.js", "A FÁBRICA DE <span>BICICLETAS</span>") }]
