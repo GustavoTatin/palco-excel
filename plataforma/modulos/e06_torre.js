@@ -917,9 +917,12 @@ return function torre(c) {
     var bAb = feita(5);
     h += '<div class="etapa ' + (st.bonus != null ? "feita" : bAb ? "atual" : "bloq") + '" data-k="8" style="border-left:6px solid #6C3483"><div class="ic">' + (st.bonus != null ? "✅" : bAb ? "🕳️" : "🔒") + '</div><div class="tx"><b>BÔNUS · O ANDAR 13</b><small>vale ' + BONUS + ' pts · depois da fase 5</small></div><div class="estado">' + (st.bonus != null ? "+" + st.bonus : "★") + "</div></div>" +
       '<div class="etapa atual" data-k="9" style="border-left:6px solid #1F6F8B"><div class="ic">🎮</div><div class="tx"><b>VERSÃO VBA (arquivo .xlsm)</b><small>' + (VBA_PRONTO ? '' : 'em breve · ') + 'o mesmo prédio em macros, com os arquivos da companhia de verdade</small></div><div class="estado">' + (st.vba ? st.vba.pontos : VBA_PRONTO ? "▶" : "em breve") + "</div></div>" +
-      '</div><div class="linha"><button class="sec" id="btV">VOLTAR</button><button id="btFim">🏁 ENCERRAR E GRAVAR</button></div>';
+      '</div>' + (st.inicio ? '<div class="linha"><button class="sec" id="btZ">⏱️ RESETAR O TEMPO</button></div>' : "") +
+      '<div class="linha"><button class="sec" id="btV">VOLTAR</button><button id="btFim">🏁 ENCERRAR E GRAVAR</button></div>';
     R.innerHTML = h; PALCO.ligaSair();
     document.getElementById("btV").onclick = PALCO.voltar; document.getElementById("btFim").onclick = encerra;
+    var bz = document.getElementById("btZ");
+    if (bz) bz.onclick = function () { if (!bz.dataset.ok) { bz.dataset.ok = 1; bz.textContent = "⏱️ CONFIRMAR: VOLTAR A 60:00?"; return; } st.inicio = Date.now(); salva(); mapa(); };
     R.querySelectorAll(".etapa.atual, .etapa.feita").forEach(function (el) { el.onclick = function () { var k = +el.dataset.k; if (k === 8) bonus(); else if (k === 9) vba(); else briefing(k); }; });
     var mq = document.getElementById("maq");
     if (mq) { var txt = "Engenheira Dandara: \"O Edifício Aurora está de pé, mas apagado. Cada fio que você puxar é uma referência. Fio bem preso acende; fio solto, trocado ou pintado não aguenta o Seu Jair.\"", i = 0; (function escreve() { if (!vivo(minha) || !document.body.contains(mq)) return; mq.textContent = txt.slice(0, ++i); if (i < txt.length) setTimeout(escreve, 16); })(); }
