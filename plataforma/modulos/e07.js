@@ -1,6 +1,7 @@
 // PALCO EXCEL · Encontro 07 · Funções matemáticas e estatísticas
-// Etapas: A função certa (10 mágicas) · Revisão Relâmpago (porcentagem e formatos) · Pista Ninja · O RELÓGIO DA ESTAÇÃO · Reflexão
+// Etapas: Estação Relâmpago (aquecimento) · A função certa (10 mágicas) · Revisão Relâmpago (porcentagem e formatos) · Pista Ninja · O RELÓGIO DA ESTAÇÃO · Reflexão
 // (o marco 1 de velocidade abre a aula fora do PALCO, pelo arquivo do Desafio de Velocidade)
+// Aquecimento novo em 12/12/2026 (pedido do professor, padrão da E13/E14): o professor demonstra as funções NOVAS da aula junto com a turma, uma rodada só, teclas à vista.
 var R = PALCO.R, esc = PALCO.esc, fmt = PALCO.fmt;
 function semAcento(t) { return String(t == null ? "" : t).normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase(); }
 function topoEtapa(t, rel) { return PALCO.topo(t) + (rel ? '<div class="topo"><div class="sub" style="margin:0" id="subt"></div><div class="relogio" id="rel">00:00.0</div></div>' : ""); }
@@ -13,6 +14,36 @@ var CSS7 = ".kmini{display:inline-block;min-width:20px;padding:1px 6px;margin:1p
 function injeta() { if (!document.getElementById("e07css")) { var s = document.createElement("style"); s.id = "e07css"; s.textContent = CSS7; document.head.appendChild(s); } }
 function ePct(nf) { return /%/.test(String(nf)); }
 function eContabil(nf) { return /\*/.test(String(nf)); }
+
+// ======================================================================= AQUECIMENTO · ESTAÇÃO RELÂMPAGO (as funções NOVAS da E07, demonstradas junto com o professor)
+// Uma rodada só (motor.js, M.rodada), com as teclas à vista, antes dos 10 comandos. Dados do quadro de partidas em G2:H12.
+function fx(v, fns) { return function (c) { return eFormula(c.f) && perto(c.v, v) && [].concat(fns).every(function (n) { return temFn(c.f, n); }); }; }
+var AQ1 = {
+  cod: 7, aba: "ESTAÇÃO E07", titulo: "ESTAÇÃO <span>RELÂMPAGO</span>", ic: "🚂", t3: 300, t2: 480,
+  regra1: "As funções novas da aula, juntos com o professor: cada pedido vira uma FÓRMULA na coluna D da aba ESTAÇÃO E07. O quadro de partidas está em G2:H12.",
+  dica: "Digite = e o começo do nome (=MÉ, =MAI, =CONT…), desça com a seta e aperte Tab para aceitar a sugestão. Os argumentos vão entre parênteses, separados por ponto e vírgula.",
+  apoio: "O quadro de partidas está em G2:H12.",
+  monta: async function (ws) {
+    ws.getRange("G2:H12").values = [["QUADRO", "MINUTOS"], ["ATRASO TREM A", 4], ["ATRASO TREM B", 12], ["ATRASO TREM C", 0], ["ATRASO TREM D", 7], ["ATRASO TREM E", 25], ["ATRASO TREM F", "cancelado"],
+      ["", ""], ["PASSAGEIROS", 130], ["LUGARES POR VAGÃO", 40], ["VIAGEM (min)", 135]];
+    ws.getRange("G2:H2").format.fill.color = "#001838"; ws.getRange("G2:H2").format.font.color = "#FFFFFF"; ws.getRange("G2:H2").format.font.bold = true;
+    ws.getRange("G3:H12").format.fill.color = "#E8EEF6"; ws.getRange("G3:G12").format.font.bold = true; ws.getRange("G:G").format.columnWidth = 120; ws.getRange("H:H").format.columnWidth = 70;
+    ws.getRange("G9:H9").format.fill.clear();
+  },
+  pedidos: [[
+    { p: "SOMA de todos os atrasos (H3:H8), aceitando a sugestão com Tab", k: ["=SO", "Tab", "H3:H8", ")"], ok: fx(48, "SUM") },
+    { p: "O atraso TÍPICO: a MED dos atrasos", k: ["=MED(", "H3:H8", ")"], ok: fx(7, "MEDIAN") },
+    { p: "O pior atraso (MÁXIMO)", k: ["=MÁXIMO(", "H3:H8", ")"], ok: fx(25, "MAX") },
+    { p: "O 2º pior atraso (MAIOR com k = 2)", k: ["=MAIOR(", "H3:H8", ";", "2", ")"], ok: fx(12, "LARGE") },
+    { p: "Quantos trens têm atraso em número (CONT.NÚM)", k: ["=CONT.NÚM(", "H3:H8", ")"], ok: fx(5, "COUNT") },
+    { p: "Quantos trens estão no quadro, cancelado também (CONT.VALORES)", k: ["=CONT.VALORES(", "H3:H8", ")"], ok: fx(6, "COUNTA") },
+    { p: "A MÉDIA dos atrasos arredondada sem casas (ARRED)", k: ["=ARRED(", "MÉDIA(H3:H8)", ";", "0", ")"], ok: fx(10, ["ROUND", "AVERAGE"]) },
+    { p: "Vagões para levar todos os PASSAGEIROS: H10 ÷ H11 arredondado PARA CIMA", k: ["=ARREDONDAR.PARA.CIMA(", "H10/H11", ";", "0", ")"], ok: fx(4, "ROUNDUP") },
+    { p: "Diferença sem sinal entre o atraso do TREM A e o do TREM D (ABS)", k: ["=ABS(", "H3-H6", ")"], ok: fx(3, "ABS") },
+    { p: "Posição do TREM B no ranking dos atrasos, do maior para o menor (ORDEM.EQ)", k: ["=ORDEM.EQ(", "H4", ";", "H3:H8", ";", "0", ")"], ok: fx(2, "RANK.EQ") },
+    { p: "Horas inteiras da VIAGEM: INT de H12 ÷ 60", k: ["=INT(", "H12/60", ")"], ok: fx(2, "INT") },
+    { p: "Minutos que sobram da VIAGEM: MOD de H12 por 60", k: ["=MOD(", "H12", ";", "60", ")"], ok: fx(15, "MOD") }]]
+};
 
 // ======================================================================= REVISÃO RELÂMPAGO (porcentagem e formatos)
 var AQ = "AQUECIMENTO E07";
@@ -202,13 +233,17 @@ function noMotor(lista, demos) {
     m.confere = function (H, ctx) { return co.call(m, bloco(H.ws, H.off), ctx); };
   });
 }
-function comando(c) {
-  if (PALCO.motor) return PALCO.motor.comando(c, CMD);
-  R.innerHTML = PALCO.topo(CMD.titulo) + '<div class="msg">Carregando...</div>';
-  fetch("https://gustavotatin.github.io/palco-excel/plataforma/modulos/motor.js?v=" + Date.now()).then(function (r) { return r.text(); })
-    .then(function (js) { new Function("PALCO", js)(PALCO); PALCO.motor.comando(c, CMD); })
-    .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
+// carrega o motor.js uma vez e chama f(motor, c)
+function usa(f) {
+  return function (c) {
+    if (PALCO.motor) return f(PALCO.motor, c);
+    R.innerHTML = PALCO.topo("ENCONTRO <span>07</span>") + '<div class="msg">Carregando...</div>';
+    fetch("https://gustavotatin.github.io/palco-excel/plataforma/modulos/motor.js?v=" + Date.now()).then(function (r) { return r.text(); })
+      .then(function (js) { new Function("PALCO", js)(PALCO); f(PALCO.motor, c); })
+      .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
+  };
 }
+var comando = usa(function (M, c) { M.comando(c, CMD); });
 function linhas(n, f) { return Array.from({ length: n }, function (x, i) { return f(i); }); }
 var DEMOS = [
   [S(["=MÉ", "Tab"], "Digita =MÉ: aparece a lista. Seta até MÉDIA e Tab aceita a sugestão.", vai("D6"), 2200),
@@ -272,10 +307,11 @@ function extra(arq, titulo) {
   };
 }
 
-if (PALCO.teste) PALCO.teste.e07 = { REV: REV, MAGICAS: MAGICAS, dTxt: dTxt, desloca: desloca, temFn: temFn };
+if (PALCO.teste) PALCO.teste.e07 = { AQ1: AQ1, REV: REV, MAGICAS: MAGICAS, dTxt: dTxt, desloca: desloca, temFn: temFn };
 
 PALCO.modulos[7] = {
   etapas: [
+    { id: "aquec1", ic: "🚂", t: "Aquecimento · Estação Relâmpago", d: "12 pedidos com as funções novas da aula, feitos junto com o professor e com as teclas à vista", min: 15, abrir: usa(function (M, c) { M.rodada(c, AQ1, "aquec1", 1); }) },
     { id: "comando", ic: "🧮", t: "A função certa", d: "10 mágicas: o PALCO faz na sua planilha, desfaz e você repete", min: 35, abrir: comando },
     { id: "aquec2", ic: "⚡", t: "Revisão Relâmpago", d: "porcentagem como conta e os formatos Contábil, Fração, Científico e Texto", min: 5, abrir: revisao },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Funções", d: "24 obstáculos, 3 por estação", min: 45, abrir: extra("e07_pista.js", "PISTA <span>NINJA</span>") },
