@@ -18,6 +18,7 @@
     { n: 22, t: "Funções financeiras e análise de hipóteses" }, { n: 23, t: "Tabelas e gráficos dinâmicos" }, { n: 24, t: "Painel: controles de formulário e gráficos avançados" },
     { n: 25, t: "Macros e VBA" }, { n: 26, t: "IA no Excel e automação moderna" }, { n: 27, t: "Grande Final" }];
   Object.assign(CURSO[12], { mod: "e13.js", et: 5 }); // E13: aquecimento, comandos, Pista, reflexão e desafio (5 etapas que contam)
+  Object.assign(CURSO[13], { mod: "e14.js", et: 5 }); // E14: aquecimento, comandos, Pista, reflexão e desafio (5 etapas que contam)
 
   // ------------------------------------------------------------------ utilidades
   function guardaSessao() { try { localStorage.setItem("palco_sessao", JSON.stringify({ token: S.token, usuario: S.usuario })); } catch (e) {} }
@@ -233,7 +234,7 @@
   }
   // MAPA 3D (07/12/2026): carrossel com as cenas do desafio de cada encontro (vídeos originais em cenas/)
   var DESAFIO = { 1: "Caça ao Tesouro", 2: "Maratona de Manipulação", 3: "Tesselas", 4: "O Baile de Máscaras", 5: "Refloresta: o Drone Colibri", 6: "Torre Viva", 7: "O Relógio da Estação", 8: "A Orquestra de uma Planilha Só", 9: "O Mapa da Água", 10: "A Volta ao Mundo em 80 Dias", 11: "O Laboratório de Cores", 12: "A Final ao Vivo" };
-  var TEMA = { 13: "A Fábrica de Bicicletas" }; // desafios com tema definido, ainda em produção
+  var TEMA = { 13: "A Fábrica de Bicicletas", 14: "O Porto Blindado" }; // desafios com tema definido, ainda em produção
   var CENA = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]; // encontros com maquete em cenas/ (anim, giro e capa); os demais mostram o cartão lacrado
   var GLIFO = ["↖", "▭", "▽", "0,00", "=", "$", "Σ", "SE", "≥", "D/M", "PROC", "▁▃▅", "PDF", "▦", "#N/D", "BD", "DU", "Aa", "⌖", "{ }", "PQ", "%", "⟲", "◐", "VBA", "fx", "★"];
   var THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", THREE = null;
