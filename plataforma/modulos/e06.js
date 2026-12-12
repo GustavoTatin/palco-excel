@@ -1,5 +1,5 @@
 // PALCO EXCEL · Encontro 06 · Referências e vínculos
-// Etapas: Cadeado Relâmpago (rodada 1) · Para onde a fórmula olha? (10 mágicas) · Cadeado Relâmpago (rodada 2) · Pista Ninja · TORRE VIVA · Reflexão
+// Etapas: Cadeado Relâmpago (rodada 1) · Para onde a fórmula olha? (10 mágicas) · Pista Ninja · TORRE VIVA · Reflexão
 var R = PALCO.R, esc = PALCO.esc, fmt = PALCO.fmt;
 function semAcento(t) { return String(t == null ? "" : t).normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase(); }
 function topoEtapa(t, rel) { return PALCO.topo(t) + (rel ? '<div class="topo"><div class="sub" style="margin:0" id="subt"></div><div class="relogio" id="rel">00:00.0</div></div>' : ""); }
@@ -293,7 +293,7 @@ var DEMOS = [
    S(["F5", "Ctrl+V"], "Clica em F5 e Ctrl+V: os TOTAIS continuam certos e passam a olhar para F e G.", async function (H) { H.r("B5:C8").moveTo(H.r("F5")); H.r("D5").select(); }, 2800)]
 ];
 noMotor(MAGICAS, DEMOS);
-var CMD = { cod: 6, aba: "COMANDO E06", titulo: "PARA ONDE A FÓRMULA <span>OLHA?</span>", resumo: "PARA ONDE A FÓRMULA OLHA? · seu resumo de referências", magicas: MAGICAS, proxima: "a rodada 2 do Cadeado Relâmpago", dTxt: dTxt };
+var CMD = { cod: 6, aba: "COMANDO E06", titulo: "PARA ONDE A FÓRMULA <span>OLHA?</span>", resumo: "PARA ONDE A FÓRMULA OLHA? · seu resumo de referências", magicas: MAGICAS, proxima: "a Pista Ninja", dTxt: dTxt };
 
 // ======================================================================= REFLEXÃO
 function reflexao(c) {
@@ -334,7 +334,6 @@ PALCO.modulos[6] = {
   etapas: [
     { id: "aquec1", ic: "🔒", t: "Aquecimento · Cadeado Relâmpago (rodada 1)", d: "12 referências com clique e F4, outra aba e nome, com as teclas à vista", min: 15, abrir: function (c) { rodada(c, "aquec1", 1); } },
     { id: "comando", ic: "🧭", t: "Para onde a fórmula olha?", d: "10 mágicas: o PALCO faz na sua planilha, desfaz e você repete", min: 35, abrir: comando },
-    { id: "aquec2", ic: "🔥", t: "Cadeado Relâmpago (rodada 2)", d: "12 referências gêmeas, agora sem cola", min: 5, abrir: function (c) { rodada(c, "aquec2", 2); } },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Referências", d: "24 obstáculos, 3 por tipo de referência", min: 45, abrir: extra("e06_pista.js", "PISTA <span>NINJA</span>") },
     { id: "desafio", ic: "🏢", t: "Desafio TORRE VIVA", d: "7 fases · ligue o Edifício Aurora com referências e resista aos eventos do Seu Jair", min: 70, abrir: extra("e06_torre.js", "TORRE <span>VIVA</span>") },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: reflexao }]
