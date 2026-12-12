@@ -740,8 +740,11 @@ return function relogio(c) {
     var bAb = feita(1);
     h += '<div class="etapa ' + (st.bonus != null ? "feita" : bAb ? "atual" : "bloq") + '" data-k="8" style="border-left:6px solid #5B2C83"><div class="ic">' + (st.bonus != null ? "✅" : bAb ? "🖼️" : "🔒") + '</div><div class="tx"><b>BÔNUS · O SEGREDO DO BARÃO</b><small>vale ' + BONUS + ' pts · depois da fase 1 · "o Barão contava o dia de outro jeito"</small></div><div class="estado">' + (st.bonus != null ? "+" + st.bonus : "★") + "</div></div>" +
       '<div class="etapa ' + (st.dado ? "feita" : "atual") + '" data-k="9" style="border-left:6px solid #1F6F8B"><div class="ic">🎲</div><div class="tx"><b>O DADO DO RELOJOEIRO</b><small>+' + DADO + ' pts · monte o sorteio da manivela em C7 e use o botão 🎲 em qualquer fase</small></div><div class="estado">' + (st.dado ? "+" + DADO : "☆") + "</div></div>" +
-      '</div><div class="linha"><button class="sec" id="btV">VOLTAR</button><button id="btFim">🏁 ENCERRAR E GRAVAR</button></div>';
+      '</div>' + (st.inicio ? '<div class="linha"><button class="sec" id="btZ">⏱️ RESETAR O TEMPO</button></div>' : "") +
+      '<div class="linha"><button class="sec" id="btV">VOLTAR</button><button id="btFim">🏁 ENCERRAR E GRAVAR</button></div>';
     R.innerHTML = h; PALCO.ligaSair();
+    var bz = document.getElementById("btZ");
+    if (bz) bz.onclick = function () { if (!bz.dataset.ok) { bz.dataset.ok = 1; bz.textContent = "⏱️ CONFIRMAR: VOLTAR A 60:00?"; return; } st.inicio = Date.now(); salva(); mapa(); };
     document.getElementById("btV").onclick = PALCO.voltar; document.getElementById("btFim").onclick = encerra;
     R.querySelectorAll(".etapa.atual, .etapa.feita").forEach(function (el) { el.onclick = function () { var k = +el.dataset.k; if (k === 8) bonus(); else if (k === 9) dadoInfo(); else briefing(k); }; });
     var mq = document.getElementById("maq");
