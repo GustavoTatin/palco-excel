@@ -985,12 +985,12 @@ return function torre(c) {
   function cont(J) { return '<div class="tv-cont"><div><b>' + J.n.ok + '</b>💡 acesas</div><div><b>' + J.n.errado + '</b>🔴 trocadas</div><div><b>' + J.n.falso + '</b>🟣 falsas</div><div><b>' + J.n.erro + '</b>⚫ cortadas</div><div><b>' + J.n.vazio + "</b>⬜ sem fio</div></div>"; }
   function montagem(k) {
     var minha = nova(), F = FASES[k], x = F_(k), E = { fase: k, L: null, J: null };
-    if (k >= 6) { teste(k); return; }
+    if (k === 6) { teste(k); return; } // fase 7 tem oficina: o prédio só vai para a vistoria (de novo) todo aceso
     R.innerHTML = PALCO.topo("FASE " + k + " · <span>" + esc(F.nome) + "</span>") +
       '<div class="topo"><div class="sub" style="margin:0" id="sub">' + esc(F.regra) + '</div><div class="relogio" id="rel">' + relogioTxt() + "</div></div>" +
       '<div class="caixa lado" style="border-left:6px solid ' + F.cor + '"><canvas class="tv-canvas" id="cv"></canvas><div id="ct"></div><div class="tv-fio" id="fio">Selecione uma lâmpada para ver de onde ela puxa.</div>' +
       '<div class="msg" id="ms">Lendo o prédio...</div><div class="dica" id="dz" style="margin-top:6px;display:' + (x.dica ? "" : "none") + '">💡 ' + esc(F.dica) + "</div></div>" +
-      '<div class="linha"><button id="btT" disabled>⚡ LIGAR E TESTAR</button></div>' +
+      '<div class="linha"><button id="btT" disabled>' + (k === 7 ? "🧯 CHAMAR A VISTORIA" : "⚡ LIGAR E TESTAR") + '</button></div>' +
       '<div class="linha"><button class="sec" id="btM">◄ MAPA</button><button class="sec" id="btIr">📍 IR PARA A ABA</button><button class="sec" id="btD"' + (x.dica ? " disabled" : "") + ">💡 PISTA (−" + PISTA + ")</button></div>" +
       '<div class="linha"><button class="sec" id="btB">📖 BRIEFING</button>' + (k <= 3 ? '<button class="sec" id="btR">↺ REMONTAR ' + (k === 3 ? "A FACHADA" : "O ANDAR 1") + "</button>" : "") + "</div>";
     PALCO.ligaSair();
@@ -1009,7 +1009,7 @@ return function torre(c) {
         await pinta(J);
         document.getElementById("ct").innerHTML = cont(J);
         var ms = document.getElementById("ms");
-        ms.className = "msg " + (J.tudo ? "ok" : ""); ms.textContent = J.tudo ? "Tudo aceso! Aperte ⚡ LIGAR E TESTAR: o Seu Jair vai pôr o prédio à prova." : (J.msgs[0] || "Faltam " + (J.total - J.n.ok) + " de " + J.total + " lâmpadas.");
+        ms.className = "msg " + (J.tudo ? "ok" : ""); ms.textContent = J.tudo ? (k === 7 ? "Tudo aceso! Aperte 🧯 CHAMAR A VISTORIA: a Inspetora Kátia vai pôr o prédio à prova." : "Tudo aceso! Aperte ⚡ LIGAR E TESTAR: o Seu Jair vai pôr o prédio à prova.") : (J.msgs[0] || "Faltam " + (J.total - J.n.ok) + " de " + J.total + " lâmpadas.");
         document.getElementById("btT").disabled = !J.tudo;
         await fioVivo(L, J, function (t, ok) { var el = document.getElementById("fio"); if (el) { el.textContent = t; el.className = "tv-fio " + (ok === true ? "tv-ok" : ok === false ? "tv-ruim" : ""); } });
       } catch (e) { var m2 = document.getElementById("ms"); if (m2) { m2.className = "msg erro"; m2.textContent = "Erro ao ler o prédio: " + e.message; } }
@@ -1034,7 +1034,7 @@ return function torre(c) {
     PALCO.ligaSair();
     desenha(document.getElementById("cv"), E, minha);
     var parou = false; document.getElementById("btA").onclick = function () { parou = true; montagemOuMapa(); };
-    function montagemOuMapa() { if (k >= 6) mapa(); else montagem(k); }
+    function montagemOuMapa() { if (k === 6) mapa(); else montagem(k); }
     function anota(t) { diario.unshift(t); var d = document.getElementById("dia"); if (d) d.innerHTML = diario.slice(0, 30).map(function (s) { return "<div>" + esc(s) + "</div>"; }).join(""); }
     function fala(t, quem) { var b = document.getElementById("bal"); if (b) { b.className = "tv-balao " + (quem || ""); b.textContent = t; } }
     function marca(i, cls) { var el = document.getElementById("ps" + i); if (el) el.className = cls; }
@@ -1048,7 +1048,8 @@ return function torre(c) {
     }
     fala("Preparando o teste...");
     var r0 = await julgaAgora();
-    if (k <= 5 && !r0.J.tudo) { fala("Ainda há lâmpadas apagadas: volte para a montagem."); await dorme(1500); montagem(k); return; }
+    // prédio quebrado não vai para o teste: um evento novo em cima de um defeito velho só destrói mais
+    if (k !== 6 && !r0.J.tudo) { fala("Ainda há lâmpadas apagadas: volte para a montagem."); await dorme(1500); montagem(k); return; }
     if (k <= 5) { anota("⚡ Corrente ligada."); await corrente(k === 3 ? ABA.fach : nomeAndar(1)); }
     for (var i = 0; i < passos.length; i++) {
       if (parou || !vivo(minha)) return;
@@ -1119,8 +1120,8 @@ return function torre(c) {
     salva(); PALCO.som("erro"); fx.treme = 12;
     var b = document.getElementById("bal"); if (b) { b.className = "tv-balao"; b.textContent = "Opa! O prédio não aguentou: " + (typeof J === "string" ? J : (J.n.errado + J.n.falso + J.n.erro + J.n.vazio) + " lâmpada(s) caíram") + ". As vermelhas, roxas e pretas mostram onde. Conserte e teste de novo (dados novos)."; }
     var mis = document.getElementById("mis"); if (mis) mis.style.display = "none";
-    var lin = document.getElementById("lnFim"); if (lin) lin.innerHTML = '<button id="btV2">🔧 ' + (k >= 6 ? "TENTAR DE NOVO" : "CONSERTAR") + '</button><button class="sec" id="btMp">◄ MAPA</button>';
-    var bv = document.getElementById("btV2"); if (bv) bv.onclick = function () { k >= 6 ? teste(k) : montagem(k); };
+    var lin = document.getElementById("lnFim"); if (lin) lin.innerHTML = '<button id="btV2">🔧 ' + (k === 6 ? "TENTAR DE NOVO" : "CONSERTAR") + '</button><button class="sec" id="btMp">◄ MAPA</button>';
+    var bv = document.getElementById("btV2"); if (bv) bv.onclick = function () { k === 6 ? teste(k) : montagem(k); };
     var bm = document.getElementById("btMp"); if (bm) bm.onclick = mapa;
   }
   async function venceu(k) {
