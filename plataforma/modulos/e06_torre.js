@@ -991,6 +991,7 @@ return function torre(c) {
       (k === 6 ? '<div class="tv-lig" style="margin-top:8px">📥 <a href="' + URL_ARQ + 'COMPANHIA.xlsx" target="_blank">COMPANHIA.xlsx</a> · <a href="' + URL_ARQ + 'GERADOR.xlsx" target="_blank">GERADOR.xlsx</a> · <a href="' + URL_ARQ + 'PROJETO.xlsx" target="_blank">PROJETO.xlsx</a><br><small>Salve os três na mesma pasta. Se o Excel abrir em Modo de Exibição Protegido, clique em Habilitar Edição.</small></div>' : "") +
       '</div><div class="linha"><button id="btGo">🔨 ' + (k >= 6 ? "COMEÇAR AS MISSÕES" : "IR PARA A OBRA") + '</button></div>' +
       '<div class="linha"><button class="sec" id="btM">◄ MAPA</button><button class="sec" id="btD"' + (x.dica ? " disabled" : "") + ">💡 PISTA (−" + PISTA + ' pts)</button><button class="sec" id="btP">⏭ PULAR</button></div>' +
+      '<div class="linha"><button class="sec" id="btRc">🏗️ RECONSTRUIR O PRÉDIO</button></div>' +
       '<div class="msg" id="m" style="display:none"></div>';
     R.innerHTML = h; PALCO.ligaSair();
     var falas = ["", "O ANDAR 1 está sem luz nos corredores. A força sai da CAIXA ⚡ de cada ala, e cada trecho de corredor perde " + nb(P.P) + " V em relação ao trecho anterior. Ligue as duas alas inteiras: escreva poucos fios e copie.",
@@ -1004,12 +1005,37 @@ return function torre(c) {
     document.getElementById("btM").onclick = mapa;
     document.getElementById("btD").onclick = function () { x.dica = true; salva(); document.getElementById("dz").style.display = ""; this.disabled = true; };
     document.getElementById("btP").onclick = function () { pular(k); };
+    document.getElementById("btRc").onclick = function () { reconstruir(k); };
     document.getElementById("btGo").onclick = async function () {
       var b = this; b.disabled = true; var m = document.getElementById("m"); m.style.display = ""; m.className = "msg"; m.textContent = "Montando a obra na planilha...";
       try { await prepara(k); } catch (e) { m.className = "msg erro"; m.textContent = "Erro no Excel: " + e.message; b.disabled = false; return; }
       if (vivo(minha)) montagem(k);
     };
     PALCO.vigia(async function () { var el = document.getElementById("rel"); if (el) el.textContent = relogioTxt(); }, 1000);
+  }
+  // apaga todas as abas do prédio e monta de novo no ponto de partida da fase k (fases anteriores feitas pela construtora)
+  async function reconstruir(k) {
+    if (!confirm("Apagar o prédio inteiro e construir de novo do jeito que a fase " + k + " começa? O que você fez nas abas do prédio será perdido (os pontos ficam).")) return;
+    var minha = nova(); R.innerHTML = PALCO.topo("A CONSTRUTORA <span>RECONSTRÓI</span>") + '<div class="msg" id="m">Demolindo o prédio antigo...</div>';
+    var m = function (t, cls) { var el = document.getElementById("m"); if (el) { el.textContent = t; el.className = "msg " + (cls || ""); } };
+    try {
+      await insiste(async function () {
+        await Excel.run(async function (ctx) {
+          var wss = ctx.workbook.worksheets; wss.load("items/name"); await ctx.sync();
+          var velhas = wss.items.filter(function (w) { return eDoPredio(w.name); });
+          if (velhas.length === wss.items.length) { wss.add("TV_OBRA"); await ctx.sync(); } // o Excel não deixa a pasta sem nenhuma aba
+          velhas.forEach(function (w) { w.delete(); }); await ctx.sync();
+        });
+      });
+      st.disjNovo = false; st.desl = {}; st.montada = {}; st.foto7 = null; tinta = {}; ultFio = ""; fioLimpas = {}; salva();
+      m("Erguendo o prédio da fase " + k + "...");
+      await prepara(k);
+      if (k >= 4 && !(await existe(ABA.fach))) { await novaAba(ABA.fach, null, ABA.cob); await executa(opsFachada(FA, diaHora(FA, "DIA0|" + U, 19))); await executa(solucao(P, FA, CE, 3, null)); }
+      if (k >= 7) await executa(solucao(P, FA, CE, 6, await le()));
+      await Excel.run(async function (ctx) { var t = ctx.workbook.worksheets.getItemOrNullObject("TV_OBRA"); await ctx.sync(); if (!t.isNullObject) { t.delete(); await ctx.sync(); } }).catch(function () {});
+      await irPara(FASES[k].aba);
+    } catch (e) { m("Erro no Excel: " + e.message, "erro"); return; }
+    if (vivo(minha)) { if (k === 6) briefing(k); else montagem(k); }
   }
   async function pular(k) {
     if (!confirm("A construtora termina a fase " + k + " para você (0 ponto nesta fase). Continuar?")) return;
@@ -1034,12 +1060,14 @@ return function torre(c) {
       '<div class="msg" id="ms">Lendo o prédio...</div><div class="dica" id="dz" style="margin-top:6px;display:' + (x.dica ? "" : "none") + '">💡 ' + esc(F.dica) + "</div></div>" +
       '<div class="linha"><button id="btT" disabled>' + (k === 7 ? "🧯 CHAMAR A VISTORIA" : "⚡ LIGAR E TESTAR") + '</button></div>' +
       '<div class="linha"><button class="sec" id="btM">◄ MAPA</button><button class="sec" id="btIr">📍 IR PARA A ABA</button><button class="sec" id="btD"' + (x.dica ? " disabled" : "") + ">💡 PISTA (−" + PISTA + ")</button></div>" +
+      '<div class="linha"><button class="sec" id="btRc">🏗️ RECONSTRUIR O PRÉDIO</button></div>' +
       '<div class="linha"><button class="sec" id="btB">📖 BRIEFING</button>' + (k <= 3 ? '<button class="sec" id="btR">↺ REMONTAR ' + (k === 3 ? "A FACHADA" : "O ANDAR 1") + "</button>" : k === 7 && st.foto7 ? '<button class="sec" id="btR">↺ RESTAURAR O PRÉDIO</button>' : "") + "</div>";
     PALCO.ligaSair();
     desenha(document.getElementById("cv"), E, minha);
     document.getElementById("btM").onclick = mapa; document.getElementById("btB").onclick = function () { briefing(k); };
     document.getElementById("btIr").onclick = function () { irPara(F.aba); };
     document.getElementById("btD").onclick = function () { x.dica = true; salva(); document.getElementById("dz").style.display = ""; this.disabled = true; };
+    document.getElementById("btRc").onclick = function () { reconstruir(k); };
     var br = document.getElementById("btR"); if (br) br.onclick = async function () {
       if (k === 7) { if (!confirm("Voltar o prédio inteiro para como estava antes da vistoria?")) return; this.disabled = true; try { await restaura(); } catch (e) {} montagem(k); return; }
       if (!confirm("Apagar e montar de novo? Os fios desta aba serão perdidos.")) return; this.disabled = true; await prepara(k, true); montagem(k); };
