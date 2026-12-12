@@ -108,7 +108,7 @@ var FORMAS = {
   oito: "M41 7 H79 L113 41 V79 L79 113 H41 L7 79 V41 Z"
 };
 // ícones realistas (Gemini, recortados) dos emblemas; o cartão em canvas usa o desenho vetorial (vet = true)
-var ICONE_IMG = { relogio: 1, batuta: 1, gota: 1, globo: 1, tinta: 1, tela: 1 };
+var ICONE_IMG = { bau: 1, chave: 1, tesselas: 1, mascara: 1, arvore: 1, torre: 1, relogio: 1, batuta: 1, gota: 1, globo: 1, tinta: 1, tela: 1 };
 function icone(nome, cor, vet) {
   if (!vet && ICONE_IMG[nome]) return '<image href="' + (P.BASE || SITE + "plataforma/") + "insignias/" + nome + '.webp" x="22" y="22" width="76" height="76"/>';
   var cr = "#F6EEDB";
