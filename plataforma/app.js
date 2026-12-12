@@ -9,7 +9,7 @@
 
   var CURSO = [ // títulos do plano de 27 encontros (dez/2026); encontro com mod fica ativo no mapa
     { n: 1, t: "Ambiente do Excel e navegação", mod: "e01.js", et: 7 }, { n: 2, t: "Seleção, edição e estrutura da planilha", mod: "e02.js", et: 6 }, { n: 3, t: "Preenchimento, colar especial, classificação e filtro", mod: "e03.js", et: 6 },
-    { n: 4, t: "Formatação de células e formatos numéricos", mod: "e04.js", et: 6 }, { n: 5, t: "Fórmulas e operadores", mod: "e05.js", et: 6 }, { n: 6, t: "Referências, vínculos e nomes", mod: "e06.js", et: 6 },
+    { n: 4, t: "Formatação de células e formatos numéricos", mod: "e04.js", et: 6 }, { n: 5, t: "Fórmulas e operadores", mod: "e05.js", et: 6 }, { n: 6, t: "Referências, vínculos e nomes", mod: "e06.js", et: 5 },
     { n: 7, t: "Funções matemáticas e estatísticas", mod: "e07.js", et: 5 }, { n: 8, t: "Operadores lógicos, SE e SE aninhado", mod: "e08.js", et: 6 }, { n: 9, t: "SOMASE, CONT.SE, MÉDIASE e formatação condicional", mod: "e09.js", et: 6 },
     { n: 10, t: "Datas e horas", mod: "e10.js", et: 6 }, { n: 11, t: "PROCV, PROCH, PROCX e validação de dados", mod: "e11.js", et: 6 }, { n: 12, t: "Gráficos e minigráficos", mod: "e12.js", et: 6 },
     { n: 13, t: "Impressão e Estreia do Básico" }, { n: 14, t: "Tabelas, nomes, validação e proteção" }, { n: 15, t: "Lógica avançada, erros e auditoria" },

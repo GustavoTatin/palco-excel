@@ -26,7 +26,7 @@ var CAT = {
   6: { t: "Referências, vínculos e nomes", forma: "torre", cor: "#C9601A", icone: "torre", des: "desafio",
        nomes: { torre: "Eletricista da Torre Viva", "": "Eletricista da Torre Viva" },
        hab: "referências relativas, absolutas e mistas, fórmulas entre abas, somas 3D, nomes definidos e vínculos entre arquivos",
-       et: { aquec1: "Cadeado Relâmpago · rodada 1", comando: "Para onde a fórmula olha?", aquec2: "Cadeado Relâmpago · rodada 2", pista: "Pista Ninja · Referências", desafio: "Desafio Torre Viva", reflexao: "Reflexão" } },
+       et: { aquec1: "Cadeado Relâmpago · rodada 1", comando: "Para onde a fórmula olha?", pista: "Pista Ninja · Referências", desafio: "Desafio Torre Viva", reflexao: "Reflexão" } },
   7: { t: "Funções matemáticas e estatísticas", forma: "oito", cor: "#9A6B12", icone: "relogio", des: "desafio",
        nomes: { relogio: "Relojoeiro da Estação", "": "Relojoeiro da Estação" },
        hab: "média e mediana, máximo, mínimo, maior e menor, contagens, arredondamentos, posição com empate, ciclos com MOD e SEQUÊNCIA",
