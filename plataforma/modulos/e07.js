@@ -8,7 +8,8 @@ function topoEtapa(t, rel) { return PALCO.topo(t) + (rel ? '<div class="topo"><d
 function relogio(t0) { return PALCO.vigia(async function () { var el = document.getElementById("rel"); if (el) el.textContent = fmt(performance.now() - t0); }, 100); }
 function eFormula(f) { return String(f == null ? "" : f).charAt(0) === "="; }
 function perto(v, e) { return typeof e === "number" ? typeof v === "number" && Math.abs(v - e) < 1e-6 : semAcento(v) === semAcento(e); }
-function norm(f) { return String(f == null ? "" : f).replace(/\s+/g, "").replace(/;/g, ",").toUpperCase(); }
+function norm(f) { return String(f == null ? "" : f).replace(/\s+/g, "").replace(/;/g, ",").toUpperCase().replace(/_XL(FN|WS)\./g, ""); } // o Excel pode gravar funções novas como _xlfn.SEQUENCE: o prefixo não conta
+function umaFn(f, nomes) { return [].concat(nomes).some(function (n) { return temFn(f, n); }); }
 function temFn(f, nome) { return new RegExp("(^|[^A-Z.])" + nome.replace(/\./g, "\\.") + "\\(").test(norm(f)); }
 var CSS7 = ".kmini{display:inline-block;min-width:20px;padding:1px 6px;margin:1px;border-radius:4px;background:#F3E9D2;color:#1B1B1B;font:700 11px Consolas,monospace;box-shadow:0 2px 0 #8C7B66}";
 function injeta() { if (!document.getElementById("e07css")) { var s = document.createElement("style"); s.id = "e07css"; s.textContent = CSS7; document.head.appendChild(s); } }
@@ -155,7 +156,8 @@ var MAGICAS = [
     keys: ["=MAIOR(", "C5:C12", ";", "2", ")"], passos: ["=MÁXIMO(C5:C12) é o 1º lugar; =MÍNIMO(C5:C12) é o último.", "=MAIOR(C5:C12;2) é o 2º maior; =MAIOR(C5:C12;3), o 3º. =MENOR(C5:C12;2) é o penúltimo.", "A tabela não precisa estar em ordem, e muda sozinha se os pontos mudarem."],
     tarefa: "F5 = 1º (MÁXIMO) · F6 = 2º (MAIOR k=2) · F7 = 3º · F8 = último (MÍNIMO) · F9 = penúltimo (MENOR k=2).",
     monta: function (ws) { ws.getRange("B4:C4").values = [["EQUIPE", "PONTOS"]]; ws.getRange("B5:C12").values = PTS8; ws.getRange("E4:F4").values = [["PÓDIO", "PONTOS"]]; ws.getRange("E5:E9").values = [["1º"], ["2º"], ["3º"], ["último"], ["penúltimo"]]; ws.getRange("F5:F9").format.fill.color = "#FFF6D6"; },
-    confere: async function (W, ctx) { var r = await lerF(W, ctx, "F5:F9"), E = [95, 91, 90, 58, 64]; return todasF(r) && bate(r, function (i) { return E[i]; }); } },
+    confere: async function (W, ctx) { var r = await lerF(W, ctx, "F5:F9"), E = [95, 91, 90, 58, 64]; // cada posição sai de MÁXIMO, MAIOR, MÍNIMO ou MENOR (MAIOR k=7 para o penúltimo também vale), não de =95 digitado
+      return todasF(r) && bate(r, function (i) { return E[i]; }) && r.formulas.every(function (l) { return umaFn(l[0], ["MAX", "LARGE", "MIN", "SMALL"]); }); } },
   { fim: 14, t: "AS TRÊS CONTAGENS", antes: [["CHAMADA"], ["8,5 · faltou · 7 · (vazio) · 0 …"]], depois: [["NOTAS", "LANÇADOS", "FALTA LANÇAR"], ["6", "8", "2"]],
     ops: ["Contou com o dedo", "CONT.NÚM conta números; CONT.VALORES conta tudo que não é vazio; CONTAR.VAZIO conta os vazios", "Usou SOMA"], certa: 1,
     keys: ["=CONT.NÚM(", "C5:C14", ")"], passos: ["=CONT.NÚM(C5:C14) conta só NÚMEROS (o 0 é número e conta!).", "=CONT.VALORES(C5:C14) conta tudo que não está vazio: números e textos (\"faltou\").", "=CONTAR.VAZIO(C5:C14) conta as células vazias. Zero não é vazio."],
@@ -169,7 +171,7 @@ var MAGICAS = [
     tarefa: "D5:D7 = ARRED(preço; 2). D8 = SOMA(D5:D7): agora a conta fecha.",
     monta: function (ws) { ws.getRange("B4:D4").values = [["ITEM", "PREÇO", "ARREDONDADO"]]; ws.getRange("B5:C7").values = [["Bala", 1.004], ["Chiclete", 1.004], ["Pirulito", 1.004]]; ws.getRange("B8").values = [["SOMA"]]; ws.getRange("C8").formulas = [[desloca("=SUM(C5:C7)", ws.off)]];
       ws.getRange("C5:C8").numberFormat = [["0.00"], ["0.00"], ["0.00"], ["0.00"]]; ws.getRange("D5:D8").format.fill.color = "#FFF6D6"; },
-    confere: async function (W, ctx) { var r = await lerF(W, ctx, "D5:D8"); return todasF(r) && bate(r, function (i) { return i < 3 ? 1 : 3; }) && temFn(r.formulas[0][0], "ROUND"); } },
+    confere: async function (W, ctx) { var r = await lerF(W, ctx, "D5:D8"); return todasF(r) && bate(r, function (i) { return i < 3 ? 1 : 3; }) && r.formulas.slice(0, 3).every(function (l) { return temFn(l[0], "ROUND"); }); } },
   { fim: 8, t: "PARA CIMA, PARA BAIXO E O INT", antes: [["87 alunos ÷ 40", "100 peças ÷ 12", "−2,5"], ["2,175 ônibus?!", "8,33 caixas?!", "?"]], depois: [["ÔNIBUS", "CAIXAS", "INT", "P.BAIXO"], ["3", "8", "−3", "−2"]],
     ops: ["ARRED em tudo", "ARREDONDAR.PARA.CIMA quando faltar não pode; PARA.BAIXO quando só vale o completo; INT vai sempre para baixo", "Apagou as casas"], certa: 1,
     keys: ["=ARREDONDAR.PARA.CIMA(", "C5/40", ";", "0", ")"], passos: ["Ônibus: 87 ÷ 40 = 2,175, mas ninguém fica para trás: =ARREDONDAR.PARA.CIMA(87/40;0) = 3.", "Caixas COMPLETAS: =ARREDONDAR.PARA.BAIXO(100/12;0) = 8 (as 4 peças que sobram não fecham caixa).",
@@ -182,7 +184,8 @@ var MAGICAS = [
     keys: ["=ABS(", "C5", "−", "F5", "F4", ")"], passos: ["18 − 20 = −2: a conta tem sinal, a distância não.", "=ABS(C5−$F$5) devolve 2. Copiada para baixo, cada linha mede a sua distância do alvo.", "ABS serve para erro de previsão, diferença de medidas, quão longe da meta."],
     tarefa: "D5:D10 = distância de cada temperatura até o ALVO em F5 (travado), sem sinal.",
     monta: function (ws) { ws.getRange("B4:D4").values = [["DIA", "TEMP. (°C)", "DISTÂNCIA"]]; ws.getRange("B5:C10").values = TEMP.map(function (x, i) { return ["dia " + (i + 1), x]; }); ws.getRange("F4:F5").values = [["ALVO"], [20]]; ws.getRange("F5").format.fill.color = "#E1F1F1"; ws.getRange("D5:D10").format.fill.color = "#FFF6D6"; },
-    confere: async function (W, ctx) { var r = await lerF(W, ctx, "D5:D10"); return todasF(r) && bate(r, function (i) { return Math.abs(TEMP[i] - 20); }) && comFn(r, "ABS"); } },
+    confere: async function (W, ctx) { var r = await lerF(W, ctx, "D5:D10"), alvo = new RegExp("(^|[^A-Z$])\\$?F\\$" + (5 + (W.off || 0)) + "(?!\\d)"); // o ALVO travado (F$5 ou $F$5), não o 20 digitado
+      return todasF(r) && bate(r, function (i) { return Math.abs(TEMP[i] - 20); }) && comFn(r, "ABS") && r.formulas.every(function (l) { return alvo.test(norm(l[0])); }); } },
   { fim: 10, t: "O EMPATE", antes: [["NOME", "PONTOS", "POSIÇÃO"], ["Bia", "95", "?"], ["Eva", "95", "?"]], depois: [["POSIÇÃO"], ["1"], ["1"], ["3 (o 2º some)"]],
     ops: ["Numerou de 1 a 6", "ORDEM.EQ dá a posição; empatados dividem a posição e a seguinte é pulada", "Classificou e copiou"], certa: 1,
     keys: ["=ORDEM.EQ(", "C5", ";", "C5:C10", "F4", ";", "0", ")"], passos: ["=ORDEM.EQ(C5;$C$5:$C$10;0): a posição de C5 na lista. O 0 diz \"do maior para o menor\" (1 seria do menor para o maior).", "A lista fica presa com $ para poder copiar para baixo.",
@@ -215,7 +218,8 @@ function bloco(ws, off) { return { off: off, getRange: function (a) { return ws.
 // desloca os endereços citados nos textos; F2, F3, F4 e F9 soltos são teclas
 function dTxt(t, off) {
   return String(t).replace(/(^|[^A-Za-z0-9_\[])(\$?)([B-K])(\$?)(\d+)\b/g, function (m, pre, d1, c, d2, l, pos, s) {
-    if (c === "F" && !d1 && !d2 && (l === "2" || l === "3" || l === "4" || l === "9") && s.charAt(pos + m.length) !== ":" && pre !== ":") return m;
+    if (l.charAt(0) === "0") return m; // "E05" é o encontro 5, não a célula E5
+    if (c === "F" && !d1 && !d2 && (l === "2" || l === "3" || l === "4" || l === "9") && s.charAt(pos + m.length) !== ":" && pre !== ":" && !/^\s*=/.test(s.slice(pos + m.length))) return m; // "F9 = penúltimo" é célula
     return pre + d1 + c + d2 + (+l + off);
   });
 }
