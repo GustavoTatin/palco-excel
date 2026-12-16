@@ -64,17 +64,17 @@ var OBST = [
   tabela(A2, { e: 1, fim: 30, t: "Em que LINHA termina esta aba (a última célula usada)? Use Ctrl+End e DIGITE o número em H5.", keys: ["Ctrl", "End"], alvo: "H5",
     vals: [["B5:F28", A2], ["B30", [["fim do almoxarifado"]]], ["G5", [["LINHA →"]]]],
     confere: async function (H, ctx) { var x = H.r("H5"); x.load("values"); var u = await N.ultima(H.ws, ctx); return u.some(function (a) { return N.linCol(a)[0] === x.values[0][0]; }); } }),
-  tabela(A3, { e: 1, fim: 28, t: "Em que COLUNA termina esta aba? Use Ctrl+End e DIGITE a letra em H5.", keys: ["?"], alvo: "H5",
+  tabela(A3, { e: 1, fim: 28, t: "Em que COLUNA termina esta aba? Use Ctrl+End e DIGITE a letra em H5.", keys: ["Ctrl", "End"], alvo: "H5",
     vals: [["B5:F28", A3], ["G5", [["COLUNA →"]]], ["L9", [["📦"]]]],
     confere: async function (H, ctx) { var x = H.r("H5"); x.load("values"); var u = await N.ultima(H.ws, ctx); var t = String(x.values[0][0]).trim().toUpperCase();
       return !!t && u.some(function (a) { return N.letra(N.linCol(a)[1]) === t; }); } }),
   // 3 · IR PARA
   Object.assign(longe(0, "Vá até o endereço de C5 com a tecla F5 e DIGITE em C6 o número que está lá."), { e: 2, keys: ["F5", "endereço", "Enter"] }),
-  Object.assign(longe(1, "Outro endereço em C5: tecla F5, Enter, leia e DIGITE em C6."), { e: 2, keys: ["F5", "?"] }),
-  Object.assign(longe(2, "Agora sem a tecla F5: use a CAIXA DE NOME para ir ao endereço de C5 e DIGITE em C6 o que há lá."), { e: 2, keys: ["?"] }),
+  Object.assign(longe(1, "Outro endereço em C5: tecla F5, Enter, leia e DIGITE em C6."), { e: 2, keys: ["F5", "endereço", "Enter"] }),
+  Object.assign(longe(2, "Agora sem a tecla F5: use a CAIXA DE NOME para ir ao endereço de C5 e DIGITE em C6 o que há lá."), { e: 2, keys: ["Caixa de Nome", "endereço", "Enter"] }),
   // 4 · ENDEREÇO = COLUNA + LINHA
   Object.assign(estrela(15, "G", "B7:I20"), { e: 3, t: "Ache a ★ e DIGITE em D5 o endereço dela (letra da coluna + número da linha). A Caixa de Nome ajuda.", keys: ["clicar na ★", "ler a Caixa de Nome"] }),
-  Object.assign(estrela(9, "C", "B7:I20"), { e: 3, t: "Outra ★: DIGITE o endereço dela em D5.", keys: ["?"] }),
+  Object.assign(estrela(9, "C", "B7:I20"), { e: 3, t: "Outra ★: DIGITE o endereço dela em D5.", keys: ["clicar na ★", "ler a Caixa de Nome"] }),
   { e: 3, fim: 14, t: "Selecione exatamente o intervalo D8:G12 (use Shift + setas).", keys: ["Shift", "→", "↓"], foco: "B6",
     monta: async function (H) { H.r("D8:G12").format.fill.color = "#EEF2E3"; ["EdgeTop", "EdgeBottom", "EdgeLeft", "EdgeRight"].forEach(function (b) { var x = H.r("D8:G12").format.borders.getItem(b); x.style = "Dash"; x.color = "#D9A441"; }); },
     confere: N.seleciona(ABA, "D8:G12") },
@@ -82,19 +82,19 @@ var OBST = [
   { e: 4, fim: 6, t: "A aba depois desta (COFRE) tem uma senha. Ctrl+Page Down, leia, volte com Ctrl+Page Up e DIGITE em C5.", keys: ["Ctrl", "Page Down", "·", "Ctrl", "Page Up"],
     vals: [["B5", [["SENHA:"]]]], alvo: "C5", foco: "C5",
     monta: async function (H, ctx) { await cofre(ctx, "COFRE", "depois", 13, SEN[0]); H.ws.activate(); }, confere: N.digitou("C5", SEN[0]) },
-  { e: 4, fim: 6, t: "Agora a senha está na aba ANTES desta (PORÃO). Vá, leia, volte e DIGITE em C5.", keys: ["Ctrl", "?"],
+  { e: 4, fim: 6, t: "Agora a senha está na aba ANTES desta (PORÃO). Vá, leia, volte e DIGITE em C5.", keys: ["Ctrl", "Page Up", "·", "Ctrl", "Page Down"],
     vals: [["B5", [["SENHA:"]]]], alvo: "C5", foco: "C5",
     monta: async function (H, ctx) { await cofre(ctx, "PORÃO", "antes", 14, SEN[1]); H.ws.activate(); }, confere: N.digitou("C5", SEN[1]) },
-  { e: 4, fim: 7, t: "Duas senhas: a do COFRE em C5 e a do PORÃO em C6.", keys: ["?"],
+  { e: 4, fim: 7, t: "Duas senhas: a do COFRE em C5 e a do PORÃO em C6.", keys: ["Ctrl", "Page Down", "·", "Ctrl", "Page Up"],
     vals: [["B5:B6", [["COFRE:"], ["PORÃO:"]]]], alvo: ["C5", "C6"], foco: "C5",
     monta: async function (H, ctx) { await cofre(ctx, "COFRE", "depois", 15, SEN[2]); await cofre(ctx, "PORÃO", "antes", 15, SEN[3]); H.ws.activate(); },
     confere: async function (H, ctx) { return (await N.digitou("C5", SEN[2])(H, ctx)) && (await N.digitou("C6", SEN[3])(H, ctx)); } },
   // 6 · BARRA DE STATUS: SOMA E MÉDIA
   tabela(A1, { e: 5, fim: 28, t: "Quantas peças há no almoxarifado? Selecione a QTD (E5:E28), leia a SOMA na barra de status e DIGITE em I5.", keys: ["selecionar", "Soma no rodapé"],
     vals: [["B5:F28", A1], ["H5", [["SOMA →"]]]], alvo: "I5", foco: "E5", confere: N.digitou("I5", soma(A1, 3)) }),
-  tabela(A2, { e: 5, fim: 28, t: "Qual a MÉDIA dos VALORES (F5:F28)? Leia na barra de status e DIGITE em I5.", keys: ["?"],
+  tabela(A2, { e: 5, fim: 28, t: "Qual a MÉDIA dos VALORES (F5:F28)? Leia na barra de status e DIGITE em I5.", keys: ["selecionar", "Média no rodapé"],
     vals: [["B5:F28", A2], ["H5", [["MÉDIA →"]]]], alvo: "I5", foco: "F5", confere: N.digitou("I5", soma(A2, 4) / 24) }),
-  tabela(A3, { e: 5, fim: 28, t: "Some só a QTD do trecho pintado de laranja e DIGITE em I5.", keys: ["?"],
+  tabela(A3, { e: 5, fim: 28, t: "Some só a QTD do trecho pintado de laranja e DIGITE em I5.", keys: ["selecionar o trecho", "Soma no rodapé"],
     vals: [["B5:F28", A3], ["H5", [["SOMA →"]]]], alvo: "I5", foco: "B5",
     monta: async function (H) { H.r("E11:E18").format.fill.color = "#F8CBA0"; }, confere: N.digitou("I5", soma(A3, 3, 6, 14)) }),
   // 7 · CONTAGEM, MÁXIMO E MÍNIMO
@@ -102,15 +102,16 @@ var OBST = [
     vals: [["B5:F28", A4], ["H5", [["CONTAGEM →"]]]], alvo: "I5", foco: "B5", confere: N.digitou("I5", 18) }),
   tabela(A5, { e: 6, fim: 28, t: "Qual o MAIOR valor unitário (F5:F28)? Ligue o MÁXIMO na barra (botão direito) e DIGITE em I5.", keys: ["botão direito na barra", "✔ Máximo"],
     vals: [["B5:F28", A5], ["H5", [["MÁXIMO →"]]]], alvo: "I5", foco: "F5", confere: N.digitou("I5", MAX5) }),
-  tabela(A6, { e: 6, fim: 28, t: "Qual a MENOR QTD (E5:E28)? Os traços são itens em falta, não contam. DIGITE em I5.", keys: ["?"],
+  tabela(A6, { e: 6, fim: 28, t: "Qual a MENOR QTD (E5:E28)? Os traços são itens em falta, não contam. DIGITE em I5.", keys: ["botão direito na barra", "✔ Mínimo"],
     vals: [["B5:F28", A6], ["H5", [["MÍNIMO →"]]]], alvo: "I5", foco: "E5", confere: N.digitou("I5", MIN6) }),
   // 8 · SELEÇÃO RELÂMPAGO (prepara o desafio)
+  // (16/12/2026) os obstáculos SEM DICA e MEIA DICA guardam as teclas de verdade: a 💡 custa 1 ⭐ e agora mostra o atalho, não "?"
   { e: 7, fim: 40, t: "Do C5, selecione a coluna inteira de dados até o último número com Ctrl+Shift+↓.", keys: ["Ctrl", "Shift", "↓"], foco: "C5",
     cab: ["C4:C4", ["QTD"]], vals: [["C5:C40", N.col(N.trecho(36, function () { return nr(1, 99); }))]], confere: N.seleciona(ABA, "C5:C40") },
   { e: 7, fim: 22, t: "Do D8, selecione a ilha inteira: Ctrl+Shift+→ e depois Ctrl+Shift+↓.", keys: ["Ctrl", "Shift", "→", "·", "Ctrl", "Shift", "↓"], foco: "D8",
     vals: [["D8:H20", N.trecho(13, function () { return N.trecho(5, function () { return nr(1, 99); }); })]],
     monta: async function (H) { H.r("D8:H20").format.fill.color = "#FCE4B6"; }, confere: N.seleciona(ABA, "D8:H20") },
-  { e: 7, fim: 20, t: "A ilha verde tem buracos. Com o cursor dentro dela, selecione a ilha toda de uma vez (região atual).", keys: ["Ctrl", "T"], foco: "E10",
+  { e: 7, fim: 20, t: "A ilha verde tem buracos. Com o cursor dentro dela, selecione a ilha toda de uma vez (região atual).", keys: ["Ctrl", "T", "ou", "Ctrl", "Shift", "Barra de espaço"], foco: "E10",
     vals: [["B6:G18", N.trecho(13, function (i) { return N.trecho(6, function (j) { return i > 0 && i < 12 && j > 0 && j < 5 && r() < 0.3 && !(i === 4 && j === 3) ? "" : nr(1, 9); }); })]],
     monta: async function (H) { H.r("B6:G18").format.fill.color = "#E2EFDA"; }, confere: N.seleciona(ABA, "B6:G18") }
 ];
@@ -122,5 +123,5 @@ return {
   emo: ["⚡", "🧱", "🎯", "📍", "🗂️", "➕", "🔢", "🏝️"],
   regra: "O PALCO enxerga onde está o seu cursor, o que você selecionou e o que você DIGITOU. Mouse em repouso: o relógio mostra quem procurou com a rodinha.",
   aviso: { ic: "🏴‍☠️", t: "Desafio CAÇA AO TESOURO", d: "O pirata Barba-Ruiva escondeu um tesouro num mapa de 1.600 linhas. Tudo o que você treinou aqui vira ferramenta de caça.",
-    msg: "Próxima parada: o Caça ao Tesouro." }
+    msg: "Próxima parada: a Reflexão e depois o Caça ao Tesouro." }
 };

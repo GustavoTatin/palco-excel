@@ -2,7 +2,7 @@
 // Conteúdo do desafio original da E01 (pasta DESAFIOS\Autorais), agora com mapa sorteado por aluno, conferência ao vivo e espelho no painel.
 // 5 níveis × 10 jogos + 3 bônus. Mapa na aba MAPA E01; respostas na coluna verde da aba CASO E01 (Ctrl+Page Up / Down entre as duas).
 var R = PALCO.R, esc = PALCO.esc, fmt = PALCO.fmt, N = PALCO.e01;
-var CASO = "CASO E01", MAPA = "MAPA E01", DURACAO = 45 * 60;
+var CASO = "CASO E01", MAPA = "MAPA E01", DURACAO = 50 * 60; // 50 min no relógio + 10 de leitura = os 60 min da etapa
 var PONTOS = [4, 4, 6, 6, 8], PBONUS = 20, CUSTO_PISTA = 2;
 var NIVEIS = [
   { nome: "AS TRILHAS", dif: "Fácil", at: "Ctrl+↓", alvo: "Coluna", regra: "Nas colunas A, C, E, G... do MAPA há trilhas de números com buracos no meio. Partindo da linha 1, desça com Ctrl+↓ (cada toque salta para o fim do trecho ou para o começo do próximo). Qual é o ÚLTIMO número da coluna indicada?",
@@ -11,7 +11,7 @@ var NIVEIS = [
     papagaio: "Você já sabe o endereço. Precisa procurar? Onde fica o lugar em que se digita um endereço para ir direto?" },
   { nome: "AS ILHAS DE AREIA", dif: "Médio", at: "Ctrl+Shift+setas", alvo: "Canto da ilha", regra: "Entre as colunas X e AX há ilhas de areia: blocos retangulares de números, sem buracos. Vá ao canto de cima à esquerda (F5) e selecione a ilha com Ctrl+Shift+→ e depois Ctrl+Shift+↓. A barra de status mostra a SOMA. Qual é a soma da ilha?",
     papagaio: "Depois do Ctrl+Shift+→ a seleção tem uma linha só. Que tecla estende a seleção para baixo sem perder a largura? E a Soma aparece onde?" },
-  { nome: "AS PALAVRAS PERDIDAS", dif: "Médio", at: "Ctrl+L", alvo: "Palavra", regra: "Palavras de pirata se perderam no meio do mapa; cada uma aparece uma única vez. Use Localizar (Ctrl+L), digite a palavra e Localizar próxima. A Caixa de Nome mostra o endereço. Em qual LINHA está a palavra?",
+  { nome: "AS PALAVRAS PERDIDAS", dif: "Médio", at: "Ctrl+L", alvo: "Palavra", regra: "Palavras de pirata se perderam no meio do mapa; cada uma aparece uma única vez na aba MAPA E01. Com o MAPA aberto, use Localizar (Ctrl+L), digite a palavra e Localizar próxima. A Caixa de Nome mostra o endereço. Em qual LINHA está a palavra?",
     papagaio: "O Localizar leva o cursor até a palavra. Em que parte da janela o Excel mostra o endereço da célula ativa? A linha é a letra ou o número?" },
   { nome: "AS ILHAS VERDES", dif: "Difícil", at: "Ctrl+T", alvo: "Canto da ilha", regra: "As ilhas verdes têm buracos: células vazias no meio. Ctrl+Shift+setas param no caminho. Clique em qualquer célula da ilha e selecione a região atual com Ctrl+T (ou Ctrl+Shift+Barra de espaço). A barra mostra a Contagem. Quantas células PREENCHIDAS tem a ilha?",
     papagaio: "Por que o Ctrl+Shift+↓ parou no meio da ilha? Existe um atalho que seleciona tudo o que está grudado na célula ativa, com buracos e tudo?" }];
@@ -240,7 +240,7 @@ var ARSENAL = [
   { tit: "AS ILHAS VERDES · Ctrl+T", sub: "Ilha com buracos: Ctrl+Shift+↓ para no buraco. Ctrl+T seleciona a região atual inteira, com buracos e tudo.",
     cel: arBloco(1, 1, 7, 4, "vd", [[3, 2], [5, 3], [2, 4]]),
     passos: [{ cur: [1, 2] }, { k: ["Ctrl", "Shift", "↓"], cur: [1, 2], sel: [1, 2, 2, 2], txt: "Parou no buraco." },
-      { k: ["Ctrl", "T"], cur: [1, 2], sel: [1, 1, 7, 4], st: true, txt: "A ilha toda de uma vez." }] },
+      { k: ["Ctrl", "T"], cur: [1, 2], sel: [1, 1, 7, 4], st: true, txt: "A ilha toda de uma vez (ou Ctrl+Shift+Barra de espaço)." }] },
   { tit: "BÔNUS · Ctrl+End", sub: "Ctrl+End leva à última célula usada da planilha. Ctrl+Home volta para A1.",
     cel: arJunta(arBloco(0, 0, 3, 2, "ch"), arBloco(6, 3, 9, 5, "vd")),
     passos: [{ cur: [0, 0] }, { k: ["Ctrl", "End"], cur: [9, 5], txt: "A última célula usada." }, { k: ["Ctrl", "Home"], cur: [0, 0], txt: "De volta ao A1." }] }];
@@ -345,7 +345,7 @@ return function (c) {
   function jogo() {
     PALCO.paraTudo(); acabou = false;
     R.innerHTML = PALCO.topo("CAÇA AO <span>TESOURO</span>") +
-      '<div class="topo"><div class="sub" style="margin:0" id="subt">⭐ 0 pontos</div><div class="relogio" id="rel">45:00</div></div>' +
+      '<div class="topo"><div class="sub" style="margin:0" id="subt">⭐ 0 pontos</div><div class="relogio" id="rel">' + (DURACAO / 60) + ':00</div></div>' +
       '<div class="caixa entra" style="position:relative">' + mapaSVG() +
       '<div class="tz-niv" id="niv">' + NIVEIS.map(function (Nv, n) {
         return "<span>" + (n + 1) + ". " + esc(Nv.nome) + '</span><span class="b"><i id="tzB' + n + '" style="width:0"></i></span><span id="tzN' + n + '">0/10</span><button class="sec" data-p="' + n + '" title="Pergunta do papagaio (−' + CUSTO_PISTA + ' pontos)">🦜</button>';

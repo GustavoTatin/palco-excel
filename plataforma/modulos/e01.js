@@ -1,7 +1,9 @@
 // PALCO EXCEL · Encontro 01 · Ambiente do Excel e navegação (motor comum: motor.js)
-// Etapas: Diagnóstico · Corrida 1 (mouse) · Raio-X da janela · 10 mágicas de navegação · Corrida 2 (teclado) · Pista Ninja · Caça ao Tesouro · Reflexão
+// Etapas: Diagnóstico · Navegação Relâmpago (aquecimento, uma rodada só) · Navegar sem procurar (10 mágicas) · Pista Ninja · Reflexão · Desafio CAÇA AO TESOURO (e01_tesouro.js).
+// Formato revisado em 16/12/2026, igual ao das aulas revisadas (E08, E13 a E15): o aquecimento demonstra os comandos NOVOS da aula junto com a turma, sem rodada 2,
+// e o desafio fecha a aula (as duas corridas mouse × teclado viraram os pedidos 1 e 2 do aquecimento).
 // O PALCO lê onde está o cursor (célula ativa e seleção): a navegação é conferida sozinha, sem célula de resposta.
-var R = PALCO.R, esc = PALCO.esc, fmt = PALCO.fmt;
+var R = PALCO.R, esc = PALCO.esc;
 function U() { return PALCO.motor.u; }
 
 // ------------------------------------------------------------------ utilidades de navegação (também usadas pela pista)
@@ -52,8 +54,6 @@ var CSS = ".kmini{display:inline-block;padding:1px 6px;margin:1px;border-radius:
   ".e1diag{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;font-size:12px}.e1diag .b{display:flex;gap:3px}" +
   ".e1diag button{flex:0;min-width:30px;padding:5px 7px;font-size:11px;background:var(--azul)}.e1diag button.on{background:var(--ouro);color:#1B1B1B}";
 function injeta() { if (!document.getElementById("e01css")) { var s = document.createElement("style"); s.id = "e01css"; s.textContent = CSS; document.head.appendChild(s); } }
-function guarda(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-function pega(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
 
 // ======================================================================= DIAGNÓSTICO
 var BAS = ["Abrir, salvar e navegar entre planilhas e pastas de trabalho", "Selecionar, inserir, excluir e ocultar linhas e colunas", "Preencher séries (números, datas, meses, dias da semana)",
@@ -95,82 +95,81 @@ function diagnostico(c) {
     if (resp.some(function (x) { return x == null; })) { m.className = "msg erro"; m.textContent = "Marque todos os itens (0 também é resposta)."; return; }
     m.className = "msg"; m.textContent = "Enviando...";
     var ok = await PALCO.registra(c, "diagnostico", { concluida: true, estrelas: 0, tempo_s: 0, detalhes: { respostas: resp, basico: pct(0, BAS.length), avancado: pct(BAS.length, resp.length) } });
-    m.className = "msg " + (ok ? "ok" : "erro"); m.textContent = ok ? "Ponto de partida registrado: Básico " + pct(0, BAS.length) + "% · Avançado " + pct(BAS.length, resp.length) + "%. Agora, a corrida!" : "Guardado para enviar depois.";
+    m.className = "msg " + (ok ? "ok" : "erro"); m.textContent = ok ? "Ponto de partida registrado: Básico " + pct(0, BAS.length) + "% · Avançado " + pct(BAS.length, resp.length) + "%. Agora, o aquecimento!" : "Guardado para enviar depois.";
     setTimeout(PALCO.voltar, 1800);
   };
 }
 
-// ======================================================================= CORRIDA MOUSE x TECLADO
-var LIN0 = 6, NLIN = 3000, ABA_C = "CORRIDA E01";
-function corrida(c, id, n) {
-  injeta();
-  var CR1 = "palco_cor1e01_" + PALCO.S.usuario, t1 = pega(CR1) || +(PALCO.S.prog[c + "/aquec1"] || {}).tempo_s || null, ULT = LIN0 + NLIN - 1;
-  R.innerHTML = PALCO.topo((n === 1 ? "CORRIDA <span>1 · MOUSE</span>" : "CORRIDA <span>2 · TECLADO</span>")) +
-    '<div class="topo"><div class="sub" style="margin:0" id="subt">' + (n === 2 && t1 ? "sua corrida 1: " + fmt(t1 * 1000) : "") + '</div><div class="relogio" id="rel">00:00.0</div></div>' +
-    '<div class="caixa entra"><div class="etiq">' + (n === 1 ? "Só com o mouse" : "Só com o teclado") + '</div><div class="tarefa" style="font-size:16px">' +
-    (n === 1 ? "Uma lista de 3.000 peças. Chegue até a última (a ⚑ CHEGADA) SÓ COM O MOUSE: role e clique nela. Nada de Ctrl, setas ou Page Down."
-      : "A mesma corrida, agora só com o teclado: o cursor começa no topo da lista. Um toque leva você até a ⚑.") + "</div>" +
-    '<div class="dica" style="margin-top:6px">' + (n === 1 ? "O relógio para sozinho quando o cursor chegar à última peça." : "Dica: Ctrl+↓ salta até a borda do bloco de dados. O relógio para sozinho na chegada.") + "</div>" +
-    '<div class="teclas" id="tec"></div><div class="estrelas" id="est"></div></div>' +
-    '<div class="linha"><button id="btC">COMEÇAR</button><button class="sec" id="btV">VOLTAR</button></div><div class="msg" id="m">A aba ' + ABA_C + " será criada.</div>";
-  PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
-  PALCO.teclas(document.getElementById("tec"), n === 1 ? ["🖱️ rolar", "🖱️ clicar"] : ["Ctrl", "↓"], n === 1 ? 0 : 1);
-  var t0 = 0, acabou = false;
-  document.getElementById("btC").onclick = async function () {
-    var r = rng(semente(PALCO.S.usuario + "|corrida" + n));
-    try {
-      await PALCO.aba(ABA_C);
-      await Excel.run(async function (ctx) {
-        var ws = ctx.workbook.worksheets.getItem(ABA_C); ws.showGridlines = false;
-        ws.getRange("B2").values = [[(n === 1 ? "🖱️ CORRIDA 1 · SÓ COM O MOUSE" : "⌨️ CORRIDA 2 · SÓ COM O TECLADO")]];
-        ws.getRange("B2").format.font.bold = true; ws.getRange("B2").format.font.size = 16; ws.getRange("B2").format.font.color = "#A0442F";
-        ws.getRange("B3").values = [["Chegue à ⚑ CHEGADA, na última peça da lista. O PALCO para o relógio sozinho."]]; ws.getRange("B3").format.font.italic = true;
-        var h = ws.getRange("B5:C5"); h.values = [["PEÇAS", ""]]; h.format.fill.color = "#001838"; h.format.font.color = "#FFFFFF"; h.format.font.bold = true;
-        ws.getRange("B" + LIN0 + ":B" + ULT).values = trecho(NLIN, function () { return [inteiro(r, 10, 999)]; });
-        ws.getRange("B" + LIN0 + ":B" + ULT).format.fill.color = "#E8EEF6";
-        var f = ws.getRange("C" + ULT); f.values = [["⚑ CHEGADA"]]; f.format.font.bold = true; f.format.font.color = "#A0442F";
-        ws.getRange("B" + ULT).format.fill.color = "#F0B84A";
-        ws.getRange("B:B").format.columnWidth = 70; ws.getRange("C:C").format.columnWidth = 90;
-        ws.getRange("B" + LIN0).select();
-        await ctx.sync();
-      });
-    } catch (e) { var m0 = document.getElementById("m"); m0.className = "msg erro"; m0.textContent = "Erro no Excel: " + e.message; return; }
-    this.style.display = "none";
-    document.getElementById("m").textContent = n === 1 ? "Valendo! Mão no mouse." : "Valendo! Mouse em repouso.";
-    t0 = performance.now(); acabou = false;
-    PALCO.vigia(async function () { var el = document.getElementById("rel"); if (el) el.textContent = fmt(performance.now() - t0); }, 100);
-    PALCO.vigia(async function () {
-      if (acabou) return;
-      await Excel.run(async function (ctx) {
-        var o = await onde(ctx);
-        if (o.aba === ABA_C && linCol(o.cel)[0] === ULT) await chegou((performance.now() - t0) / 1000);
-      });
-    }, 150);
-  };
-  async function chegou(s) {
-    acabou = true; PALCO.paraTudo();
-    var m = document.getElementById("m");
-    if (n === 1 && s < 4) {
-      PALCO.som("erro"); m.className = "msg erro";
-      m.textContent = "Chegou em " + fmt(s * 1000) + "? Rápido demais para o mouse: isso foi teclado! Na corrida 1 vale só rolar e clicar. Tente de novo.";
-      var b = document.getElementById("btC"); b.style.display = ""; b.textContent = "TENTAR DE NOVO"; return;
-    }
-    var est = 3;
-    if (n === 2) { var x = t1 ? t1 / s : 0; est = !t1 ? (s < 3 ? 3 : s < 8 ? 2 : 1) : x >= 8 ? 3 : x >= 3 ? 2 : 1; }
-    PALCO.som("fim"); PALCO.celebra(document.getElementById("est"), "⭐".repeat(est) + " " + fmt(s * 1000), 1200);
-    m.className = "msg ok"; m.textContent = "Chegada em " + fmt(s * 1000) + ". Gravando...";
-    if (n === 1) guarda(CR1, s);
-    var ok = await PALCO.registra(c, id, { concluida: true, estrelas: est, tempo_s: Math.round(s * 10) / 10, detalhes: { corrida: n } });
-    m.textContent = m.textContent.replace("Gravando...", ok ? "Gravado! ⭐ " + est : "Guardado para enviar depois.");
-    var cx = R.querySelector(".caixa");
-    cx.insertAdjacentHTML("beforeend", '<div class="placar entra" style="margin-top:12px">' + (n === 2
-      ? '<div><b>' + (t1 ? fmt(t1 * 1000) : "--") + '</b><small>MOUSE</small></div><div><b>' + fmt(s * 1000) + '</b><small>TECLADO</small></div><div><b>' + (t1 ? Math.max(1, Math.round(t1 / s)) + "×" : "?") + '</b><small>MAIS RÁPIDO</small></div>'
-      : '<div><b>' + fmt(s * 1000) + '</b><small>SÓ MOUSE</small></div><div><b>3.000</b><small>LINHAS</small></div><div><b>?</b><small>E NO TECLADO?</small></div>') + "</div>" +
-      (n === 2 && t1 ? '<div class="msg ok" style="font-size:14px">O teclado foi ' + Math.max(1, Math.round(t1 / s)) + " vezes mais rápido!</div>" : "") +
-      '<div class="linha"><button id="btV2">VOLTAR À AULA</button></div>');
-    document.getElementById("btV2").onclick = PALCO.voltar;
-  }
+// ======================================================================= AQUECIMENTO · NAVEGAÇÃO RELÂMPAGO (os comandos NOVOS da E01, demonstrados junto com o professor)
+// Uma rodada só, com as teclas à vista (padrão pedido pelo professor em 12/12/2026). Substitui as duas corridas (mouse × teclado) de antes.
+// Na aba: 2.000 peças em H4:H2004 (⚑ no fim), o almoxarifado (região) em J4:L16, os dias e o MOVA-ME na coluna N, a ★ em R20 e a palavra em AZ300.
+// A senha fica na aba ARMÁRIO E01, logo depois. O PALCO confere a célula ativa e a seleção: pedido de cursor cumprido fica ✅ (o cursor segue andando),
+// e o 2 e o 4 só valem depois do 1 e do 3 (o cursor já passa por H4 e A1 antes).
+var AQ_ABA = "AQUECIMENTO E01", AQ_ARM = "ARMÁRIO E01", AQ_FIM = 2004, AQ_SENHA = 3958, AQ_FEITO = {};
+var ALMOX = [["Parafuso", 120, 0.35], ["Porca", 85, 0.2], ["Arruela", 230, 0.1], ["Broca", 45, 12.9], ["Rebite", 310, 0.15], ["Lixa", 60, 2.4],
+  ["Fita isolante", 95, 6.5], ["Abraçadeira", 150, 0.8], ["Bucha", 75, 0.25], ["Prego", 200, 0.05], ["Serra", 40, 18.7], ["Luva", 180, 4.9]];
+var AQ_SOMA = ALMOX.reduce(function (s, x) { return s + x[1]; }, 0); // 1.590
+function cursor(ctx) { if (!ctx._palcoC01) { var c = ctx.workbook.getActiveCell(); c.load("address"); ctx._palcoC01 = c; } return ctx._palcoC01; }
+function selecao(ctx) { if (!ctx._palcoS01) { var s = ctx.workbook.getSelectedRange(); s.load("address"); ctx._palcoS01 = s; } return ctx._palcoS01; }
+function fins(ctx, ws) { if (!ctx._palcoU01) { var u = ws.getUsedRange(false).getLastCell(), v = ws.getUsedRange(true).getLastCell(); u.load("address"); v.load("address"); ctx._palcoU01 = [u, v]; } return ctx._palcoU01; }
+// pedido de cursor: { cel } = célula ativa, { sel } = seleção exata, { fim: true } = a última célula usada; depois = o pedido que tem que vir antes
+function NAV(id, o, depois) {
+  return { fora: "o cursor", prep: function (ctx, ws) { return { c: cursor(ctx), s: o.sel ? selecao(ctx) : null, u: o.fim ? fins(ctx, ws) : null }; },
+    ok: function (x, q, h) {
+      if (AQ_FEITO[id]) return true;
+      if (depois && !AQ_FEITO[depois]) return false;
+      var a = sep(h.c.address); if (a.aba !== AQ_ABA) return false;
+      var bom = o.cel ? a.end === o.cel : o.sel ? sep(h.s.address).end === o.sel : h.u.some(function (u) { return sep(u.address).end === a.end; });
+      if (bom) AQ_FEITO[id] = true;
+      return bom;
+    } };
 }
+// valor DIGITADO na célula do pedido (fórmula não vale)
+function DIG(v) { return { ok: function (x) { return !U().eF(x.f) && (typeof v === "string" ? sa(x.v) === sa(v) : U().igual(x.v, v)); } }; }
+function sa(t) { return String(t == null ? "" : t).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\$/g, "").trim().toLowerCase(); }
+function Q(p, k, x) { x.p = p; if (k) x.k = k; return x; }
+var AQ = {
+  cod: 1, aba: AQ_ABA, titulo: "NAVEGAÇÃO <span>RELÂMPAGO</span>", ic: "⌨️", t3: 300, t2: 480, linhas: 30,
+  regra1: "Os comandos novos da aula, juntos com o professor: 2.000 peças que o mouse levaria minutos para rolar, uma palavra longe, uma senha em outra aba e o almoxarifado para a barra de status. O PALCO vê onde está o seu cursor.",
+  dica: "Ctrl + seta salta até a borda dos dados. Ctrl+End e Ctrl+Home vão aos extremos. F5 (ou a Caixa de Nome) leva a um endereço. Ctrl+Page Down troca de aba. A barra de status soma o que está selecionado.",
+  apoio: "Faça na ordem: o pedido de cursor ganha ✅ quando o cursor chega lá.",
+  monta: async function (ws, ctx) {
+    AQ_FEITO = {};
+    ws.getRange("H2").values = [["📦 2.000 PEÇAS (pedidos 1 a 4)"]]; ws.getRange("H4").values = [["PEÇAS"]];
+    ws.getRange("H5:H" + (AQ_FIM - 1)).values = trecho(AQ_FIM - 5, function (i) { return [10 + (i * 37) % 990]; });
+    ws.getRange("H" + AQ_FIM).values = [["⚑"]]; ws.getRange("H" + AQ_FIM).format.fill.color = "#F0B84A"; ws.getRange("H" + AQ_FIM).format.font.bold = true;
+    ws.getRange("J2").values = [["🧰 ALMOXARIFADO (pedidos 8 a 10)"]];
+    ws.getRange("J4:L16").values = [["ITEM", "QTD", "VALOR"]].concat(ALMOX); ws.getRange("L5:L16").numberFormat = ALMOX.map(function () { return ["0.00"]; });
+    ws.getRange("N2").values = [["✋ ALÇA E PONTEIRO (11 e 12)"]]; ws.getRange("N4").values = [["DIA"]]; ws.getRange("N5").values = [["Seg"]];
+    ws.getRange("O11").values = [["◄ até aqui (Dom)"]]; ws.getRange("N5:N11").format.fill.color = "#E8EEF6";
+    ws.getRange("N14").values = [["MOVA-ME"]]; ws.getRange("N14").format.fill.color = "#FFE14D"; ws.getRange("P13").values = [["DESTINO"]]; ws.getRange("P14").format.fill.color = "#C6EFCE";
+    ws.getRange("R20").values = [["★"]]; ws.getRange("R20").format.font.color = "#A0442F"; ws.getRange("R20").format.font.bold = true;
+    ws.getRange("AZ300").values = [["TOPÁZIO"]]; ws.getRange("AZ300").format.fill.color = "#F0B84A"; ws.getRange("AZ300").format.font.bold = true;
+    ["H2", "J2", "N2"].forEach(function (a) { ws.getRange(a).format.font.bold = true; ws.getRange(a).format.font.color = "#A0442F"; });
+    ["H4", "J4:L4", "N4"].forEach(function (a) { ws.getRange(a).format.fill.color = "#001838"; ws.getRange(a).format.font.color = "#FFFFFF"; ws.getRange(a).format.font.bold = true; });
+    ws.getRange("H:H").format.columnWidth = 60; ws.getRange("J:J").format.columnWidth = 90; ws.getRange("K:L").format.columnWidth = 52; ws.getRange("N:N").format.columnWidth = 70;
+    var b = await abaApoio(ctx, AQ_ARM, AQ_ABA, "depois");
+    b.getRange("B2").values = [["🧰 ARMÁRIO · a senha é"]]; b.getRange("B3").values = [[AQ_SENHA]];
+    b.getRange("B2").format.font.bold = true; b.getRange("B3").format.font.size = 28; b.getRange("B3").format.font.bold = true; b.getRange("B3").format.font.color = "#A0442F";
+    b.getRange("B5").values = [["Agora volte: Ctrl+Page Up."]]; b.getRange("B5").format.font.italic = true;
+    ws.activate(); await ctx.sync();
+  },
+  pedidos: [[
+    Q("Clique em H5 (a primeira peça) e chegue à ⚑ no fim das 2.000 peças com um toque", ["H5", "Ctrl+↓"], NAV(1, { cel: "H" + AQ_FIM })),
+    Q("Volte ao topo da lista (o cabeçalho PEÇAS, em H4)", ["Ctrl+↑"], NAV(2, { cel: "H4" }, 1)),
+    Q("Vá ao fim real da aba (a última célula usada; ela pode estar vazia)", ["Ctrl+End"], NAV(3, { fim: true })),
+    Q("De lá, volte para A1", ["Ctrl+Home"], NAV(4, { cel: "A1" }, 3)),
+    Q("Vá a AZ300 com a tecla F5, leia a palavra, volte (F5, D9) e DIGITE a palavra na sua célula", ["F5", "AZ300", "Enter", "F5", "D9", "Enter"], DIG("TOPÁZIO")),
+    Q("Ache a ★ (à direita, abaixo do almoxarifado), clique nela e DIGITE na sua célula o endereço que a Caixa de Nome mostra", ["clicar na ★", "ler a Caixa de Nome"], DIG("R20")),
+    Q("A aba ARMÁRIO E01, logo depois desta, guarda uma senha: vá, leia, volte e DIGITE na sua célula", ["Ctrl+Page Down", "Ctrl+Page Up"], DIG(AQ_SENHA)),
+    Q("Clique em K5 e selecione a QTD inteira, até o último número", ["K5", "Ctrl+Shift+↓"], NAV(8, { sel: "K5:K16" })),
+    Q("Leia a SOMA da QTD na barra de status e DIGITE na sua célula", ["selecionar K5:K16", "Soma no rodapé"], DIG(AQ_SOMA)),
+    Q("Com o cursor dentro do almoxarifado, selecione a tabela toda de uma vez (região atual)", ["Ctrl+T", "ou", "Ctrl+Shift+Espaço"], NAV(10, { sel: "J4:L16" })),
+    Q("Arraste a alça de N5 (Seg) até N11: a coluna vira Seg, Ter, Qua, Qui, Sex, Sáb, Dom", ["N5", "🖱️ alça ✚", "arrastar ↓"],
+      { fora: "N5:N11", ok: function (x, q) { var v = q("N5:N11").v; return ["seg", "ter", "qua", "qui", "sex", "sab", "dom"].every(function (d, i) { return sa(v[i][0]) === d; }); } }),
+    Q("Leve MOVA-ME (N14) até o DESTINO verde (P14) arrastando pela borda", ["🖱️ borda ✥", "arrastar"],
+      { fora: "P14", ok: function (x, q) { return sa(q("P14").v) === "mova-me" && sa(q("N14").v) === ""; } })]]
+};
 
 // ======================================================================= COMANDO · NAVEGAR SEM PROCURAR (10 mágicas)
 var ABA = "COMANDO E01";
@@ -305,10 +304,10 @@ var DEMOS = [
    S(["arrastar ↓"], "Arrasta para baixo: o Excel conhece a sequência e continua sozinho.", async function (H) { H.r("B5").autoFill(H.r("B5:B11"), "FillDefault"); H.r("B5:B11").select(); }, 2200)]
 ];
 MAGICAS.forEach(function (m, i) { m.demo = DEMOS[i]; });
-var CMD = { cod: 1, aba: ABA, titulo: "NAVEGAR <span>SEM PROCURAR</span>", resumo: "NAVEGAR SEM PROCURAR · seu resumo de navegação", magicas: MAGICAS, proxima: "a Corrida 2 (só teclado)" };
+var CMD = { cod: 1, aba: ABA, titulo: "NAVEGAR <span>SEM PROCURAR</span>", resumo: "NAVEGAR SEM PROCURAR · seu resumo de navegação", magicas: MAGICAS, proxima: "a Pista Ninja" };
 
 var PERG = ["Qual atalho de hoje mais economizou o seu tempo? Por quê?",
-  "Compare as duas corridas. O que mudou na forma como você pensou o caminho até o fim da lista?",
+  "No aquecimento, um toque atravessou 2.000 peças. Quanto tempo você levaria rolando com o mouse? O que muda no jeito de pensar o caminho?",
   "Quando o Ctrl+↓ não parou onde você esperava, o que havia na planilha naquele ponto?",
   "Onde, no seu trabalho ou na sua vida, aparece uma lista grande? Como você andaria nela agora?"];
 
@@ -337,10 +336,9 @@ if (PALCO.teste) PALCO.teste.e01 = { CMD: CMD };
 PALCO.modulos[1] = {
   etapas: [
     { id: "diagnostico", ic: "🧭", t: "Diagnóstico · meu ponto de partida", d: "32 itens de Excel: marque o quanto você já domina (não vale nota)", min: 10, abrir: diagnostico },
-    { id: "aquec1", ic: "🖱️", t: "Corrida 1 · só com o mouse", d: "3.000 linhas até a chegada, rolando e clicando", min: 10, abrir: function (c) { corrida(c, "aquec1", 1); } },
+    { id: "aquec1", ic: "⌨️", t: "Aquecimento · Navegação Relâmpago", d: "12 pedidos com os comandos novos da aula (Ctrl+setas, extremos, tecla F5, abas, barra de status, região, alça e ponteiro), feitos junto com o professor e com as teclas à vista", min: 15, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec1", 1); }) },
     { id: "comando", ic: "🧭", t: "Navegar sem procurar", d: "10 mágicas: Ctrl+setas, extremos, tecla F5, Page Down, abas, barra de status, ponteiros e alça", min: 35, abrir: usa(function (M, c) { M.comando(c, CMD); }) },
-    { id: "aquec2", ic: "⌨️", t: "Corrida 2 · só com o teclado", d: "a mesma corrida, mouse em repouso: quantas vezes mais rápido?", min: 5, abrir: function (c) { corrida(c, "aquec2", 2); } },
     { id: "pista", ic: "🥷", t: "Pista Ninja · navegação", d: "24 obstáculos, 3 por estação (o almoxarifado)", min: 45, abrir: usa(function (M, c) { M.pista(c, "e01_pista.js"); }) },
-    { id: "desafio", ic: "🏴‍☠️", t: "Desafio CAÇA AO TESOURO", d: "5 níveis + 3 bônus · o mapa do pirata Barba-Ruiva, 1.600 linhas para explorar sem mouse", min: 50, abrir: extra("e01_tesouro.js", "CAÇA AO <span>TESOURO</span>") },
-    { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) }]
+    { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) },
+    { id: "desafio", ic: "🏴‍☠️", t: "Desafio CAÇA AO TESOURO", d: "5 níveis + 3 bônus · o mapa do pirata Barba-Ruiva, 1.600 linhas para explorar sem mouse", min: 60, abrir: extra("e01_tesouro.js", "CAÇA AO <span>TESOURO</span>") }]
 };
