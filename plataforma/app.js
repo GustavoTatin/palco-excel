@@ -107,7 +107,7 @@
   }
   // página com os guias completos de resolução (traz o gabarito; é uma página privada do professor no claude.ai)
   var GUIAS_URL = "https://claude.ai/artifact/1djswUvXALdiM5YJTTuodF";
-  var GUIAS_SO_PROFESSOR = true;   // true: botão só nas contas livres (professor); false: aparece para todos
+  var GUIAS_SO_PROFESSOR = false;  // true: botão só nas contas livres (professor); false: aparece para todos (decisão do professor, 16/12/2026)
   function abreGuias() {
     try { if (window.Office && Office.context && Office.context.ui && Office.context.ui.openBrowserWindow) { Office.context.ui.openBrowserWindow(GUIAS_URL); return; } } catch (e) {}
     window.open(GUIAS_URL, "_blank", "noopener");
