@@ -44,7 +44,7 @@ var OBST = [
     cab: ["B4:C4", ["PASSO", "CONTAGEM"]], grade: "B5:C15", alvo: "C5:C15",
     conf: [Object.assign({ a: "C5:C15" }, serie([100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0])), { a: "C16", f: false, v: "" }], semLO: true },
   // 2 · DATA E HORA SÃO NÚMEROS
-  { e: 1, fim: 10, t: "NÚMERO DE SÉRIE: C5:C10 = a DATA de B no formato Geral (=B5 e Ctrl+~).", keys: ["=", "B5", "Ctrl+~"],
+  { e: 1, fim: 10, t: "NÚMERO DE SÉRIE: C5:C10 = a DATA de B no formato Geral (=B5 e Ctrl+Shift+~).", keys: ["=", "B5", "Ctrl+Shift+~"],
     cab: ["B4:C4", ["DATA", "Nº DE SÉRIE"]], vals: [["B5:B10", col(DTS4)]], nf: [["B5:B10", "dd/mm/yyyy"]], grade: "B5:C10", viva: [["C5:C10", "B5", "n"]],
     conf: [{ a: "C5:C10", v: function (i) { return DTS4[i]; }, nf: GERAL }] },
   { e: 1, fim: 10, t: "DIAS DE VIAGEM: D5:D10 = VOLTA − SAÍDA.", keys: ["=", "C5", "-", "B5"],
@@ -124,5 +124,5 @@ return {
   emo: ["🔁", "🔢", "📍", "🧩", "🧱", "➕", "🌙", "💰"],
   regra: "Só vale FÓRMULA (com a função certa) nas estações de conta; nas séries e no carimbo vale o valor certo. Valor digitado no lugar de fórmula não passa.",
   aviso: { ic: "🌍", t: "Desafio A VOLTA AO MUNDO EM 80 DIAS", d: "Agora é com você: leve o Viajante de Londres a Londres antes das 20h45 do 80º dia. A fita da viagem é uma corrente de carimbos (DATA com o ano-espelho, dias + horas/24, MOD na meia-noite, × 1440 e × 24, domingo com DIA.DA.SEMANA), e o Detetive ataca à frente do navio: a fita tem que se ajustar sozinha.",
-    msg: "Próxima parada: o desafio A Volta ao Mundo em 80 Dias (🔊 som ligado: apito, trovão e o Big Ben do Clube). Depois, a Reflexão." }
+    msg: "Próxima parada: a Reflexão. Depois, o desafio A Volta ao Mundo em 80 Dias (🔊 som ligado: apito, trovão e o Big Ben do Clube)." }
 };
