@@ -70,7 +70,7 @@ var OBST = [
   T(12, 5, { e: 7, t: "Deixe uma nota (Shift+F2) ou um comentário (Ctrl+Alt+M) em F10: \"conferir o total\".", keys: ["F10", "Shift+F2", "ou", "Ctrl+Alt+M"],
     confere: async function (H, ctx) { return I.anotada(H, ctx, "F10"); } }),
   T(12, 0, { e: 7, t: "Em H5, crie um hiperlink \"↑ TOPO\" para o topo desta aba (célula A1).", keys: ["?"],
-    confere: async function (H, ctx) { return I.link(H, ctx, "H5"); } })
+    confere: async function (H, ctx) { return (await I.destino(H, ctx, "H5")) === "A1"; } }) // o A1 não anda com o bloco
 ];
 if (PALCO.teste) PALCO.teste.pista13 = { OBST: OBST };
 
