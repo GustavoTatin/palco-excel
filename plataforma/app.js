@@ -17,6 +17,7 @@
     { n: 19, t: "Pesquisa e referência" }, { n: 20, t: "Matrizes dinâmicas, LET e LAMBDA" }, { n: 21, t: "Power Query: importar, tratar e atualizar" },
     { n: 22, t: "Funções financeiras e análise de hipóteses" }, { n: 23, t: "Tabelas e gráficos dinâmicos" }, { n: 24, t: "Painel: controles de formulário e gráficos avançados" },
     { n: 25, t: "Macros e VBA" }, { n: 26, t: "IA no Excel e automação moderna" }, { n: 27, t: "Grande Final" }];
+  Object.assign(CURSO[0], { et: 6 }); // E01: diagnóstico, aquecimento de uma rodada só (sem as duas corridas), comandos, Pista, reflexão e desafio
   Object.assign(CURSO[11], { et: 5 }); // E12: aquecimento de uma rodada só (sem a rodada 2), comandos, Pista, reflexão e desafio
   Object.assign(CURSO[12], { mod: "e13.js", et: 5 }); // E13: aquecimento, comandos, Pista, reflexão e desafio (5 etapas que contam)
   Object.assign(CURSO[13], { mod: "e14.js", et: 5 }); // E14: aquecimento, comandos, Pista, reflexão e desafio (5 etapas que contam)
