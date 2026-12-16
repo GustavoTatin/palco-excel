@@ -5,6 +5,19 @@ function S(a, m, d) { return PALCO.serial(a, m, d); }
 function col(v) { return v.map(function (x) { return [x]; }); }
 function nl(v, pre) { return v.map(function (x, i) { return [(pre || "Item ") + (i + 1)].concat(x); }); }
 function busca(t, k, c) { for (var i = 0; i < t.length; i++) if (u.igual(t[i][0], k)) return t[i][c]; return null; }
+// O motor desloca nos textos tudo o que parece endereço (B a M + número): "E11" do nome da aba e o "D7" de A2:D7 andavam com o bloco
+// (a tarefa mostrava "CATÁLOGO E15 (A2:D11)"). Um espaço de largura zero depois da letra esconde os dois do deslocamento, sem mudar o que se lê.
+var CAT_T = "CATÁLOGO E\u200B11", TAB_T = "A2:D\u200B7";
+// O Excel devolve os limites da validação como fórmula em texto ("=1", "=46023"): numF tira o "=" antes de comparar.
+function numF(f) {
+  if (typeof f === "number") return f;
+  var s = String(f == null ? "" : f).trim().replace(/^=/, "").replace(/\s+/g, "");
+  if (/^-?\d+([.,]\d+)?$/.test(s)) return Number(s.replace(",", "."));
+  var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s); if (m) return S(+m[1], +m[2], +m[3]);
+  m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s); if (m) return S(+m[3], +m[2], +m[1]);
+  m = /^(?:_XLFN\.)?(?:DATE|DATA)\((\d{4})[,;](\d{1,2})[,;](\d{1,2})\)$/i.exec(s); if (m) return S(+m[1], +m[2], +m[3]);
+  return NaN;
+}
 function faixa(t, x) { var r = null; t.forEach(function (l) { if (x >= l[0]) r = l[1]; }); return r; }
 
 var CAT = [["A10", "Parafuso", 0.35, 500], ["A20", "Porca", 0.2, 800], ["A30", "Arruela", 0.12, 1200], ["B10", "Rebite", 0.28, 300], ["B20", "Bucha", 0.45, 450], ["C10", "Prego", 0.08, 2000]];
@@ -36,13 +49,13 @@ async function ler(H, ctx, a) { var r = H.r(a); r.load("values,formulas"); await
 
 var OBST = [
   // 1 · REVISÃO: OUTRA ABA E JANELAS
-  { e: 0, fim: 10, apoio: APOIO, t: "PRODUTO DO CATÁLOGO: C5:C10 = PROCV do código de B na tabela da aba CATÁLOGO E11 (A2:D7, travada), coluna 2.", keys: ["=PROCV(", "B5", ";", "guia CATÁLOGO E11", "A2:D7", "F4", ";2;0)"],
+  { e: 0, fim: 10, apoio: APOIO, t: "PRODUTO DO CATÁLOGO: C5:C10 = PROCV do código de B na tabela da aba " + CAT_T + " (" + TAB_T + ", travada), coluna 2.", keys: ["=PROCV(", "B5", ";", "guia CATÁLOGO E11", "A2:D7", "F4", ";2;0)"],
     cab: ["B4:C4", ["CÓDIGO", "PRODUTO"]], vals: [["B5:B10", col(QC)]], grade: "B5:C10", viva: [["C5:C10", "VLOOKUP(B5,'CATÁLOGO E11'!$A$2:$D$7,2,FALSE)", "t"]],
     conf: [{ a: "C5:C10", v: function (i) { return busca(CAT, QC[i], 1); }, fn: "VLOOKUP", re: /CAT[AÁ]LOGO/ }] },
-  { e: 0, fim: 10, apoio: APOIO, t: "TOTAL DO PEDIDO: D5:D10 = QTD × PREÇO, com o PREÇO buscado no CATÁLOGO E11 (coluna 3, tabela travada).", keys: ["=", "C5", "*PROCV(", "B5", ";", "CATÁLOGO E11 › A2:D7", "F4", ";3;0)"],
+  { e: 0, fim: 10, apoio: APOIO, t: "TOTAL DO PEDIDO: D5:D10 = QTD × PREÇO, com o PREÇO buscado no " + CAT_T + " (coluna 3, tabela travada).", keys: ["=", "C5", "*PROCV(", "B5", ";", "CATÁLOGO E11 › A2:D7", "F4", ";3;0)"],
     cab: ["B4:D4", ["CÓDIGO", "QTD", "TOTAL"]], vals: [["B5:C10", QC.map(function (c, i) { return [c, QQ[i]]; })]], grade: "B5:D10", viva: [["D5:D10", "C5*VLOOKUP(B5,'CATÁLOGO E11'!$A$2:$D$7,3,FALSE)", "n"]],
     conf: [{ a: "D5:D10", v: function (i) { return QQ[i] * busca(CAT, QC[i], 2); }, fn: "VLOOKUP", re: /CAT[AÁ]LOGO/ }] },
-  { e: 0, fim: 10, apoio: APOIO, t: "ESTOQUE: C5:C10 = ESTOQUE de cada código (coluna 4 do CATÁLOGO E11). Dica: Exibir › Nova Janela e Organizar Tudo mostram as duas abas lado a lado.", keys: ["?"],
+  { e: 0, fim: 10, apoio: APOIO, t: "ESTOQUE: C5:C10 = ESTOQUE de cada código (coluna 4 do " + CAT_T + "). Dica: Exibir › Nova Janela e Organizar Tudo mostram as duas abas lado a lado.", keys: ["?"],
     cab: ["B4:C4", ["CÓDIGO", "ESTOQUE"]], vals: [["B5:B10", col(QC)]], grade: "B5:C10", viva: [["C5:C10", "VLOOKUP(B5,'CATÁLOGO E11'!$A$2:$D$7,4,FALSE)", "n"]],
     conf: [{ a: "C5:C10", v: function (i) { return busca(CAT, QC[i], 3); }, fn: "VLOOKUP", re: /CAT[AÁ]LOGO/ }] },
   // 2 · PROCV EXATO
@@ -109,11 +122,11 @@ var OBST = [
   { e: 6, fim: 10, semLO: true, t: "NOTA DE 1 A 10: em C5:C10, aceite só números inteiros de 1 a 10; depois escreva 7 em C5.", keys: ["Validação", "Número inteiro", "entre 1 e 10", "·", "7"],
     cab: ["B4:C4", ["JURADO", "NOTA"]], vals: [["B5:B10", col(["Jurado 1", "Jurado 2", "Jurado 3", "Jurado 4", "Jurado 5", "Jurado 6"])]], grade: "B5:C10", alvo: "C5:C10", foco: "C5",
     extra: async function (H, ctx) { var dv = await u.validacao(H, ctx, "C5:C10"), r = await ler(H, ctx, "C5"); try { var w = dv.rule.wholeNumber;
-      return String(dv.type).toLowerCase() === "wholenumber" && /between/i.test(w.operator) && Number(w.formula1) === 1 && Number(w.formula2) === 10 && r.values[0][0] === 7; } catch (e) { return false; } } },
+      return String(dv.type).toLowerCase() === "wholenumber" && /between/i.test(w.operator) && numF(w.formula1) === 1 && numF(w.formula2) === 10 && r.values[0][0] === 7; } catch (e) { return false; } } },
   { e: 6, fim: 10, semLO: true, t: "SÓ DATAS DE 2026: em C5:C10, aceite só datas entre 01/01/2026 e 31/12/2026, com Alerta de erro no estilo Parar e uma mensagem.", keys: ["?"],
     cab: ["B4:C4", ["TAREFA", "PRAZO"]], vals: [["B5:B10", col(["Tarefa 1", "Tarefa 2", "Tarefa 3", "Tarefa 4", "Tarefa 5", "Tarefa 6"])]], nf: [["C5:C10", "dd/mm/yyyy"]], grade: "B5:C10", alvo: "C5:C10", foco: "C5",
     extra: async function (H, ctx) { var dv = await u.validacao(H, ctx, "C5:C10"); try { var d = dv.rule.date;
-      function eh(f, a, m, dd) { return Number(f) === S(a, m, dd) || new RegExp(a + "-0?" + m + "-0?" + dd + "|0?" + dd + "/0?" + m + "/" + a).test(String(f)); }
+      function eh(f, a, m, dd) { return numF(f) === S(a, m, dd); }
       return String(dv.type).toLowerCase() === "date" && /between/i.test(d.operator) && eh(d.formula1, 2026, 1, 1) && eh(d.formula2, 2026, 12, 31) && dv.errorAlert.showAlert && /stop/i.test(dv.errorAlert.style) && String(dv.errorAlert.message || "").length > 0; } catch (e) { return false; } } },
   // 8 · A LISTA QUE CONSULTA
   { e: 7, fim: 10, semLO: true, t: "VITRINE: C5 = lista suspensa dos produtos (G5:G10); D5 = preço do produto escolhido (PROCX ou PROCV na tabela G5:H10).", keys: ["C5", "Validação", "Lista", "G5:G10", "·", "D5", "=PROCX(", "C5", ";", "G5:G10", ";", "H5:H10", ")"],
@@ -129,7 +142,7 @@ var OBST = [
     extra: async function (H, ctx) { var r = await ler(H, ctx, "C5:E5"), f = busca(CIDADE, r.values[0][0], 1);
       return (await listaOk(H, ctx, "C5", "G5:G9")) && f != null && u.eF(r.formulas[0][1]) && u.igual(r.values[0][1], f) && u.eF(r.formulas[0][2]) && u.igual(r.values[0][2], 12 * f); } }
 ];
-if (PALCO.teste) PALCO.teste.pista11 = { OBST: OBST };
+if (PALCO.teste) PALCO.teste.pista11 = { OBST: OBST, numF: numF };
 
 return {
   cod: 11, obst: OBST,
