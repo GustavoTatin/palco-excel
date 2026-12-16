@@ -40,17 +40,17 @@ var OBST = [
     cab: ["B4:D4", ["LOJA", "VENDA", "META"]], vals: [["B5:C8", VLOJA], ["H4:I4", [["LOJA", "META"]]], ["H5:I8", METAS]], viva: [["D5:D8", "VLOOKUP(B5,$H$5:$I$8,2,FALSE)", "n"]],
     conf: [{ a: "D5:D8", v: function (i) { return busca(METAS, VLOJA[i][0], 1); } }], extra: G({ tipo: /Column/, series: 2, pos: ["B11", "G18"] }) },
   // 2 · COLUNAS
-  { e: 1, fim: 18, graf: true, t: "GOLS DO CAMPEONATO: gráfico de COLUNAS de B4:C9 (Alt+F1).", keys: ["B4:C9", "Alt+F1"],
+  { e: 1, fim: 18, graf: true, t: "GOLS DO CAMPEONATO: gráfico de COLUNAS de B4:C9 (segure Alt e aperte a tecla F1).", keys: ["B4:C9", "Alt+F1"],
     cab: ["B4:C4", ["TIME", "GOLS"]], vals: [["B5:C9", GOLS]], extra: G({ tipo: /Column/, series: 1, valores: GOLS.map(function (x) { return x[1]; }) }) },
   { e: 1, fim: 18, graf: true, t: "2025 x 2026: COLUNAS AGRUPADAS de B4:D9, com uma série para cada ano.", keys: ["B4:D9", "Inserir", "Colunas Agrupadas"],
-    cab: ["B4:D4", ["PRODUTO", "2025", "2026"]], vals: [["B5:D9", ANO2]], extra: G({ tipo: /ColumnClustered/, series: 2 }) },
+    cab: ["B4:D4", ["PRODUTO", "ANO 2025", "ANO 2026"]], vals: [["B5:D9", ANO2]], extra: G({ tipo: /ColumnClustered/, series: 2 }) },
   { e: 1, fim: 18, graf: true, t: "LOJA + ONLINE: COLUNAS EMPILHADAS de B4:D8 (cada coluna é o total do mês).", keys: ["?"],
     cab: ["B4:D4", ["MÊS", "LOJA", "ONLINE"]], vals: [["B5:D8", CANAL]], extra: G({ tipo: /ColumnStacked$/, series: 2 }) },
   // 3 · LINHAS
   { e: 2, fim: 18, graf: true, t: "VISITANTES DO MUSEU: gráfico de LINHAS de B4:C16.", keys: ["B4:C16", "Inserir", "Linhas"],
     cab: ["B4:C4", ["MÊS", "VISITANTES"]], vals: [["B5:C16", VISIT]], extra: G({ tipo: /Line/, series: 1 }) },
   { e: 2, fim: 18, graf: true, t: "DOIS ANOS NO MESMO GRÁFICO: LINHAS de B4:D16, uma linha para 2025 e outra para 2026.", keys: ["B4:D16", "Inserir", "Linhas"],
-    cab: ["B4:D4", ["MÊS", "2025", "2026"]], vals: [["B5:D16", VIS2]], extra: G({ tipo: /Line/, series: 2 }) },
+    cab: ["B4:D4", ["MÊS", "ANO 2025", "ANO 2026"]], vals: [["B5:D16", VIS2]], extra: G({ tipo: /Line/, series: 2 }) },
   { e: 2, fim: 18, graf: true, t: "DÓLAR DA SEMANA: LINHAS COM MARCADORES de B4:C10.", keys: ["?"],
     cab: ["B4:C4", ["SEMANA", "R$"]], vals: [["B5:C10", DOLAR]], extra: G({ tipo: /LineMarkers/, series: 1 }) },
   // 4 · PIZZA E ROSCA
@@ -69,12 +69,12 @@ var OBST = [
     cab: ["B4:C4", ["MÊS", "ACUMULADO (mm)"]], vals: [["B5:C10", CHUVA]], extra: G({ tipo: /Area/, series: 1 }) },
   // 6 · SÉRIES: SELECIONAR DADOS E ALTERNAR
   { e: 5, fim: 18, graf: true, t: "MESES COMO SÉRIES: colunas de B4:F6 e Alternar Linha/Coluna até as séries serem os 4 MESES.", keys: ["B4:F6", "Alt+F1", "Design do Gráfico", "Alternar Linha/Coluna"],
-    cab: ["B4:F4", ["PRODUTO", "JAN", "FEV", "MAR", "ABR"]], vals: [["B5:F6", PROD2]], extra: G({ tipo: /Column/, series: 4 }) },
+    cab: ["B4:F4", ["PRODUTO", "JAN", "FEV", "MAR", "ABR"]], vals: [["B5:F6", PROD2]], extra: G({ tipo: /Column/, series: 4, pos: ["H4", "N18"] }) },
   { e: 5, fim: 18, t: "SELECIONAR DADOS: o gráfico ao lado veio só com a LOJA A. Adicione a LOJA B (coluna D) para ficar com 2 séries.", keys: ["clique no gráfico", "Design do Gráfico", "Selecionar Dados", "Adicionar", "D4:D10"],
     cab: ["B4:D4", ["MÊS", "LOJA A", "LOJA B"]], vals: [["B5:D10", LOJA2]], monta: function (H) { var g = u.criaGrafico(H, Excel.ChartType.columnClustered, "B4:C10", "SERIES", ["F4", "L18"]); g.title.text = "Vendas por mês"; },
     extra: G({ nome: "SERIES", series: 2 }) },
   { e: 5, fim: 18, graf: true, t: "CIDADES COMO SÉRIES: colunas de B4:E8 em que as séries sejam as 4 CIDADES.", keys: ["?"],
-    cab: ["B4:E4", ["CIDADE", "2024", "2025", "2026"]], vals: [["B5:E8", CIDA]], extra: G({ tipo: /Column/, series: 4 }) },
+    cab: ["B4:E4", ["CIDADE", "ANO 2024", "ANO 2025", "ANO 2026"]], vals: [["B5:E8", CIDA]], extra: G({ tipo: /Column/, series: 4 }) },
   // 7 · TÍTULOS, RÓTULOS E EIXOS
   { e: 6, fim: 18, graf: true, t: "TÍTULO: colunas de B4:C8 com o título \"Público por dia\".", keys: ["Alt+F1", "clique no título", "Público por dia"],
     cab: ["B4:C4", ["DIA", "PÚBLICO"]], vals: [["B5:C8", PUBLI]], extra: G({ tipo: /Column/, titulo: /publico por dia/ }) },
@@ -100,5 +100,5 @@ return {
   emo: ["🔍", "📊", "📈", "🥧", "📉", "🔀", "🏷️", "❓"],
   regra: "Vale o gráfico do tipo certo, feito a partir dos dados do bloco; quando ele passa, o PALCO o arruma ao lado dos dados.",
   aviso: { ic: "📺", t: "Desafio A FINAL AO VIVO", d: "Agora é com você: dirija a arte da transmissão da final de futsal. Cada pergunta do narrador pede o gráfico certo no telão, e ele tem que acompanhar cada lance do jogo. No fim, o Canal Rival mente com gráficos e você conserta no ar.",
-    msg: "Próxima parada: o desafio A Final ao Vivo (🔊 som ligado: apito, vinheta e torcida). Depois, a Reflexão." }
+    msg: "Próxima parada: a Reflexão. Depois, o desafio A Final ao Vivo (🔊 som ligado: apito, vinheta e torcida)." }
 };
