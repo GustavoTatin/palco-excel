@@ -182,7 +182,9 @@ var MAGICAS = [
     tarefa: "Em I5, crie um hiperlink \"↑ TOPO\" que leve ao topo desta aba, a célula A1 (Ctrl+K).",
     demo: [passo(["I5"], "Escolhe a célula do link.", vai("I5"), 1600),
       passo(["Ctrl+K", "Colocar neste Documento", "A1"], "Ctrl+K › Colocar neste Documento › A1. Um clique e você volta ao topo.", async function (H) { H.r("I5").hyperlink = { documentReference: "'COMANDO E13'!A1", textToDisplay: "↑ TOPO", screenTip: "Voltar ao topo" }; }, 3000)],
-    confere: async function (H, ctx) { return IMP.link(H, ctx, "I5"); } }, 8),
+    // o link tem que levar ao A1 desta aba (o A1 não anda com o bloco); a volta da demo tira o link que ela criou
+    desfaz: async function (H) { H.r("I5").clear("RemoveHyperlinks"); },
+    confere: async function (H, ctx) { return (await IMP.destino(H, ctx, "I5")) === "A1"; } }, 8),
   C({ honra: true, t: "PDF, CSV E INSPECIONAR", keys: ["F12", "Tipo: PDF", "Opções", "·", "Arquivo", "Informações", "Inspecionar Documento"],
     passos: ["A tecla F12 (Salvar Como) › Tipo: PDF. Em Opções escolha Planilha ativa ou Seleção. Ou Arquivo › Exportar › Criar PDF/XPS.", "CSV (tecla F12 › CSV UTF-8) salva só a aba ativa, só os valores, sem fórmula e sem formato: é para outro sistema ler.", "Antes de mandar o arquivo: Arquivo › Informações › Verificar Problemas › Inspecionar Documento remove comentários, propriedades e dados ocultos; as Propriedades (Título, Autor) ficam ao lado."],
     tarefa: "Salve esta aba em PDF (tecla F12 › PDF) na sua pasta e abra o PDF para conferir. Depois aperte FIZ.",
