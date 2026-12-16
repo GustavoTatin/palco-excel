@@ -23,7 +23,7 @@ function rc(a) { var m = /^\$?([A-Z]+)\$?(\d+)$/.exec(String(a).toUpperCase()); 
 function mod(a, n) { return ((a % n) + n) % n; } // MOD do Excel: o resto tem o sinal do divisor
 function arred(x, d) { var f = Math.pow(10, d || 0), y = Math.abs(x) * f, r = Math.floor(y + 0.5 + 1e-9); return (x < 0 ? -r : r) / f; } // ARRED: metade longe do zero
 function num(x) { return typeof x === "number" && isFinite(x) ? x : NaN; }
-function eForm(f) { return String(f == null ? "" : f).charAt(0) === "="; }
+function eForm(f) { var s = String(f == null ? "" : f); return s.charAt(0) === "=" && /[A-Za-z]/.test(s.slice(1)); } // =601 é número colado: a peça tem de olhar para alguma célula ou função
 function eErro(v) { return typeof v === "string" && /^#(REF|VALUE|VALOR|DIV|N\/A|NAME|NOME|NUM|NULL|NULO|SPILL|DESPEJAR|CALC|BUSY|GETTING|CONNECT)/i.test(v); }
 function T(d, h, m, s) { return (d - 1) * 86400 + h * 3600 + m * 60 + s; }
 function hms(e) { var x = mod(Math.round(e), 86400); return [Math.floor(x / 3600), Math.floor(x / 60) % 60, x % 60].map(function (n) { return String(n).padStart(2, "0"); }).join(":"); }
@@ -877,16 +877,18 @@ return function relogio(c) {
       '<div class="rl-pecas" id="pc"></div><div class="rl-diario" id="dia"></div></div><div class="linha"><button class="sec" id="btA">◄ PARAR O GIRO</button></div>';
     PALCO.ligaSair();
     desenha(document.getElementById("cv"), E, minha);
-    var parou = false; document.getElementById("btA").onclick = function () { parou = true; if (bonusMode) bonus(); else montagem(k); };
+    var parou = false, mexeu = false; document.getElementById("btA").onclick = function () { parou = true; volta(); if (bonusMode) bonus(); else montagem(k); };
+    // o giro troca dados da casa das máquinas (peso, folhinha, pêndulo, carrossel): parado ou com avaria, devolve tudo como estava
+    async function volta() { if (!mexeu) return; mexeu = false; try { await escreve(dadosBase(M)); } catch (e) {} }
     function anota(t) { diario.unshift(t); var d = document.getElementById("dia"); if (d) d.innerHTML = diario.slice(0, 40).map(function (s) { return "<div>" + esc(s) + "</div>"; }).join(""); }
     function fala(t, quem) { var b = document.getElementById("bal"); if (b && t) { b.className = "rl-balao " + (quem || ""); b.textContent = (quem === "zu" ? "Dona Zuleica: " : quem === "bia" ? "Bia: " : "Mestre Benedito: ") + t; } }
     function marca(i, cls) { var el = document.getElementById("ps" + i); if (el) el.className = cls; }
     var ids = bonusMode ? ["BH", "BM"] : null, faseJ = bonusMode ? 0 : k;
     for (var i = 0; i < passos.length; i++) {
-      if (parou || !vivo(minha)) return;
+      if (parou || !vivo(minha)) { await volta(); return; }
       var p = passos[i]; marca(i, "a"); fala(p.fala, p.quem);
       try {
-        if (p.set) await escreve(p.set);
+        if (p.set) { mexeu = true; await escreve(p.set); }
         if (p.e != null || p.p != null) await vaiPara(p.e, p.p);
         var L = await le(), J = julga(L, faseJ, ids);
         E.e = J.e; E.v = valoresDe(L); E.palhetas = palhetasTxt(L); E.cont = k >= 7 && isFinite(E.v.RES) ? hms(E.v.RES) : null; E.sol = k === 5 ? num(L.v(CEL.PEN)) + M.verd : null;
@@ -905,6 +907,7 @@ return function relogio(c) {
         await dorme(p.rapido ? 250 : 700);
       } catch (e) { anota("Erro no Excel: " + e.message); falhas.push({ passo: i, erro: e.message }); break; }
     }
+    await volta();
     if (parou || !vivo(minha)) return;
     var venceu = !falhas.length;
     if (bonusMode) {

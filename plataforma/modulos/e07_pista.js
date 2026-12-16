@@ -133,7 +133,7 @@ function nums(v) { return v.filter(function (x) { return typeof x === "number"; 
 function med(v) { var s = nums(v).sort(function (a, b) { return a - b; }), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }
 function rank(v, x, asc) { return 1 + v.filter(function (y) { return asc ? y < x : y > x; }).length; }
 function rnd(x, d) { var f = Math.pow(10, d || 0), y = Math.abs(x) * f, r = Math.floor(y + 0.5 + 1e-9); return (x < 0 ? -r : r) / f; }
-function temFn(f, nome) { return new RegExp("(^|[^A-Z.])" + nome.replace(/\./g, "\\.") + "\\(").test(String(f).replace(/\s/g, "").toUpperCase()); }
+function temFn(f, nome) { return new RegExp("(^|[^A-Z.])" + nome.replace(/\./g, "\\.") + "\\(").test(String(f).replace(/\s/g, "").toUpperCase().replace(/_XL(FN|WS)\./g, "")); } // ignora o prefixo _xlfn. das funções novas
 function comFn(r, nome) { return r.formulas.every(function (l) { return l.every(function (f) { return temFn(f, nome); }); }); }
 async function lerNF(H, ctx, a) { var r = H.r(a).load("formulas,values,numberFormat"); await ctx.sync(); return r; }
 var VEND = [["Ana", 1200], ["Bia", 3400], ["Caio", 950], ["Davi", 2100], ["Eva", 4800], ["Gil", 1550]];
@@ -198,7 +198,7 @@ var OBST = [
   // 5 · ARREDONDAR
   { e: 4, fim: 11, t: "ARRED DE VERDADE: D5:D10 = preço com 2 casas (ARRED). D11 = SOMA dos arredondados.", keys: ["=ARRED(", "C5", ";", "2", ")"],
     monta: function (H) { H.cab("B4:D4", ["ITEM", "PREÇO", "ARREDONDADO"]); H.r("B5:C10").values = PR3.map(function (p, i) { return ["Item " + (i + 1), p]; }); H.r("B11").values = [["SOMA"]]; H.grade("B5:D11"); vivaN(H, "D5:D10", "ROUND(C5,2)"); },
-    confere: async function (H, ctx) { var r = await lerF(H, ctx, "D5:D11"), a = PR3.map(function (p) { return rnd(p, 2); }); return soFormulas(r) && batem(r, function (i) { return i < 6 ? a[i] : rnd(soma(a), 2); }) && temFn(r.formulas[0][0], "ROUND"); } },
+    confere: async function (H, ctx) { var r = await lerF(H, ctx, "D5:D11"), a = PR3.map(function (p) { return rnd(p, 2); }); return soFormulas(r) && batem(r, function (i) { return i < 6 ? a[i] : rnd(soma(a), 2); }) && r.formulas.slice(0, 6).every(function (l) { return temFn(l[0], "ROUND"); }); } },
   { e: 4, fim: 10, t: "ÔNIBUS E CAIXAS: D5:D10 = ônibus de 40 lugares para os alunos (ninguém fica); E5:E10 = caixas COMPLETAS de 12.", keys: ["=ARREDONDAR.PARA.CIMA(", "C5/40", ";0)", "·", "=ARREDONDAR.PARA.BAIXO("],
     monta: function (H) { H.cab("B4:E4", ["TURMA", "ALUNOS", "ÔNIBUS", "CAIXAS DE 12"]); H.r("B5:C10").values = ALUN.map(function (a, i) { return ["Turma " + (i + 1), a]; }); H.grade("B5:E10"); vivaN(H, "D5:D10", "ROUNDUP(C5/40,0)"); vivaN(H, "E5:E10", "ROUNDDOWN(C5/12,0)"); },
     confere: async function (H, ctx) { var r = await lerF(H, ctx, "D5:E10"); return soFormulas(r) && batem(r, function (i, j) { return j ? Math.floor(ALUN[i] / 12) : Math.ceil(ALUN[i] / 40); }); } },
@@ -241,6 +241,7 @@ var OBST = [
 
 if (PALCO.teste) PALCO.teste.pista7 = { OBST: OBST, dTxt: dTxt, desloca: desloca };
 
+function semDica(O) { return O.keys.every(function (t) { return t === "?"; }); } // obstáculo sem teclas para mostrar: nada de dica que custa estrela
 var NIVEIS = [["COM DICA", 0], ["MEIA DICA", 1], ["SEM DICA", 2]];
 var INICIO = 5; // primeira linha de bloco (linhas 1 a 3 = placar congelado)
 
@@ -282,7 +283,7 @@ return function pista(c) {
       '<div class="tarefa" id="tar">' + esc(O.t) + '</div><div class="teclas" id="tec"></div>' +
       '<div class="dica" id="dq">Montando o bloco ' + (k + 1) + " na aba PISTA NINJA...</div>" +
       '<div class="estrelas" id="est"></div></div>' +
-      '<div class="linha"><button class="sec" id="btV">VOLTAR</button>' + (niv[1] ? '<button class="sec" id="btDica">💡 DICA (−1 ⭐)</button>' : "") + '<button class="sec" id="btPula">PULAR ▶</button></div>' +
+      '<div class="linha"><button class="sec" id="btV">VOLTAR</button>' + (niv[1] && !semDica(O) ? '<button class="sec" id="btDica">💡 DICA (−1 ⭐)</button>' : "") + '<button class="sec" id="btPula">PULAR ▶</button></div>' +
       '<div class="msg" id="m" style="display:none"></div>';
     PALCO.ligaSair();
     PALCO.teclas(document.getElementById("tec"), O.keys, niv[1]); ligaTrilha();
