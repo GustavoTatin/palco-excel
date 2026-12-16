@@ -107,6 +107,13 @@
       PALCO.professor.abrir();
     } catch (e) { R.innerHTML += '<div class="msg erro">Não consegui abrir a tela do professor: ' + esc(e.message) + "</div>"; }
   }
+  // página com os guias completos de resolução (traz o gabarito; é uma página privada do professor no claude.ai)
+  var GUIAS_URL = "https://claude.ai/artifact/1djswUvXALdiM5YJTTuodF";
+  var GUIAS_SO_PROFESSOR = false;  // true: botão só nas contas livres (professor); false: aparece para todos (decisão do professor, 16/12/2026)
+  function abreGuias() {
+    try { if (window.Office && Office.context && Office.context.ui && Office.context.ui.openBrowserWindow) { Office.context.ui.openBrowserWindow(GUIAS_URL); return; } } catch (e) {}
+    window.open(GUIAS_URL, "_blank", "noopener");
+  }
   // aviso de insígnia nova (aparece por alguns segundos, leva ao camarim)
   function avisaInsignia(aula, etapa) {
     var t = document.createElement("div"); t.className = "brinde"; t.setAttribute("role", "status");
@@ -261,10 +268,16 @@
       '<button class="m3d-bt" id="m3dBt"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg><span>Continuar</span></button></div></div>' +
       '<div class="m3d-dica"><kbd>←</kbd><kbd>→</kbd> para trocar de encontro · arraste a maquete para girar</div></div>';
     ligaSair();
-    if (livre()) {
-      var bp = document.createElement("button"); bp.className = "sec"; bp.id = "btProf"; bp.textContent = "PROFESSOR · NOTAS";
-      bp.style.cssText = "display:block;flex:none;margin:0 0 10px auto;padding:7px 12px;font-size:12px";
-      bp.onclick = abreProfessor; R.querySelector(".topo").insertAdjacentElement("afterend", bp);
+    if (livre() || !GUIAS_SO_PROFESSOR) {
+      var lp = document.createElement("div"); lp.id = "linhaProf";
+      lp.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin:0 0 10px";
+      var bot = function (id, txt, dica, acao) {
+        var b = document.createElement("button"); b.className = "sec"; b.id = id; b.textContent = txt; b.title = dica;
+        b.style.cssText = "flex:none;padding:7px 12px;font-size:12px"; b.onclick = acao; lp.appendChild(b);
+      };
+      if (livre()) bot("btProf", "PROFESSOR · NOTAS", "Desempenho da turma e notas", abreProfessor);
+      bot("btGuias", livre() ? "PROFESSOR · GUIAS" : "GUIAS", "Abre a página com os guias completos de resolução dos encontros", abreGuias);
+      R.querySelector(".topo").insertAdjacentElement("afterend", lp);
     }
     var $ = function (id) { return document.getElementById(id); };
     var tr = $("m3dTr");
