@@ -39,10 +39,10 @@ var CAT = {
        et: { aquec1: "Estilo Relâmpago · rodada 1", comando: "Critério é tudo", aquec2: "Estilo Relâmpago · rodada 2", pista: "Pista Ninja · Critérios e cores", desafio: "Desafio O Mapa da Água", reflexao: "Reflexão" } },
   10: { t: "Datas e horas", forma: "hex", cor: "#7A4B2A", icone: "globo", des: "desafio",
        nomes: { volta: "Viajante dos 80 Dias", "": "Viajante dos 80 Dias" }, hab: "datas e horas como números de série, DATA e o ano-espelho, somar dias e horas, virar a meia-noite com MOD, × 1440 e × 24, DIA.DA.SEMANA e dddd, HOJE e AGORA",
-       et: { aquec1: "Série Relâmpago · rodada 1", comando: "O tempo é número", aquec2: "Série Relâmpago · rodada 2", pista: "Pista Ninja · Datas e horas", desafio: "Desafio A Volta ao Mundo em 80 Dias", reflexao: "Reflexão" } },
+       et: { aquec1: "Calendário Relâmpago", comando: "O tempo é número", pista: "Pista Ninja · Datas e horas", desafio: "Desafio A Volta ao Mundo em 80 Dias", reflexao: "Reflexão" } },
   11: { t: "PROCV, PROCH, PROCX e validação de dados", forma: "torre", cor: "#B0315A", icone: "tinta", des: "desafio",
        nomes: { cores: "Alquimista das Cores", "": "Alquimista das Cores" }, hab: "PROCV exato e aproximado, coluna certa e tabela travada, PROCH, PROCX para a esquerda e com \"se não achar\", validação de lista, número e data",
-       et: { aquec1: "Ampulheta Relâmpago · rodada 1", comando: "Ache na tabela", aquec2: "Ampulheta Relâmpago · rodada 2", pista: "Pista Ninja · Busca e validação", desafio: "Desafio O Laboratório de Cores", reflexao: "Reflexão" } },
+       et: { aquec1: "Consulta Relâmpago", comando: "Ache na tabela", pista: "Pista Ninja · Busca e validação", desafio: "Desafio O Laboratório de Cores", reflexao: "Reflexão" } },
   12: { t: "Gráficos e minigráficos", forma: "oito", cor: "#2D6B3F", icone: "tela", des: "desafio",
        nomes: { final: "Diretor da Transmissão", "": "Diretor da Transmissão" }, hab: "escolha do gráfico pela pergunta, seleção com Ctrl, séries e Alternar Linha/Coluna, categorias em ordem inversa, eixo honesto, dispersão e título ligado à célula",
        et: { aquec1: "Gráfico Relâmpago", comando: "O gráfico certo", pista: "Pista Ninja · Gráficos", desafio: "Desafio A Final ao Vivo", reflexao: "Reflexão" } }

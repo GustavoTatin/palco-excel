@@ -1,51 +1,64 @@
 // PALCO EXCEL · Encontro 11 · PROCV, PROCH, PROCX e validação de dados (motor comum: motor.js)
-// Etapas: Ampulheta Relâmpago 1 · Ache na tabela (10 mágicas) · Ampulheta Relâmpago 2 · Pista Ninja · Reflexão · Desafio O Laboratório de Cores (e11_cores.js)
+// Etapas: Consulta Relâmpago (aquecimento) · Ache na tabela (10 mágicas) · Pista Ninja · Reflexão · Desafio O Laboratório de Cores (e11_cores.js)
+// Aquecimento refeito em 16/12/2026 (pedido do professor, padrão da E07/E08/E13): os comandos NOVOS da aula, uma rodada só, teclas à vista (sem a revisão da E10).
 var R = PALCO.R, esc = PALCO.esc;
 function U() { return PALCO.motor.u; }
 function fx(v, fns, re) { return function (c) { var u = U(); return u.eF(c.f) && u.igual(c.v, v) && [].concat(fns || []).every(function (n) { return u.temFn(c.f, n); }) && (!re || re.test(u.norm(c.f))); }; }
 function S(a, m, d) { return PALCO.serial(a, m, d); }
-function T(h, m, s) { return (h * 3600 + (m || 0) * 60 + (s || 0)) / 86400; }
-function hoje() { var d = new Date(); return S(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
-function agora() { var d = new Date(); return hoje() + T(d.getHours(), d.getMinutes(), d.getSeconds()); }
 function col(v) { return v.map(function (x) { return [x]; }); }
 
-// ======================================================================= AQUECIMENTO · AMPULHETA RELÂMPAGO (datas e horas da E10)
+// ======================================================================= AQUECIMENTO · CONSULTA RELÂMPAGO (os comandos NOVOS da E11, demonstrados junto com o professor)
+// Uma rodada só, com as teclas à vista, antes dos 10 comandos (padrão da E07/E08/E13: pedido do professor em 12/12/2026; refeito em 16/12/2026).
+// A cantina: cardápio em G4:J10, desconto por quantidade (faixas) em L4:M8, acréscimo por tamanho (tabela deitada) em G13:K14 e o balcão em O4:P8.
+// Os pedidos 9 a 12 são de validação: a regra é lida da própria célula da resposta (D13 a D16).
+// O Excel devolve os limites da validação como fórmula em texto ("=1", "=46388"): numF tira o "=" antes de comparar.
+function numF(f) {
+  if (typeof f === "number") return f;
+  var s = String(f == null ? "" : f).trim().replace(/^=/, "").replace(/\s+/g, "");
+  if (/^-?\d+([.,]\d+)?$/.test(s)) return Number(s.replace(",", "."));
+  var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s); if (m) return S(+m[1], +m[2], +m[3]);
+  m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s); if (m) return S(+m[3], +m[2], +m[1]);
+  m = /^(?:_XLFN\.)?(?:DATE|DATA)\((\d{4})[,;](\d{1,2})[,;](\d{1,2})\)$/i.exec(s); if (m) return S(+m[1], +m[2], +m[3]);
+  return NaN;
+}
+function dvDe(a) { return function (ctx, ws) { var d = ws.getRange(a).dataValidation; d.load("type,rule,prompt,errorAlert"); return d; }; }
+var CARD = [["C01", "Pão de queijo", 4.5, 40], ["C02", "Coxinha", 6, 25], ["C03", "Suco natural", 8, 18], ["C04", "Bolo de pote", 9.5, 12], ["C05", "Café", 3, 60], ["C06", "Misto quente", 7.5, 20]];
 var AQ = {
-  cod: 11, aba: "AQUECIMENTO E11", titulo: "AMPULHETA <span>RELÂMPAGO</span>", ic: "⏳",
-  regra1: "Cada pedido vira uma FÓRMULA na coluna D da aba AQUECIMENTO E11. Os dados estão em G2:H12 (compra, prazo, turno, nascimento, valor da hora, duração, ano, mês e dia).",
-  dica: "Revisão da E10: data e hora são números; o turno que vira a meia-noite pede MOD(saída − entrada; 1); × 1440 dá minutos e × 24 dá horas.",
-  apoio: "Os dados de apoio estão em G2:H12.",
+  cod: 11, aba: "AQUECIMENTO E11", titulo: "CONSULTA <span>RELÂMPAGO</span>", ic: "🔎", t3: 300, t2: 480, linhas: 40,
+  regra1: "Os comandos novos da aula, juntos com o professor: a cantina consulta o cardápio (G4:J10) com PROCV, PROCH e PROCX e defende o balcão com validação de dados. Cada pedido vai na coluna D.",
+  dica: "PROCV(o que procurar; tabela travada com F4; coluna; FALSO). VERDADEIRO acha a faixa. PROCH procura na 1ª LINHA. PROCX(o que; onde; o que devolver; se não achar). Validação: Dados › Validação de Dados.",
+  apoio: "O balcão (o que procurar) está em O4:P8.",
   monta: async function (ws) {
-    ws.getRange("G2:H12").values = [["ITEM", "VALOR"], ["COMPRA", S(2026, 3, 10)], ["PRAZO", 45], ["ENTRADA", T(22)], ["SAÍDA", T(6, 30)], ["NASCIMENTO", S(2008, 8, 15)], ["VALOR/H", 20], ["DURAÇÃO", T(2, 45)], ["ANO", 2026], ["MÊS", 12], ["DIA", 25]];
-    ws.getRange("H3").numberFormat = [["dd/mm/yyyy"]]; ws.getRange("H7").numberFormat = [["dd/mm/yyyy"]]; ws.getRange("H5:H6").numberFormat = [["hh:mm"], ["hh:mm"]]; ws.getRange("H9").numberFormat = [["[h]:mm"]];
-    ws.getRange("G2:H2").format.fill.color = "#001838"; ws.getRange("G2:H2").format.font.color = "#FFFFFF"; ws.getRange("G2:H2").format.font.bold = true;
-    ws.getRange("G3:H12").format.fill.color = "#E8EEF6"; ws.getRange("G3:G12").format.font.bold = true; ws.getRange("G:H").format.columnWidth = 82;
+    function cab(a) { var r = ws.getRange(a); r.format.fill.color = "#001838"; r.format.font.color = "#FFFFFF"; r.format.font.bold = true; }
+    function tit(a, t) { var r = ws.getRange(a); r.values = [[t]]; r.format.font.bold = true; r.format.font.color = "#A0442F"; }
+    tit("G3", "🍞 CARDÁPIO DA CANTINA"); ws.getRange("G4:J10").values = [["CÓDIGO", "ITEM", "PREÇO", "ESTOQUE"]].concat(CARD); cab("G4:J4");
+    ws.getRange("I5:I10").numberFormat = CARD.map(function () { return ["0.00"]; });
+    tit("L3", "📶 DESCONTO POR QTD"); ws.getRange("L4:M8").values = [["QTD", "DESCONTO"], [0, 0], [10, 0.05], [20, 0.1], [50, 0.15]]; cab("L4:M4");
+    ws.getRange("M5:M8").numberFormat = [["0%"], ["0%"], ["0%"], ["0%"]];
+    tit("G12", "↔️ ACRÉSCIMO POR TAMANHO (tabela deitada)"); ws.getRange("G13:K14").values = [["TAMANHO", "P", "M", "G", "GG"], ["ACRÉSCIMO", 0, 1.5, 3, 4.5]];
+    cab("G13:G14"); ws.getRange("H13:K13").format.font.bold = true; ws.getRange("H14:K14").numberFormat = [["0.00", "0.00", "0.00", "0.00"]];
+    tit("O3", "🧾 BALCÃO (o que procurar)"); ws.getRange("O4:P8").values = [["CÓDIGO", "C03"], ["ITEM", "Café"], ["QTD", 27], ["TAMANHO", "G"], ["CÓDIGO NOVO", "C09"]];
+    ws.getRange("O4:O8").format.font.bold = true; ws.getRange("O4:P8").format.fill.color = "#E8EEF6"; ws.getRange("P4:P8").format.horizontalAlignment = "Center";
+    ws.getRange("G5:J10").format.fill.color = "#F4F7FB"; ws.getRange("L5:M8").format.fill.color = "#F4F7FB"; ws.getRange("H14:K14").format.fill.color = "#F4F7FB";
+    ws.getRange("G:G").format.columnWidth = 78; ws.getRange("H:H").format.columnWidth = 96; ws.getRange("I:M").format.columnWidth = 62; ws.getRange("N:N").format.columnWidth = 14; ws.getRange("O:O").format.columnWidth = 92; ws.getRange("P:P").format.columnWidth = 60;
+    ws.getRange("D16").numberFormat = [["dd/mm/yyyy"]];
   },
   pedidos: [[
-    { p: "Vencimento: COMPRA + PRAZO", k: ["=", "H3", "+", "H4"], ok: fx(S(2026, 3, 10) + 45) },
-    { p: "O DIA da COMPRA", k: ["=DIA(", "H3", ")"], ok: fx(10, "DAY") },
-    { p: "O MÊS do NASCIMENTO", k: ["=MÊS(", "H7", ")"], ok: fx(8, "MONTH") },
-    { p: "O ANO do NASCIMENTO", k: ["=ANO(", "H7", ")"], ok: fx(2008, "YEAR") },
-    { p: "A DATA montada com ANO, MÊS e DIA (H10, H11, H12)", k: ["=DATA(", "H10", ";", "H11", ";", "H12", ")"], ok: fx(S(2026, 12, 25), "DATE") },
-    { p: "Duração do turno de ENTRADA até SAÍDA (vira a meia-noite)", k: ["=MOD(", "H6-H5", ";1)"], ok: fx(T(8, 30)) },
-    { p: "A DURAÇÃO em minutos", k: ["=", "H9", "*1440"], ok: fx(165) },
-    { p: "A DURAÇÃO em dinheiro: × 24 × VALOR/H", k: ["=", "H9", "*24*", "H8"], ok: fx(55) },
-    { p: "A data de hoje que se atualiza sozinha", k: ["=HOJE()"], ok: function (c) { return U().eF(c.f) && c.v === hoje() && U().temFn(c.f, "TODAY"); } },
-    { p: "Dias entre o NASCIMENTO e a COMPRA (DIAS)", k: ["=DIAS(", "H3", ";", "H7", ")"], ok: fx(S(2026, 3, 10) - S(2008, 8, 15), "DAYS") },
-    { p: "A HORA da ENTRADA", k: ["=HORA(", "H5", ")"], ok: fx(22, "HOUR") },
-    { p: "O DIA.DA.SEMANA da COMPRA (1 = domingo)", k: ["=DIA.DA.SEMANA(", "H3", ")"], ok: fx(3, "WEEKDAY") }], [
-    { p: "A COMPRA + 30 dias", ok: fx(S(2026, 3, 10) + 30) },
-    { p: "O MÊS da COMPRA", ok: fx(3, "MONTH") },
-    { p: "O DIA do NASCIMENTO", ok: fx(15, "DAY") },
-    { p: "O ANO da COMPRA", ok: fx(2026, "YEAR") },
-    { p: "A DATA do 1º de janeiro do ano seguinte ao ANO de H10", ok: fx(S(2027, 1, 1), "DATE") },
-    { p: "Tempo de folga: da SAÍDA até a ENTRADA (MOD)", ok: fx(T(15, 30)) },
-    { p: "A DURAÇÃO em horas decimais", ok: fx(2.75) },
-    { p: "Pagamento do turno: duração do turno × 24 × VALOR/H", ok: fx(170) },
-    { p: "A data e a hora de agora, que se atualizam sozinhas", ok: function (c) { return U().eF(c.f) && typeof c.v === "number" && Math.abs(c.v - agora()) < 0.01 && U().temFn(c.f, "NOW"); } },
-    { p: "Dias entre a COMPRA e a data de H10, H11, H12 (DIAS)", ok: fx(S(2026, 12, 25) - S(2026, 3, 10), "DAYS") },
-    { p: "O MINUTO da SAÍDA", ok: fx(30, "MINUTE") },
-    { p: "O DIA.DA.SEMANA do NASCIMENTO", ok: fx(6, "WEEKDAY") }]]
+    { p: "O ITEM do CÓDIGO do balcão (P4): PROCV exato, coluna 2", k: ["=PROCV(", "P4", ";", "G5:J10", ";2;", "FALSO", ")"], ok: fx("Suco natural", "VLOOKUP", /,(FALSE|0)\)$/) },
+    { p: "O PREÇO do mesmo código (coluna 3), com o cardápio travado (F4)", k: ["=PROCV(", "P4", ";", "G5:J10", "F4", ";3;0)"], ok: fx(8, "VLOOKUP", /\$G\$5:\$J\$10/) },
+    { p: "O ESTOQUE do mesmo código: conte as colunas a partir do CÓDIGO", k: ["=PROCV(", "P4", ";", "$G$5:$J$10", ";4;0)"], ok: fx(18, "VLOOKUP") },
+    { p: "O DESCONTO da QTD (P6) pelas faixas L5:M8: PROCV aproximado", k: ["=PROCV(", "P6", ";", "L5:M8", "F4", ";2;", "VERDADEIRO", ")"], ok: fx(0.1, "VLOOKUP", /,2(,TRUE|,1)?\)$/) },
+    { p: "O ACRÉSCIMO do TAMANHO (P7) na tabela deitada H13:K14: PROCH, linha 2", k: ["=PROCH(", "P7", ";", "H13:K14", ";2;", "FALSO", ")"], ok: fx(3, "HLOOKUP") },
+    { p: "O CÓDIGO do ITEM do balcão (P5): o código está à ESQUERDA, use PROCX", k: ["=PROCX(", "P5", ";", "H5:H10", ";", "G5:G10", ")"], ok: fx("C05", "XLOOKUP") },
+    { p: "O ITEM do CÓDIGO NOVO (P8), com \"NÃO CADASTRADO\" se não achar", k: ["=PROCX(", "P8", ";", "G5:G10", ";", "H5:H10", ";", "\"NÃO CADASTRADO\"", ")"], ok: fx("NÃO CADASTRADO", "XLOOKUP") },
+    { p: "O VALOR do pedido: QTD (P6) × PREÇO do CÓDIGO (P4) buscado no cardápio", k: ["=", "P6", "*", "PROCV(", "P4", ";", "$G$5:$J$10", ";3;0)"], ok: function (c) { var u = U(); return u.eF(c.f) && /VLOOKUP|XLOOKUP/.test(u.norm(c.f)) && u.igual(c.v, 216); } },
+    { p: "Na sua célula: lista suspensa com os ITENS (H5:H10); escolha Misto quente", k: ["Dados", "Validação de Dados", "Lista", "Fonte: H5:H10", "Alt+↓"],
+      prep: dvDe("D13"), ok: function (c, q, d) { return String(d.type).toLowerCase() === "list" && U().fonteLista(d) === "H5:H10" && U().igual(c.v, "Misto quente"); } },
+    { p: "Na sua célula: o PREÇO do item escolhido em D13 (PROCX)", k: ["=PROCX(", "D13", ";", "H5:H10", ";", "I5:I10", ")"], ok: function (c, q) { var u = U(); return u.eF(c.f) && /XLOOKUP|VLOOKUP/.test(u.norm(c.f)) && /D13/.test(u.norm(c.f)) && u.igual(c.v, 7.5) && u.igual(q("D13").v, "Misto quente"); } },
+    { p: "Na sua célula: só números inteiros de 1 a 50, com Mensagem de entrada; depois digite 12", k: ["Validação de Dados", "Número inteiro", "entre 1 e 50", "Mensagem de entrada", "12"],
+      prep: dvDe("D15"), ok: function (c, q, d) { try { var w = d.rule.wholeNumber; return String(d.type).toLowerCase() === "wholenumber" && /between/i.test(w.operator) && numF(w.formula1) === 1 && numF(w.formula2) === 50 && d.prompt.showPrompt && String(d.prompt.message || "").trim().length > 0 && c.v === 12; } catch (e) { return false; } } },
+    { p: "Na sua célula: só datas a partir de 01/01/2027, com Alerta de erro Parar e mensagem; depois digite 15/01/2027", k: ["Validação de Dados", "Data", "maior ou igual a", "01/01/2027", "Alerta de erro", "Parar", "15/01/2027"],
+      prep: dvDe("D16"), ok: function (c, q, d) { try { var r = d.rule.date, a = d.errorAlert; return String(d.type).toLowerCase() === "date" && /^greaterthanorequalto$/i.test(r.operator) && numF(r.formula1) === S(2027, 1, 1) && a.showAlert && /stop/i.test(a.style) && String(a.message || "").trim().length > 0 && c.v === S(2027, 1, 15); } catch (e) { return false; } } }]]
 };
 
 // ======================================================================= ACHE NA TABELA (10 mágicas)
@@ -117,15 +130,14 @@ var MAGICAS = [
     tarefa: "G5:G8: aceitar só números inteiros de 1 a 100, com uma Mensagem de entrada.",
     cab: CABP, vals: [["B5:E10", PROD], ["G4", [["QTD PEDIDA"]]]], alvo: "G5:G8", foco: "G5",
     extra: async function (H, ctx) { var dv = await U().validacao(H, ctx, "G5:G8"); try { var w = dv.rule.wholeNumber;
-      return String(dv.type).toLowerCase() === "wholenumber" && /between/i.test(w.operator) && Number(w.formula1) === 1 && Number(w.formula2) === 100 && dv.prompt.showPrompt && String(dv.prompt.message || "").length > 0; } catch (e) { return false; } } },
+      return String(dv.type).toLowerCase() === "wholenumber" && /between/i.test(w.operator) && numF(w.formula1) === 1 && numF(w.formula2) === 100 && dv.prompt.showPrompt && String(dv.prompt.message || "").length > 0; } catch (e) { return false; } } },
   { fim: 10, t: "DATA COM ALERTA DE ERRO", antes: [["ENTREGA"], ["15/03/2025"]], depois: [["ENTREGA"], ["⛔ Só datas de 2026 em diante"]], semLO: true,
     ops: ["Pediu para as pessoas tomarem cuidado", "Validação › Data maior ou igual a 01/01/2026 + Alerta de erro Parar", "Usou formatação condicional vermelha"], certa: 1,
     keys: ["G5:G8", "Validação de Dados", "Data", "maior ou igual a", "01/01/2026", "Alerta de erro", "Parar"],
     passos: ["Selecione G5:G8 › Validação de Dados › Permitir: Data › Dados: maior ou igual a › Data inicial: 01/01/2026.", "Na aba Alerta de erro, estilo Parar, com título e mensagem (\"Só datas de 2026 em diante\"): a data errada é recusada.", "Os estilos Aviso e Informações deixam a pessoa insistir. Parar não deixa."],
     tarefa: "G5:G8: aceitar só datas a partir de 01/01/2026, com Alerta de erro no estilo Parar, título e mensagem.",
     cab: CABP, vals: [["B5:E10", PROD], ["G4", [["ENTREGA"]]]], nf: [["G5:G8", "dd/mm/yyyy"]], alvo: "G5:G8", foco: "G5",
-    extra: async function (H, ctx) { var dv = await U().validacao(H, ctx, "G5:G8"); try { var d = dv.rule.date, f1 = d.formula1, v = typeof f1 === "number" ? f1 : Number(f1);
-      var data = v === S(2026, 1, 1) || /2026-01-01|01\/01\/2026/.test(String(f1));
+    extra: async function (H, ctx) { var dv = await U().validacao(H, ctx, "G5:G8"); try { var d = dv.rule.date, data = numF(d.formula1) === S(2026, 1, 1);
       return String(dv.type).toLowerCase() === "date" && /greaterthanorequal/i.test(d.operator) && data && dv.errorAlert.showAlert && /stop/i.test(dv.errorAlert.style) && String(dv.errorAlert.message || "").length > 0; } catch (e) { return false; } } },
   { fim: 10, t: "A LISTA QUE CONSULTA", antes: [["ESCOLHA", "PREÇO"], ["▾", "?"]], depois: [["ESCOLHA", "PREÇO"], ["Mochila ▾", "129,90"]], semLO: true,
     ops: ["Digitou o produto e procurou o preço", "Lista suspensa em G5 + PROCX em H5 que lê a escolha", "Uma lista com os preços"], certa: 1,
@@ -169,7 +181,7 @@ var DEMOS = [
    passo(["Alt+↓"], "Escolhe Mochila na lista: o preço aparece sozinho.", async function (H) { H.r("G5").values = [["Mochila"]]; H.r("G5:H5").select(); }, 2400)]
 ];
 MAGICAS.forEach(function (m, i) { m.demo = DEMOS[i]; });
-var CMD = { cod: 11, aba: "COMANDO E11", titulo: "ACHE <span>NA TABELA</span>", resumo: "ACHE NA TABELA · seu resumo de PROCV, PROCH, PROCX e validação", magicas: MAGICAS, proxima: "a Ampulheta Relâmpago (rodada 2)" };
+var CMD = { cod: 11, aba: "COMANDO E11", titulo: "ACHE <span>NA TABELA</span>", resumo: "ACHE NA TABELA · seu resumo de PROCV, PROCH, PROCX e validação", magicas: MAGICAS, proxima: "a Pista Ninja" };
 
 var PERG = ["Explique a diferença entre a busca EXATA e a APROXIMADA do PROCV. Quando a aproximada é a certa?",
   "Por que travar a tabela com $ antes de copiar o PROCV? O que acontece se não travar?",
@@ -196,13 +208,12 @@ function usa(f) {
       .catch(function (e) { R.innerHTML += '<div class="msg erro">Não consegui carregar: ' + esc(e.message) + "</div>"; });
   };
 }
-if (PALCO.teste) PALCO.teste.e11 = { AQ: AQ, CMD: CMD };
+if (PALCO.teste) PALCO.teste.e11 = { AQ: AQ, CMD: CMD, numF: numF };
 
 PALCO.modulos[11] = {
   etapas: [
-    { id: "aquec1", ic: "⏳", t: "Aquecimento · Ampulheta Relâmpago (rodada 1)", d: "12 pedidos de datas e horas da E10, com as teclas à vista", min: 15, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec1", 1); }) },
+    { id: "aquec1", ic: "🔎", t: "Aquecimento · Consulta Relâmpago", d: "12 pedidos com os comandos novos da aula (PROCV exato e aproximado, PROCH, PROCX e validação de dados), feitos junto com o professor e com as teclas à vista", min: 15, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec1", 1); }) },
     { id: "comando", ic: "🔍", t: "Ache na tabela", d: "10 mágicas: PROCV exato e aproximado, PROCH, PROCX e validação de dados", min: 35, abrir: usa(function (M, c) { M.comando(c, CMD); }) },
-    { id: "aquec2", ic: "🔥", t: "Ampulheta Relâmpago (rodada 2)", d: "12 pedidos gêmeos, agora sem cola", min: 5, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec2", 2); }) },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Busca e validação", d: "24 obstáculos, 3 por estação", min: 45, abrir: usa(function (M, c) { M.pista(c, "e11_pista.js"); }) },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) },
     { id: "desafio", ic: "🎨", t: "Desafio O LABORATÓRIO DE CORES", d: "7 fases · envase as latas de uma fábrica de tintas buscando no catálogo: PROCV exato, coluna certa e $, faixas com o aproximado, PROCH na cartela deitada, PROCX com \"SOB ENCOMENDA\", validação contra o Estagiário e a cartela da cliente em lista suspensa", min: 70, abrir: extra("e11_cores.js", "O LABORATÓRIO <span>DE CORES</span>") }]
