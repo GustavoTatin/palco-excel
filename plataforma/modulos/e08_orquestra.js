@@ -307,19 +307,40 @@ var EXEMPLO = [null,
   ["Cala quando a dinâmica passar de 7; senão, toca 5.", function (Ly) { return "=SE(D" + Ly.din + ">7;\"\";5)"; }, "O bilhete começa pelo silêncio: a pausa vai no se-sim."]];
 
 // ---------------------------------------------------------------- som (Web Audio)
-var AU = null, SOM = true;
-function au() { try { AU = AU || new (window.AudioContext || window.webkitAudioContext)(); if (AU.state === "suspended") AU.resume(); } catch (e) {} return AU; }
+// Todo som passa por MESTRE (o potenciômetro, 0% a 700%) e depois por um compressor-limitador que segura os
+// picos perto de 0 dB: acima de 100% o volume sobe de verdade sem estourar a caixa de som do laboratório.
+// Em 100% o som fica praticamente como sempre foi (o limitador quase não age).
+var AU = null, SOM = true, VOL = 100, VOL_MAX = 700, MESTRE = null;
+function au() {
+  try {
+    if (!AU) {
+      AU = new (window.AudioContext || window.webkitAudioContext)();
+      try {
+        var lim = AU.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.15;
+        var m = AU.createGain(); m.gain.value = VOL / 100; m.connect(lim); lim.connect(AU.destination); MESTRE = m;
+      } catch (e2) { MESTRE = null; }
+    }
+    if (AU.state === "suspended") AU.resume();
+  } catch (e) {}
+  return AU;
+}
+function saida(a) { return MESTRE || a.destination; }
+function ajustaVol(v) {
+  VOL = Math.max(0, Math.min(VOL_MAX, Math.round(+v || 0))); SOM = VOL > 0;
+  if (AU && MESTRE) { try { MESTRE.gain.setTargetAtTime(VOL / 100, AU.currentTime, 0.03); } catch (e) { MESTRE.gain.value = VOL / 100; } }
+  return VOL;
+}
 function tom(f, dur, vol, tipo, atraso) {
   if (!SOM) return; var a = au(); if (!a) return;
   var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (atraso || 0);
   o.type = tipo || "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.02);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(saida(a)); o.start(t); o.stop(t + dur + 0.05);
 }
 function ruido(dur, vol, passa) {
   if (!SOM) return; var a = au(); if (!a) return;
   var b = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
   var s = a.createBufferSource(), g = a.createGain(), fl = a.createBiquadFilter(); fl.type = "bandpass"; fl.frequency.value = passa || 1800; s.buffer = b; g.gain.value = vol;
-  s.connect(fl); fl.connect(g); g.connect(a.destination); s.start();
+  s.connect(fl); fl.connect(g); g.connect(saida(a)); s.start();
 }
 var ACORDES = [[261.63, 329.63, 392, 523.25], [220, 261.63, 329.63, 440], [174.61, 220, 261.63, 349.23], [196, 246.94, 293.66, 392]];
 var TIMBRE = { c: ["triangle", 1], m: ["sine", 2], b: ["sawtooth", 0.5], t: ["triangle", 1], v: ["sine", 1], g: ["triangle", 0.5], p: ["sine", 0.5] };
@@ -332,19 +353,64 @@ var CSS = ".oq-cv{width:100%;max-width:340px;display:block;margin:4px auto;borde
   ".oq-balao:before{content:'🎼';position:absolute;left:-34px;top:2px;font-size:25px}.oq-balao.tb:before{content:'🎺'}.oq-balao.fi:before{content:'📏'}.oq-balao.ts:before{content:'🎚️'}" +
   ".oq-ctl{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0}.oq-ctl button{padding:5px 8px;font-size:12px;min-width:0}" +
   ".oq-info{text-align:center;font:700 13px Consolas,monospace;color:#F7DC6F}.oq-pecas{display:flex;gap:3px;margin:5px 0}.oq-pecas i{flex:1;height:8px;border-radius:3px;background:#2E4A6B}" +
+  ".oq-vol{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:3px 6px;border-radius:8px;background:var(--azul,#2A313A);color:#fff;cursor:ns-resize;user-select:none;touch-action:none;font:800 12px 'Segoe UI',Arial,sans-serif;outline:none}" +
+  ".oq-vol:focus-visible{box-shadow:0 0 0 2px #F7DC6F}.oq-vol b{min-width:52px;text-align:left;font-variant-numeric:tabular-nums}" +
+  ".oq-knob{position:relative;width:30px;height:30px;border-radius:50%;flex:none}.oq-knob:after{content:'';position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5D6D7E,#1C2833);box-shadow:0 1px 3px rgba(0,0,0,.6)}" +
+  ".oq-ponteiro{position:absolute;left:50%;top:50%;width:2px;height:10px;margin:-10px 0 0 -1px;background:#F7DC6F;border-radius:1px;transform-origin:50% 100%;z-index:1}" +
   ".oq-pecas i.f{background:#2E9E5B}.oq-pecas i.a{background:#F1C40F;animation:pisca 1s infinite}.oq-ex{font:600 13px Consolas,monospace;background:#0B1D33;color:#AED6F1;padding:8px;border-radius:8px;margin:6px 0;white-space:pre-wrap}";
 var ICONE = { ok: "✅", fora: "🔴", morta: "⚪", confuso: "❓", presa: "🟣", erro: "⚫", vazia: "⬜" };
 var FRASE_TB = ["Entrei fora do tempo? Ninguém me avisou!", "Ops… acho que pulei um compasso.", "A plateia olhou feio pra mim.", "Era pra eu calar ali? Ninguém disse!"];
 function injetaCSS() { if (!document.getElementById("orq8css")) { var s = document.createElement("style"); s.id = "orq8css"; s.textContent = CSS; document.head.appendChild(s); } }
 function dorme(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
+// ---------------------------------------------------------------- potenciômetro de volume (0% a 700%)
+// Arrastar para cima/direita aumenta (cerca de 4% por pixel), rodinha do mouse e setas mudam de 25 em 25,
+// perto de 100% ele "trava" como um potenciômetro de verdade. Um clique sem arrastar cala ou volta ao volume
+// anterior; duplo clique volta a 100%. Cada mudança chama aoMudar(volume) para guardar a escolha.
+function corVol(v) { return v === 0 ? "#7F8C8D" : v <= 100 ? "#2E9E5B" : v <= 300 ? "#F1C40F" : "#E67E22"; }
+function desenhaVol(el, v) {
+  var k = el.querySelector(".oq-knob"), p = el.querySelector(".oq-ponteiro"), t = el.querySelector("b"), ang = v / VOL_MAX * 270;
+  if (k) k.style.background = "conic-gradient(from 225deg," + corVol(v) + " 0deg " + ang + "deg,#3B4552 " + ang + "deg 270deg,transparent 270deg)";
+  if (p) p.style.transform = "rotate(" + (ang - 135) + "deg)";
+  if (t) t.textContent = (v === 0 ? "🔇 " : "🔊 ") + v + "%";
+  el.setAttribute("aria-valuenow", v); el.setAttribute("aria-valuetext", v + "%");
+}
+function trava(v) { return Math.abs(v - 100) <= 8 ? 100 : Math.round(v / 5) * 5; }
+function montaPot(el, inicial, aoMudar) {
+  var v = inicial, antes = inicial > 0 ? inicial : 100, arr = null;
+  function poe(n, fim) { n = Math.max(0, Math.min(VOL_MAX, Math.round(n))); if (n > 0) antes = n; v = n; desenhaVol(el, v); aoMudar(v, !!fim); }
+  desenhaVol(el, v);
+  el.addEventListener("pointerdown", function (e) { arr = { x: e.clientX, y: e.clientY, v: v, mexeu: false }; try { el.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); el.focus(); });
+  el.addEventListener("pointermove", function (e) {
+    if (!arr) return; var d = (arr.y - e.clientY) + (e.clientX - arr.x);
+    if (!arr.mexeu && Math.abs(d) < 3) return; arr.mexeu = true; poe(trava(arr.v + d * 4));
+  });
+  function solta(e) { if (!arr) return; var a = arr; arr = null; try { el.releasePointerCapture(e.pointerId); } catch (x) {} if (a.mexeu) poe(v, true); else poe(v > 0 ? 0 : antes, true); }
+  el.addEventListener("pointerup", solta); el.addEventListener("pointercancel", solta);
+  el.addEventListener("dblclick", function (e) { e.preventDefault(); poe(100, true); });
+  el.addEventListener("wheel", function (e) { e.preventDefault(); poe(trava(v + (e.deltaY < 0 ? 25 : -25)), true); }, { passive: false });
+  el.addEventListener("keydown", function (e) {
+    var m = { ArrowUp: 25, ArrowRight: 25, ArrowDown: -25, ArrowLeft: -25, PageUp: 100, PageDown: -100 }[e.key];
+    if (m) { e.preventDefault(); poe(v + m, true); }
+    else if (e.key === "Home") { e.preventDefault(); poe(0, true); }
+    else if (e.key === "End") { e.preventDefault(); poe(VOL_MAX, true); }
+    else if (e.key === " " || e.key === "Enter") { e.preventDefault(); poe(v > 0 ? 0 : antes, true); }
+  });
+  return { valor: function () { return v; } };
+}
+
 return function orquestra(c) {
   injetaCSS();
   var U = PALCO.S.usuario, CH = "palco_orq8_" + U, M = mundo(U);
   var st = { inicio: 0, fase: {}, bonus: null, montada: false, som: true };
   try { var s0 = JSON.parse(localStorage.getItem(CH) || "null"); if (s0) st = Object.assign(st, s0); } catch (e) {}
-  SOM = st.som !== false;
+  if (typeof st.vol !== "number") st.vol = st.som === false ? 0 : 100;
+  ajustaVol(st.vol); st.som = SOM;
   function salva() { try { localStorage.setItem(CH, JSON.stringify(st)); } catch (e) {} }
+  function potenciometro(el) {
+    if (!el) return;
+    montaPot(el, VOL, function (v, fim) { ajustaVol(v); st.vol = VOL; st.som = SOM; if (SOM) au(); if (fim) salva(); });
+  }
   function F_(k) { return st.fase[k] || (st.fase[k] = { venceu: false, pulou: false, dica: false, peca: 0, limpas: 0, ok: 0, tot: 0, meia: false }); }
   function ptsF(k) { var x = st.fase[k]; if (!x || !x.venceu) return 0; var p = Math.round(VALOR[k] * Math.max(0.5, x.tot ? x.ok / x.tot : 1)); return x.meia ? Math.ceil(p / 2) : p; }
   function pontos() { var s = 0; for (var k = 1; k <= 7; k++) { s += ptsF(k); if (st.fase[k] && st.fase[k].dica) s -= PISTA; } return Math.max(0, s + (st.bonus || 0)); }
@@ -499,7 +565,7 @@ return function orquestra(c) {
       '<div class="topo"><div class="sub" style="margin:0" id="pts"></div><div class="relogio" id="rel">' + relogioTxt() + "</div></div>" +
       '<canvas class="oq-cv" id="cv" width="340" height="270"></canvas><div class="oq-info" id="inf"></div><div class="oq-pecas" id="pec"></div>' +
       '<div class="oq-balao" id="bal">Ensaio: a música já está tocando. Escreva as regras na partitura.</div>' +
-      '<div class="oq-ctl"><button class="sec" id="bSom">' + (SOM ? "🔊" : "🔇") + '</button><button class="sec" id="bIr">📍 PARTITURA</button><button class="sec" id="bP">💡 PISTA −' + PISTA + '</button><button class="sec" id="bPu">⏭️ PULAR</button><button class="sec" id="bM">◄ MAPA</button></div>' +
+      '<div class="oq-ctl"><div class="oq-vol" id="bSom" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="' + VOL_MAX + '" title="Volume de 0% a ' + VOL_MAX + '%: arraste para cima ou gire a rodinha do mouse · clique cala ou volta · duplo clique volta a 100%"><i class="oq-knob" id="volKnob"><i class="oq-ponteiro" id="volPont"></i></i><b id="volTxt"></b></div><button class="sec" id="bIr">📍 PARTITURA</button><button class="sec" id="bP">💡 PISTA −' + PISTA + '</button><button class="sec" id="bPu">⏭️ PULAR</button><button class="sec" id="bM">◄ MAPA</button></div>' +
       '<div class="oq-lista" id="lst"></div>';
     PALCO.ligaSair();
     var cv = document.getElementById("cv"), cx = cv.getContext("2d");
@@ -516,7 +582,7 @@ return function orquestra(c) {
       el.innerHTML = J.rows.map(function (q) { return "<div><b>" + ICONE[q.est] + " " + esc(q.r.ic + " " + q.r.nome) + "</b><span>" + esc(q.r.txt) + (q.porque ? "<small>" + esc(q.porque) + "</small>" : "") + "</span></div>"; }).join("");
     }
     info();
-    document.getElementById("bSom").onclick = function () { SOM = !SOM; st.som = SOM; salva(); this.textContent = SOM ? "🔊" : "🔇"; if (SOM) au(); };
+    potenciometro(document.getElementById("bSom"));
     document.getElementById("bIr").onclick = function () { irPara(k); };
     document.getElementById("bM").onclick = mapa;
     document.getElementById("bP").onclick = function () { if (!x.dica && !replay) { x.dica = true; salva(); info(); } fala(PISTAS[k], "tb"); };
