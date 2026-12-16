@@ -271,8 +271,10 @@ function porque(k, pc, v, f, D, dv) {
 // ---------------------------------------------------------------- validação de dados (fases 6 e 7)
 function tipoDV(dv) { return String(dv && dv.type || "").toLowerCase(); }
 function regra(dv, nome) { try { return dv.rule[nome] || null; } catch (e) { return null; } }
-function num(f, abre) { if (typeof f === "number") return f; var s = String(f == null ? "" : f).trim();
-  if (/^=?\$?F\$?4$/i.test(s)) return abre; if (/^-?\d+(\.\d+)?$/.test(s)) return Number(s);
+// o Excel devolve os limites como fórmula em texto ("=1", "=46391", "=$F$4"): tira o "=" antes de ler o número ou a data
+function num(f, abre) { if (typeof f === "number") return f; var s = String(f == null ? "" : f).trim().replace(/^=/, "").replace(/\s+/g, "");
+  if (/^\$?F\$?4$/i.test(s)) return abre; if (/^-?\d+([.,]\d+)?$/.test(s)) return Number(s.replace(",", "."));
+  var d = /^(?:_XLFN\.)?(?:DATE|DATA)\((\d{4})[,;](\d{1,2})[,;](\d{1,2})\)$/i.exec(s); if (d) return serial(+d[1], +d[2], +d[3]);
   var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); if (m) return serial(+m[1], +m[2], +m[3]);
   m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s); if (m) return serial(+m[3], +m[2], +m[1]); return NaN; }
 function cumpre(op, x, a, b) { op = String(op || "").toLowerCase();

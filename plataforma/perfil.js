@@ -8,7 +8,7 @@ var SITE = "https://gustavotatin.github.io/palco-excel/";
 var CAT = {
   1: { t: "Ambiente do Excel e navegação", forma: "circulo", cor: "#7A1F2B", icone: "bau", des: "desafio",
        nomes: { "": "Caçador de Tesouros" }, hab: "navegação pelo teclado, Ir para, barra de status e seleção da região atual",
-       et: { diagnostico: "Diagnóstico · ponto de partida", aquec1: "Corrida 1 · só mouse", comando: "Navegar sem procurar", aquec2: "Corrida 2 · só teclado", pista: "Pista Ninja · Navegação", desafio: "Desafio Caça ao Tesouro", reflexao: "Reflexão" } },
+       et: { diagnostico: "Diagnóstico · ponto de partida", aquec1: "Navegação Relâmpago", comando: "Navegar sem procurar", pista: "Pista Ninja · Navegação", reflexao: "Reflexão", desafio: "Desafio Caça ao Tesouro" } },
   2: { t: "Seleção, edição e estrutura da planilha", forma: "escudo", cor: "#2B6CB0", icone: "chave", des: "desafio",
        nomes: { "": "Maratonista da Manipulação" }, hab: "seleção contínua e descontínua, inserir, excluir, ocultar e mover linhas, colunas e abas, congelar painéis e edição rápida",
        et: { aquec1: "Pista de Atalhos 1 · rodada 1", comando: "Arrumar sem bagunçar", aquec2: "Pista de Atalhos 1 · rodada 2", pista: "Pista Ninja · Estrutura e edição", desafio: "Desafio Maratona de Manipulação", reflexao: "Reflexão" } },
@@ -39,13 +39,13 @@ var CAT = {
        et: { aquec1: "Estilo Relâmpago · rodada 1", comando: "Critério é tudo", aquec2: "Estilo Relâmpago · rodada 2", pista: "Pista Ninja · Critérios e cores", desafio: "Desafio O Mapa da Água", reflexao: "Reflexão" } },
   10: { t: "Datas e horas", forma: "hex", cor: "#7A4B2A", icone: "globo", des: "desafio",
        nomes: { volta: "Viajante dos 80 Dias", "": "Viajante dos 80 Dias" }, hab: "datas e horas como números de série, DATA e o ano-espelho, somar dias e horas, virar a meia-noite com MOD, × 1440 e × 24, DIA.DA.SEMANA e dddd, HOJE e AGORA",
-       et: { aquec1: "Série Relâmpago · rodada 1", comando: "O tempo é número", aquec2: "Série Relâmpago · rodada 2", pista: "Pista Ninja · Datas e horas", desafio: "Desafio A Volta ao Mundo em 80 Dias", reflexao: "Reflexão" } },
+       et: { aquec1: "Calendário Relâmpago", comando: "O tempo é número", pista: "Pista Ninja · Datas e horas", desafio: "Desafio A Volta ao Mundo em 80 Dias", reflexao: "Reflexão" } },
   11: { t: "PROCV, PROCH, PROCX e validação de dados", forma: "torre", cor: "#B0315A", icone: "tinta", des: "desafio",
        nomes: { cores: "Alquimista das Cores", "": "Alquimista das Cores" }, hab: "PROCV exato e aproximado, coluna certa e tabela travada, PROCH, PROCX para a esquerda e com \"se não achar\", validação de lista, número e data",
-       et: { aquec1: "Ampulheta Relâmpago · rodada 1", comando: "Ache na tabela", aquec2: "Ampulheta Relâmpago · rodada 2", pista: "Pista Ninja · Busca e validação", desafio: "Desafio O Laboratório de Cores", reflexao: "Reflexão" } },
+       et: { aquec1: "Consulta Relâmpago", comando: "Ache na tabela", pista: "Pista Ninja · Busca e validação", desafio: "Desafio O Laboratório de Cores", reflexao: "Reflexão" } },
   12: { t: "Gráficos e minigráficos", forma: "oito", cor: "#2D6B3F", icone: "tela", des: "desafio",
        nomes: { final: "Diretor da Transmissão", "": "Diretor da Transmissão" }, hab: "escolha do gráfico pela pergunta, seleção com Ctrl, séries e Alternar Linha/Coluna, categorias em ordem inversa, eixo honesto, dispersão e título ligado à célula",
-       et: { aquec1: "Busca Relâmpago · rodada 1", comando: "O gráfico certo", aquec2: "Busca Relâmpago · rodada 2", pista: "Pista Ninja · Gráficos", desafio: "Desafio A Final ao Vivo", reflexao: "Reflexão" } }
+       et: { aquec1: "Gráfico Relâmpago", comando: "O gráfico certo", pista: "Pista Ninja · Gráficos", desafio: "Desafio A Final ao Vivo", reflexao: "Reflexão" } }
 };
 var TITULOS = { 1: "Ambiente do Excel e navegação", 2: "Seleção, edição e estrutura da planilha", 3: "Preenchimento, colar especial, classificação e filtro", 4: "Formatação de células e formatos numéricos", 5: "Fórmulas e operadores", 6: "Referências, vínculos e nomes", 7: "Funções matemáticas e estatísticas", 8: "Operadores lógicos, SE e SE aninhado", 9: "SOMASE, CONT.SE, MÉDIASE e formatação condicional", 10: "Datas e horas", 11: "PROCV, PROCH, PROCX e validação de dados", 12: "Gráficos e minigráficos", 13: "Impressão e Estreia do Básico", 14: "Tabelas, nomes, validação e proteção", 15: "Lógica avançada, erros e auditoria", 16: "SOMASES, funções BD, Filtro Avançado e Subtotal", 17: "Datas avançadas e dias úteis", 18: "Texto, limpeza de dados e Preenchimento Relâmpago", 19: "Pesquisa e referência", 20: "Matrizes dinâmicas, LET e LAMBDA", 21: "Power Query: importar, tratar e atualizar", 22: "Funções financeiras e análise de hipóteses", 23: "Tabelas e gráficos dinâmicos", 24: "Painel: controles de formulário e gráficos avançados", 25: "Macros e VBA", 26: "IA no Excel e automação moderna", 27: "Grande Final" };
 function tituloE(n) { return CAT[n] ? CAT[n].t : (TITULOS[n] || "Encontro " + n); }
