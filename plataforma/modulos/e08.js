@@ -1,5 +1,6 @@
 // PALCO EXCEL · Encontro 08 · Operadores lógicos, SE e SE aninhado (motor comum: motor.js)
-// Etapas: Função Relâmpago 1 · O Excel decide (10 mágicas) · Função Relâmpago 2 · Pista Ninja · Reflexão · Desafio (em breve)
+// Etapas: Decisão Relâmpago (aquecimento, uma rodada só) · O Excel decide (10 mágicas) · Pista Ninja · Reflexão · Desafio A ORQUESTRA DE UMA PLANILHA SÓ (e08_orquestra.js).
+// Aquecimento no padrão pedido pelo professor em 12/12/2026 (aplicado à E08 em 15/12/2026): ele demonstra os comandos NOVOS da aula junto com a turma (nada de revisão, sem rodada 2).
 var R = PALCO.R, esc = PALCO.esc;
 function U() { return PALCO.motor.u; }
 function col(v) { return v.map(function (x) { return [x]; }); }
@@ -7,42 +8,36 @@ function fx(v, fns, re) { return function (c) { var u = U(); return u.eF(c.f) &&
 var NOMES = ["Ana", "Bia", "Caio", "Davi", "Eva", "Gil"];
 function linhas(v) { return v.map(function (x, i) { return [NOMES[i], x]; }); }
 
-// ======================================================================= AQUECIMENTO · FUNÇÃO RELÂMPAGO (funções da E07, & e $)
+// ======================================================================= AQUECIMENTO · DECISÃO RELÂMPAGO (os comandos NOVOS da E08, demonstrados junto com o professor)
+// Uma rodada só, com as teclas à vista, antes das 10 mágicas (sem revisão da E07 e sem rodada 2: o professor pediu em 15/12/2026, padrão da E13/E14/E15).
+// Os pedidos seguem a ordem das mágicas: comparação, <>, a fronteira > x >=, SE, SE com $, SE com conta, SE com "", SE dentro de SE, VERDADEIRO = 1 e maiúscula/&.
+// Os dados ficam em H4:I13 (a resposta de cada pedido vai na coluna D).
 var AQ = {
-  cod: 8, aba: "AQUECIMENTO E08", titulo: "FUNÇÃO <span>RELÂMPAGO</span>", ic: "🎯",
-  regra1: "Cada pedido vira uma FÓRMULA na coluna D da aba AQUECIMENTO E08. Os dados estão em G2:H13 (notas, nome, limite, peças e caixa).",
-  dica: "Revisão da E07 e dos encontros anteriores: funções com Tab para aceitar a sugestão, & para juntar textos e F4 para travar o limite.",
-  apoio: "Os dados de apoio estão em G2:H13.",
-  monta: async function (ws) {
-    ws.getRange("G2:H13").values = [["ITEM", "VALOR"], ["NOTA A", 8.5], ["NOTA B", 6], ["NOTA C", 9.25], ["NOTA D", 4], ["NOTA E", 7], ["NOTA F", ""], ["", ""], ["NOME", "Ana"], ["LIMITE", 7], ["PEÇAS", 17], ["CAIXA", 5]];
-    ws.getRange("G2:H2").format.fill.color = "#001838"; ws.getRange("G2:H2").format.font.color = "#FFFFFF"; ws.getRange("G2:H2").format.font.bold = true;
-    ws.getRange("G3:H13").format.fill.color = "#E8EEF6"; ws.getRange("G3:G13").format.font.bold = true; ws.getRange("G:H").format.columnWidth = 70;
+  cod: 8, aba: "AQUECIMENTO E08", titulo: "DECISÃO <span>RELÂMPAGO</span>", ic: "🎯", t3: 300, t2: 480, linhas: 20,
+  regra1: "Os comandos novos da aula, juntos com o professor: comparações, SE, \"\", SE dentro de SE e VERDADEIRO = 1. Cada pedido vira uma FÓRMULA na coluna D; os dados estão em H4:I13.",
+  dica: "Comparação é pergunta de sim ou não (VERDADEIRO ou FALSO). No SE, o ; separa a pergunta, o que fazer se SIM e o que fazer se NÃO. Texto vai entre aspas.",
+  apoio: "Os dados estão em H4:I13. O pedido 7 TEM que ficar vazio: é de propósito.",
+  monta: async function (ws, ctx) {
+    ws.getRange("H3").values = [["🚦 O QUE O EXCEL VAI JULGAR"]]; ws.getRange("H3").format.font.bold = true; ws.getRange("H3").format.font.color = "#A0442F";
+    ws.getRange("H4:I13").values = [["ITEM", "VALOR"], ["NOTA", 7], ["MÍNIMA", 6], ["VENDA", 1200], ["META", 1000], ["COMPRA", 350], ["VENDAS", 0], ["PONTOS", 8], ["RESPOSTA", "Sim"], ["NOME", "Bia"]];
+    ws.getRange("H4:I4").format.fill.color = "#001838"; ws.getRange("H4:I4").format.font.color = "#FFFFFF"; ws.getRange("H4:I4").format.font.bold = true;
+    ws.getRange("H5:I13").format.fill.color = "#E8EEF6"; ws.getRange("H5:H13").format.font.bold = true;
+    ws.getRange("H:H").format.columnWidth = 80; ws.getRange("I:I").format.columnWidth = 70; ws.getRange("G:G").format.columnWidth = 14;
+    await ctx.sync();
   },
   pedidos: [[
-    { p: "MÉDIA das notas (H3:H8)", k: ["=MÉDIA(", "H3:H8", ")"], ok: fx(6.95, "AVERAGE") },
-    { p: "MED das notas (H3:H8)", k: ["=MED(", "H3:H8", ")"], ok: fx(7, "MEDIAN") },
-    { p: "A maior nota (MÁXIMO)", k: ["=MÁXIMO(", "H3:H8", ")"], ok: fx(9.25, "MAX") },
-    { p: "A 2ª maior nota (MAIOR com k = 2)", k: ["=MAIOR(", "H3:H8", ";2)"], ok: fx(8.5, "LARGE") },
-    { p: "Quantas notas foram lançadas (CONT.NÚM)", k: ["=CONT.NÚM(", "H3:H8", ")"], ok: fx(5, "COUNT") },
-    { p: "A MÉDIA das notas arredondada com 1 casa (ARRED)", k: ["=ARRED(", "MÉDIA(H3:H8)", ";1)"], ok: fx(7, ["ROUND", "AVERAGE"]) },
-    { p: "Resto de PEÇAS ÷ CAIXA (MOD)", k: ["=MOD(", "H12", ";", "H13", ")"], ok: fx(2, "MOD") },
-    { p: "Caixas cheias: INT de PEÇAS ÷ CAIXA", k: ["=INT(", "H12/H13", ")"], ok: fx(3, "INT") },
-    { p: "Mensagem: o NOME (H10) & \" passou!\"", k: ["=", "H10", "&", "\" passou!\""], ok: fx("Ana passou!", [], /&/) },
-    { p: "NOTA A vezes o LIMITE travado ($H$11)", k: ["=", "H3", "*", "H11", "F4"], ok: fx(59.5, [], /\$H\$11/) },
-    { p: "Distância sem sinal entre NOTA B e NOTA D (ABS)", k: ["=ABS(", "H4-H6", ")"], ok: fx(2, "ABS") },
-    { p: "Posição da NOTA A no ranking das notas (ORDEM.EQ)", k: ["=ORDEM.EQ(", "H3", ";", "H3:H8", ")"], ok: fx(2, "RANK.EQ") }], [
-    { p: "MÉDIA das notas B a E (H4:H7)", ok: fx(6.5625, "AVERAGE") },
-    { p: "MED das notas B a E (H4:H7)", ok: fx(6.5, "MEDIAN") },
-    { p: "A menor nota (MÍNIMO)", ok: fx(4, "MIN") },
-    { p: "A 2ª menor nota (MENOR com k = 2)", ok: fx(6, "SMALL") },
-    { p: "Quantos itens têm nome em G3:G8 (CONT.VALORES)", ok: fx(6, "COUNTA") },
-    { p: "A MÉDIA de H4:H7 arredondada PARA CIMA, sem casas", ok: fx(7, ["ROUNDUP", "AVERAGE"]) },
-    { p: "Resto de PEÇAS ÷ 4 (MOD)", ok: fx(1, "MOD") },
-    { p: "INT de PEÇAS ÷ 4", ok: fx(4, "INT") },
-    { p: "Mensagem: \"Oi, \" & o NOME", ok: fx("Oi, Ana", [], /&/) },
-    { p: "NOTA B vezes o LIMITE travado", ok: fx(42, [], /\$H\$11/) },
-    { p: "Distância sem sinal entre NOTA E e NOTA C (ABS)", ok: fx(2.25, "ABS") },
-    { p: "Posição da NOTA C no ranking das notas (ORDEM.EQ)", ok: fx(1, "RANK.EQ") }]]
+    { p: "A VENDA bateu a META? (uma comparação responde VERDADEIRO ou FALSO)", k: ["=", "I7", ">=", "I8"], ok: fx(true, [], /^=(?!.*IF\().*(>=|<=)/) },
+    { p: "A VENDA é DIFERENTE da META?", k: ["=", "I7", "<>", "I8"], ok: fx(true, [], /<>/) },
+    { p: "A NOTA é MAIOR que 7? (sem o igual: 7 não é maior que 7)", k: ["=", "I5", ">", "7"], ok: fx(false, [], /\$?I\$?5>7(?![0-9.,])|7<\$?I\$?5/) },
+    { p: "SE a NOTA for 7 ou mais, \"APROVADO\"; senão, \"RECUPERAÇÃO\"", k: ["=SE(", "I5>=7", ";", "\"APROVADO\"", ";", "\"RECUPERAÇÃO\"", ")"], ok: fx("APROVADO", "IF", />=|<=/) },
+    { p: "SE a NOTA for maior ou igual à MÍNIMA travada ($I$6), \"PASSA\"; senão, \"NÃO PASSA\"", k: ["=SE(", "I5>=", "I6", "F4", ";\"PASSA\";\"NÃO PASSA\")"], ok: fx("PASSA", "IF", /\$I\$6/) },
+    { p: "SE com conta: a COMPRA a partir de 200 paga COMPRA × 0,9; abaixo disso, a própria COMPRA", k: ["=SE(", "I9>=200", ";", "I9*0,9", ";", "I9", ")"], ok: fx(315, "IF") },
+    { p: "O SE que se cala: VENDAS maior que 0 dá VENDAS × 50; senão, vazio (\"\")", k: ["=SE(", "I10>0", ";", "I10*50", ";", "\"\"", ")"], ok: fx("", "IF", /""/) },
+    { p: "SE dentro de SE: PONTOS 9 ou mais \"OURO\"; 7 ou mais \"PRATA\"; senão \"BRONZE\"", k: ["=SE(", "I11>=9", ";\"OURO\";", "SE(", "I11>=7", ";\"PRATA\";\"BRONZE\"))"], ok: fx("PRATA", "IF", /IF\(.*IF\(/) },
+    { p: "VERDADEIRO vale 1: (VENDA >= META) vezes 1", k: ["=(", "I7>=I8", ")*1"], ok: fx(1, [], /^=(?!.*IF\().*[<>=]/) },
+    { p: "Quantos testes deram VERDADEIRO? (NOTA >= MÍNIMA) + (VENDA >= META)", k: ["=(", "I5>=I6", ")+(", "I7>=I8", ")"], ok: fx(2, [], /^=(?!.*IF\().*[<>=].*\+.*[<>=]/) },
+    { p: "Maiúscula não muda nada: a RESPOSTA (Sim) é igual a \"sim\"?", k: ["=", "I12", "=", "\"sim\""], ok: fx(true, [], /="SIM"|"SIM"=/) },
+    { p: "SE a RESPOSTA for \"sim\", o NOME & \" confirmada\"; senão, o NOME & \" fora da lista\"", k: ["=SE(", "I12=\"sim\"", ";", "I13&\" confirmada\"", ";", "I13&\" fora da lista\"", ")"], ok: fx("Bia confirmada", "IF", /&/) }]]
 };
 
 // ======================================================================= O EXCEL DECIDE (10 mágicas)
@@ -186,9 +181,8 @@ if (PALCO.teste) PALCO.teste.e08 = { AQ: AQ, CMD: CMD };
 
 PALCO.modulos[8] = {
   etapas: [
-    { id: "aquec1", ic: "🎯", t: "Aquecimento · Função Relâmpago (rodada 1)", d: "12 pedidos de revisão (funções da E07, & e $), com as teclas à vista", min: 15, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec1", 1); }) },
+    { id: "aquec1", ic: "🎯", t: "Aquecimento · Decisão Relâmpago", d: "12 pedidos com os comandos novos da aula (comparações, SE, \"\", SE dentro de SE e VERDADEIRO = 1), feitos junto com o professor e com as teclas à vista", min: 15, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec1", 1); }) },
     { id: "comando", ic: "🚦", t: "O Excel decide", d: "10 mágicas: comparações, SE, SE dentro de SE e VERDADEIRO = 1", min: 35, abrir: usa(function (M, c) { M.comando(c, CMD); }) },
-    { id: "aquec2", ic: "🔥", t: "Função Relâmpago (rodada 2)", d: "12 pedidos gêmeos, agora sem cola", min: 5, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec2", 2); }) },
     { id: "pista", ic: "🥷", t: "Pista Ninja · SE e lógica", d: "24 obstáculos, 3 por estação", min: 45, abrir: usa(function (M, c) { M.pista(c, "e08_pista.js"); }) },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) },
     { id: "desafio", ic: "🎻", t: "Desafio A ORQUESTRA DE UMA PLANILHA SÓ", d: "7 fases ao vivo · reja a orquestra do coreto com comparações, SE, \"\", SE dentro de SE, $ e VERDADEIRO = 1", min: 70, abrir: extra("e08_orquestra.js", "A ORQUESTRA <span>DE UMA PLANILHA SÓ</span>") }]
