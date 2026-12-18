@@ -20,11 +20,11 @@ function TAB(n, ini, extra, o) {
 }
 async function tabs(H, ctx) { return I.tabelas(H, ctx, 30); }
 function achaTab(nome, fim) { return async function (H, ctx) { return (await tabs(H, ctx)).some(function (x) { return (!nome || sa(x.nome) === sa(nome)) && x.l1 === 4 + H.off && x.l2 >= fim + H.off && x.c1 === 1 && x.c2 >= 5; }); }; }
-// coluna G da tabela: fórmula com referência estruturada e valor esperado a partir de D (QTD) e F (PREÇO)
+// coluna G da tabela: fórmula com referência estruturada e valor esperado a partir de E (QTD) e F (PREÇO); D é a CATEGORIA
 function colG(esp) {
   return async function (H, ctx) {
     var r = H.r("D5:G14"); r.load("values,formulas"); await ctx.sync();
-    return r.values.every(function (l, i) { var e = esp(l[0], l[2]), f = String(r.formulas[i][3]); return /\[/.test(f) && (typeof e === "number" ? perto(l[3], e) : sa(l[3]) === sa(e)); });
+    return r.values.every(function (l, i) { var e = esp(l[1], l[2]), f = String(r.formulas[i][3]); return /\[/.test(f) && (typeof e === "number" ? perto(l[3], e) : sa(l[3]) === sa(e)); });
   };
 }
 async function totais(H, ctx) { var x = (await tabs(H, ctx))[0]; if (!x || !x.totais) return null; var tr = x.t.getTotalRowRange(), d = x.t.getDataBodyRange(); tr.load("values,formulas"); d.load("values"); await ctx.sync(); return { x: x, v: tr.values[0], f: tr.formulas[0], d: d.values }; }
