@@ -751,13 +751,23 @@ return function relogio(c) {
     if (mq) { var tx = "Mestre Benedito: \"Cem anos, aprendiz. A torre parou e eu já não tenho mão firme. Cada peça que você montar é uma fórmula: se ela acompanhar o EIXO em qualquer instante, a vila ouve o sino na meia-noite do centenário.\"", i = 0; (function escreveTx() { if (!vivo(minha) || !document.body.contains(mq)) return; mq.textContent = tx.slice(0, ++i); if (i < tx.length) setTimeout(escreveTx, 16); })(); }
     PALCO.vigia(async function () { var el = document.getElementById("rel"); if (el) el.textContent = relogioTxt(); }, 1000);
   }
+  // o dado vale com o dia inteiro: ALEATÓRIOENTRE(0;86399) ou (0;86400), também com 1 no começo e com a fórmula dentro de outra (o valor não é conferido: ele muda a cada cálculo)
+  function dadoCerto(f) { return /RANDBETWEEN\(\$?[01],\$?(86399|86400)\)/.test(String(f).toUpperCase().replace(/\s/g, "").replace(/_XLFN\./g, "")); }
   function dadoInfo() {
     nova();
     R.innerHTML = PALCO.topo("O DADO <span>DO RELOJOEIRO</span>") + '<div class="caixa entra"><div class="rl-balao">O Mestre confere um relógio girando a manivela AO ACASO: quem acerta só os instantes que testou não fez um relógio.</div>' +
       '<ol class="passos"><li>Na célula C7 (🎲 SORTEIO) escreva =ALEATÓRIOENTRE(0;86399): um segundo qualquer do dia.</li><li>Aperte F9: o Excel sorteia de novo (ALEATÓRIOENTRE muda sozinho a cada cálculo).</li>' +
       "<li>Na montagem de qualquer fase, o botão 🎲 leva o relógio para o segundo sorteado. O dado vale +" + DADO + " pontos uma vez.</li><li>O PALCO não confere nada com o seu sorteio: ele testa com instantes que ele mesmo escolhe.</li></ol>" +
-      '<div class="msg">' + (st.dado ? "✅ Dado montado: +" + DADO + "." : "Ainda não montado.") + '</div><div class="linha"><button class="sec" id="btM">◄ MAPA</button></div></div>';
+      '<div class="msg" id="mdado">' + (st.dado ? "✅ Dado montado: +" + DADO + "." : "Ainda não montado. Escreva a fórmula em C7 e aperte CONFERIR O DADO.") + '</div><div class="linha"><button class="sec" id="btM">◄ MAPA</button>' + (st.dado ? "" : '<button id="btCD">🎲 CONFERIR O DADO</button>') + '</div></div>';
     PALCO.ligaSair(); document.getElementById("btM").onclick = mapa;
+    var bcd = document.getElementById("btCD"); // confere aqui mesmo: o PALCO lê a FÓRMULA de C7 (o valor muda a cada cálculo, por isso não é conferido)
+    if (bcd) bcd.onclick = async function () {
+      var ms = document.getElementById("mdado"), L;
+      try { L = await le(); } catch (e) { ms.className = "msg erro"; ms.textContent = "Não achei a aba do relógio: abra uma fase (🔨) para o PALCO montar a torre e volte aqui."; return; }
+      var f = String(L.f(CEL.SOR)).toUpperCase().replace(/\s/g, ""), v = num(L.v(CEL.SOR));
+      if (!dadoCerto(f)) { ms.className = "msg erro"; ms.textContent = /RANDBETWEEN/.test(f) ? "Quase: o dado tem que sortear um segundo do dia inteiro, de 0 a 86399 (=ALEATÓRIOENTRE(0;86399))." : "Em C7 ainda não há o dado: escreva =ALEATÓRIOENTRE(0;86399) e aperte Enter."; PALCO.som("erro"); return; }
+      st.dado = true; salva(); PALCO.som("ok"); ms.className = "msg ok"; ms.textContent = "✅ Dado montado: +" + DADO + ". Sorteou o segundo " + v + ". Na montagem de qualquer fase, o 🎲 leva o relógio até ele."; bcd.remove();
+    };
   }
 
   // ============================================================ BRIEFING (exemplo resolvido)
@@ -840,7 +850,7 @@ return function relogio(c) {
     R.querySelectorAll(".rl-man button[data-d]").forEach(function (b) { b.onclick = function () { gira((isFinite(st.e) ? st.e : 0) + (+b.dataset.d)); }; });
     document.getElementById("btDado").onclick = async function () {
       var L = await le(), v = num(L.v(CEL.SOR)), f = String(L.f(CEL.SOR)).toUpperCase().replace(/\s/g, ""), ms = document.getElementById("ms");
-      if (!/RANDBETWEEN\(0,(86399|86400)\)/.test(f)) { ms.className = "msg"; ms.textContent = "Monte o dado em C7: =ALEATÓRIOENTRE(0;86399). Depois aperte F9 para sortear e clique em 🎲."; return; }
+      if (!dadoCerto(f)) { ms.className = "msg"; ms.textContent = "Monte o dado em C7: =ALEATÓRIOENTRE(0;86399). Depois aperte F9 para sortear e clique em 🎲."; return; }
       if (!st.dado) { st.dado = true; salva(); PALCO.som("ok"); }
       gira((diaDe(isFinite(st.e) ? st.e : 0) - 1) * 86400 + mod(v, 86400));
     };

@@ -231,7 +231,8 @@ var OBST = [
     confere: async function (H, ctx) { var a = await lerF(H, ctx, "C5:C14"), b = await lerF(H, ctx, "E5:E14"); return temFn(a.formulas[0][0], "SEQUENCE") && temFn(b.formulas[0][0], "SEQUENCE") && batem(a, function (i) { return i + 1; }) && batem(b, function (i) { return 7 * (i + 1); }); } },
   { e: 7, fim: 10, t: "SEIS DADOS: C5:C10 = um dado de 1 a 6 em cada linha (ALEATÓRIOENTRE). E5 = SOMA dos dados; E6 = quantos dados (CONT.NÚM). F9 sorteia de novo.", keys: ["=ALEATÓRIOENTRE(", "1;6", ")", "F9"],
     monta: function (H) { H.cab("B4:C4", ["DADO", "VALOR"]); H.r("B5:B10").values = col(serie(6, function (i) { return "dado " + (i + 1); })); H.r("D5:D6").values = [["SOMA"], ["QUANTOS"]]; H.alvo("E5:E6"); H.grade("B5:C10"); },
-    confere: async function (H, ctx) { var a = await lerF(H, ctx, "C5:C10"), b = await lerF(H, ctx, "E5:E6"); var v = a.values.map(function (l) { return l[0]; });
+    confere: async function (H, ctx) { // os dados e a SOMA na MESMA leitura: ALEATÓRIOENTRE sorteia de novo a cada cálculo, e duas leituras podiam pegar sorteios diferentes
+      var a = H.r("C5:C10").load("formulas,values,text"), b = H.r("E5:E6").load("formulas,values,text"); await ctx.sync(); var v = a.values.map(function (l) { return l[0]; });
       return comFn(a, "RANDBETWEEN") && v.every(function (x) { return typeof x === "number" && x >= 1 && x <= 6; }) && soFormulas(b) && batem(b, function (i) { return i ? 6 : soma(v); }); } },
   { e: 7, fim: 10, t: "BOLETIM: G5:G10 = MÉDIA das provas (prova não feita fica vazia e não conta); H5:H10 = ARRED da média com 1 casa; I5:I10 = posição na turma pela nota arredondada.", keys: ["?"],
     monta: function (H) { H.cab("B4:I4", ["ALUNO", "P1", "P2", "P3", "P4", "MÉDIA", "NOTA", "POSIÇÃO"]); H.r("B5:F10").values = PROVAS.map(function (l, i) { return [NOMES6[i]].concat(l); }); H.grade("B5:I10"); },
