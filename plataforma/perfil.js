@@ -36,7 +36,7 @@ var CAT = {
        et: { aquec1: "Decisão Relâmpago", comando: "O Excel decide", pista: "Pista Ninja · SE e lógica", desafio: "Desafio A Orquestra de uma Planilha Só", reflexao: "Reflexão" } },
   9: { t: "SOMASE, CONT.SE, MÉDIASE e formatação condicional", forma: "circulo", cor: "#1F7FA8", icone: "gota", des: "desafio",
        nomes: { mapa: "Cartógrafo das Águas", "": "Cartógrafo das Águas" }, hab: "somas, contagens e médias por critério, critério na célula com $, & e curingas, e formatação condicional que acompanha os dados",
-       et: { aquec1: "Estilo Relâmpago · rodada 1", comando: "Critério é tudo", aquec2: "Estilo Relâmpago · rodada 2", pista: "Pista Ninja · Critérios e cores", desafio: "Desafio O Mapa da Água", reflexao: "Reflexão" } },
+       et: { aquec1: "Critério ao Vivo", comando: "Critério é tudo", pista: "Pista Ninja · Critérios e cores", desafio: "Desafio O Mapa da Água", reflexao: "Reflexão" } },
   10: { t: "Datas e horas", forma: "hex", cor: "#7A4B2A", icone: "globo", des: "desafio",
        nomes: { volta: "Viajante dos 80 Dias", "": "Viajante dos 80 Dias" }, hab: "datas e horas como números de série, DATA e o ano-espelho, somar dias e horas, virar a meia-noite com MOD, × 1440 e × 24, DIA.DA.SEMANA e dddd, HOJE e AGORA",
        et: { aquec1: "Calendário Relâmpago", comando: "O tempo é número", pista: "Pista Ninja · Datas e horas", desafio: "Desafio A Volta ao Mundo em 80 Dias", reflexao: "Reflexão" } },
