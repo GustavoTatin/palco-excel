@@ -241,7 +241,7 @@ var DEMOS = [
     tudo(["=BDMÍN(", "…", ")"], "E a menor venda da Ana: 45 (a de 15 era da Anabela).")],
   [escreve(["F5: P-20"], "Com P-20 na grade (começa com), três peças passam: P-20, P-200 e P-201.", "F5", "P-20", 2200),
     passo(["=BDEXTRAIR(", "…", ")"], "O BDEXTRAIR avisa com #NÚM!: a pergunta aponta para mais de um registro.", async function (H, ctx, Mg) { U().escreveSol(H, Mg.sol, "G7"); H.r("G7").select(); }, 3200),
-    escreve(["F5: =\"=P-20\""], "Com =\"=P-20\" sobra um só: Porca M6.", "F5", "=\"=P-20\"", 2600),
+    escreve(["F5: =\"=P-20\""], "Com =\"=P-20\" sobra um só: a peça P-20.", "F5", "=\"=P-20\"", 2600),
     tudo(["=BDEXTRAIR(", "…;\"ESTOQUE\";…)"], "E o estoque dela: 320.")],
   [passo(["Dados", "Avançado"], "Clique na tabela › Dados › Avançado. Na caixa: Copiar para outro local.", vai("B4"), 3000),
     passo(["B4:E12", "G4:H6", "G9:J9"], "Lista B4:E12, critérios G4:H6, copiar para G9:J9. OK: o Excel copia só quem passa.", async function (H) { H.r("G10:J12").values = C9R; H.r("G10").select(); }, 3400)],
@@ -256,7 +256,7 @@ var CMD = { cod: 16, aba: "COMANDO E16", titulo: "A CENTRAL <span>DE CONSULTAS</
 
 var PERG = ["Qual a diferença entre o SOMASES e o BDSOMA quando o critério é o texto Ana? Por que isso importa?",
   "Na grade de critérios, o que muda quando você escreve as condições na mesma linha ou em linhas diferentes?",
-  "No Céu sob Encomenda, que noite derrubou a sua consulta? O que você mudou para ela aguentar o céu girando?",
+  "Na Pista Ninja, que consulta deu o número errado na primeira tentativa? O que você mudou nos critérios para ela acertar?",
   "No seu trabalho (ou num trabalho que você imagina), que relatório você faria com Subtotal ou com uma grade de critérios?"];
 
 // desafio em arquivo próprio, carregado só quando o aluno entra nele (como no E14 e no E15)

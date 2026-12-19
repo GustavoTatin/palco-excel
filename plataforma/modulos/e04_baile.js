@@ -358,7 +358,7 @@ function confereProva(f, txt, val) {
   var t = String(txt == null ? "" : txt).trim();
   if (f.t === "R$") { var n = lerNum(t); if (n == null && typeof val === "number") n = val; return n != null && Math.abs(n - f.v) < 0.005; }
   if (f.t === "semana") { var w = normal(t).replace(/[^a-z]/g, "").slice(0, 3); return SEM3.indexOf(w) === f.w; }
-  if (f.t === "hora") { var a = lerHM(t); if (a == null && typeof val === "number" && val < 2) a = Math.round((val - Math.floor(val)) * 1440); return a === f.min; }
+  if (f.t === "hora") { var a = lerHM(t), hm = /(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(t); if (a == null && hm) a = +hm[1] * 60 + +hm[2]; if (a == null && typeof val === "number" && val < 2) a = Math.round((val - Math.floor(val)) * 1440); return a === f.min; }
   if (f.t === "dur") { var b = lerHM(t); if (b == null && typeof val === "number") b = Math.round(val * 1440); return b === f.min; }
   if (f.t === "data") {
     var C = cal(f.s), m = /(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{2,4}))?/.exec(t);

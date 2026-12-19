@@ -32,28 +32,27 @@ function ob(o, extra) {
 }
 var EABR = { vals: [["K4:L4", [["DE", "ATÉ"]]], ["K5:L5", [ABR]]], nf: [["K5:L5", DT]] };
 var EADM = { vals: [["K4:L4", [["ADMISSÃO", "CONSULTA"]]], ["K5:L5", [ADM]]], nf: [["K5:L5", DT]] };
-var RFER = /I\$?5:\$?I\$?7/;
 function um(e, t, keys, a, v, fn, x) { return Object.assign({ e: e, fim: 10, t: t, keys: keys, alvo: a, viva: [viva(a, v)], conf: [Object.assign({ a: a, v: v, fn: fn }, x || {})] }, {}); }
 
 var OBST = [
   // 1 · DIATRABALHO
   ob(Object.assign(um(0, "FIM DO PROJETO: G5 = DIATRABALHO do início (C5) com os DIAS ÚTEIS de D5.", ["=DIATRABALHO(", "C5", ";D5)"], "G5", diaTrab(TB[0][1], TB[0][2]), "WORKDAY"), { data: true, rotulo: "FIM DO PROJETO" })),
-  ob(Object.assign(um(0, "FIM DA MONTAGEM: G5 = término da Montagem (linha 7) em dias úteis.", ["=DIATRABALHO(", "C7;", "D7)"], "G5", diaTrab(TB[2][1], TB[2][2]), "WORKDAY"), { data: true, rotulo: "FIM DA MONTAGEM" })),
+  ob(Object.assign(um(0, "FIM DA MONTAGEM: G5 = término da Montagem (C7 e D7) em dias úteis.", ["=DIATRABALHO(", "C7;", "D7)"], "G5", diaTrab(TB[2][1], TB[2][2]), "WORKDAY"), { data: true, rotulo: "FIM DA MONTAGEM" })),
   ob(Object.assign(um(0, "VINTE DIAS: G5 = a data 20 dias úteis depois do início das Compras.", ["?"], "G5", diaTrab(TB[1][1], 20), "WORKDAY"), { data: true, rotulo: "20 DIAS ÚTEIS" })),
   // 2 · FERIADOS
-  ob(Object.assign(um(1, "MONTAGEM COM FERIADOS: G5 = DIATRABALHO(C7;D7;I5:I7). A Sexta-feira Santa empurra o fim.", ["=DIATRABALHO(", "C7;D7", ";I5:I7)"], "G5", diaTrab(TB[2][1], TB[2][2], FER), "WORKDAY", { re: RFER }), { data: true, rotulo: "MONTAGEM" })),
-  ob(Object.assign(um(1, "TESTES COM FERIADOS: G5 = término dos Testes descontando os feriados de I5:I7.", ["=DIATRABALHO(", "C8;D8", ";…)"], "G5", diaTrab(TB[3][1], TB[3][2], FER), "WORKDAY", { re: RFER }), { data: true, rotulo: "TESTES" })),
+  ob(Object.assign(um(1, "MONTAGEM COM FERIADOS: G5 = DIATRABALHO(C7;D7;I5:I7). A Sexta-feira Santa empurra o fim.", ["=DIATRABALHO(", "C7;D7", ";I5:I7)"], "G5", diaTrab(TB[2][1], TB[2][2], FER), "WORKDAY", {}), { data: true, rotulo: "MONTAGEM" })),
+  ob(Object.assign(um(1, "TESTES COM FERIADOS: G5 = término dos Testes descontando os feriados de I5:I7.", ["=DIATRABALHO(", "C8;D8", ";…)"], "G5", diaTrab(TB[3][1], TB[3][2], FER), "WORKDAY", {}), { data: true, rotulo: "TESTES" })),
   ob({ e: 1, fim: 10, t: "TODOS OS TÉRMINOS: G5:G9 = o término de cada tarefa com os feriados, numa fórmula só copiada para baixo (trave a lista de feriados).", keys: ["?"],
     alvo: "G5:G9", data: true, rotulo: "TÉRMINO", viva: [["G5:G9", "WORKDAY(C5,D5,$I$5:$I$7)", "n"]],
-    conf: [{ a: "G5:G9", v: function (i) { return diaTrab(TB[i][1], TB[i][2], FER); }, fn: "WORKDAY", re: /\$I\$5:\$I\$7/ }] }),
+    conf: [{ a: "G5:G9", v: function (i) { return diaTrab(TB[i][1], TB[i][2], FER); }, fn: "WORKDAY", ref: "$I$5:$I$7" }] }),
   // 3 · PARA TRÁS
   ob(Object.assign(um(2, "ANTES DA MONTAGEM: G5 = a data 5 dias úteis ANTES do início da Montagem (dias negativos).", ["=DIATRABALHO(", "C7", ";-5)"], "G5", diaTrab(TB[2][1], -5), "WORKDAY"), { data: true, rotulo: "5 DIAS ANTES" })),
-  ob(Object.assign(um(2, "CONVITE DA ENTREGA: G5 = 3 dias úteis antes do início da Entrega, com os feriados de I5:I7.", ["=DIATRABALHO(", "C9;-3", ";…)"], "G5", diaTrab(TB[4][1], -3, FER), "WORKDAY", { re: RFER }), { data: true, rotulo: "CONVITE" })),
-  ob(Object.assign(um(2, "PEDIDO DE MATERIAL: o fornecedor precisa de 18 dias úteis. G5 = o último dia para pedir, contando para trás do início dos Testes, com os feriados.", ["?"], "G5", diaTrab(TB[3][1], -18, FER), "WORKDAY", { re: RFER }), { data: true, rotulo: "PEDIR ATÉ" })),
+  ob(Object.assign(um(2, "CONVITE DA ENTREGA: G5 = 3 dias úteis antes do início da Entrega, com os feriados de I5:I7.", ["=DIATRABALHO(", "C9;-3", ";…)"], "G5", diaTrab(TB[4][1], -3, FER), "WORKDAY", {}), { data: true, rotulo: "CONVITE" })),
+  ob(Object.assign(um(2, "PEDIDO DE MATERIAL: o fornecedor precisa de 18 dias úteis. G5 = o último dia para pedir, contando para trás do início dos Testes, com os feriados.", ["?"], "G5", diaTrab(TB[3][1], -18, FER), "WORKDAY", {}), { data: true, rotulo: "PEDIR ATÉ" })),
   // 4 · DIATRABALHOTOTAL
   ob(Object.assign(um(3, "DIAS ÚTEIS DO PROJETO: G5 = DIATRABALHOTOTAL do início do Projeto (C5) ao início da Entrega (C9).", ["=DIATRABALHOTOTAL(", "C5", ";C9)"], "G5", diasUteis(TB[0][1], TB[4][1]), "NETWORKDAYS"), { rotulo: "DIAS ÚTEIS" })),
-  ob(Object.assign(um(3, "AGORA COM FERIADOS: G5 = os mesmos dias úteis de C5 a C9, descontando I5:I7.", ["=DIATRABALHOTOTAL(", "C5;C9", ";…)"], "G5", diasUteis(TB[0][1], TB[4][1], FER), "NETWORKDAYS", { re: RFER }), { rotulo: "COM FERIADOS" })),
-  ob(Object.assign(um(3, "ABRIL: G5 = quantos dias úteis há em abril de 2027 (de K5 até L5), com os feriados.", ["?"], "G5", diasUteis(ABR[0], ABR[1], FER), "NETWORKDAYS", { re: RFER }), { rotulo: "ÚTEIS EM ABRIL" }), EABR),
+  ob(Object.assign(um(3, "AGORA COM FERIADOS: G5 = os mesmos dias úteis de C5 a C9, descontando I5:I7.", ["=DIATRABALHOTOTAL(", "C5;C9", ";…)"], "G5", diasUteis(TB[0][1], TB[4][1], FER), "NETWORKDAYS", {}), { rotulo: "COM FERIADOS" })),
+  ob(Object.assign(um(3, "ABRIL: G5 = quantos dias úteis há em abril de 2027 (de K5 até L5), com os feriados.", ["?"], "G5", diasUteis(ABR[0], ABR[1], FER), "NETWORKDAYS", {}), { rotulo: "ÚTEIS EM ABRIL" }), EABR),
   // 5 · .INTL COM CÓDIGO
   ob(Object.assign(um(4, "SÁBADO VALE: G5 = término da Montagem para quem folga só no domingo: DIATRABALHO.INTL(C7;D7;11).", ["=DIATRABALHO.INTL(", "C7;D7", ";11)"], "G5", diaTrab(TB[2][1], TB[2][2], null, 11), "WORKDAY.INTL", { re: /,11[,)]/ }), { data: true, rotulo: "COM SÁBADO" })),
   ob(Object.assign(um(4, "COMPRAS COM SÁBADO: G5 = término das Compras, folga só no domingo (11) e com os feriados de I5:I7.", ["=DIATRABALHO.INTL(", "C6;D6;11", ";…)"], "G5", diaTrab(TB[1][1], TB[1][2], FER, 11), "WORKDAY.INTL", { re: /,11,/ }), { data: true, rotulo: "COMPRAS" })),
@@ -79,5 +78,5 @@ return {
   emo: ["📅", "🎉", "⏪", "🧮", "🗓️", "🔢", "📆", "⏳"],
   regra: "Cada obstáculo pede a função da estação. As luzes acendem verde quando a sua fórmula dá a data (ou a contagem) certa. Data digitada não vale: o PALCO exige a fórmula.",
   aviso: { ic: "🏗️", t: "Desafio: A OBRA NO CALENDÁRIO", d: "Na Construtora Prumo, a engenheira Dandara entrega a obra da creche do bairro. Você monta o cronograma com dias úteis, feriados e folgas, e o PALCO desenha as barras do canteiro com as datas das suas fórmulas, semana após semana.",
-    msg: "Próxima parada: o desafio A Obra no Calendário (🎧 use fone). Depois, a Reflexão." }
+    msg: "Próxima parada: a Reflexão. Depois, o desafio A Obra no Calendário (🎧 use fone)." }
 };

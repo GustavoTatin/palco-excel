@@ -76,7 +76,7 @@ var OBST = [
     viva: [["G5", "AVERAGE($C$5:$C$14)", "n"], ["G6", "AVERAGEIF($C$5:$C$14,\">0\")", "n"]], conf: [{ a: "G5", v: 60, fn: "AVERAGE" }, { a: "G6", v: 100, fn: "AVERAGEIF" }] },
   { e: 4, fim: 16, t: "PREÇO MÉDIO: G5:G7 = preço médio de cada bebida de F5:F7 (MÉDIASE travado, copiado).", keys: ["?"],
     cab: ["B4:C4", ["BEBIDA", "PREÇO"]], vals: [["B5:C16", BEB], ["F5:F7", [["Café"], ["Chá"], ["Suco"]]]], grade: "B5:C16", alvo: "G5:G7",
-    viva: [["G5:G7", "AVERAGEIF($B$5:$B$16,F5,$C$5:$C$16)", "n"]], conf: [{ a: "G5:G7", v: [[5.25], [4.125], [7.25]], fn: "AVERAGEIF" }] },
+    viva: [["G5:G7", "AVERAGEIF($B$5:$B$16,F5,$C$5:$C$16)", "n"]], conf: [{ a: "G5:G7", v: [[5.25], [4.125], [7.25]], fn: "AVERAGEIF", re: /\$B\$\d+:\$B\$\d+.*\$C\$\d+:\$C\$\d+/ }] },
   // 6 · CURINGAS
   { e: 5, fim: 14, t: "COMEÇA COM: G5 = quantos códigos começam com SP; G6 = quantos com RJ (\"SP*\").", keys: ["=CONT.SE(", "B5:B14", ";\"SP*\")"],
     cab: ["B4:C4", ["CÓDIGO", "LOJA"]], vals: [["B5:C14", UF.map(function (c, i) { return [c, "Loja " + (i + 1)]; })], ["F5:F6", [["SP*"], ["RJ*"]]]], grade: "B5:C14", alvo: "G5:G6",

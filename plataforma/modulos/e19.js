@@ -110,7 +110,7 @@ var MAGICAS = [
   { fim: 12, t: "ÍNDICE + CORRESP: BUSCA PARA A ESQUERDA", keys: ["=ÍNDICE(", "$B$5:$B$12;", "CORRESP(", "F5;$C$5:$C$12;0))"],
     passos: ["O código está à ESQUERDA do nome. O PROCV não volta. Mas a dupla volta: a CORRESP acha a linha do nome e o ÍNDICE vai a essa linha na coluna do código.",
       "=ÍNDICE($B$5:$B$12;CORRESP(F5;$C$5:$C$12;0)). Leia de dentro para fora: em que linha está o nome? Qual é o código dessa linha?",
-      "As duas listas têm que ter o mesmo tamanho e começar na mesma linha (5 a 12). Se uma começar na 6, a resposta sai da linha de baixo."],
+      "As duas listas têm que ter o mesmo tamanho e começar na mesma linha. Se uma começar uma linha abaixo, a resposta sai da linha de baixo."],
     tarefa: "G5:G12 = o CÓDIGO de cada produto pedido em F5:F12 (o código está à esquerda: ÍNDICE com CORRESP).",
     cab: ["B4:G4", ["CÓDIGO", "PRODUTO", "ESTOQUE", "", "PEDIDO", "CÓDIGO"]], vals: [["B5:D12", CAT3], ["F5:F12", col(PED3)]], alvo: "G5:G12",
     viva: [["G5:G12", "INDEX($B$5:$B$12,MATCH(F5,$C$5:$C$12,0))", "x"]],
@@ -164,7 +164,7 @@ var MAGICAS = [
   { fim: 12, t: "INDIRETO: O ENDEREÇO ESCRITO NUMA CÉLULA", keys: ["=SOMA(", "INDIRETO(", "G5))"],
     passos: ["Os três galpões têm NOME: Norte (C5:C12), Sul (D5:D12) e Leste (E5:E12). Fórmulas › Gerenciador de Nomes mostra os três.",
       "Em G5 está escrito \"Sul\". Isso é só um texto. =INDIRETO(G5) transforma o texto no intervalo de verdade, e =SOMA(INDIRETO(G5)) soma o galpão.",
-      "Serve também para endereço montado: =INDIRETO(\"C\"&5) é a célula C5. Se o texto não for um nome ou endereço válido, dá #REF!."],
+      "Serve também para endereço montado: =INDIRETO(\"C\"&5) monta o endereço da coluna C, linha 5. Se o texto não for um nome ou endereço válido, dá #REF!."],
     tarefa: "H5:H12 = o ESTOQUE TOTAL do galpão escrito em G5:G12 (SOMA do INDIRETO).",
     cab: ["B4:H4", ["PRATELEIRA", "Norte", "Sul", "Leste", "", "GALPÃO", "TOTAL"]], vals: [["B5:B12", col(PRAT)], ["C5:E12", GAL.Norte.map(function (x, i) { return [x, GAL.Sul[i], GAL.Leste[i]]; })], ["G5:G12", col(PED9)]],
     nomes: [["Norte", "C5:C12"], ["Sul", "D5:D12"], ["Leste", "E5:E12"]], alvo: "H5:H12",
@@ -198,7 +198,7 @@ var CMD = { cod: 19, aba: "COMANDO E19", titulo: "A CENTRAL <span>DE ENDEREÇOS<
 
 var PERG = ["Por que ÍNDICE + CORRESP busca para a esquerda e o PROCV não?",
   "Numa tabela de faixas \"até\", por que o PROCX precisa do modo 1? O que aconteceria com o PROCV aproximado?",
-  "No Robô do Armazém, que pedido fez o robô voltar com o item errado? O que a sua fórmula tinha de diferente?",
+  "Na Pista Ninja, que busca voltou com o item errado na primeira tentativa? O que a sua fórmula tinha de diferente?",
   "No seu trabalho (ou num trabalho que você imagina), que tabela você consultaria por linha E coluna ao mesmo tempo?"];
 
 var extras = {};

@@ -55,7 +55,8 @@ var OBST = [
   um(6, "A PALAVRA DA CÉLULA: G5 = o ESTOQUE do produto cuja descrição contém a palavra escrita em I5.", ["?"], "ESTOQUE", EST[tem("lisa")], "XLOOKUP(\"*\"&I5&\"*\",C5:C10,D5:D10,,2)", null, /\*/, { vals: [["I4:I5", [["PALAVRA"], ["lisa"]]]] }),
   // 8 · DESLOC, INDIRETO E ESCOLHER
   um(7, "ANDAR: G5 = DESLOC(B5;3;1), três linhas para baixo e uma para a direita de B5.", ["=DESLOC(", "B5;3;1)"], "ITEM", PRO[3], "OFFSET(B5,3,1)", "OFFSET"),
-  um(7, "O ENDEREÇO ESCRITO: G5 = SOMA(INDIRETO(I5)), a soma do intervalo escrito em I5.", ["=SOMA(", "INDIRETO(", "I5))"], "SOMA", EST.reduce(function (s, x) { return s + x; }, 0), "SUM(INDIRECT(I5))", "INDIRECT", null, { vals: [["I4:I5", [["ENDEREÇO"], ["D5:D10"]]]] }),
+  Object.assign(um(7, "O ENDEREÇO ESCRITO: G5 = SOMA(INDIRETO(I5)), a soma do intervalo escrito em I5.", ["=SOMA(", "INDIRETO(", "I5))"], "SOMA", EST.reduce(function (s, x) { return s + x; }, 0), "SUM(INDIRECT(I5))", "INDIRECT", null, { vals: [["I4", [["ENDEREÇO"]]]] }),
+    { monta: async function (H) { H.r("I5").values = [[u.desloca("D5:D10", H.off)]]; } }), // o endereço escrito anda com o bloco (o texto não é deslocado pelo motor)
   um(7, "O NÍVEL: G5 = o nível do número de I5 na lista Baixo, Médio, Alto.", ["?"], "NÍVEL", "Alto", "CHOOSE(I5,\"Baixo\",\"Médio\",\"Alto\")", "CHOOSE", null, { vals: [["I4:I5", [["NÚMERO"], [3]]]] })
 ];
 if (PALCO.teste) PALCO.teste.pista19 = { OBST: OBST, CAT: CAT };
@@ -66,5 +67,5 @@ return {
   emo: ["📍", "👉", "↩️", "✚", "📏", "⏮️", "✳️", "🧭"],
   regra: "Cada obstáculo pede a função da estação. As luzes acendem verde quando a sua busca devolve o valor certo. Valor digitado não vale: o PALCO exige a fórmula.",
   aviso: { ic: "🤖", t: "Desafio: O ROBÔ DO ARMAZÉM", d: "No Armazém Bandeirante, o robô separador só sabe andar até o endereço que a sua fórmula der. Você programa as buscas, e o PALCO roda os pedidos do turno com o armazém reabastecido e tudo trocado de lugar.",
-    msg: "Próxima parada: o desafio O Robô do Armazém (🎧 use fone). Depois, a Reflexão." }
+    msg: "Próxima parada: a Reflexão. Depois, o desafio O Robô do Armazém (🎧 use fone)." }
 };

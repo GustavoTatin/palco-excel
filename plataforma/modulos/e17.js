@@ -101,13 +101,13 @@ var MAGICAS = [
     sol: { "E5:E12": "=WORKDAY(C5,D5)" } },
   { fim: 12, t: "OS FERIADOS NO TERCEIRO ARGUMENTO", keys: ["=DIATRABALHO(", "C5;D5", ";$G$5:$G$9)", "Ctrl+D"],
     passos: ["Feriado também para a obra. A lista de feriados fica numa coluna (G5:G9) e entra no TERCEIRO argumento: =DIATRABALHO(C5;D5;$G$5:$G$9).",
-      "Trave a lista com $ (F4): a fórmula desce, a lista não pode descer junto. Sem $, a linha 12 olharia G12:G16, que está vazio.",
+      "Trave a lista com $ (F4): a fórmula desce, a lista não pode descer junto. Sem $, cada linha de baixo olharia uma lista que também desceu, e as últimas caem em células vazias.",
       "A Laje começa em 22/03 e leva 5 dias úteis: sem feriados termina em 29/03; com a Sexta-feira Santa (26/03) na lista, em 30/03."],
     tarefa: "E5:E12 = o TÉRMINO de cada serviço descontando os FERIADOS de G5:G9 (lista travada com $).",
     cab: ["B4:E4", ["SERVIÇO", "INÍCIO", "DIAS ÚTEIS", "TÉRMINO"]], vals: [["B5:D12", T2], ["G4", [["FERIADOS 2027"]]], ["G5:G9", col(FER2)]], alvo: "E5:E12",
     nf: [fdt("C5:C12"), fdt("E5:E12"), fdt("G5:G9")], monta: moldura(["G4"]),
     viva: [["E5:E12", "WORKDAY(C5,D5,$G$5:$G$9)", "n"]],
-    conf: [{ a: "E5:E12", v: ap(T2, function (l) { return diaTrab(l[1], l[2], FER2); }), fn: "WORKDAY", re: /\$G\$5:\$G\$9/ }],
+    conf: [{ a: "E5:E12", v: ap(T2, function (l) { return diaTrab(l[1], l[2], FER2); }), fn: "WORKDAY", ref: "$G$5:$G$9" }],
     sol: { "E5:E12": "=WORKDAY(C5,D5,$G$5:$G$9)" } },
   { fim: 12, t: "CONTAR PARA TRÁS (DIAS NEGATIVOS)", keys: ["=DIATRABALHO(", "C5;-D5", ";$G$5:$G$7)"],
     passos: ["A data da entrega é fixa e a pergunta é: quando eu preciso COMEÇAR? É o mesmo DIATRABALHO com os dias negativos.",
@@ -174,8 +174,8 @@ var MAGICAS = [
     cab: ["B4:E4", ["FUNCIONÁRIO", "ADMISSÃO", "ANOS", "MESES ALÉM"]], vals: [["B5:C12", T9], ["G4", [["CONSULTA"]]], ["G5", [[HOJE9]]]], alvo: "D5:E12",
     nf: [fdt("C5:C12"), fdt("G5")], monta: moldura(["G4"]),
     viva: [["D5:D12", "DATEDIF(C5,$G$5,\"Y\")", "n"], ["E5:E12", "DATEDIF(C5,$G$5,\"YM\")", "n"]],
-    conf: [{ a: "D5:D12", v: ap(T9, function (l) { return dataDif(l[1], HOJE9, "Y"); }), fn: "DATEDIF", re: /\$G\$5,"Y"\)/ },
-      { a: "E5:E12", v: ap(T9, function (l) { return dataDif(l[1], HOJE9, "YM"); }), fn: "DATEDIF", re: /\$G\$5,"YM"\)/ }],
+    conf: [{ a: "D5:D12", v: ap(T9, function (l) { return dataDif(l[1], HOJE9, "Y"); }), fn: "DATEDIF", ref: "$G$5", re: /,"Y"\)/ },
+      { a: "E5:E12", v: ap(T9, function (l) { return dataDif(l[1], HOJE9, "YM"); }), fn: "DATEDIF", ref: "$G$5", re: /,"YM"\)/ }],
     sol: { "D5:D12": "=DATEDIF(C5,$G$5,\"Y\")", "E5:E12": "=DATEDIF(C5,$G$5,\"YM\")" } },
   { fim: 12, t: "NÚMSEMANA E NÚMSEMANAISO", keys: ["=NÚMSEMANA(", "B5)", "·", "=NÚMSEMANAISO(", "B5)"],
     passos: ["NÚMSEMANA(data) conta a semana do ano começando no domingo, e a semana que tem o 1º de janeiro é sempre a semana 1.",
@@ -214,7 +214,7 @@ var CMD = { cod: 17, aba: "COMANDO E17", titulo: "O ESCRITÓRIO <span>DE PRAZOS<
 
 var PERG = ["Por que somar dias a uma data (C5+10) dá um prazo diferente do DIATRABALHO(C5;10)?",
   "Quando você usaria o código 11 e quando usaria um texto como \"1100000\" no DIATRABALHO.INTL?",
-  "Na Obra no Calendário, que mudança da semana derrubou o seu cronograma? O que você ajustou para ele se redesenhar sozinho?",
+  "Na Pista Ninja, que prazo deu uma data errada na primeira tentativa? O que faltava na fórmula (feriados, folgas ou o dia de início)?",
   "No seu trabalho (ou num trabalho que você imagina), que prazo você calcularia em dias úteis e com que feriados?"];
 
 // desafio em arquivo próprio, carregado só quando o aluno entra nele (como no E14, no E15 e no E16)

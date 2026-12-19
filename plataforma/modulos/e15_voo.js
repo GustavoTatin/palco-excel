@@ -272,7 +272,7 @@ var DICAS = [null,
 var DICA7 = ["Some os dois tanques ANTES de multiplicar pela densidade. Fórmulas › Avaliar Fórmula mostra a ordem que o Excel segue.",
   "Clique em I8 › Fórmulas › Rastrear Precedentes. A seta sai do PESO POR PESSOA ou de outra célula do manual?",
   "O PESO TOTAL soma o avião vazio, o combustível (I7), as pessoas (I8) e a CARGA. Rastrear Precedentes mostra quem ficou de fora.",
-  "MARGEM = peso máximo − peso total. Ctrl+` (Mostrar Fórmulas): I10 aparece como conta ou como número?",
+  "MARGEM = peso máximo − peso total. Ctrl+' (Mostrar Fórmulas): I10 aparece como conta ou como número?",
   "Margem zero ou positiva libera; negativa é PESADO DEMAIS. A DECISÃO olha a MARGEM?"];
 
 function ficha(k, res) { return FICHA[k].map(function (x) { var r = res[x[0]]; return { id: x[0], t: x[1], crit: !!x[2], ok: r ? r[0] : null, why: r && !r[0] ? r[1] || "" : "" }; }); }
@@ -350,9 +350,9 @@ var FASES = [null,
     ex: ["O preço de um produto na tabela, por código.", "=SENÃODISP(PROCX(B5;H5:H40;I5:I40);\"SEM CADASTRO\").", "SEERRO no lugar de SENÃODISP esconde até a fórmula quebrada da tabela: o problema some da sua frente."],
     trab: "No trabalho: busca de preço, de cliente, de funcionário. Não achou é uma coisa; a tabela com erro é outra, e precisa aparecer." },
   { nome: "A CAIXA-PRETA", ic: "📦", cor: "#212F3C", quem: "Inspetora Vera", regra: "Audite a cadeia inteira: cada fórmula olha as células certas, na ordem certa.",
-    faz: "Audite I7:I11 com Ctrl+`, Rastrear Precedentes e Avaliar Fórmula. O Dirceu deixou TRÊS defeitos diferentes na cadeia do peso e balanceamento.",
+    faz: "Audite I7:I11 com Ctrl+', Rastrear Precedentes e Avaliar Fórmula. O Dirceu deixou TRÊS defeitos diferentes na cadeia do peso e balanceamento.",
     brief: "Esta é a conta que decide se o Andorinha sai do chão com segurança: combustível, pessoas, peso total, margem. O Dirceu deixou três defeitos escondidos. Nada dá erro na tela; o perigo é justamente esse.",
-    ex: ["Uma nota fiscal: subtotal, desconto, total.", "Ctrl+` mostra todas as fórmulas de uma vez. Fórmulas › Rastrear Precedentes desenha setas. Avaliar Fórmula mostra a conta passo a passo.", "Número digitado no meio da cadeia, célula errada, parêntese faltando e fórmula que cita a si mesma não dão #ERRO: dão resultado errado."],
+    ex: ["Uma nota fiscal: subtotal, desconto, total.", "Ctrl+' mostra todas as fórmulas de uma vez. Fórmulas › Rastrear Precedentes desenha setas. Avaliar Fórmula mostra a conta passo a passo.", "Número digitado no meio da cadeia, célula errada, parêntese faltando e fórmula que cita a si mesma não dão #ERRO: dão resultado errado."],
     trab: "No trabalho: a planilha herdada de outra pessoa. Antes de confiar, audite: de onde vem cada número?" },
   { nome: "OS DOIS MOTORES", ic: "🛠️", cor: "#145A32", quem: "Mecânica Tânia", regra: "SÓ UM FALHOU? acende com um motor parado e apaga com os dois.",
     faz: "Na aba VOO 8 MOTORES, conserte I7 com XOU: =XOU(C7=\"FALHA\";C8=\"FALHA\").",
@@ -369,7 +369,7 @@ var PISTAS = [null,
   "Davi: \"Escreva SBRF em C7. O que o PARÂMETRO responde para um código que não está na lista? E cada código está ao lado da frequência DELE?\"",
   "Tânia: \"Escreva 0 em C8. Depois escreva FALHA. A sua proteção pega os dois casos, nas DUAS células?\"",
   "Vera: \"Escaneie uma mala que não existe (BG-000). Agora troque o peso de uma mala do manifesto por =1/0. O painel tem que esconder os dois erros, ou só um?\"",
-  "Vera: \"Ctrl+` mostra as fórmulas. Clique em cada célula do painel e use Rastrear Precedentes: alguma seta vem de lugar estranho? Alguma célula não tem seta nenhuma?\"",
+  "Vera: \"Ctrl+' mostra as fórmulas. Clique em cada célula do painel e use Rastrear Precedentes: alguma seta vem de lugar estranho? Alguma célula não tem seta nenhuma?\"",
   "Tânia: \"Escreva FALHA nos DOIS motores. O OU acende. Deveria acender o SÓ UM FALHOU?\""];
 
 if (PALCO.teste) PALCO.teste.voo = { mundo: mundo, onda: onda, julga: julga, resumo: resumo, placar: placar, status: status, Sorte: Sorte, FICHA: FICHA, FASES: FASES,
@@ -625,7 +625,7 @@ return function voo(c) {
     var p = pontos(), m = medalha(p), venc = [1, 2, 3, 4, 5, 6, 7].filter(function (k) { return st.fase[k] && st.fase[k].venceu; }).length, tempo = st.inicio ? Math.round((Date.now() - st.inicio) / 1000) : 0;
     R.innerHTML = PALCO.topo("FIM DO <span>VOO DE TESTE</span>") + '<div class="caixa entra"><div style="font-size:54px;text-align:center">' + (m[2] ? m[1].split(" ")[0] : "✈️") + "</div>" +
       '<div class="placar"><div><b>' + p + "/" + TOTAL + '</b><small>PONTOS</small></div><div><b>' + venc + '/7</b><small>VOOS</small></div><div><b>' + fmt(tempo * 1000).slice(0, 5) + '</b><small>TEMPO</small></div></div>' +
-      '<div class="msg">' + (m[2] ? "Medalha " + m[1] + "! Insígnia: Mecânico(a) de Voo." : "Faltaram " + (150 - p) + " pontos para o bronze.") + " Na reflexão: que defeito do Seu Dirceu foi o mais difícil de achar, e qual ferramenta mostrou ele?</div>" +
+      '<div class="msg">' + (m[2] ? "Medalha " + m[1] + "! Insígnia: Mecânico(a) de Voo." : "Faltaram " + (150 - p) + " pontos para o bronze.") + " Pense: que defeito do Seu Dirceu foi o mais difícil de achar, e qual ferramenta mostrou ele?</div>" +
       '<div class="msg" id="m">Gravando...</div><div class="linha"><button class="sec" id="btS">◄ VOLTAR AO MAPA</button><button id="btV">VOLTAR À AULA</button></div></div>';
     PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar; document.getElementById("btS").onclick = mapa;
     var fs = {}; for (var k = 1; k <= 7; k++) { var x = st.fase[k]; if (x) fs[k] = { venceu: x.venceu, pulou: x.pulou, dica: x.dica, falhas: x.falhas, meia: x.meia, des: x.des, pts: ptsF(k) }; }

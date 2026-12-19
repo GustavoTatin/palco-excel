@@ -19,7 +19,7 @@ var AQ = {
   apoio: "Os dados estão em H4:I13. O pedido 7 TEM que ficar vazio: é de propósito.",
   monta: async function (ws, ctx) {
     ws.getRange("H3").values = [["🚦 O QUE O EXCEL VAI JULGAR"]]; ws.getRange("H3").format.font.bold = true; ws.getRange("H3").format.font.color = "#A0442F";
-    ws.getRange("H4:I13").values = [["ITEM", "VALOR"], ["NOTA", 7], ["MÍNIMA", 6], ["VENDA", 1200], ["META", 1000], ["COMPRA", 350], ["VENDAS", 0], ["PONTOS", 8], ["RESPOSTA", "Sim"], ["NOME", "Bia"]];
+    ws.getRange("H4:I13").values = [["ITEM", "VALOR"], ["NOTA", 7], ["MÍNIMA", 6], ["VENDA", 1200], ["META", 1000], ["COMPRA", 350], ["VENDAS", 0], ["PONTOS", 9], ["RESPOSTA", "Sim"], ["NOME", "Bia"]];
     ws.getRange("H4:I4").format.fill.color = "#001838"; ws.getRange("H4:I4").format.font.color = "#FFFFFF"; ws.getRange("H4:I4").format.font.bold = true;
     ws.getRange("H5:I13").format.fill.color = "#E8EEF6"; ws.getRange("H5:H13").format.font.bold = true;
     ws.getRange("H:H").format.columnWidth = 80; ws.getRange("I:I").format.columnWidth = 70; ws.getRange("G:G").format.columnWidth = 14;
@@ -33,7 +33,7 @@ var AQ = {
     { p: "SE a NOTA for maior ou igual à MÍNIMA travada ($I$6), \"PASSA\"; senão, \"NÃO PASSA\"", k: ["=SE(", "I5>=", "I6", "F4", ";\"PASSA\";\"NÃO PASSA\")"], ok: fx("PASSA", "IF", /\$I\$6/) },
     { p: "SE com conta: a COMPRA a partir de 200 paga COMPRA × 0,9; abaixo disso, a própria COMPRA", k: ["=SE(", "I9>=200", ";", "I9*0,9", ";", "I9", ")"], ok: fx(315, "IF") },
     { p: "O SE que se cala: VENDAS maior que 0 dá VENDAS × 50; senão, vazio (\"\")", k: ["=SE(", "I10>0", ";", "I10*50", ";", "\"\"", ")"], ok: fx("", "IF", /""/) },
-    { p: "SE dentro de SE: PONTOS 9 ou mais \"OURO\"; 7 ou mais \"PRATA\"; senão \"BRONZE\"", k: ["=SE(", "I11>=9", ";\"OURO\";", "SE(", "I11>=7", ";\"PRATA\";\"BRONZE\"))"], ok: fx("PRATA", "IF", /IF\(.*IF\(/) },
+    { p: "SE dentro de SE: PONTOS 9 ou mais \"OURO\"; 7 ou mais \"PRATA\"; senão \"BRONZE\"", k: ["=SE(", "I11>=9", ";\"OURO\";", "SE(", "I11>=7", ";\"PRATA\";\"BRONZE\"))"], ok: fx("OURO", "IF", /IF\(.*IF\(/) },
     { p: "VERDADEIRO vale 1: (VENDA >= META) vezes 1", k: ["=(", "I7>=I8", ")*1"], ok: fx(1, [], /^=(?!.*IF\().*[<>=]/) },
     { p: "Quantos testes deram VERDADEIRO? (NOTA >= MÍNIMA) + (VENDA >= META)", k: ["=(", "I5>=I6", ")+(", "I7>=I8", ")"], ok: fx(2, [], /^=(?!.*IF\().*[<>=].*\+.*[<>=]/) },
     { p: "Maiúscula não muda nada: a RESPOSTA (Sim) é igual a \"sim\"?", k: ["=", "I12", "=", "\"sim\""], ok: fx(true, [], /="SIM"|"SIM"=/) },
@@ -52,7 +52,7 @@ var MAGICAS = [
     passos: ["Toda comparação é uma pergunta de sim ou não: =C5>=D5 responde VERDADEIRO (bateu a meta) ou FALSO.", "Escreva em E5, aperte Enter, selecione E5:E10 e use Ctrl+D para descer a pergunta para todos.", "Você não digita VERDADEIRO nem FALSO: quem responde é o Excel, e a resposta muda sozinha quando a venda muda."],
     tarefa: "E5:E10 = a VENDA bateu a META? (=C5>=D5, copiado para baixo)",
     cab: ["B4:E4", ["VENDEDOR", "VENDA", "META", "BATEU A META?"]], vals: [["B5:D10", V8]], alvo: "E5:E10",
-    conf: [{ a: "E5:E10", v: function (i) { return V8[i][1] >= V8[i][2]; }, re: />=/ }], sol: { "E5:E10": "=C5>=D5" } },
+    conf: [{ a: "E5:E10", v: function (i) { return V8[i][1] >= V8[i][2]; }, re: />=|<=/ }], sol: { "E5:E10": "=C5>=D5" } },
   { fim: 7, t: "OS SEIS OPERADORES", antes: [["A", "B", "A<>B"], ["5", "5", "?"], ["3", "8", "?"]], depois: [["A", "B", "A<>B"], ["5", "5", "FALSO"], ["3", "8", "VERDADEIRO"]],
     ops: ["Decorou a tabela de respostas", "Operadores = <> > < >= <= comparando B com C", "Usou a função SE em todas"], certa: 1,
     keys: ["=", "B5", "<>", "C5", "·", "=", "B5", ">=", "C5"],
@@ -67,7 +67,7 @@ var MAGICAS = [
     passos: ["\"7 ou mais\" inclui o 7: o operador certo é >=. Em D5: =C5>=7.", "Selecione D5:D10 e Ctrl+D, ou dê duplo clique na alça de D5.", "Armadilha da fronteira: com >7, quem tirou exatamente 7 fica reprovado. Sempre teste o valor que está na fronteira."],
     tarefa: "D5:D10 = o aluno foi aprovado? Aprova quem tirou 7 OU MAIS.",
     cab: ["B4:D4", ["ALUNO", "NOTA", "APROVADO?"]], vals: [["B5:C10", linhas(N3)]], alvo: "D5:D10",
-    conf: [{ a: "D5:D10", v: function (i) { return N3[i] >= 7; }, re: />=/ }], sol: { "D5:D10": "=C5>=7" } },
+    conf: [{ a: "D5:D10", v: function (i) { return N3[i] >= 7; }, re: />=|<=/ }], sol: { "D5:D10": "=C5>=7" } },
   { fim: 10, t: "O PRIMEIRO SE", antes: [["NOTA", "SITUAÇÃO"], ["8", "?"], ["5,5", "?"]], depois: [["NOTA", "SITUAÇÃO"], ["8", "APROVADO"], ["5,5", "RECUPERAÇÃO"]],
     ops: ["Digitou APROVADO ou RECUPERAÇÃO em cada linha", "=SE(teste; se sim; se não), com os textos entre aspas", "Usou Localizar e Substituir"], certa: 1,
     keys: ["=SE(", "C5>=7", ";", "\"APROVADO\"", ";", "\"RECUPERAÇÃO\"", ")"],
@@ -149,7 +149,7 @@ var DEMOS = [
    tudo(["Ctrl", "D"], "Desce até D10.")]
 ];
 MAGICAS.forEach(function (m, i) { m.demo = DEMOS[i]; });
-var CMD = { cod: 8, aba: "COMANDO E08", titulo: "O EXCEL <span>DECIDE</span>", resumo: "O EXCEL DECIDE · seu resumo de comparações e SE", magicas: MAGICAS, proxima: "a Função Relâmpago (rodada 2)" };
+var CMD = { cod: 8, aba: "COMANDO E08", titulo: "O EXCEL <span>DECIDE</span>", resumo: "O EXCEL DECIDE · seu resumo de comparações e SE", magicas: MAGICAS, proxima: "a Pista Ninja" };
 
 var PERG = ["Explique com as suas palavras a diferença entre > e >=. Dê um exemplo do trabalho ou da escola em que trocar um pelo outro dá problema.",
   "Por que guardar o limite (meta, nota mínima) numa célula travada é melhor do que digitar o número dentro do SE?",

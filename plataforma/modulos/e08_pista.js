@@ -110,5 +110,5 @@ return {
   estacoes: ["REVISÃO: & E $", "COMPARAÇÕES", "A FRONTEIRA", "SE SIMPLES", "SE COM CONTA E LIMITE", "VAZIO E MAIÚSCULAS", "SE DENTRO DE SE", "LÓGICO VIRA NÚMERO"],
   emo: ["🔗", "⚖️", "🚧", "🔀", "🧮", "🔇", "🧩", "🔢"],
   aviso: { ic: "🎻", t: "Desafio A ORQUESTRA DE UMA PLANILHA SÓ", d: "Agora é com você: a orquestra do coreto toca sem parar e cada músico entra, cala e muda de força pelas regras de SE que você escrever na partitura.",
-    msg: "Próxima parada: o desafio A Orquestra de uma Planilha Só (🎧 use fone). Depois, a Reflexão." }
+    msg: "Próxima parada: a Reflexão. Depois, o desafio A Orquestra de uma Planilha Só (🎧 use fone)." }
 };

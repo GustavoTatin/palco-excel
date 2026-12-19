@@ -108,7 +108,7 @@ var OBST = [
     viva: [["D5:D10", "IFERROR(VLOOKUP(B5,$G$5:$H$8,2,FALSE),0)*C5", "n"]],
     conf: [{ a: "D5:D10", v: ap(QTP, function (x) { return (prc(x[0]) || 0) * x[1]; }), fn: ["IFNA", "XLOOKUP"] }] },
   // 8 · AUDITORIA
-  { e: 7, fim: 10, t: "UM NÚMERO DIGITADO: em E5:E10 (=C×D) alguém digitou um valor. Ache com Ctrl+` e deixe só contas.", keys: ["Ctrl+`", "…", "=C5*D5"],
+  { e: 7, fim: 10, t: "UM NÚMERO DIGITADO: em E5:E10 (=C×D) alguém digitou um valor. Ache com Ctrl+' e deixe só contas.", keys: ["Ctrl+'", "…", "=C5*D5"],
     cab: ["B4:E4", ["ITEM", "QTD", "PREÇO", "TOTAL"]], vals: [["B5:D10", ITM]], nf: [["E5:E10", "0.00"]], grade: "B5:E10", viva: [["E5:E10", "C5*D5", "n"]],
     monta: async function (H) { H.r("E5:E10").formulas = ITM.map(function (x, i) { var l = 5 + i + H.off; return [i === 4 ? 10 : "=C" + l + "*D" + l]; }); },
     conf: [{ a: "E5:E10", v: ap(ITM, function (x) { return x[1] * x[2]; }) }] },
@@ -129,5 +129,5 @@ return {
   emo: ["🔗", "🔄", "🔀", "🪜", "🎛️", "🩹", "🔎", "🕵️"],
   regra: "Cada obstáculo pede a função da estação. As luzes acendem verde quando a sua fórmula dá o resultado certo; a conferência também olha se você usou a função pedida.",
   aviso: { ic: "✈️", t: "Desafio: O VOO DE TESTE", d: "O Seu Dirceu deixou o computador de bordo do Andorinha cheio de defeitos. Você audita e conserta cada sistema, e o PALCO voa com ele: se o painel errar, o voo não fecha.",
-    msg: "Próxima parada: o desafio O Voo de Teste (🎧 use fone). Depois, a Reflexão." }
+    msg: "Próxima parada: a Reflexão. Depois, o desafio O Voo de Teste (🎧 use fone)." }
 };

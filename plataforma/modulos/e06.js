@@ -12,7 +12,7 @@ function injeta() { if (!document.getElementById("e06css")) { var s = document.c
 // fórmula normalizada para comparar (sem espaços, maiúsculas, ; vira ,)
 function norm(f) { return String(f == null ? "" : f).replace(/\s+/g, "").replace(/;/g, ",").toUpperCase(); }
 function iguaisF(f, alvo) { // aceita a ordem trocada num produto simples (A*B = B*A)
-  var a = norm(f), b = norm(alvo);
+  var a = norm(String(f).replace(/'AQUECIMENTO E06'!/gi, "")), b = norm(alvo); // clicar em H3 depois de ir à guia DADOS escreve 'AQUECIMENTO E06'!
   if (a === b) return true;
   if (/^=[^()]*\*[^()]*$/.test(a) && /^=[^()]*\*[^()]*$/.test(b)) return a.slice(1).split("*").sort().join("*") === b.slice(1).split("*").sort().join("*");
   return false;
@@ -209,7 +209,7 @@ var MAGICAS = [
       return /\$F\$/.test(String(nm.formula).toUpperCase()) && todasF(r) && r.formulas.every(function (l) { return /DOLAR/i.test(l[0]); }) && bate(r, function (i) { return USD[i] * DOL; }); } },
   { fim: 6, t: "O VÍNCULO COM OUTRO ARQUIVO", antes: [["PREÇO DO FORNECEDOR"], ["(está em outro arquivo)"]], depois: [["PREÇO DO FORNECEDOR"], ["=[FORNECEDOR.xlsx]Planilha1!$A$1"]],
     ops: ["Digitou o número que viu no outro arquivo", "Copiou no outro arquivo e usou Colar Especial › Colar Vínculo", "Moveu a aba para esta pasta"], certa: 1,
-    keys: ["Ctrl+N", "1500", "Ctrl+B", "Ctrl+C", "Colar Vínculo"], passos: ["Crie uma pasta nova (Ctrl+N), digite 1500 em A1 e salve como FORNECEDOR.xlsx (Ctrl+B).", "Copie A1 (Ctrl+C), volte para esta pasta, clique em D5 e use Página Inicial › Colar › Colar Vínculo: =[FORNECEDOR.xlsx]Planilha1!$A$1.", "Mude o 1500 no FORNECEDOR: o D5 acompanha. Dados › Editar Links mostra os arquivos ligados: Atualizar, Alterar Fonte, Quebrar Vínculo."],
+    keys: ["Ctrl+O", "1500", "Ctrl+B", "Ctrl+C", "Colar Vínculo"], passos: ["Crie uma pasta nova (Ctrl+O), digite 1500 em A1 e salve como FORNECEDOR.xlsx (Ctrl+B).", "Copie A1 (Ctrl+C), volte para esta pasta, clique em D5 e use Página Inicial › Colar › Colar Vínculo: =[FORNECEDOR.xlsx]Planilha1!$A$1.", "Mude o 1500 no FORNECEDOR: o D5 acompanha. Dados › Editar Links mostra os arquivos ligados: Atualizar, Alterar Fonte, Quebrar Vínculo."],
     tarefa: "Em D5, um VÍNCULO com A1 do arquivo FORNECEDOR.xlsx (que você cria, com 1500 em A1).",
     monta: function (ws) { ws.getRange("B4:D4").values = [["", "", "PREÇO DO FORNECEDOR"]]; ws.getRange("D5").format.fill.color = "#FFF6D6"; },
     confere: async function (W, ctx) { var r = await lerF(W, ctx, "D5"); return eFormula(r.formulas[0][0]) && /\[[^\]]*\.xls[xmb]?\]/i.test(r.formulas[0][0]) && perto(r.values[0][0], 1500); } },
@@ -232,13 +232,15 @@ var MAGICAS = [
 
 // desloca endereços A1 ("B5:C16", "$F$5", "5:5") para o bloco da mágica atual
 function desloca(a, off) {
-  return String(a).replace(/(\$?[A-Z]{1,2}\$?)(\d+)/g, function (m, c, l) { return c + (+l + off); }).replace(/^(\d+):(\d+)$/, function (m, x, y) { return (+x + off) + ":" + (+y + off); });
+  return String(a).replace(/(\$?[A-Z]{1,2}\$?)(\d+)/g, function (m, c, l) { return l.charAt(0) === "0" ? m : c + (+l + off); }).replace(/^(\d+):(\d+)$/, function (m, x, y) { return (+x + off) + ":" + (+y + off); });
 }
 function bloco(ws, off) { return { off: off, getRange: function (a) { return ws.getRange(desloca(a, off)); } }; }
 // desloca os endereços citados nos textos; F2, F3 e F4 soltos são teclas; A1 do arquivo novo e nomes de arquivo não mudam
 function dTxt(t, off) {
-  return String(t).replace(/(^|[^A-Za-z0-9_\[])(\$?)([B-K])(\$?)(\d+)\b/g, function (m, pre, d1, c, d2, l, pos, s) {
-    if (c === "F" && !d1 && !d2 && (l === "2" || l === "3" || l === "4") && s.charAt(pos + m.length) !== ":" && pre !== ":") return m;
+  return String(t).replace(/\blinha (\d+)\b/g, function (m, l) { return "linha " + (+l + off); }).replace(/(^|[^A-Z$])\$(\d+)\b/g, function (m, pre, l) { return pre + "$" + (+l + off); })
+    .replace(/(^|[^A-Za-z0-9_\[])(\$?)([B-K])(\$?)(\d+)\b/g, function (m, pre, d1, c, d2, l, pos, s) {
+    if (l.charAt(0) === "0") return m; // "TABELA E06": nome de aba, não endereço
+    if (c === "F" && !d1 && !d2 && (l === "2" || l === "3" || l === "4") && !/^:\$?[A-Z]/.test(s.slice(pos + m.length)) && pre !== ":") return m;
     return pre + d1 + c + d2 + (+l + off);
   });
 }
@@ -284,7 +286,7 @@ var DEMOS = [
    S(["arrastar a guia AJUSTE"], "Arrasta a guia AJUSTE para entre JAN e MAR: ela entra sozinha na soma.", async function (H, ctx) { var m = ctx.workbook.worksheets.getItem("MAR"); m.load("position"); await ctx.sync(); ctx.workbook.worksheets.getItem("AJUSTE").position = m.position; await ctx.sync(); H.ws.activate(); H.r("C5:C10").select(); }, 2800)],
   [S(["clique F5", "Caixa de Nome", "DOLAR", "Enter"], "Clica em F5 e, na Caixa de Nome, digita DOLAR e Enter.", async function (H, ctx) { ctx.workbook.names.add("DOLAR", H.r("$F$5")); H.r("F5").select(); }, 2400),
    S(["=C5*DOLAR"], "=C5*DOLAR e arrasta: o nome não anda. É um cadeado que se lê.", async function (H) { H.r("D5:D10").formulas = linhas(6, function (i) { return ["=C" + H.linha(5 + i) + "*DOLAR"]; }); H.r("D10").select(); }, 2600)],
-  [S(["Ctrl+N", "1500", "Ctrl+B"], "Este o PALCO não faz sozinho: precisa de um arquivo novo, o FORNECEDOR.xlsx, com 1500 em A1.", vai("D5"), 3000),
+  [S(["Ctrl+O", "1500", "Ctrl+B"], "Este o PALCO não faz sozinho: precisa de um arquivo novo, o FORNECEDOR.xlsx, com 1500 em A1.", vai("D5"), 3000),
    S(["Ctrl+C", "Colar Vínculo"], "Copia A1 de lá e, aqui em D5, Colar › Colar Vínculo. A fórmula fica assim:", poe("D5", [["'=[FORNECEDOR.xlsx]Planilha1!$A$1"]]), 3200)],
   [S(["D5", "Ctrl", "["], "D5 e Ctrl+[: o Excel pula para as células de onde D5 puxa (F7 e F8).", vai("F7:F8"), 2400),
    S(["Ctrl", "["], "Ctrl+[ de novo: chega nos números digitados, H9 e H10.", vai("H9:H10"), 2200),
