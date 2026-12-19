@@ -111,8 +111,8 @@
       PALCO.professor.abrir();
     } catch (e) { R.innerHTML += '<div class="msg erro">Não consegui abrir a tela do professor: ' + esc(e.message) + "</div>"; }
   }
-  // página com os guias completos de resolução (traz o gabarito; é uma página privada do professor no claude.ai)
-  var GUIAS_URL = "https://claude.ai/artifact/1djswUvXALdiM5YJTTuodF";
+  // página com os guias completos de resolução (traz o gabarito; fica no site do PALCO em guias/, aberta sem login, decisão do professor 19/12/2026)
+  var GUIAS_URL = "https://gustavotatin.github.io/palco-excel/guias/index.html";  // site do PALCO, abre sem login (19/12/2026)
   var GUIAS_SO_PROFESSOR = false;  // true: botão só nas contas livres (professor); false: aparece para todos (decisão do professor, 16/12/2026)
   function abreGuias() {
     try { if (window.Office && Office.context && Office.context.ui && Office.context.ui.openBrowserWindow) { Office.context.ui.openBrowserWindow(GUIAS_URL); return; } } catch (e) {}
