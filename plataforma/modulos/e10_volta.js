@@ -273,9 +273,12 @@ function porque(k, pc, v, f, nf, D) {
   var mostra = function (x) { return unid === "d" ? quando(x, D.esp) : unid === "h" ? durTxt(x) : (Math.round(x * 100) / 100).toLocaleString("pt-BR"); };
   return ["torto", "a viagem diz " + mostra(pc.esp) + ", a fita diz " + mostra(v)];
 }
-function julga(k, D, VV, FF, NF) {
+function diaExtenso(t, v) { var d = new Date(Date.UTC(1899, 11, 30) + Math.floor(v) * 86400000).getUTCDay(), x = String(t == null ? "" : t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+  return x === ["domingo", "segunda-feira", "terca-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sabado"][d] || x === ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][d]; }
+function julga(k, D, VV, FF, NF, TT) {
   return pecas(k, D).map(function (pc) {
     var r = pc.r - 1, c = 3 + pc.cl, v = VV[r][c], f = FF[r][c], nf = NF ? NF[r][c] : "";
+    if (pc.tipo === "sem" && TT && typeof v === "number" && diaExtenso(TT[r][c], v)) nf = "dddd"; // o Excel em português pode devolver o formato localizado: vale o nome do dia que a célula mostra
     var q = porque(k, pc, v, f, nf, D); return Object.assign({}, pc, { v: v, f: f, st: q ? q[0] : "ok", why: q ? q[1] : "" });
   });
 }
@@ -392,8 +395,8 @@ return function voltaAoMundo(c) {
   }
   async function le() {
     return Excel.run(async function (ctx) {
-      var ws = ctx.workbook.worksheets.getItem(ABA), r = ws.getRange("A1:M" + L.FIM); r.load("values,formulas,numberFormat"); await ctx.sync();
-      return { V: r.values, F: r.formulas, NF: r.numberFormat };
+      var ws = ctx.workbook.worksheets.getItem(ABA), r = ws.getRange("A1:M" + L.FIM); r.load("values,formulas,numberFormat,text"); await ctx.sync();
+      return { V: r.values, F: r.formulas, NF: r.numberFormat, T: r.text };
     });
   }
   async function escreveSol(k) {
@@ -660,7 +663,7 @@ return function voltaAoMundo(c) {
     async function confere() {
       if (viajando) return;
       try { lido = await le(); } catch (e) { return; }
-      J = julga(k, D0, lido.V, lido.F, lido.NF); tudoOk = J.every(function (p) { return p.st === "ok"; });
+      J = julga(k, D0, lido.V, lido.F, lido.NF, lido.T); tudoOk = J.every(function (p) { return p.st === "ok"; });
       var bz = document.getElementById("bZ"); if (bz) bz.disabled = !tudoOk;
       var inf = document.getElementById("inf"); if (inf) inf.textContent = "📖 espelho " + D0.esp + " · 💷 £" + D0.preco + "/h · fase " + k + (tudoOk ? " · ✅ pronta para zarpar" : "");
       lista(); desenhaParado();
@@ -688,7 +691,7 @@ return function voltaAoMundo(c) {
           for (var f = 6; f >= 0; f--) { cena(cx, { navio: onde(t, cad.ch, cad.pa), cor: corPortos(), raio: f / 10, raioX: xy(PORTOS[Math.min(gp.p, 8)].lon, 0)[0], dias: diasDe(cad.ch, cad.pa), t: t, titulo: "⚡ golpe do Detetive", sub: PORTOS[Math.min(gp.p, 9)].n }); await dorme(60); }
           var antes = lido;
           D = gp.D; await escreveDados(k, D); await dorme(1500); if (!vivo(minha)) return;
-          lido = await le(); J = julga(k, D, lido.V, lido.F, lido.NF);
+          lido = await le(); J = julga(k, D, lido.V, lido.F, lido.NF, lido.T);
           var ruins = J.filter(function (p) { return p.st !== "ok"; });
           // o passado não muda: os carimbos antes do golpe têm que ficar iguais
           var mudou = antes && gp.tipo !== "espelho" && gp.tipo !== "preco" && gp.tipo !== "jornal" ? J.filter(function (p) { return p.tipo === "cheg" && p.cl < gp.p && !perto(antes.V[p.r - 1][3 + p.cl], p.v); }) : [];
