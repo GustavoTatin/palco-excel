@@ -118,9 +118,10 @@ function kit(ws, off, e, ctx) {
       ["EdgeTop", "EdgeBottom", "EdgeLeft", "EdgeRight"].forEach(function (b) { var x = g.format.borders.getItem(b); x.style = "Dash"; x.color = "#D9A441"; x.weight = "Medium"; });
       if (txt) { var t = H.r(a.split(":")[0]).getOffsetRange(-1, 0); t.values = [[txt]]; t.format.font.color = "#B5651D"; t.format.font.bold = true; }
     },
-    // planilha viva: verde quando a célula é FÓRMULA e dá o resultado da expressão; vermelho quando tem algo errado
+    // planilha viva: verde quando a célula é FÓRMULA e dá o resultado da expressão; vermelho quando tem algo errado (tipo "n" número, "x" texto exato)
     viva: function (a, expr, tipo) {
-      var c = a.split(":")[0], ok = tipo === "n" ? "AND(ISFORMULA(" + c + "),ISNUMBER(" + c + "),ABS(" + c + "-(" + expr + "))<0.000001)" : "AND(ISFORMULA(" + c + ")," + c + "=(" + expr + "))";
+      var c = a.split(":")[0], ok = tipo === "n" ? "AND(ISFORMULA(" + c + "),ISNUMBER(" + c + "),ABS(" + c + "-(" + expr + "))<0.000001)"
+        : tipo === "x" ? "AND(ISFORMULA(" + c + "),ISTEXT(" + c + "),EXACT(" + c + ",(" + expr + ")))" : "AND(ISFORMULA(" + c + ")," + c + "=(" + expr + "))"; // "x": texto exato (o = do Excel ignora maiúsculas)
       H.cf(a, "=IFERROR(" + ok + ",FALSE)", OK, 0);
       H.cf(a, "=AND(" + c + "<>\"\",NOT(IFERROR(" + ok + ",FALSE)))", RUIM, 1);
     }
