@@ -26,6 +26,7 @@
   Object.assign(CURSO[16], { mod: "e17.js", et: 5 }); // E17: aquecimento, comandos, Pista, reflexão e desafio A Obra no Calendário
   Object.assign(CURSO[17], { mod: "e18.js", et: 5 }); // E18: aquecimento, comandos, Pista, reflexão e desafio A Triagem da Madrugada
   Object.assign(CURSO[18], { mod: "e19.js", et: 5 }); // E19: aquecimento, comandos, Pista, reflexão e desafio O Robô do Armazém
+  Object.assign(CURSO[19], { mod: "e20.js", et: 5 }); // E20: aquecimento, comandos, Pista, reflexão e desafio O Painel da Rodoviária
 
   // ------------------------------------------------------------------ utilidades
   function guardaSessao() { try { localStorage.setItem("palco_sessao", JSON.stringify({ token: S.token, usuario: S.usuario })); } catch (e) {} }
@@ -247,8 +248,8 @@
     return PALCO.modulos[a.n];
   }
   // MAPA 3D (07/12/2026): carrossel com as cenas do desafio de cada encontro (vídeos originais em cenas/)
-  var DESAFIO = { 1: "Caça ao Tesouro", 2: "Maratona de Manipulação", 3: "Tesselas", 4: "O Baile de Máscaras", 5: "Refloresta: o Drone Colibri", 6: "Torre Viva", 7: "O Relógio da Estação", 8: "A Orquestra de uma Planilha Só", 9: "O Mapa da Água", 10: "A Volta ao Mundo em 80 Dias", 11: "O Laboratório de Cores", 12: "A Final ao Vivo", 13: "A Fábrica de Bicicletas", 14: "O Porto Blindado", 15: "O Voo de Teste", 16: "O Céu sob Encomenda", 17: "A Obra no Calendário", 18: "A Triagem da Madrugada", 19: "O Robô do Armazém" };
-  var TEMA = {}; // desafios com tema definido, ainda em produção (os do E13 ao E19 já estão no ar, em DESAFIO)
+  var DESAFIO = { 1: "Caça ao Tesouro", 2: "Maratona de Manipulação", 3: "Tesselas", 4: "O Baile de Máscaras", 5: "Refloresta: o Drone Colibri", 6: "Torre Viva", 7: "O Relógio da Estação", 8: "A Orquestra de uma Planilha Só", 9: "O Mapa da Água", 10: "A Volta ao Mundo em 80 Dias", 11: "O Laboratório de Cores", 12: "A Final ao Vivo", 13: "A Fábrica de Bicicletas", 14: "O Porto Blindado", 15: "O Voo de Teste", 16: "O Céu sob Encomenda", 17: "A Obra no Calendário", 18: "A Triagem da Madrugada", 19: "O Robô do Armazém", 20: "O Painel da Rodoviária" };
+  var TEMA = {}; // desafios com tema definido, ainda em produção (os do E13 ao E20 já estão no ar, em DESAFIO)
   var CENA = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]; // encontros com maquete em cenas/ (anim, giro e capa); os demais mostram o cartão lacrado
   var GLIFO = ["↖", "▭", "▽", "0,00", "=", "$", "Σ", "SE", "≥", "D/M", "PROC", "▁▃▅", "PDF", "▦", "#N/D", "BD", "DU", "Aa", "⌖", "{ }", "PQ", "%", "⟲", "◐", "VBA", "fx", "★"];
   var THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", THREE = null;
