@@ -245,7 +245,7 @@ var PISTAS = [null,
   "Sônia: \"Quantas lojas o seu fechamento mostra? \\\"centro\\\" e \\\"Centro\\\" aparecem separadas? Os cancelados entraram na soma?\"",
   "Breno: \"Se chegar o mês ABR, ele desce para as linhas ou fica como coluna? Você selecionou os meses ou a LOJA?\""];
 
-if (PALCO.teste) PALCO.teste.malote = { mundo: mundo, malotes: malotes, umMalote: umMalote, gera: gera, calc: calc, julga: julga, resumo: resumo, status: status, porque: porque,
+if (PALCO.teste) PALCO.teste.malote = { PISTAS: PISTAS, mundo: mundo, malotes: malotes, umMalote: umMalote, gera: gera, calc: calc, julga: julga, resumo: resumo, status: status, porque: porque,
   Sorte: Sorte, FICHA: FICHA, FASES: FASES, ABAS: ABAS, MODS: MODS, DICAS: DICAS, VALOR: VALOR, TOTAL: TOTAL, mesmaTabela: mesmaTabela, CABE: CABE, proper: proper, num: num, dataTxt: dataTxt };
 
 // ---------------------------------------------------------------- som e estilo
