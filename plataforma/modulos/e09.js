@@ -1,67 +1,56 @@
 // PALCO EXCEL · Encontro 09 · SOMASE, CONT.SE, MÉDIASE e formatação condicional (motor comum: motor.js)
-// Etapas: Estilo Relâmpago 1 · Critério é tudo (10 mágicas) · Estilo Relâmpago 2 · Pista Ninja · Reflexão · Desafio (em breve)
+// Etapas: Critério ao Vivo (aquecimento, uma rodada só) · Critério é tudo (10 mágicas) · Pista Ninja · Reflexão · Desafio O MAPA DA ÁGUA (e09_mapa.js).
+// Aquecimento refeito em 19/12/2026 (pedido do professor): ele demonstra os comandos NOVOS da aula junto com a turma (nada de revisão da E08, sem rodada 2).
 var R = PALCO.R, esc = PALCO.esc;
 function U() { return PALCO.motor.u; }
 function fx(v, fns, re) { return function (c) { var u = U(); return u.eF(c.f) && u.igual(c.v, v) && [].concat(fns || []).every(function (n) { return u.temFn(c.f, n); }) && (!re || re.test(u.norm(c.f))); }; }
 
-// ======================================================================= AQUECIMENTO · ESTILO RELÂMPAGO (SE da E08 + estilos, recuo, Limpar Formatos, abas agrupadas)
-var LOJAS = ["LOJA 1 E09", "LOJA 2 E09", "LOJA 3 E09"];
-function estilo(nomes) { // o Office.js devolve o nome interno (Good, Bad, Heading1...); aceitamos também o nome em português
-  return { prep: function (ctx, ws, a) { var r = ws.getRange(a); r.load("style"); return r; },
-    ok: function (c, q, h) { var s = U().semAcento(h.style).replace(/\s/g, ""); return nomes.indexOf(s) >= 0; } };
-}
-function recuo(txt, n) { return { prep: function (ctx, ws, a) { var r = ws.getRange(a); r.format.load("indentLevel"); return r; }, ok: function (c, q, h) { return U().igual(c.v, txt) && h.format.indentLevel === n; } }; }
-function limpo(v) {
-  return { prep: function (ctx, ws, a) { var r = ws.getRange(a); r.format.fill.load("color"); r.format.font.load("bold,color"); return r; },
-    ok: function (c, q, h) { var f = String(h.format.fill.color || "").toUpperCase(); return U().igual(c.v, v) && (f === "" || f === "#FFFFFF") && !h.format.font.bold && /^#0{6}$/.test(String(h.format.font.color)); } };
-}
-function nasLojas(a, carrega, teste) { // confere o mesmo intervalo nas três abas agrupadas
-  return { fora: "abas LOJA 1 a 3",
-    prep: function (ctx) { return LOJAS.map(function (n) { var r = ctx.workbook.worksheets.getItemOrNullObject(n).getRange(a); carrega(r); return r; }); },
-    ok: function (c, q, h) { return h.every(function (r) { try { return teste(r); } catch (e) { return false; } }); } };
-}
-function P(p, k, x) { x = x || {}; x.p = p; x.k = k; return x; }
-function comPrep(d, a) { var p = d.prep; d.a = a; d.prep = p.length >= 3 ? function (ctx, ws) { return p(ctx, ws, a); } : p; return d; }
+// ======================================================================= AQUECIMENTO · CRITÉRIO AO VIVO (os comandos NOVOS da E09, demonstrados junto com o professor)
+// Refeito em 19/12/2026 a pedido do professor: uma rodada só, com as teclas à vista, antes das 10 mágicas (sem revisão da E08, sem estilos de célula e sem rodada 2).
+// Os pedidos seguem a ordem das mágicas: CONT.SE, SOMASE, critério na célula com $, operador no critério, ">"&célula, MÉDIASE, curingas * e ?, ÚNICO + F#, Realçar Regras e Barras/Ícones.
+// Os dados ficam em H4:K14 (LIMITE em M4, REGIÃO em M5). Pedidos 1 a 9: fórmula na coluna D. Pedido 10: L8 e M8. Pedidos 11 e 12: formatação condicional nas colunas J e K.
+var AQV = [["Norte", "CAM-P", 120], ["Sul", "BON-U", 45], ["Norte", "TEN-40", 300], ["Leste", "CAM-M", 130], ["Sul", "CAM-G", 110],
+  ["Norte", "TEN-42", 280], ["Leste", "BON-U", 40], ["Sul", "TEN-38", 160], ["Norte", "CAM-P", 90], ["Leste", "TEN-40", 210]];
+function regras(a) { return function (ctx, ws) { var c = ws.getRange(a).conditionalFormats; c.load("items/type"); return c; }; }
+function tipos(h) { return h.items.map(function (x) { return String(x.type).toLowerCase(); }); }
 var AQ = {
-  cod: 9, aba: "AQUECIMENTO E09", titulo: "ESTILO <span>RELÂMPAGO</span>", ic: "🎨",
-  regra1: "Pedidos 1 a 4: fórmulas na coluna D (dados em G2:H7). Pedidos 5 a 9: formatação na própria célula D. Pedidos 10 a 12: nas abas LOJA 1, 2 e 3, agrupadas.",
-  regra2: "Pedidos gêmeos, agora sem cola. Quantas vezes mais rápido você ficou?",
-  dica: "Estilos de Célula ficam em Página Inicial › Estilos. Para agrupar abas, segure Ctrl e clique nas guias LOJA 1, 2 e 3; para desagrupar, clique numa guia de fora do grupo.",
-  apoio: "Dados em G2:H7; as abas LOJA 1 a 3 foram criadas.",
-  monta: async function (ws, ctx, n) {
-    ws.getRange("G2:H7").values = [["ITEM", "VALOR"], ["NOTA", 8], ["LIMITE", 7], ["NOME", "Bia"], ["IDADE", 17], ["PONTOS", 9.5]];
-    ws.getRange("G2:H2").format.fill.color = "#001838"; ws.getRange("G2:H2").format.font.color = "#FFFFFF"; ws.getRange("G2:H2").format.font.bold = true;
-    ws.getRange("G3:H7").format.fill.color = "#E8EEF6"; ws.getRange("G3:G7").format.font.bold = true; ws.getRange("G:H").format.columnWidth = 70;
-    var enf = ws.getRange("D13"); enf.values = [[n === 1 ? 2026 : 99]]; enf.format.fill.color = "#C00000"; enf.format.font.color = "#FFFF00"; enf.format.font.bold = true;
-    for (var i = 0; i < LOJAS.length; i++) { var v = ctx.workbook.worksheets.getItemOrNullObject(LOJAS[i]); await ctx.sync(); if (!v.isNullObject) { v.delete(); await ctx.sync(); } }
-    LOJAS.forEach(function (nome, i) { var l = ctx.workbook.worksheets.add(nome); l.getRange("B2:D5").values = [["PRODUTO", "QTD", "PREÇO"], ["Caneta", 10 + i, 2], ["Caderno", 4 + i, 15], ["Pasta", 2 + i, 8]]; });
-    ws.activate();
+  cod: 9, aba: "AQUECIMENTO E09", titulo: "CRITÉRIO <span>AO VIVO</span>", ic: "🔦", t3: 300, t2: 480, linhas: 20,
+  regra1: "Os comandos novos da aula, juntos com o professor: CONT.SE, SOMASE, MÉDIASE, critério na célula, \">\"&célula, curingas, ÚNICO e formatação condicional. Pedidos 1 a 9 viram FÓRMULA na coluna D; os dados estão em H4:K14.",
+  dica: "Critério de texto ou com operador vai entre aspas (\"Norte\", \">100\"). Para o critério acompanhar uma célula, cole o operador com &: \">\"&M4. Formatação Condicional fica em Página Inicial › Estilos.",
+  apoio: "Os dados estão em H4:K14, o LIMITE em M4 e a REGIÃO em M5. O pedido 10 vai em L8 e M8; os pedidos 11 e 12 pintam as colunas J e K.",
+  monta: async function (ws, ctx) {
+    ws.getRange("H3").values = [["💧 AS VENDAS DA SEMANA"]]; ws.getRange("H3").format.font.bold = true; ws.getRange("H3").format.font.color = "#1F7FA8";
+    ws.getRange("H4:K14").values = [["REGIÃO", "PRODUTO", "VALOR", "% DA META"]].concat(AQV.map(function (x) { return [x[0], x[1], x[2], x[2] / 100]; }));
+    ws.getRange("K5:K14").numberFormat = AQV.map(function () { return ["0%"]; });
+    ws.getRange("L4:M5").values = [["LIMITE", 200], ["REGIÃO", "Leste"]];
+    ws.getRange("L7:M7").values = [["LISTA", "TOTAL"]];
+    ["H4:K4", "L4:L5", "L7:M7"].forEach(function (a) { var r = ws.getRange(a); r.format.fill.color = "#001838"; r.format.font.color = "#FFFFFF"; r.format.font.bold = true; });
+    ws.getRange("H5:K14").format.fill.color = "#E8EEF6"; ws.getRange("M4:M5").format.fill.color = "#FFF6D6"; ws.getRange("M4:M5").format.font.bold = true;
+    ws.getRange("L8:M10").format.fill.color = "#FFF6D6";
+    ws.getRange("G:G").format.columnWidth = 14; ws.getRange("H:M").format.columnWidth = 66;
+    await ctx.sync();
   },
   pedidos: [[
-    P("SE a NOTA (H3) for maior ou igual ao LIMITE (H4), \"PASSOU\"; senão, \"NÃO\"", ["=SE(", "H3>=H4", ";\"PASSOU\";\"NÃO\")"], { ok: fx("PASSOU", "IF") }),
-    P("A IDADE (H6) é maior ou igual a 18?", ["=", "H6", ">=", "18"], { ok: fx(false, [], />=/) }),
-    P("SE IDADE ≥ 18, \"ADULTO\"; senão SE IDADE ≥ 12, \"JOVEM\"; senão \"CRIANÇA\"", ["=SE(", "H6>=18", ";\"ADULTO\";SE(", "H6>=12", ";\"JOVEM\";\"CRIANÇA\"))"], { ok: fx("JOVEM", [], /IF\(.*IF\(/) }),
-    P("(NOTA ≥ LIMITE) × 1: VERDADEIRO vira 1", ["=(", "H3>=H4", ")*1"], { ok: fx(1) }),
-    comPrep(P("Estilo de célula BOM nesta célula (D9)", ["Página Inicial", "Estilos de Célula", "Bom"], estilo(["good", "bom"])), "D9"),
-    comPrep(P("Estilo INCORRETO (o vermelho, ao lado do Bom) em D10", ["Estilos de Célula", "Incorreto"], estilo(["bad", "incorreto", "ruim"])), "D10"),
-    comPrep(P("Estilo TÍTULO 1 em D11", ["Estilos de Célula", "Título 1"], estilo(["heading1", "titulo1"])), "D11"),
-    comPrep(P("Digite Total em D12 e dê RECUO 2 (Aumentar Recuo duas vezes)", ["Total", "Enter", "Aumentar Recuo", "Aumentar Recuo"], recuo("Total", 2)), "D12"),
-    comPrep(P("D13 veio enfeitada: LIMPAR FORMATOS sem apagar o 2026", ["Página Inicial", "Limpar", "Limpar Formatos"], limpo(2026)), "D13"),
-    P("Agrupe LOJA 1, 2 e 3 (Ctrl+clique nas guias) e deixe B2:D2 em NEGRITO nas três", ["Ctrl+clique nas guias", "B2:D2", "Ctrl+N"], nasLojas("B2:D2", function (r) { r.format.font.load("bold"); }, function (r) { return r.format.font.bold === true; })),
-    P("Ainda agrupadas: B2:D2 com uma cor de preenchimento nas três", ["Página Inicial", "Cor de Preenchimento"], nasLojas("B2:D2", function (r) { r.format.fill.load("color"); }, function (r) { var f = String(r.format.fill.color || "").toUpperCase(); return f !== "" && f !== "#FFFFFF"; })),
-    P("Ainda agrupadas: digite TOTAL em E2 (vai para as três)", ["E2", "TOTAL", "Enter"], nasLojas("E2", function (r) { r.load("values"); }, function (r) { return U().igual(r.values[0][0], "TOTAL"); }))], [
-    P("SE a IDADE (H6) for maior ou igual a 16, \"VOTA\"; senão, \"NÃO VOTA\"", null, { ok: fx("VOTA", "IF") }),
-    P("Os PONTOS (H7) são maiores que 9?", null, { ok: fx(true, [], />/) }),
-    P("SE PONTOS ≥ 9, \"OURO\"; senão SE PONTOS ≥ 7, \"PRATA\"; senão \"BRONZE\"", null, { ok: fx("OURO", [], /IF\(.*IF\(/) }),
-    P("(IDADE ≥ 18) × 1", null, { ok: fx(0) }),
-    comPrep(P("Estilo NEUTRO em D9", null, estilo(["neutral", "neutro"])), "D9"),
-    comPrep(P("Estilo ENTRADA em D10", null, estilo(["input", "entrada"])), "D10"),
-    comPrep(P("Estilo TÍTULO 2 em D11", null, estilo(["heading2", "titulo2"])), "D11"),
-    comPrep(P("Digite Subtotal em D12 e dê RECUO 1", null, recuo("Subtotal", 1)), "D12"),
-    comPrep(P("D13 veio enfeitada: LIMPAR FORMATOS sem apagar o 99", null, limpo(99)), "D13"),
-    P("Agrupe LOJA 1, 2 e 3 e deixe B3:D3 em ITÁLICO nas três", null, nasLojas("B3:D3", function (r) { r.format.font.load("italic"); }, function (r) { return r.format.font.italic === true; })),
-    P("Ainda agrupadas: B2:D2 com fonte VERMELHA (qualquer tom) nas três", null, nasLojas("B2:D2", function (r) { r.format.font.load("color"); }, function (r) { var c = String(r.format.font.color || "").toUpperCase(); return /^#[89A-F][0-9A-F][0-6][0-9A-F][0-6][0-9A-F]$/.test(c); })),
-    P("Ainda agrupadas: digite MÉDIA em E3 (vai para as três)", null, nasLojas("E3", function (r) { r.load("values"); }, function (r) { return U().igual(r.values[0][0], "MÉDIA"); }))]]
+    { p: "Quantas vendas são do Norte? (CONT.SE: onde procurar; o que contar)", k: ["=CONT.SE(", "H5:H14", ";", "\"Norte\"", ")"], ok: fx(4, "COUNTIF", /"NORTE"/) },
+    { p: "Soma dos VALORES do Norte (SOMASE: onde está o critério; critério; o que somar)", k: ["=SOMASE(", "H5:H14", ";\"Norte\";", "J5:J14", ")"], ok: fx(790, "SUMIF", /"NORTE"/) },
+    { p: "Soma dos VALORES da REGIÃO escrita em M5: aponte para M5 e trave os dois intervalos com F4", k: ["=SOMASE(", "H5:H14", "F4", ";", "M5", ";", "J5:J14", "F4", ")"], ok: fx(380, "SUMIF", /\$H\$5:\$H\$14,\$?M\$?5,\$J\$5:\$J\$14/) },
+    { p: "Quantos VALORES estão acima de 100? (o operador vai no critério, entre aspas)", k: ["=CONT.SE(", "J5:J14", ";", "\">100\"", ")"], ok: fx(7, "COUNTIF", /">100"/) },
+    { p: "Soma dos VALORES acima de 100 (SOMASE sem o terceiro argumento soma o próprio intervalo)", k: ["=SOMASE(", "J5:J14", ";", "\">100\"", ")"], ok: fx(1310, "SUMIF", /">100"/) },
+    { p: "Quantos VALORES estão acima do LIMITE de M4? (o operador entre aspas, a célula fora: \">\"&M4)", k: ["=CONT.SE(", "J5:J14", ";", "\">\"", "&", "M4", ")"], ok: fx(3, "COUNTIF", /">"&\$?M\$?4/) },
+    { p: "Média dos VALORES do Sul (MÉDIASE tem a forma do SOMASE)", k: ["=MÉDIASE(", "H5:H14", ";\"Sul\";", "J5:J14", ")"], ok: fx(105, "AVERAGEIF", /"SUL"/) },
+    { p: "Quantos PRODUTOS começam com CAM? (o curinga * vale qualquer pedaço)", k: ["=CONT.SE(", "I5:I14", ";", "\"CAM*\"", ")"], ok: fx(4, "COUNTIF", /"CAM\*"/) },
+    { p: "Quantos PRODUTOS são TEN-4 e mais UMA letra? (o curinga ? vale um caractere só)", k: ["=CONT.SE(", "I5:I14", ";", "\"TEN-4?\"", ")"], ok: fx(3, "COUNTIF", /"TEN-4\?"/) },
+    { a: "L8", p: "Em L8: as regiões sem repetir, em ordem (CLASSIFICAR + ÚNICO). Em M8: o SOMASE de cada uma, usando L8# (a lista inteira)",
+      k: ["=CLASSIFICAR(", "ÚNICO(", "H5:H14", "))", "·", "M8", "=SOMASE(", "H5:H14;", "L8#", ";J5:J14)"],
+      ok: function (c, q) { var u = U(), l = q("L8:L10").v, m = q("M8:M10").v, f = q("M8").f;
+        return u.temFn(c.f, "UNIQUE") && u.temFn(c.f, "SORT") && u.igual(l[0][0], "Leste") && u.igual(l[1][0], "Norte") && u.igual(l[2][0], "Sul") &&
+          u.eF(f) && u.temFn(f, "SUMIF") && u.igual(m[0][0], 380) && u.igual(m[1][0], 790) && u.igual(m[2][0], 315); } },
+    { fora: "coluna J (VALOR)", p: "Realce os VALORES (J5:J14) maiores que 150: Formatação Condicional › Realçar Regras das Células › É Maior do que",
+      k: ["J5:J14", "Formatação Condicional", "Realçar Regras", "É Maior do que", "150"], prep: regras("J5:J14"),
+      ok: function (c, q, h) { var t = tipos(h); return t.indexOf("cellvalue") >= 0 || t.indexOf("custom") >= 0; } },
+    { fora: "colunas J e K", p: "Barras de Dados nos VALORES (J5:J14) e Conjunto de Ícones na % DA META (K5:K14)",
+      k: ["J5:J14", "Barras de Dados", "·", "K5:K14", "Conjunto de Ícones"], prep: function (ctx, ws) { return [regras("J5:J14")(ctx, ws), regras("K5:K14")(ctx, ws)]; },
+      ok: function (c, q, h) { return tipos(h[0]).indexOf("databar") >= 0 && tipos(h[1]).indexOf("iconset") >= 0; } }]]
 };
 
 // ======================================================================= CRITÉRIO É TUDO (10 mágicas)
@@ -177,7 +166,7 @@ var DEMOS = [
    passo(["E5:E16", "Conjunto de Ícones"], "% DA META › Conjunto de Ícones: setas de bom, médio e ruim, sem ler número.", async function (H) { var cf = H.r("E5:E16").conditionalFormats.add(Excel.ConditionalFormatType.iconSet); cf.iconSet.style = "ThreeArrows"; H.r("E5:E16").select(); }, 2600)]
 ];
 MAGICAS.forEach(function (m, i) { m.demo = DEMOS[i]; });
-var CMD = { cod: 9, aba: "COMANDO E09", titulo: "CRITÉRIO <span>É TUDO</span>", resumo: "CRITÉRIO É TUDO · seu resumo de SOMASE, CONT.SE, MÉDIASE e formatação condicional", magicas: MAGICAS, proxima: "o Estilo Relâmpago (rodada 2)" };
+var CMD = { cod: 9, aba: "COMANDO E09", titulo: "CRITÉRIO <span>É TUDO</span>", resumo: "CRITÉRIO É TUDO · seu resumo de SOMASE, CONT.SE, MÉDIASE e formatação condicional", magicas: MAGICAS, proxima: "a Pista Ninja" };
 
 var PERG = ["Quando usar CONT.SE e quando usar SOMASE? Dê um exemplo de cada no seu dia a dia ou no trabalho.",
   "Por que é melhor deixar o critério numa célula (ou montado com &) do que escrito dentro da fórmula?",
@@ -208,9 +197,8 @@ if (PALCO.teste) PALCO.teste.e09 = { AQ: AQ, CMD: CMD };
 
 PALCO.modulos[9] = {
   etapas: [
-    { id: "aquec1", ic: "🎨", t: "Aquecimento · Estilo Relâmpago (rodada 1)", d: "SE da E08, estilos de célula, recuo, Limpar Formatos e abas agrupadas, com as teclas à vista", min: 15, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec1", 1); }) },
+    { id: "aquec1", ic: "🔦", t: "Aquecimento · Critério ao Vivo", d: "12 pedidos com os comandos novos da aula (CONT.SE, SOMASE, MÉDIASE, critério na célula, \">\"&célula, curingas, ÚNICO e formatação condicional), feitos junto com o professor e com as teclas à vista", min: 15, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec1", 1); }) },
     { id: "comando", ic: "🔎", t: "Critério é tudo", d: "10 mágicas: CONT.SE, SOMASE, MÉDIASE, curingas, ÚNICO e formatação condicional", min: 35, abrir: usa(function (M, c) { M.comando(c, CMD); }) },
-    { id: "aquec2", ic: "🔥", t: "Estilo Relâmpago (rodada 2)", d: "12 pedidos gêmeos, agora sem cola", min: 5, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec2", 2); }) },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Critérios e cores", d: "24 obstáculos, 3 por estação", min: 45, abrir: usa(function (M, c) { M.pista(c, "e09_pista.js"); }) },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) },
     { id: "desafio", ic: "💧", t: "Desafio O MAPA DA ÁGUA", d: "7 camadas · desenhe o mapa de Nova Lagoa com CONT.SE, SOMASE, MÉDIASE, critério na célula, & e curingas, e a formatação condicional que se repinta sozinha", min: 70, abrir: extra("e09_mapa.js", "O MAPA <span>DA ÁGUA</span>") }]

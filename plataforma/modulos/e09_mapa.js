@@ -819,7 +819,7 @@ return function mapaDaAgua(c) {
     var p = pontos(), m = medalha(p), venc = [1, 2, 3, 4, 5, 6, 7].filter(function (k) { return st.fase[k] && st.fase[k].venceu; }).length, tempo = st.inicio ? Math.round((Date.now() - st.inicio) / 1000) : 0;
     R.innerHTML = PALCO.topo("FIM <span>DA RONDA</span>") + '<div class="caixa entra"><div style="font-size:54px;text-align:center">' + (m[2] ? m[1].split(" ")[0] : "💧") + "</div>" +
       '<div class="placar"><div><b>' + p + "/" + TOTAL + '</b><small>PONTOS</small></div><div><b>' + venc + '/7</b><small>CAMADAS</small></div><div><b>' + fmt(tempo * 1000).slice(0, 5) + '</b><small>TEMPO</small></div></div>' +
-      '<div class="msg">' + (m[2] ? "Medalha " + m[1] + "! Insígnia: Cartógrafo das Águas." : "Faltaram " + (150 - p) + " pontos para o bronze.") + " Na reflexão: qual critério parecia certo e contava errado?</div>" +
+      '<div class="msg">' + (m[2] ? "Medalha " + m[1] + "! Insígnia: Cartógrafo das Águas." : "Faltaram " + (150 - p) + " pontos para o bronze.") + " Para pensar: qual critério parecia certo e contava errado?</div>" +
       '<div class="msg" id="m">Gravando...</div><div class="linha"><button class="sec" id="btS">◄ VOLTAR AO MAPA</button><button id="btV">VOLTAR À AULA</button></div></div>';
     PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar; document.getElementById("btS").onclick = mapa;
     var ok = await PALCO.registra(c, "desafio", { concluida: true, estrelas: m[2], tempo_s: tempo, detalhes: { desafio: "mapa", modo: "link", pontos: p, fases: st.fase, bonus: st.bonus } });
