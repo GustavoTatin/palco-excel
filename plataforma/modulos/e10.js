@@ -17,7 +17,11 @@ var GERAL = /^(general|geral)$/i;
 var A10 = { data: S(2026, 3, 10), ent: T(22), sai: T(6), prazo: 30, ano: 2026, mes: 12, dia: 25, dur: T(2, 30) };
 function geral(v) { return function (c) { return fx(v)(c) && GERAL.test(String(c.nf)); }; }
 function carimbo(c) { var u = U(); return !u.eF(c.f) && typeof c.v === "number" && Math.abs(c.v - agora()) < 0.02 && c.v - Math.floor(c.v) > 0; }
-function nome(v) { return function (c) { return fx(v)(c) && /dddd/i.test(String(c.nf)); }; }
+// o nome do dia por extenso: vale o formato dddd ou o texto que a célula mostra (o Excel em português pode devolver o formato localizado)
+var DIAS = ["domingo", "segunda-feira", "terca-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sabado"], DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+function semA(t) { return String(t == null ? "" : t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase(); }
+function porExtenso(nf, t, v) { var d = new Date(Date.UTC(1899, 11, 30) + Math.floor(v) * 86400000).getUTCDay(), x = semA(t); return /dddd/i.test(String(nf)) || x === DIAS[d] || x === DAYS[d] || x === DIAS[d].replace("-feira", "") + " feira"; }
+function nome(v) { return function (c) { return fx(v)(c) && porExtenso(c.nf, c.t, v); }; }
 var AQ = {
   cod: 10, aba: "AQUECIMENTO E10", titulo: "CALENDÁRIO <span>RELÂMPAGO</span>", ic: "📅", t3: 300, t2: 480, linhas: 20,
   regra1: "Os comandos novos da aula, juntos com o professor: data e hora são números, HOJE, o carimbo, DIA, MINUTO, DATA, MOD, × 1440 e o dia da semana. Cada pedido vira uma resposta na coluna D; os dados estão em H4:I12.",
@@ -133,7 +137,7 @@ var MAGICAS = [
     passos: ["=DIA.DA.SEMANA(B5) devolve 1 para domingo, 2 para segunda… até 7 para sábado. Com ele dá para separar os dias úteis dos fins de semana.", "Para ver o nome, em D5 faça =B5 e aplique Ctrl+1 › Personalizado › dddd. O valor continua a data; muda só a aparência.", "Com ddd o nome sai abreviado (ter); com dddd sai completo (terça-feira). É o valor e a aparência do encontro 4."],
     tarefa: "C5:C10 = DIA.DA.SEMANA de cada data; D5:D10 = =B5 com o formato personalizado dddd.",
     cab: ["B4:D4", ["DATA", "Nº", "NOME"]], vals: [["B5:B10", col(W10)]], nf: [["B5:B10", "dd/mm/yyyy"]], alvo: "C5:D10",
-    conf: [{ a: "C5:C10", v: function (i) { return sem(W10[i]); }, fn: "WEEKDAY" }, { a: "D5:D10", v: function (i) { return W10[i]; }, nf: /dddd/i }],
+    conf: [{ a: "C5:C10", v: function (i) { return sem(W10[i]); }, fn: "WEEKDAY" }, { a: "D5:D10", v: function (i) { return W10[i]; }, ok: function (r) { return r.values.every(function (l, i) { return porExtenso(r.numberFormat[i][0], r.text[i][0], W10[i]); }); } }],
     sol: { "C5:C10": "=WEEKDAY(B5)", "D5:D10": "=B5" }, nfSol: { "D5:D10": "dddd" } }
 ];
 // ------------------------------------------------------------------ MODO FANTASMA: o PALCO faz cada comando na planilha real, desfaz e passa a vez
