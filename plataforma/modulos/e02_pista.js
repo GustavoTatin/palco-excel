@@ -76,7 +76,7 @@ var OBST = [
     confere: async function (H, ctx) { var x = await cabsDir(H, ctx), h = x.h, q = h.indexOf("QUANTIDADE");
       return h.slice(0, 5).join() === "CÓDIGO,FERRAMENTA,QUANTIDADE,LOCAL,FORNECEDOR" && x.v[1][q] === C1[0][3] && x.v[10][4] === C1[9][6]; } }),
   colunas(["CÓDIGO", "FERRAMENTA", "QUANTIDADE", "LOCAL", "FORNECEDOR"], C2, { e: 4, t: "Insira uma coluna antes de QUANTIDADE com o título MÍNIMO.", keys: ["Ctrl", "Barra de espaços", "Ctrl", "Shift", "+"],
-    confere: async function (H, ctx) { var x = await cabsDir(H, ctx), h = x.h, m = h.indexOf("MÍNIMO"), q = h.indexOf("QUANTIDADE"); return m >= 0 && q === m + 1 && x.v[1][q] === C2[0][2] && h.indexOf("FORNECEDOR") === 5; } }),
+    confere: async function (H, ctx) { var x = await cabsDir(H, ctx), h = x.h, m = h.findIndex(function (t) { return N.igualT(t, "MÍNIMO"); }), q = h.indexOf("QUANTIDADE"); return m >= 0 && q === m + 1 && x.v[1][q] === C2[0][2] && h.indexOf("FORNECEDOR") === 5; } }),
   colunas(["CÓDIGO", "FERRAMENTA", "QUANTIDADE", "LOCAL", "FORNECEDOR"], C3, { e: 4, t: "Oculte a coluna FORNECEDOR e reexiba a coluna LOCAL, que está oculta.", keys: ["?"],
     mt: async function (H) { H.ws.getRange("P:P").columnHidden = true; },
     confere: async function (H, ctx) { var x = await cabsDir(H, ctx), h = x.h, l = h.indexOf("LOCAL"), f = h.indexOf("FORNECEDOR"); if (l < 0 || f < 0) return false;

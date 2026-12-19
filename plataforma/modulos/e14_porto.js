@@ -160,7 +160,7 @@ function julga(k, D, X) {
     res.tabela = t ? [true] : [false, P.outras && P.outras.length ? "Capitã: \"Achei a tabela " + P.outras[0] + ", mas o livro da alfândega se chama Entradas. Onde se troca o nome de uma tabela?\"" : "Capitã: \"Isso ainda é uma lista pintada. Que atalho transforma a lista em TABELA?\""];
     if (t) {
       res.inteira = t.l1 === TOPO && t.c1 === 1 && t.c2 === 4 && t.linhas >= 10 && sa(t.cab[0]) === "conteiner" ? [true] :
-        [false, sa(t.cab[0]) !== "conteiner" ? "Capitã: \"Os títulos da tabela viraram Coluna1, Coluna2? O que a caixa do Ctrl+T pergunta sobre cabeçalhos?\"" : "Capitã: \"A tabela começa e termina onde? Compare com o livro: cabeçalho em B6, 4 colunas, 10 registros.\""];
+        [false, sa(t.cab[0]) !== "conteiner" ? "Capitã: \"Os títulos da tabela viraram Coluna1, Coluna2? O que a caixa do Ctrl+Alt+T pergunta sobre cabeçalhos?\"" : "Capitã: \"A tabela começa e termina onde? Compare com o livro: cabeçalho em B6, 4 colunas, 10 registros.\""];
       res.estilo = [!!t.estilo && t.estilo !== "TableStyleMedium2", "Design da Tabela › Estilos de Tabela."];
       res.primeira = [t.primeira === true, "Design da Tabela › Primeira Coluna."];
     }
@@ -292,7 +292,7 @@ var FASES = [null,
   { nome: "O LIVRO DE ENTRADAS", ic: "📒", cor: "#1F3A5F", quem: "Capitã Iara", regra: "O livro é uma tabela chamada Entradas: navio novo entra pelo nome dela.",
     faz: "Transforme B6:E16 numa TABELA (com cabeçalhos) chamada Entradas. Estilo e Primeira Coluna são capricho.",
     brief: "Bem-vindo(a) à alfândega do Porto de Santa Brisa! O livro de entradas é uma lista pintada: cada navio novo, alguém tem que copiar a formatação na mão. Na maré de hoje chegam 12. O sistema do porto registra cada um PELO NOME do livro.",
-    ex: ["O livro de visitas da recepção, em B4:D30.", "Clique em B4 › Ctrl+T › Minha tabela tem cabeçalhos ☑ › OK. Design da Tabela › Nome da Tabela: Visitas.", "Sem a caixa de cabeçalhos marcada, o Excel cria Coluna1, Coluna2 e os seus títulos viram dado."],
+    ex: ["O livro de visitas da recepção, em B4:D30.", "Clique em B4 › Ctrl+Alt+T › Minha tabela tem cabeçalhos ☑ › OK. Design da Tabela › Nome da Tabela: Visitas.", "Sem a caixa de cabeçalhos marcada, o Excel cria Coluna1, Coluna2 e os seus títulos viram dado."],
     trab: "No trabalho: todo cadastro que cresce (clientes, pedidos, ponto) é uma tabela. Relatório, lista suspensa e fórmula acompanham sozinhos." },
   { nome: "A BALANÇA", ic: "⚖️", cor: "#0B6E6E", quem: "Fiscal Bento", regra: "LÍQUIDO é coluna calculada e o total mora na Linha de Totais.",
     faz: "Na tabela Balanca: LÍQUIDO = BRUTO − TARA (coluna calculada) e a Linha de Totais com a soma do LÍQUIDO.",
@@ -683,7 +683,7 @@ return function porto(c) {
     var p = pontos(), m = medalha(p), venc = [1, 2, 3, 4, 5, 6, 7].filter(function (k) { return st.fase[k] && st.fase[k].venceu; }).length, tempo = st.inicio ? Math.round((Date.now() - st.inicio) / 1000) : 0;
     R.innerHTML = PALCO.topo("FIM DO <span>TURNO NO PORTO</span>") + '<div class="caixa entra"><div style="font-size:54px;text-align:center">' + (m[2] ? m[1].split(" ")[0] : "⚓") + "</div>" +
       '<div class="placar"><div><b>' + p + "/" + TOTAL + '</b><small>PONTOS</small></div><div><b>' + venc + '/7</b><small>MARÉS</small></div><div><b>' + fmt(tempo * 1000).slice(0, 5) + '</b><small>TEMPO</small></div></div>' +
-      '<div class="msg">' + (m[2] ? "Medalha " + m[1] + "! Insígnia: Guardião do Porto." : "Faltaram " + (150 - p) + " pontos para o bronze.") + " Na reflexão: que defesa deixou passar um ataque (ou barrou um navio honesto), e como você achou a regra errada?</div>" +
+      '<div class="msg">' + (m[2] ? "Medalha " + m[1] + "! Insígnia: Guardião do Porto." : "Faltaram " + (150 - p) + " pontos para o bronze.") + " Pense: que defesa deixou passar um ataque (ou barrou um navio honesto), e como você achou a regra errada?</div>" +
       '<div class="msg" id="m">Gravando...</div><div class="linha"><button class="sec" id="btS">◄ VOLTAR AO MAPA</button><button id="btV">VOLTAR À AULA</button></div></div>';
     PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar; document.getElementById("btS").onclick = mapa;
     var fs = {}; for (var k = 1; k <= 7; k++) { var x = st.fase[k]; if (x) fs[k] = { venceu: x.venceu, pulou: x.pulou, dica: x.dica, falhas: x.falhas, meia: x.meia, des: x.des, pts: ptsF(k) }; }

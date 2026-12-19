@@ -57,13 +57,16 @@ async function confere(ctx) {
   var ws = ctx.workbook.worksheets.getItemOrNullObject("CADASTRO"); await ctx.sync(); if (ws.isNullObject) return ok;
   var nomes = await N.nomesAbas(ctx);
   var rg = ws.getRange("A1:Z400"); rg.load("values"); await ctx.sync();
-  var V = rg.values, H = V[0].map(N.txt), col = function (n) { return H.indexOf(n); }, cM = col("MATRÍCULA");
+  var V = rg.values, H = V[0].map(N.txt), col = function (n) { return H.findIndex(function (t) { return t !== "" && N.igualT(t, n); }); }, cM = col("MATRÍCULA");
+  var aba = function (n) { return nomes.filter(function (x) { return N.igualT(x, n); })[0]; };
+  var buraco = false; try { var pr = ws.getRange("A1:Z1").getCellProperties({ format: { fill: { color: true } } }); await ctx.sync(); // Delete deixa o cabeçalho vazio e azul-marinho: a coluna não foi excluída
+    buraco = pr.value[0].some(function (c, j) { return H[j] === "" && String(c.format.fill.color).toUpperCase() === "#001838"; }); } catch (e) {}
   var linhas = []; if (cM >= 0) V.forEach(function (l, i) { if (i > 0 && typeof l[cM] === "number") linhas.push({ i: i, l: l, m: l[cM] }); });
   var todos = [].concat.apply([], V), conta = function (t) { return todos.filter(function (x) { return x === t; }).length; };
   var reg = function (m) { return linhas.filter(function (x) { return x.m === m; }); };
   var campo = function (m, n) { var x = reg(m)[0]; return x && col(n) >= 0 ? x.l[col(n)] : undefined; };
-  ok[0] = col("OBSERVAÇÃO") < 0;
-  ok[1] = col("LIXO") < 0 && conta("###") === 0;
+  ok[0] = col("OBSERVAÇÃO") < 0 && !buraco;
+  ok[1] = col("LIXO") < 0 && conta("###") === 0 && !buraco;
   ok[2] = col("BÔNUS") >= 0 && col("BÔNUS") === col("SALÁRIO") - 1;
   ok[3] = col("BÔNUS") >= 0 && linhas.length > 0 && linhas.every(function (x) { return x.l[col("BÔNUS")] === 0; });
   ok[4] = conta("DEMITIDO") === 0 && linhas.filter(function (x) { return x.m !== 1200; }).length === 115;
@@ -76,11 +79,11 @@ async function confere(ctx) {
   ok[10] = campo(1037, "NOME") === "João da Silva";
   ok[11] = String(campo(1050, "CARGO") || "").replace(/\r/g, "") === "Supervisor\nTurno A";
   ok[12] = !todos.some(function (x) { return /^ANOTAÇÃO/i.test(String(x)); });
-  ok[13] = nomes.indexOf("RESUMO") >= 0;
-  ok[14] = nomes[nomes.length - 1] === "RESUMO";
-  if (nomes.indexOf("BACKUP") >= 0) { var b = ctx.workbook.worksheets.getItem("BACKUP").getRange("A1:Z400"); b.load("values"); await ctx.sync();
+  ok[13] = !!aba("RESUMO");
+  ok[14] = N.igualT(nomes[nomes.length - 1], "RESUMO");
+  if (aba("BACKUP")) { var b = ctx.workbook.worksheets.getItem(aba("BACKUP")).getRange("A1:Z400"); b.load("values"); await ctx.sync();
     ok[15] = [].concat.apply([], b.values).filter(function (x) { return typeof x === "number"; }).length >= 100; }
-  ok[16] = nomes.indexOf("RASCUNHO") < 0;
+  ok[16] = !aba("RASCUNHO");
   var o = linhas.map(function (x) { return x.m; }), p = o.indexOf(1200);
   ok[17] = p >= 0 && o[p + 1] === 1080 && linhas[p + 1].i === linhas[p].i + 1 && campo(1200, "NOME") === "Lara Mendes" && campo(1200, "SALÁRIO") === 3800;
   var cT = col("TURNO");
@@ -134,7 +137,7 @@ return function (c) {
       '<div class="tz-med" id="med" style="text-align:center;margin-top:8px;font-size:13px"></div><div class="estrelas" id="est"></div></div>' +
       '<div class="linha"><button class="sec" id="btV">VOLTAR</button><button id="btFim">ENCERRAR</button></div>';
     PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar; document.getElementById("btFim").onclick = function () { fim(false); };
-    PALCO.ligaZerar(function () { st.t0 = Date.now(); salva(); });
+    PALCO.ligaZerar(function () { st.t0 = Date.now(); salva(); }, DURACAO / 60);
     PALCO.vigia(async function () {
       var resta = DURACAO - (Date.now() - st.t0) / 1000, el = document.getElementById("rel");
       if (el) el.textContent = resta > 0 ? String(Math.floor(resta / 60)).padStart(2, "0") + ":" + String(Math.floor(resta % 60)).padStart(2, "0") : "00:00";

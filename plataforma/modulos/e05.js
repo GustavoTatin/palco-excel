@@ -147,7 +147,7 @@ var MAGICAS = [
     tarefa: "Em C5:C10, escreva cada conta da coluna B como FÓRMULA (começando com =).", v: [155, 29, 450, 999, 18, 1000],
     monta: function (ws) { ws.getRange("B4:C4").values = [["CONTA (texto)", "FÓRMULA"]]; ws.getRange("B5:B10").numberFormat = [["@"], ["@"], ["@"], ["@"], ["@"], ["@"]];
       ws.getRange("B5:B10").values = [["120+35"], ["48-19"], ["250+75+125"], ["1000-1"], ["3+4+5+6"], ["999+1"]]; },
-    confere: async function (W, ctx) { var r = await lerF(W, ctx, "C5:C10"), V = this.v; return todasF(r) && bate(r, function (i) { return V[i]; }); } },
+    confere: async function (W, ctx) { var r = await lerF(W, ctx, "C5:C10"), V = this.v; return todasF(r) && r.formulas.every(function (l) { return /[+\-]/.test(String(l[0]).slice(1)); }) && bate(r, function (i) { return V[i]; }); } },
   { fim: 10, t: "O CARRINHO QUE SE SOMA SOZINHO", antes: [["QTD", "PREÇO", "TOTAL"], ["40", "0,35", "?"]], depois: [["QTD", "PREÇO", "TOTAL"], ["40", "0,35", "14"]],
     ops: ["Fez a conta na calculadora e digitou 14", "=C5*D5, clicando nas células", "Digitou =40*0,35"], certa: 1,
     keys: ["=", "clique na QTD", "*", "clique no PREÇO", "Enter"], passos: ["Em E5, digite = e CLIQUE em C5 (a QTD): o endereço entra na fórmula.", "Digite * e clique em D5 (o PREÇO). Enter.", "Mude uma QTD: o TOTAL muda sozinho. Com o endereço, a fórmula usa o valor que estiver na célula; com o número digitado, não."],
@@ -161,7 +161,7 @@ var MAGICAS = [
     tarefa: "Calcule a ÁREA (D5:D10 = lado²) e o VOLUME (E5:E10 = lado³) com o ^.", lados: [3, 5, 1.5, 10, 12, 0.5],
     monta: function (ws) { ws.getRange("B4:E4").values = [["PEÇA", "LADO (cm)", "ÁREA (cm²)", "VOLUME (cm³)"]]; ws.getRange("B5:C10").values = this.lados.map(function (x, i) { return ["Cubo " + (i + 1), x]; }); },
     confere: async function (W, ctx) { var r = await lerF(W, ctx, "D5:E10"), Lx = this.lados;
-      return r.formulas.every(function (l) { return l.every(function (f) { return eFormula(f) && /\^/.test(f); }); }) && bate(r, function (i, j) { return Math.pow(Lx[i], j + 2); }); } },
+      return r.formulas.every(function (l) { return l.every(function (f) { return eFormula(f) && /\^/.test(f) && /[A-Z]+\$?\d/.test(f); }); }) && bate(r, function (i, j) { return Math.pow(Lx[i], j + 2); }); } },
   { fim: 10, t: "O & QUE COLA TEXTO", antes: [["NOME", "SOBRENOME", "COMPLETO"], ["Ana", "Lima", "?"]], depois: [["NOME", "SOBRENOME", "COMPLETO"], ["Ana", "Lima", "Ana Lima"]],
     ops: ["Copiou e colou os dois pedaços", "=B5&\" \"&C5", "Mesclou as células"], certa: 1,
     keys: ["=", "B5", "&", "\" \"", "&", "C5"], passos: ["Em D5: =B5&\" \"&C5. O \" \" é um espaço entre aspas.", "Texto fixo vai sempre entre aspas: =\"Sr. \"&C5 dá Sr. Lima.", "O & junta o VALOR guardado, não a aparência: uma data 30/11/2026 vira 46356 (lembra da E04?)."],
@@ -215,9 +215,10 @@ var MAGICAS = [
     monta: function (ws) { ws.getRange("B4:F4").values = [["PRODUTO", "TOTAL (R$)", "QTD", "PREÇO UNIT.", "NOTA"]];
       ws.getRange("B5:F10").values = [["Parafuso", 600, "", "", "QTD não digitada: 12"], ["Porca", 900, "10 un", "", ""], ["Arruela", 1234567, 2, "", ""], ["Rebite", 450, 9, "", ""], ["Bucha", 98765, 5, "", ""], ["Mola", 360, 8, "", ""]];
       ws.getRange("E5:E10").formulasR1C1 = [["=RC[-2]/RC[-1]"], ["=RC[-2]/RC[-1]"], ["=RC[-2]/RC[-1]"], ["=RC[-2]/RC[-1]"], ["=RC[-2]/RC[-1]"], ["=RC[-2]/RC[-1]"]];
-      ws.getRange("E5:E10").numberFormat = [["#,##0.00"], ["#,##0.00"], ["#,##0.00"], ["#,##0.00"], ["#,##0.00"], ["#,##0.00"]]; ws.getRange("E5:E10").format.font.size = 22; },
+      ws.getRange("E5:E10").numberFormat = [["#,##0.00"], ["#,##0.00"], ["#,##0.00"], ["#,##0.00"], ["#,##0.00"], ["#,##0.00"]]; ws.getRange("E5:E10").format.font.size = 22; ws.getRange("E:E").format.columnWidth = 84; }, // a demonstração autoajusta a coluna: volta a 84 para o #### reaparecer
     confere: async function (W, ctx) { var r = await lerF(W, ctx, "E5:E10");
-      return todasF(r) && r.values.every(function (l) { return typeof l[0] === "number"; }) && r.text.every(function (l) { return !/#/.test(String(l[0])); }); } }
+      var w = W.getRange("E5:E10"); w.format.load("columnWidth"); await ctx.sync();
+      return todasF(r) && r.values.every(function (l) { return typeof l[0] === "number"; }) && w.format.columnWidth >= 90; } }
 ];
 
 // desloca endereços A1 ("B5:C16", "5:5") para o bloco da mágica atual

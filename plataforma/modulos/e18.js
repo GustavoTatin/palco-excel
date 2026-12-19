@@ -143,7 +143,7 @@ var MAGICAS = [
   { fim: 12, t: "SUBSTITUIR: TROCAR E APAGAR", keys: ["=SUBSTITUIR(", "B5;\"-\";\"\")", "·", "=SUBSTITUIR(SUBSTITUIR(SUBSTITUIR(", "C5;\"(\";\"\");\")\";\"\");\" \";\"\")"],
     passos: ["=SUBSTITUIR(B5;\"-\";\"\") troca TODO hífen por nada (\"\" = texto vazio). Serve para trocar também: SUBSTITUIR(B5;\"-\";\".\").",
       "Para apagar vários caracteres, um SUBSTITUIR vai dentro do outro: o de dentro tira o \"(\", o do meio tira o \")\" e o de fora tira o espaço.",
-      "Monte de dentro para fora e feche um parêntese de cada vez. O resultado é texto: o telefone guarda o zero da frente."],
+      "Monte de dentro para fora e feche um parêntese de cada vez. O resultado é texto: o telefone fica só com os números, sem parênteses, espaço e hífen."],
     tarefa: "C5:C12 = o telefone sem o hífen e D5:D12 = só os dígitos (sem parênteses e sem espaço, um SUBSTITUIR dentro do outro sobre C5).",
     cab: ["B4:D4", ["TELEFONE", "SEM HÍFEN", "SÓ DÍGITOS"]], vals: [["B5:B12", col(S7)]], alvo: "C5:D12",
     viva: [["C5:C12", "SUBSTITUTE(B5,\"-\",\"\")", "x"], ["D5:D12", "SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(B5,\"-\",\"\"),\"(\",\"\"),\")\",\"\"),\" \",\"\")", "x"]],
@@ -205,7 +205,7 @@ var CMD = { cod: 18, aba: "COMANDO E18", titulo: "A LAVANDERIA <span>DE DADOS</s
 
 var PERG = ["Por que ESQUERDA(nome;5) funciona para um nome e erra para outro? O que o LOCALIZAR resolve?",
   "Quando você usaria o Preenchimento Relâmpago (Ctrl+E) e quando usaria uma fórmula para limpar os dados?",
-  "Na Triagem da Madrugada, que carga derrubou a sua esteira? O que havia de diferente nela?",
+  "Na Pista Ninja, que texto sujo deu mais trabalho para limpar? O que havia de diferente nele?",
   "No seu trabalho (ou num trabalho que você imagina), que cadastro chegaria sujo e que limpeza você faria primeiro?"];
 
 // desafio em arquivo próprio, carregado só quando o aluno entra nele (como no E14 ao E17)

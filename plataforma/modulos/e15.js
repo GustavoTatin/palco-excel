@@ -19,7 +19,7 @@ var MALAS = [["BG-101", 12], ["BG-204", 18], ["BG-317", 9], ["BG-422", 15]];
 var AQ = {
   cod: 15, aba: "AQUECIMENTO E15", titulo: "CHECKLIST <span>RELÂMPAGO</span>", ic: "✈️", t3: 300, t2: 480, linhas: 20,
   regra1: "Os comandos novos da aula, juntos com o professor: E, OU, NÃO, SE com E, SES, PARÂMETRO, SEERRO, SENÃODISP e a auditoria. Os sensores do avião estão em H4:I11.",
-  dica: "Funções lógicas: guia Fórmulas › Lógica. Ctrl+` mostra todas as fórmulas da planilha de uma vez (e esconde de novo).",
+  dica: "Funções lógicas: guia Fórmulas › Lógica. Ctrl+' mostra todas as fórmulas da planilha de uma vez (e esconde de novo).",
   apoio: "Os pedidos 7 e 9 TÊM que mostrar um erro: é de propósito.",
   monta: async function (ws, ctx) {
     ws.getRange("H3").values = [["✈️ SENSORES DO ANDORINHA"]]; ws.getRange("H3").format.font.bold = true; ws.getRange("H3").format.font.color = "#1B4F72";
@@ -46,7 +46,7 @@ var AQ = {
     Q("Procure a mala BG-999 no manifesto com PROCX (vai dar #N/D: ela não existe)", ["=PROCX(", "\"BG-999\"", ";K5:K8", ";L5:L8)"], fx("#", "XLOOKUP")),
     Q("Agora com SENÃODISP: se o PROCX der #N/D, NÃO EMBARCADO", ["=SENÃODISP(", "PROCX(\"BG-999\";K5:K8;L5:L8)", ";\"NÃO EMBARCADO\")"], fx("NÃO EMBARCADO", ["IFNA", "XLOOKUP"])),
     Q("Média do VENTO e do COMBUSTÍVEL: os parênteses vêm antes da divisão", ["=(", "I5+I6", ")/2"], fx(41, null, /\(I5\+I6\)\/2/)),
-    Q("Ctrl+` mostra as fórmulas: em N5:N8 tem um número digitado no lugar da conta. Troque por =L7*1,1", ["Ctrl+`", "N7", "=L7*1,1", "Ctrl+`"],
+    Q("Ctrl+' mostra as fórmulas: em N5:N8 tem um número digitado no lugar da conta. Troque por =L7*1,1", ["Ctrl+'", "N7", "=L7*1,1", "Ctrl+'"],
       { fora: "N5:N8", ok: function (x, q) { var r = q("N5:N8"), L = q("L5:L8"); return r.f.every(function (l, i) { return U().eF(l[0]) && Math.abs(r.v[i][0] - L.v[i][0] * 1.1) < 1e-6; }); } })]]
 };
 
@@ -129,11 +129,11 @@ var MAGICAS = [
     monta: async function (H) { var c = H.r("G4:H4"); c.format.fill.color = "#1B4F72"; c.format.font.color = "#FFFFFF"; c.format.font.bold = true; },
     conf: [{ a: "C5:C10", v: ap(C7, function (x) { var m = MAN.filter(function (l) { return l[0] === x; })[0]; return m ? m[1] : "NÃO EMBARCADO"; }), fn: ["IFNA", "XLOOKUP"], ref: ["$G$5:$G$8", "$H$5:$H$8"] }],
     sol: { "C5:C10": "=IFNA(XLOOKUP(B5,$G$5:$G$8,$H$5:$H$8),\"NÃO EMBARCADO\")" } },
-  { fim: 10, t: "MOSTRAR FÓRMULAS E RASTREAR", keys: ["Ctrl+`", "·", "Fórmulas", "Rastrear Precedentes", "·", "E8", "=C8*D8"],
-    passos: ["Ctrl+` (o acento grave, ao lado do 1) mostra TODAS as fórmulas no lugar dos resultados. Um número digitado no meio da coluna salta aos olhos.",
+  { fim: 10, t: "MOSTRAR FÓRMULAS E RASTREAR", keys: ["Ctrl+'", "·", "Fórmulas", "Rastrear Precedentes", "·", "E8", "=C8*D8"],
+    passos: ["Ctrl+' (a tecla ao lado do 1) mostra TODAS as fórmulas no lugar dos resultados. Um número digitado no meio da coluna salta aos olhos.",
       "Clique numa célula e use Fórmulas › Rastrear Precedentes: setas azuis mostram de onde ela tira os números. Célula digitada não tem seta nenhuma.",
-      "Remover Setas limpa a tela. Ctrl+` de novo volta aos resultados."],
-    tarefa: "Alguém digitou um peso no lugar da conta em E5:E10 (e a QTD mudou depois). Ache com Ctrl+` e deixe a coluna inteira como =C5*D5.",
+      "Remover Setas limpa a tela. Ctrl+' de novo volta aos resultados."],
+    tarefa: "Alguém digitou um peso no lugar da conta em E5:E10 (e a QTD mudou depois). Ache com Ctrl+' e deixe a coluna inteira como =C5*D5.",
     cab: ["B4:E4", ["ITEM", "QTD", "PESO UNIT. (kg)", "PESO (kg)"]], vals: [["B5:D10", C8]], alvo: "E5:E10", nf: [["E5:E10", "0.0"]],
     monta: async function (H) { H.r("E5:E10").formulas = serie(6, function (i) { var l = 5 + i + H.off; return [i === 3 ? 4.8 : "=C" + l + "*D" + l]; }); },
     viva: [["E5:E10", "C5*D5", "n"]],
@@ -171,7 +171,7 @@ var DEMOS = [
     tudo(["=SEERRO(", "C5/D5", ";\"SENSOR\")"], "Com SEERRO: toda conta que dá erro vira SENSOR; as boas continuam iguais.")],
   [um(["=SENÃODISP(", "PROCX(B5;$G$5:$G$8;$H$5:$H$8)", ";\"NÃO EMBARCADO\")"], "Em C5: o PROCX acha a mala BG-204 (18 kg) no manifesto.", "C5:C10"),
     tudo(["Ctrl", "D"], "Ctrl+D: BG-555 e BG-900 não estão no manifesto. O #N/D virou NÃO EMBARCADO.")],
-  [passo(["Ctrl+`"], "Ctrl+` mostra as fórmulas: em E8 aparece 4,8, um número, no meio das contas. A QTD mudou e ele ficou para trás.", vai("E8"), 3200),
+  [passo(["Ctrl+'"], "Ctrl+' mostra as fórmulas: em E8 aparece 4,8, um número, no meio das contas. A QTD mudou e ele ficou para trás.", vai("E8"), 3200),
     passo(["Rastrear Precedentes"], "Rastrear Precedentes em E8: nenhuma seta. Em E7, as setas saem de C7 e D7.", vai("E7"), 2600),
     tudo(["=C8*D8"], "A coluna volta a ser só conta: =C5*D5 em todas as linhas.")],
   [passo(["E5", "Avaliar Fórmula"], "Avaliar Fórmula em E5: o primeiro passo sublinha D5*0,72. A multiplicação vem antes da soma.", vai("E5"), 3200),
@@ -184,7 +184,7 @@ var CMD = { cod: 15, aba: "COMANDO E15", titulo: "O COMPUTADOR <span>DE BORDO</s
 
 var PERG = ["Qual a diferença entre E e OU? Dê um exemplo do seu dia a dia em que você usaria cada uma.",
   "Por que o SENÃODISP é mais seguro que o SEERRO quando a busca é um PROCX? O que o SEERRO pode esconder de você?",
-  "No Voo de Teste, qual defeito do Seu Dirceu foi o mais difícil de achar? Que ferramenta (Ctrl+`, Rastrear Precedentes, Avaliar Fórmula) mostrou ele?",
+  "Na Pista Ninja, qual fórmula com defeito foi a mais difícil de achar? Que ferramenta (Ctrl+', Rastrear Precedentes, Avaliar Fórmula) mostrou o defeito?",
   "Uma planilha herdada de outra pessoa chegou para você no trabalho. O que você confere antes de confiar nos números dela?"];
 
 // desafio em arquivo próprio, carregado só quando o aluno entra nele (como no E14)

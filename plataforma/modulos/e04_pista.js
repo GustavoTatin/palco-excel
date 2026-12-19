@@ -136,7 +136,7 @@ var OBST = [
   { e: 2, fim: 10, t: "Os PRAZOS (C5:C10) viraram números. Mostre como data curta.", keys: ["Ctrl", "Shift", "#"],
     monta: function (H) { H.cab("B4:C4", ["PEDIDO", "PRAZO"]); H.r("B5:C10").values = DATAS.map(function (x, i) { return [201 + i, x]; }); H.grade("B5:C10"); },
     confere: async function (H, ctx) { var r = await lerT(H, ctx, "C5:C10"); return nums(r) && txts(r).every(function (l) { return /[\/\-]/.test(l[0]) && !/^\d{5}$/.test(l[0]); }); } },
-  { e: 2, fim: 10, t: "Mostre os PRAZOS (C5:C10) por extenso (Data Longa).", keys: ["Formato de Número", "Data Longa"],
+  { e: 2, fim: 10, t: "Mostre os PRAZOS (C5:C10) por extenso (Data Completa).", keys: ["Formato de Número", "Data Completa"],
     monta: function (H) { H.cab("B4:C4", ["PEDIDO", "PRAZO"]); H.r("B5:C10").values = DATAS.map(function (x, i) { return [301 + i, x]; }); H.r("C5:C10").numberFormat = Array(6).fill(["dd/mm/yyyy"]); H.grade("B5:C10"); },
     confere: async function (H, ctx) { var r = await lerT(H, ctx, "C5:C10"); return nums(r) && txts(r).every(function (l) { return / de /.test(l[0]); }); } },
   { e: 2, fim: 10, t: "Mostre os HORÁRIOS (C5:C10) como hora (hh:mm).", keys: ["Ctrl", "Shift", "@"],
@@ -188,14 +188,14 @@ var OBST = [
       return cs.every(function (x) { return String(x.format.fill.color).toUpperCase() === "#B5651D" && x.format.font.bold; }); } },
   { e: 6, fim: 10, t: "O FATURAMENTO (C5:C10) aparece como ####. Faça os números aparecerem sem mexer no tamanho da fonte.", keys: ["Duplo clique", "na divisa da coluna"],
     monta: function (H) { H.cab("B4:C4", ["CLIENTE", "FATURAMENTO"]); H.r("B5:C10").values = [["Ana", 1234567.89], ["Bruno", 98765.4], ["Caio", 4567890.12], ["Duda", 345678.9], ["Edu", 7654321], ["Gabi", 23456.78]];
-      H.r("C5:C10").numberFormat = Array(6).fill(["\"R$\" #,##0.00"]); H.grade("B5:C10"); H.r("C5:C10").format.font.size = 26; },
-    confere: async function (H, ctx) { var r = await lerT(H, ctx, "C5:C10"); return txts(r).every(function (l) { return !/#/.test(l[0]) && /\d/.test(l[0]); }); } },
+      H.r("C5:C10").numberFormat = Array(6).fill(["\"R$\" #,##0.00"]); H.grade("B5:C10"); H.r("C5:C10").format.font.size = 26; H.r("C:C").format.columnWidth = 92; }, // a coluna C é de todos os blocos: um autoajuste anterior (Data Completa) esconderia o ####
+    confere: async function (H, ctx) { var f = await fonte(H, ctx, "C5:C10"); return f.font.size === 26 && f.columnWidth >= 140; } }, // Range.text nunca mostra ####: confere a largura
   { e: 6, fim: 10, t: "Use o Pincel para copiar o formato de moeda de C5 para D5:D10 e E5:E10 (de uma vez: duplo clique no Pincel).", keys: ["Duplo clique no Pincel", "Arrastar", "Arrastar", "Esc"],
     monta: function (H) { H.cab("B4:E4", ["MÊS", "JANEIRO", "FEVEREIRO", "MARÇO"]); H.r("B5:E10").values = ITENS.slice(0, 6).map(function (x, i) { return [x, 100 * (i + 1), 120 * (i + 1), 90 * (i + 1)]; });
       H.r("C5:C10").numberFormat = Array(6).fill(["\"R$\" #,##0.00"]); H.grade("B5:E10"); },
     confere: async function (H, ctx) { var r = await lerT(H, ctx, "D5:E10"); return nums(r) && txts(r).every(function (l) { return l.every(function (t) { return /R\$/.test(t); }); }); } },
   // 8 · VALOR x APARÊNCIA
-  { e: 7, fim: 10, t: "Os PESOS (C5:C10) aparecem como data por engano. Volte para Geral.", keys: ["Ctrl", "~"],
+  { e: 7, fim: 10, t: "Os PESOS (C5:C10) aparecem como data por engano. Volte para Geral.", keys: ["Ctrl", "Shift", "~"],
     monta: function (H) { H.cab("B4:C4", ["CAIXA", "PESO (kg)"]); H.r("B5:C10").values = [["A1", 45], ["A2", 38], ["A3", 52], ["B1", 41], ["B2", 60], ["B3", 33]]; H.r("C5:C10").numberFormat = Array(6).fill(["dd/mm/yyyy"]); H.grade("B5:C10"); },
     confere: async function (H, ctx) { var r = await lerT(H, ctx, "C5:C10"); return txts(r).every(function (l) { return /^\d+$/.test(l[0]); }); } },
   { e: 7, fim: 10, t: "Mostre as MEDIDAS (C5:C10) com exatamente 3 casas decimais.", keys: ["Aumentar Casas Decimais", "Diminuir Casas Decimais"],

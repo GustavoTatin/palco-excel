@@ -167,7 +167,7 @@ var MAGICAS = [
   { fim: 13, t: "A TABELA QUE DEITOU", antes: [["DIA", "seg", "ter", "qua", "qui", "sex"], ["ABRE", "9", "9", "10", "9", "13"]],
     depois: [["DIA", "ABRE"], ["seg", "9"], ["ter", "9"], ["qua", "10"], ["qui", "9"], ["sex", "13"]],
     ops: ["Copiou e colou com Transpor", "Digitou de novo", "Classificou da esquerda para a direita"], certa: 0,
-    keys: ["Ctrl", "C", "→", "Ctrl", "Alt", "V", "Transpor"],
+    keys: ["Ctrl", "C", "·", "Ctrl", "Alt", "V", "Transpor"],
     passos: ["Selecione B4:G5 e copie (Ctrl+C).", "Clique em B8.", "Ctrl+Alt+V (Colar Especial) > marque TRANSPOR > OK."],
     tarefa: "Cole a tabela de horários EM PÉ a partir de B8 (B8:C13).",
     monta: function (ws) { ws.getRange("B4:G5").values = [["DIA", "seg", "ter", "qua", "qui", "sex"], ["ABRE", 9, 9, 10, 9, 13]]; ws.getRange("B7").values = [["Cole aqui ▼"]]; },
@@ -185,9 +185,9 @@ var MAGICAS = [
       return r.values.every(function (l, i) { return Math.abs(num(l[0]) - P[i] * 1.1) < 0.005; }) && r.formulas.every(function (l) { return String(l[0]).charAt(0) !== "="; }); } },
   { fim: 12, t: "O RESULTADO QUE NÃO MUDA MAIS", antes: [["QTD", "PREÇO", "TOTAL"], ["3", "10", "=B5*C5"]], depois: [["QTD", "PREÇO", "TOTAL"], ["3", "10", "30 (valor fixo)"]],
     ops: ["Colar Especial > Valores", "Apagou a fórmula e digitou", "Protegeu a planilha"], certa: 0,
-    keys: ["Ctrl", "C", "Ctrl", "Alt", "V", "Valores"],
+    keys: ["Ctrl", "C", "·", "Ctrl", "Alt", "V", "Valores"],
     passos: ["Selecione D5:D12 (as fórmulas) e copie.", "Sem mudar a seleção: Ctrl+Alt+V > VALORES > OK.", "Clique numa célula: a barra de fórmulas mostra só o número."],
-    tarefa: "Congele a coluna TOTAL (D5:D12): troque as fórmulas pelos valores, no mesmo lugar.",
+    tarefa: "Transforme a coluna TOTAL (D5:D12) em valores: troque as fórmulas pelos resultados, no mesmo lugar.",
     monta: function (ws) {
       ws.getRange("B4:D4").values = [["QTD", "PREÇO", "TOTAL"]];
       var f = []; for (var i = 0; i < 8; i++) f.push([i + 2, (i + 1) * 5]);
@@ -225,12 +225,13 @@ var MAGICAS = [
     lista: [[101, "Ânfora"], [102, "Busto"], [101, "Ânfora"], [103, "Moeda"], [104, "Vaso"], [102, "Busto"], [105, "Taça"], [106, "Colar"], [104, "Vaso"],
       [107, "Urna"], [108, "Espelho"], [101, "Ânfora"]],
     monta: function (ws) { ws.getRange("B4:C4").values = [["CÓDIGO", "PEÇA"]]; ws.getRange("B5:C16").values = this.lista; },
-    confere: async function (ws, ctx) { var r = lerRange(ws, "B5:B16"); await ctx.sync();
-      var v = r.values.map(function (l) { return l[0]; }).filter(function (x) { return x !== ""; });
-      return v.length === 8 && new Set(v.map(String)).size === 8; } },
+    confere: async function (ws, ctx) { var r = lerRange(ws, "B5:C16"); await ctx.sync(); // código E peça: remover só da coluna B desalinharia a tabela
+      var certo = {}; this.lista.forEach(function (l) { certo[l[0]] = l[1]; });
+      var v = r.values.slice(0, 8), resto = r.values.slice(8);
+      return v.every(function (l) { return l[0] !== "" && certo[l[0]] === l[1]; }) && new Set(v.map(function (l) { return String(l[0]); })).size === 8 && resto.every(function (l) { return l[0] === "" && l[1] === ""; }); } },
   { fim: 16, t: "SÓ O QUE INTERESSA", antes: [["PEÇA", "SALA"], ["Ânfora", "Egito"], ["Busto", "Roma"], ["Máscara", "Egito"]], depois: [["PEÇA", "SALA"], ["Ânfora", "Egito"], ["Máscara", "Egito"]],
     ops: ["Apagou as outras linhas", "Filtro (Ctrl+Shift+L)", "Ocultou as linhas uma por uma"], certa: 1,
-    keys: ["Ctrl", "Shift", "L", "Alt", "↓"],
+    keys: ["Ctrl", "Shift", "L", "·", "Alt", "↓"],
     passos: ["Clique na tabela e aperte Ctrl+Shift+L (liga o filtro).", "No cabeçalho SALA, Alt+↓ abre a lista.", "Desmarque tudo e marque só Egito > OK. Nada foi apagado: só escondido!"],
     tarefa: "Mostre só as peças da sala Egito (as outras ficam escondidas, não apagadas).",
     dados: [["Ânfora", "Egito"], ["Busto", "Roma"], ["Máscara", "Egito"], ["Vaso", "Grécia"], ["Escaravelho", "Egito"], ["Moeda", "Roma"], ["Elmo", "Grécia"],

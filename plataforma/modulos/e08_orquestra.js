@@ -273,6 +273,9 @@ function julgaLinha(r, row, V, F, Ds, b) {
 function julga(F, n, V, Fm) {
   var Ds = dados(F, F.pecas[n]), Ly = F.Ly, rows = [];
   F.mus.forEach(function (r, i) { rows.push(julgaLinha(r, Ly.mus[i], V, Fm, Ds, Ly.b)); });
+  rows.forEach(function (x, i) { var e = x.r, usaL = (e.c && e.c.t === "L") || [e.s, e.n].some(function (y) { return y && y.k === "L"; }), ff = Fm[Ly.mus[i] - Ly.b] || [];
+    if (x.est !== "ok" && usaL && ff.some(function (f) { f = String(f).toUpperCase(); return eForm(f) && new RegExp("[A-Z]\\$?" + Ly.lim + "(?![0-9])").test(f) && f.indexOf("$C$" + Ly.lim) < 0 && f.indexOf("$C" + Ly.lim) < 0; }))
+      x.porque = "o LIMITE andou junto com a fórmula: trave C" + Ly.lim + " com $ (tecla F4) → $C$" + Ly.lim + "."; });
   F.med.forEach(function (r, i) { rows.push(julgaLinha(r, Ly.med[i], V, Fm, Ds, Ly.b)); });
   var okC = 0, tot = 0; rows.forEach(function (x) { x.cods.forEach(function (c) { tot++; if (c === "ok") okC++; }); });
   return { rows: rows, ok: rows.every(function (x) { return x.est === "ok"; }), okC: okC, tot: tot, Ds: Ds };
@@ -729,7 +732,7 @@ return function orquestra(c) {
     var p = pontos(), m = medalha(p), venc = [1, 2, 3, 4, 5, 6, 7].filter(function (k) { return st.fase[k] && st.fase[k].venceu; }).length, tempo = st.inicio ? Math.round((Date.now() - st.inicio) / 1000) : 0;
     R.innerHTML = PALCO.topo("FIM <span>DO CONCERTO</span>") + '<div class="caixa entra"><div style="font-size:54px;text-align:center">' + (m[2] ? m[1].split(" ")[0] : "🎼") + "</div>" +
       '<div class="placar"><div><b>' + p + "/" + TOTAL + '</b><small>PONTOS</small></div><div><b>' + venc + '/7</b><small>FASES</small></div><div><b>' + fmt(tempo * 1000).slice(0, 5) + '</b><small>TEMPO</small></div></div>' +
-      '<div class="msg">' + (m[2] ? "Medalha " + m[1] + "! Insígnia: Regente do Coreto." : "Faltaram " + (150 - p) + " pontos para o bronze.") + " Na reflexão: qual músico mais entrou fora do tempo e por quê?</div>" +
+      '<div class="msg">' + (m[2] ? "Medalha " + m[1] + "! Insígnia: Regente do Coreto." : "Faltaram " + (150 - p) + " pontos para o bronze.") + " Pense: qual músico mais entrou fora do tempo, e por quê?</div>" +
       '<div class="msg" id="m">Gravando...</div><div class="linha"><button class="sec" id="btS">◄ VOLTAR AO MAPA</button><button id="btV">VOLTAR À AULA</button></div></div>';
     PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar; document.getElementById("btS").onclick = mapa;
     var ok = await PALCO.registra(c, "desafio", { concluida: true, estrelas: m[2], tempo_s: tempo, detalhes: { desafio: "orquestra", modo: "link", pontos: p, fases: st.fase, bonus: st.bonus } });

@@ -291,7 +291,7 @@ return function pista(c) {
     document.getElementById("btV").onclick = PALCO.voltar;
     document.getElementById("btPula").onclick = function () { if (estr[k] == null) { tempos[k] = null; pul[k] = 1; } marca(estr[k] != null, 0, estr[k] || 0, true).then(proximo); };
     var bd = document.getElementById("btDica");
-    if (bd) bd.onclick = function () { dicaUsada = true; bd.disabled = true; PALCO.teclas(document.getElementById("tec"), O.keys, 0); };
+    if (bd) bd.onclick = function () { dicaUsada = true; bd.disabled = true; PALCO.teclas(document.getElementById("tec"), O.kd || O.keys, 0); };
     dicaUsada = false; feito = false;
     prepara(O);
   }
@@ -331,6 +331,7 @@ return function pista(c) {
       });
       }
       document.getElementById("tar").textContent = dTxt(O.t, off);
+      O.kd = O.keys.map(function (x) { return dTxt(x, off); }); PALCO.teclas(document.getElementById("tec"), O.kd, dicaUsada ? 0 : NIVEIS[k % 3][1]); // teclas com o endereço do bloco
       salva();
       document.getElementById("dq").textContent = (reusa ? "De volta ao bloco " : "Bloco ") + (k + 1) + (reusa ? " na" : " montado na") + " aba PISTA NINJA (linha " + base + "). As cores reagem ao que você faz: verde = certo, vermelho = falta." +
         (estr[k] != null ? " Você já fez este: vale a melhor nota." : "");

@@ -168,37 +168,37 @@ var OBST = [
       H.cf("B5:C22", "=AND($B5=\"\",$C5=\"\",COUNTA($B5:$C$22)>0)", RUIM); H.barra("C5:C22", "#A0442F"); },
     confere: async function (H, ctx) { var esp = ITENS3.filter(function (l) { return l[0]; }); while (esp.length < 18) esp.push(["", ""]); return tabela(H, ctx, "B5:C22", esp); } },
   // 4 · COLAR ESPECIAL I
-  { e: 3, fim: 14, t: "Transponha a tabela B4:C10 (em pé) para DEITADA a partir de B13.", keys: ["Ctrl", "C", "Ctrl", "Alt", "V", "Transpor"],
+  { e: 3, fim: 14, t: "Transponha a tabela B4:C10 (em pé) para DEITADA a partir de B13.", keys: ["Ctrl", "C", "·", "Ctrl", "Alt", "V", "Transpor"],
     monta: function (H) { H.r("B4:C10").values = TRANSP; H.cab("B4:C4", TRANSP[0]); H.grade("B5:C10"); H.barra("C5:C10", "#5B2C83");
       H.alvo("B13:H14", "Cole aqui, deitada ▼"); H.cf("B13:H14", "=B13<>\"\"", OK); },
     confere: async function (H, ctx) { return tabela(H, ctx, "B13:H14", [TRANSP.map(function (l) { return l[0]; }), TRANSP.map(function (l) { return l[1]; })]); } },
-  { e: 3, fim: 14, t: "Cole só os VALORES de D5:D14 em F5:F14 (sem levar as fórmulas).", keys: ["Ctrl", "C", "Ctrl", "Alt", "V", "Valores"],
+  { e: 3, fim: 14, t: "Cole só os VALORES de D5:D14 em F5:F14 (sem levar as fórmulas).", keys: ["Ctrl", "C", "·", "Ctrl", "Alt", "V", "Valores"],
     monta: function (H) { H.cab("B4:D4", ["QTD", "PREÇO", "TOTAL"]); H.cab("F4", ["TOTAL FIXO"], "#D9A441");
       H.r("B5:C14").values = Array.from({ length: 10 }, function (x, i) { return [i + 3, 7 * (i + 2)]; });
       H.r("D5:D14").formulasR1C1 = Array(10).fill(["=RC[-2]*RC[-1]"]); H.grade("B5:D14"); H.alvo("F5:F14");
       H.cf("F5:F14", "=ISFORMULA(F5)", RUIM); H.cf("F5:F14", "=AND(F5<>\"\",NOT(ISFORMULA(F5)))", OK); },
     confere: async function (H, ctx) { var r = await ler(H, ctx, "F5:F14", "values,formulas"); return semFormula(r) && r.values.every(function (l, i) { return num(l[0]) === (i + 3) * 7 * (i + 2); }); } },
-  { e: 3, fim: 9, t: "Copie só a FORMATAÇÃO do cabeçalho dourado B4:D4 para F4:H4 (o texto de F4:H4 não muda).", keys: ["Ctrl", "C", "Ctrl", "Alt", "V", "Formatos"],
+  { e: 3, fim: 9, t: "Copie só a FORMATAÇÃO do cabeçalho dourado B4:D4 para F4:H4 (o texto de F4:H4 não muda).", keys: ["Ctrl", "C", "·", "Ctrl", "Alt", "V", "Formatos"],
     monta: function (H) { var c = H.cab("B4:D4", ["NOME", "TURMA", "NOTA"], "#D9A441"); c.format.font.color = "#001838"; c.format.font.size = 12;
       H.r("B5:D9").values = [["Ana", "T1", 9.5], ["Caio", "T2", 7], ["Iara", "T1", 8.5], ["Nina", "T3", 6], ["Téo", "T2", 10]]; H.grade("B5:D9");
       H.r("F4:H4").values = [["CÓDIGO", "PEÇA", "SALA"]]; H.r("F5:H9").values = [[101, "Ânfora", "Egito"], [102, "Busto", "Roma"], [103, "Vaso", "Grécia"], [104, "Elmo", "Grécia"], [105, "Taça", "Pérsia"]];
       H.grade("F5:H9"); H.escala("D5:D9", "#F8696B", "#63BE7B"); },
     confere: async function (H, ctx) {
-      var cs = ["F4", "G4", "H4"].map(function (a) { var x = H.r(a); x.load("values"); x.format.fill.load("color"); x.format.font.load("bold"); return x; });
-      await ctx.sync();
-      return cs.every(function (x, i) { return String(x.format.fill.color).toUpperCase() === "#D9A441" && x.format.font.bold && x.values[0][0] === ["CÓDIGO", "PEÇA", "SALA"][i]; }); } },
+      var cs = ["F4", "G4", "H4"].map(function (a) { var x = H.r(a); x.load("values"); x.format.fill.load("color"); x.format.font.load("bold,color,size"); return x; });
+      await ctx.sync(); // Colar Formatos leva também a cor e o tamanho da letra (pintar à mão não leva)
+      return cs.every(function (x, i) { return String(x.format.fill.color).toUpperCase() === "#D9A441" && x.format.font.bold && String(x.format.font.color).toUpperCase() === "#001838" && x.format.font.size === 12 && x.values[0][0] === ["CÓDIGO", "PEÇA", "SALA"][i]; }); } },
   // 5 · COLAR ESPECIAL II
-  { e: 4, fim: 14, t: "Some 50 a todo o ESTOQUE (B5:B14), sem fórmula.", keys: ["50", "Ctrl", "C", "Ctrl", "Alt", "V", "Adição"],
+  { e: 4, fim: 14, t: "Some 50 a todo o ESTOQUE (B5:B14), sem fórmula.", keys: ["50", "Ctrl", "C", "·", "Ctrl", "Alt", "V", "Adição"],
     monta: function (H) { H.cab("B4:C4", ["ESTOQUE", "PEÇA"]); H.r("B5:B14").values = col(EST5); H.r("C5:C14").values = col(NOMES.slice(0, 10).map(function (n) { return "Peça de " + n; }));
       H.grade("B5:C14"); H.barra("B5:B14", "#7A1F2B"); H.cf("B5:B14", "=ISFORMULA(B5)", RUIM); H.cf("B5:B14", "=B5<50", PEND, 3);
       H.alvo("E5", "rascunho ▼"); },
     confere: async function (H, ctx) { var r = await ler(H, ctx, "B5:B14", "values,formulas"); return semFormula(r) && r.values.every(function (l, i) { return num(l[0]) === EST5[i] + 50; }); } },
-  { e: 4, fim: 14, t: "Converta C5:C14 para MILHARES: divida tudo por 1000, sem fórmula.", keys: ["1000", "Ctrl", "C", "Ctrl", "Alt", "V", "Divisão"],
+  { e: 4, fim: 14, t: "Converta C5:C14 para MILHARES: divida tudo por 1000, sem fórmula.", keys: ["1000", "Ctrl", "C", "·", "Ctrl", "Alt", "V", "Divisão"],
     monta: function (H) { H.cab("B4:C4", ["FILIAL", "VALOR (R$ mil)"]); H.r("B5:C14").values = VAL5.map(function (v, i) { return ["Filial " + (i + 1), v]; });
       H.r("C5:C14").numberFormat = Array(10).fill(["#,##0.0"]); H.grade("B5:C14"); H.barra("C5:C14", "#7A1F2B");
       H.cf("C5:C14", "=ISFORMULA(C5)", RUIM); H.cf("C5:C14", "=C5>=1000", PEND, 3); H.alvo("E5", "rascunho ▼"); },
     confere: async function (H, ctx) { var r = await ler(H, ctx, "C5:C14", "values,formulas"); return semFormula(r) && r.values.every(function (l, i) { return Math.abs(num(l[0]) - VAL5[i] / 1000) < 1e-9; }); } },
-  { e: 4, fim: 14, t: "Inverta o sinal de todo o SALDO (D5:D14), sem fórmula.", keys: ["-1", "Ctrl", "C", "Ctrl", "Alt", "V", "Multiplicação"],
+  { e: 4, fim: 14, t: "Inverta o sinal de todo o SALDO (D5:D14), sem fórmula.", keys: ["-1", "Ctrl", "C", "·", "Ctrl", "Alt", "V", "Multiplicação"],
     monta: function (H) { H.cab("B4:D4", ["CONTA", "TIPO", "SALDO"]); H.r("B5:B14").values = col(NOMES.slice(0, 10));
       H.r("C5:C14").values = col(["corrente", "poupança", "corrente", "corrente", "salário", "poupança", "corrente", "salário", "corrente", "poupança"]);
       H.r("D5:D14").values = col(SALDO5); H.r("D5:D14").numberFormat = Array(10).fill(["\"R$\" #,##0;[Red]-\"R$\" #,##0"]); H.grade("B5:D14"); H.barra("D5:D14", "#2E9E5B");
@@ -284,7 +284,7 @@ return function pista(c) {
       '<div class="tarefa" id="tar">' + esc(O.t) + '</div><div class="teclas" id="tec"></div>' +
       '<div class="dica" id="dq">Montando o bloco ' + (k + 1) + " na aba PISTA NINJA...</div>" +
       '<div class="estrelas" id="est"></div></div>' +
-      '<div class="linha"><button class="sec" id="btV">VOLTAR</button>' + (niv[1] ? '<button class="sec" id="btDica">💡 DICA (−1 ⭐)</button>' : "") + '<button class="sec" id="btPula">PULAR ▶</button></div>' +
+      '<div class="linha"><button class="sec" id="btV">VOLTAR</button>' + (niv[1] && O.keys.join("") !== "?" ? '<button class="sec" id="btDica">💡 DICA (−1 ⭐)</button>' : "") + '<button class="sec" id="btPula">PULAR ▶</button></div>' +
       '<div class="msg" id="m" style="display:none"></div>';
     PALCO.ligaSair();
     PALCO.teclas(document.getElementById("tec"), O.keys, niv[1]); ligaTrilha();

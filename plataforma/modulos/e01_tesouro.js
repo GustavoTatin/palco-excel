@@ -354,7 +354,7 @@ return function (c) {
       '<div class="linha"><button class="sec" id="btV">VOLTAR</button><button id="btFim">ENCERRAR A CAÇA</button></div><div class="msg" id="m">Respostas na coluna verde da aba ' + CASO + ". O mapa está na aba " + MAPA + ".</div>";
     PALCO.ligaSair(); document.getElementById("btV").onclick = PALCO.voltar;
     document.getElementById("btFim").onclick = function () { fim(false); };
-    PALCO.ligaZerar(function () { st.t0 = Date.now(); st.extra = 0; salva(); });
+    PALCO.ligaZerar(function () { st.t0 = Date.now(); st.extra = 0; salva(); }, DURACAO / 60);
     R.querySelectorAll("[data-p]").forEach(function (b) {
       b.onclick = function () {
         var n = +b.dataset.p;
@@ -422,7 +422,7 @@ return function (c) {
     desenha();
     var ok = await PALCO.registra(c, "desafio", { concluida: true, estrelas: md[0], tempo_s: tempo,
       detalhes: { desafio: "tesouro", modo: "link", pontos: Math.round(st.pontos / 340 * 200), pontos_jogo: st.pontos, niveis: st.niv, bonus: st.bon, papagaio: st.pap } });
-    document.getElementById("m").textContent = ok ? "Gravado! " + md[1] + ". Agora a Reflexão está liberada." : "Guardado para enviar depois.";
+    document.getElementById("m").textContent = ok ? "Gravado! " + md[1] + ". Encontro 01 concluído!" : "Guardado para enviar depois.";
   }
   if (PALCO.teste) PALCO.teste.tesouro = { mundo: mundo, LAY: LAY };
   abertura();

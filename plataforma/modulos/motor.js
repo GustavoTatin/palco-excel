@@ -39,7 +39,8 @@ function desloca(a, off) {
 // desloca os endereços citados nos textos; teclas F1 a F12 escritas como "tecla F11" ficam como estão
 function dTxtM(t, off) {
   return String(t).replace(/(^|[^A-Za-z0-9_\[])(\$?)([B-M])(\$?)(\d+)\b/g, function (m, pre, d1, c, d2, l, pos, s) {
-    if (c === "F" && !d1 && !d2 && +l >= 1 && +l <= 12 && (/tecla $/i.test(s.slice(Math.max(0, pos - 6), pos + pre.length)) || ((l === "2" || l === "3" || l === "4" || l === "9") && s.charAt(pos + m.length) !== ":" && pre !== ":"))) return m;
+    if (l.charAt(0) === "0") return m; // "E08" é o encontro 8, não a célula E8
+    if (c === "F" && !d1 && !d2 && +l >= 1 && +l <= 12 && (/tecla $/i.test(s.slice(Math.max(0, pos - 6), pos + pre.length)) || ((l === "2" || l === "3" || l === "4" || l === "9") && !/^:\$?[A-Z]/.test(s.slice(pos + m.length)) && pre !== ":"))) return m;
     return pre + d1 + c + d2 + (+l + off);
   });
 }
@@ -554,7 +555,7 @@ function pista(c, P) {
       '<div class="tarefa" id="tar">' + esc(O.t) + '</div><div class="teclas" id="tec"></div>' +
       '<div class="dica" id="dq">Montando o bloco ' + (k + 1) + " na aba " + ABA + "...</div>" +
       '<div class="estrelas" id="est"></div></div>' +
-      '<div class="linha"><button class="sec" id="btV">VOLTAR</button>' + (niv[1] ? '<button class="sec" id="btDica">💡 DICA (−1 ⭐)</button>' : "") + '<button class="sec" id="btPula">PULAR ▶</button></div>' +
+      '<div class="linha"><button class="sec" id="btV">VOLTAR</button>' + (niv[1] && !O.keys.every(function (t) { return t === "?"; }) ? '<button class="sec" id="btDica">💡 DICA (−1 ⭐)</button>' : "") + '<button class="sec" id="btPula">PULAR ▶</button></div>' +
       '<div class="msg" id="m" style="display:none"></div>';
     PALCO.ligaSair();
     PALCO.teclas(document.getElementById("tec"), O.keys, niv[1]);

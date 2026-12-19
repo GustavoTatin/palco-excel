@@ -47,9 +47,9 @@ function livre(a) { return async function (H, ctx) { return (await I.travada(H, 
 function presa(a) { return async function (H, ctx) { return (await I.travada(H, ctx, a)) === true; }; }
 
 var OBST = [
-  // 1 · TABELAS (Ctrl+T e nome)
-  T(8, 0, { e: 0, t: "Transforme a lista B4:F12 em TABELA, com cabeçalhos.", keys: ["B4", "Ctrl+T", "Minha tabela tem cabeçalhos ☑", "OK"], confere: achaTab(null, 12) }),
-  T(10, 1, { e: 0, t: "Transforme B4:F14 em tabela e dê a ela o nome Caixas.", keys: ["Ctrl+T", "Design da Tabela", "Nome da Tabela"], confere: achaTab("Caixas", 14) }),
+  // 1 · TABELAS (Ctrl+Alt+T e nome)
+  T(8, 0, { e: 0, t: "Transforme a lista B4:F12 em TABELA, com cabeçalhos.", keys: ["B4", "Ctrl+Alt+T", "Minha tabela tem cabeçalhos ☑", "OK"], confere: achaTab(null, 12) }),
+  T(10, 1, { e: 0, t: "Transforme B4:F14 em tabela e dê a ela o nome Caixas.", keys: ["Ctrl+Alt+T", "Design da Tabela", "Nome da Tabela"], confere: achaTab("Caixas", 14) }),
   T(10, 2, { e: 0, t: "A lista B4:F14 tem que virar a tabela Pallets, inteira (nenhuma linha nem coluna de fora).", keys: ["?"], confere: achaTab("Pallets", 14) }),
   // 2 · COLUNA CALCULADA
   TAB(10, 3, "TOTAL", { e: 1, t: "Coluna calculada: em G5, =[@QTD]*[@PREÇO] e Enter (a coluna se preenche sozinha).", keys: ["G5", "=[@QTD]*[@PREÇO]", "Enter"], confere: colG(function (q, p) { return q * p; }) }),
@@ -67,8 +67,10 @@ var OBST = [
     confere: async function (H, ctx) { return (await fatiadores(H, ctx)).some(function (s) { return /categ/i.test(s.caption + " " + s.name); }); } }),
   TAB(10, 10, null, { e: 3, t: "Pela Segmentação da CATEGORIA, deixe à vista só PINTURA.", keys: ["Segmentação de Dados", "CATEGORIA", "PINTURA"],
     confere: async function (H, ctx) {
-      var ss = (await fatiadores(H, ctx)).filter(function (s) { return /categ/i.test(s.caption + " " + s.name); }); if (!ss.length) return false;
-      var sel = ss[0].getSelectedItems(); await ctx.sync(); return sel.value.length === 1 && sa(sel.value[0]) === "pintura";
+      // a 1ª segmentação da aba é a que sobrou do obstáculo anterior: confere as linhas DESTE bloco (só PINTURA à vista)
+      if (!(await fatiadores(H, ctx)).some(function (s) { return /categ/i.test(s.caption + " " + s.name); })) return false;
+      var d = H.r("D5:D14"); d.load("values"); var ls = u.serie(10, function (i) { var r = H.r("D" + (5 + i)); r.load("rowHidden"); return r; }); await ctx.sync();
+      return d.values.every(function (l, i) { return ls[i].rowHidden === (sa(l[0]) !== "pintura"); });
     } }),
   TAB(10, 11, null, { e: 3, t: "Pelo botão de filtro do cabeçalho, mostre só os itens com QTD MAIOR que 20.", keys: ["?"],
     confere: async function (H, ctx) {
@@ -105,7 +107,7 @@ var OBST = [
     nomes: [["FRIOS", "H5:H7"], ["SECOS", "I5:I7"], ["GRANEL", "J5:J7"]], foco: "C5",
     confere: async function (H, ctx) { var d = await I.dv(H, ctx, "C5:C14"); if (!/list/.test(d.tipo)) return false;
       return testa("B12:C14", [["C12", "Trigo", true], ["C13", "Arroz", true], ["C14", "Queijo", true], ["C14", "Soja", false]], async function (H2) { H2.r("B12:B14").values = [["GRANEL"], ["SECOS"], ["FRIOS"]]; })(H, ctx); } }),
-  T(8, 14, { e: 6, t: "Em B5:B16, nenhum CÓDIGO pode se repetir (as linhas 13 a 16 são para códigos novos). Alerta Parar.", keys: ["?"], fim: 18,
+  T(8, 14, { e: 6, t: "Em B5:B16, nenhum CÓDIGO pode se repetir (B13:B16 são para códigos novos). Alerta Parar.", keys: ["?"], fim: 18,
     confere: async function (H, ctx) { var d = await I.dv(H, ctx, "B5:B16"); if (!/custom/.test(d.tipo)) return false;
       var b = H.r("B5:B6"); b.load("values"); await ctx.sync();
       return testa("B13:B16", [["B16", b.values[0][0], false], ["B13", b.values[1][0], false], ["B16", "NOVO77", true]])(H, ctx); } }),

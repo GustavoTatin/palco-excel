@@ -195,7 +195,7 @@ var CMD = { cod: 13, aba: "COMANDO E13", titulo: "PRONTO PARA <span>IMPRIMIR</sp
 
 var PERG = ["Antes de imprimir uma tabela larga e comprida, quais ajustes você faz e em que ordem? Por quê?",
   "Qual a diferença entre Congelar Painéis e Imprimir Títulos? E entre comentário e nota?",
-  "No desafio da Pedal Forte, que parte do controle deu mais trabalho e como você conferiu que ela continuava certa quando os dados mudaram?",
+  "Na Pista Ninja, que configuração de impressão deu mais trabalho, e como você conferiu que ela ficou certa antes de imprimir?",
   "Olhando o Básico inteiro (E01 a E13): qual comando mais mudou o seu jeito de trabalhar e onde você vai usar primeiro?"];
 
 // desafio em arquivo próprio, carregado só quando o aluno entra nele (como no E12)

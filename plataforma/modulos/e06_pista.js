@@ -12,13 +12,15 @@ function primeiros(lista, chave) { var vistos = {}; return lista.filter(function
 
 // ---------------------------------------------------------------- deslocamento dos blocos
 function desloca(a, off) {
-  return String(a).replace(/(\$?[A-Z]{1,2}\$?)(\d+)/g, function (m, c, l) { return c + (+l + off); })
+  return String(a).replace(/(\$?[A-Z]{1,2}\$?)(\d+)/g, function (m, c, l) { return l.charAt(0) === "0" ? m : c + (+l + off); })
     .replace(/^(\d+):(\d+)$/, function (m, x, y) { return (+x + off) + ":" + (+y + off); });
 }
 // F2, F3 e F4 soltos são teclas, não células
 function dTxt(t, off) {
-  return String(t).replace(/(^|[^A-Za-z0-9_\[])(\$?)([B-K])(\$?)(\d+)\b/g, function (m, pre, d1, c, d2, l, pos, s) {
-    if (c === "F" && !d1 && !d2 && (l === "2" || l === "3" || l === "4") && s.charAt(pos + m.length) !== ":" && pre !== ":") return m;
+  return String(t).replace(/\blinha (\d+)\b/g, function (m, l) { return "linha " + (+l + off); }).replace(/(^|[^A-Z$])\$(\d+)\b/g, function (m, pre, l) { return pre + "$" + (+l + off); })
+    .replace(/(^|[^A-Za-z0-9_\[])(\$?)([B-K])(\$?)(\d+)\b/g, function (m, pre, d1, c, d2, l, pos, s) {
+    if (l.charAt(0) === "0") return m; // "TABELA E06": nome de aba, não endereço
+    if (c === "F" && !d1 && !d2 && (l === "2" || l === "3" || l === "4") && !/^:\$?[A-Z]/.test(s.slice(pos + m.length)) && pre !== ":") return m;
     return pre + d1 + c + d2 + (+l + off);
   });
 }
@@ -311,7 +313,7 @@ return function pista(c) {
     document.getElementById("btV").onclick = PALCO.voltar;
     document.getElementById("btPula").onclick = function () { if (estr[k] == null) { tempos[k] = null; pul[k] = 1; } marca(estr[k] != null, 0, estr[k] || 0, true).then(proximo); };
     var bd = document.getElementById("btDica");
-    if (bd) bd.onclick = function () { dicaUsada = true; bd.disabled = true; PALCO.teclas(document.getElementById("tec"), O.keys, 0); };
+    if (bd) bd.onclick = function () { dicaUsada = true; bd.disabled = true; PALCO.teclas(document.getElementById("tec"), O.kd || O.keys, 0); };
     dicaUsada = false; feito = false;
     prepara(O);
   }
@@ -353,6 +355,7 @@ return function pista(c) {
       });
       }
       document.getElementById("tar").textContent = dTxt(O.t, off);
+      O.kd = O.keys.map(function (x) { return dTxt(x, off); }); PALCO.teclas(document.getElementById("tec"), O.kd, dicaUsada ? 0 : NIVEIS[k % 3][1]); // teclas com o endereço do bloco
       salva();
       document.getElementById("dq").textContent = (reusa ? "De volta ao bloco " : "Bloco ") + (k + 1) + (reusa ? " na" : " montado na") + " aba PISTA NINJA (linha " + base + "). As cores reagem ao que você faz: verde = certo, vermelho = falta." +
         (estr[k] != null ? " Você já fez este: vale a melhor nota." : "");

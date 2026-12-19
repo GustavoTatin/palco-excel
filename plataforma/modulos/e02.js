@@ -84,7 +84,8 @@ var PA = [
       for (var c2 = 2; c2 <= 13; c2++) { var a = ap.indexOf(c2) >= 0, g = ws.getRange(letra(c2) + "8:" + letra(c2) + "30"); g.values = trecho(23, function () { return [a ? "APAGAR" : "FICA"]; }); g.format.fill.color = a ? "#BDD7EE" : "#D9D9D9"; }
       return {};
     },
-    ok: async function (ws, ctx) { var x = ws.getRange("A8:Z30"); x.load("values"); await ctx.sync(); var f = 0, ap = 0; x.values.forEach(function (l) { l.forEach(function (v) { if (v === "FICA") f++; if (v === "APAGAR") ap++; }); }); return ap === 0 && f === 9 * 23; } },
+    ok: async function (ws, ctx) { var x = ws.getRange("A8:Z30"); x.load("values"); await ctx.sync(); var f = 0, ap = 0; x.values.forEach(function (l) { l.forEach(function (v) { if (v === "FICA") f++; if (v === "APAGAR") ap++; }); }); // Delete só limparia: as colunas têm de sumir (FICA encostado em B, nada depois de J)
+      return ap === 0 && f === 9 * 23 && x.values.every(function (l) { return l[0] === "" && l.slice(1, 10).every(function (v) { return v === "FICA"; }) && l.slice(10).every(function (v) { return v === ""; }); }); } },
   { nome: "EXCLUIR LINHAS", tit: "EXCLUIR LINHAS", keys: "Shift+Barra de espaços (seleciona a linha)  ·  Ctrl+- (exclui)",
     instr: "Exclua as 5 linhas azuis (APAGAR) sem usar o mouse. As linhas cinza (FICA) ficam. Dica: exclua de baixo para cima, assim as linhas de cima não mudam de número.",
     monta: function (ws, r) {
@@ -92,7 +93,8 @@ var PA = [
       for (var l2 = 8; l2 <= 32; l2++) { var a = ap.indexOf(l2) >= 0, g = ws.getRange("B" + l2 + ":H" + l2); g.values = [trecho(7, function () { return a ? "APAGAR" : "FICA"; })]; g.format.fill.color = a ? "#BDD7EE" : "#D9D9D9"; }
       return {};
     },
-    ok: async function (ws, ctx) { var x = ws.getRange("A8:Z40"); x.load("values"); await ctx.sync(); var f = 0, ap = 0; x.values.forEach(function (l) { l.forEach(function (v) { if (v === "FICA") f++; if (v === "APAGAR") ap++; }); }); return ap === 0 && f === 20 * 7; } },
+    ok: async function (ws, ctx) { var x = ws.getRange("A8:Z40"); x.load("values"); await ctx.sync(); var f = 0, ap = 0; x.values.forEach(function (l) { l.forEach(function (v) { if (v === "FICA") f++; if (v === "APAGAR") ap++; }); }); // Delete deixaria buracos: as linhas têm de sumir
+      return ap === 0 && f === 20 * 7 && x.values.every(function (l, i) { return i < 20 ? l.slice(1, 8).every(function (v) { return v === "FICA"; }) : l.every(function (v) { return v === ""; }); }); } },
   { nome: "INSERIR", tit: "INSERIR LINHA E COLUNA", keys: "Ctrl+Barra de espaços / Shift+Barra de espaços  ·  Ctrl+Shift++ (insere)",
     instr: "Insira uma coluna inteira antes da coluna E e uma linha inteira acima da linha 15. Selecione a coluna/linha inteira primeiro e depois insira.",
     monta: function (ws) { ws.getRange("E8").values = [["▼ INSERIR COLUNA ANTES DESTA"]]; ws.getRange("B15").values = [["► INSERIR LINHA ACIMA DESTA"]]; ws.getRange("E8").format.fill.color = "#FFF2CC"; ws.getRange("B15").format.fill.color = "#FFF2CC"; return {}; },
@@ -114,8 +116,9 @@ var PA = [
     ok: async function (ws, ctx, d) { var x = ws.getRange("L9:L11"); x.load("values"); await ctx.sync(); return x.values[0][0] === d.s && x.values[1][0] === 132 && x.values[2][0] === d.m; } },
   { nome: "REGIÃO ATUAL", tit: "REGIÃO ATUAL", keys: "Ctrl+T  ou  Ctrl+Shift+* (asterisco)",
     instr: "O bloco verde tem buracos, então Ctrl+Shift+setas param no meio do caminho. Clique em qualquer célula do bloco, selecione a região atual e digite em L9 a Contagem da barra de status.",
+    // o bloco começa na linha 11: K9 não encosta nele, e a região atual não pega a CONTAGEM
     monta: function (ws, r) { var n = 0, v = trecho(26, function (i) { return trecho(8, function (j) { if (i > 0 && i < 25 && j > 0 && j < 7 && r() < 0.25) return ""; n++; return nr(r, 1, 9); }); });
-      ws.getRange("C10:J35").values = v; ws.getRange("C10:J35").format.fill.color = "#E2EFDA"; ws.getRange("K9").values = [["CONTAGEM ►"]]; ws.getRange("L9").format.fill.color = "#FFF2CC"; return { n: n }; },
+      ws.getRange("C11:J36").values = v; ws.getRange("C11:J36").format.fill.color = "#E2EFDA"; ws.getRange("K9").values = [["CONTAGEM ►"]]; ws.getRange("L9").format.fill.color = "#FFF2CC"; return { n: n }; },
     ok: async function (ws, ctx, d) { var x = ws.getRange("L9"); x.load("values"); await ctx.sync(); return x.values[0][0] === d.n; } },
   { nome: "NOVA ABA", tit: "NOVA ABA", keys: "Shift+F11 (nova planilha)  ·  duplo clique no nome para renomear  ·  Ctrl+Page Up / Down",
     instr: "Crie uma planilha nova e renomeie para RESERVA (duplo clique no nome da guia, digite e Enter). Volte para esta aba com Ctrl+Page Up/Down.",
@@ -246,7 +249,7 @@ var MAGICAS = [
     vals: [["M4:R4", [["CÓDIGO", "FERRAMENTA", "OBS", "QTD", "FORNECEDOR", "PREÇO"]]], ["M5:R13", FER.slice(0, 9).map(function (x, i) { return [x[0], x[1], "", x[3], ["Industrial Beta", "Casa do Torno", "Ferramentas Alfa"][i % 3], 20 + i * 7]; })]], foco: "M4",
     monta: async function (H) { H.ws.getRange("M:Z").columnHidden = false; var c = H.r("M4:R4"); c.format.fill.color = "#1F3A5F"; c.format.font.color = "#FFFFFF"; c.format.font.bold = true; },
     confere: async function (H, ctx) {
-      var b = await bloco(H, ctx, "M4:Z13"), h = b.v[0].map(txt), i = h.indexOf("CUSTO"), p = h.indexOf("PREÇO"), f = h.indexOf("FORNECEDOR"), q = h.indexOf("QTD");
+      var b = await bloco(H, ctx, "M4:Z13"), h = b.v[0].map(function (x) { return U().semAcento(txt(x)).toUpperCase(); }), i = h.indexOf("CUSTO"), p = h.indexOf("PRECO"), f = h.indexOf("FORNECEDOR"), q = h.indexOf("QTD");
       if (h.indexOf("OBS") >= 0 || i < 0 || p !== i + 1 || f < 0 || q < 0 || b.v[1][q] !== FER[0][3] || b.v[9][p] !== 76) return false;
       return await colOculta(H.ws, ctx, letra(13 + f)); } },
   tab({ fim: 16, t: "MOVER SEM SOBRESCREVER (Ctrl+X)", antes: [["CÓDIGO"], ["3005"], ["3006"], ["…"], ["3012 (no fim)"]], depois: [["CÓDIGO"], ["3005"], ["3012"], ["3006"]],

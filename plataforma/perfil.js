@@ -33,19 +33,40 @@ var CAT = {
        et: { aquec1: "Estação Relâmpago", comando: "A função certa", aquec2: "Revisão Relâmpago", pista: "Pista Ninja · Funções", desafio: "Desafio O Relógio da Estação", reflexao: "Reflexão" } },
   8: { t: "Operadores lógicos, SE e SE aninhado", forma: "escudo", cor: "#6B3FA0", icone: "batuta", des: "desafio",
        nomes: { orquestra: "Regente do Coreto", "": "Regente do Coreto" }, hab: "comparações e fronteiras, SE, pausa com \"\", SE aninhado, limite travado com $ e VERDADEIRO = 1",
-       et: { aquec1: "Decisão Relâmpago", comando: "O Excel decide", pista: "Pista Ninja · SE e lógica", desafio: "Desafio A Orquestra de uma Planilha Só", reflexao: "Reflexão" } },
+       et: { aquec1: "Decisão Relâmpago", comando: "O Excel decide", pista: "Pista Ninja · SE e lógica", reflexao: "Reflexão", desafio: "Desafio A Orquestra de uma Planilha Só" } },
   9: { t: "SOMASE, CONT.SE, MÉDIASE e formatação condicional", forma: "circulo", cor: "#1F7FA8", icone: "gota", des: "desafio",
        nomes: { mapa: "Cartógrafo das Águas", "": "Cartógrafo das Águas" }, hab: "somas, contagens e médias por critério, critério na célula com $, & e curingas, e formatação condicional que acompanha os dados",
-       et: { aquec1: "Critério ao Vivo", comando: "Critério é tudo", pista: "Pista Ninja · Critérios e cores", desafio: "Desafio O Mapa da Água", reflexao: "Reflexão" } },
+       et: { aquec1: "Critério ao Vivo", comando: "Critério é tudo", pista: "Pista Ninja · Critérios e cores", reflexao: "Reflexão", desafio: "Desafio O Mapa da Água" } },
   10: { t: "Datas e horas", forma: "hex", cor: "#7A4B2A", icone: "globo", des: "desafio",
        nomes: { volta: "Viajante dos 80 Dias", "": "Viajante dos 80 Dias" }, hab: "datas e horas como números de série, DATA e o ano-espelho, somar dias e horas, virar a meia-noite com MOD, × 1440 e × 24, DIA.DA.SEMANA e dddd, HOJE e AGORA",
-       et: { aquec1: "Calendário Relâmpago", comando: "O tempo é número", pista: "Pista Ninja · Datas e horas", desafio: "Desafio A Volta ao Mundo em 80 Dias", reflexao: "Reflexão" } },
+       et: { aquec1: "Calendário Relâmpago", comando: "O tempo é número", pista: "Pista Ninja · Datas e horas", reflexao: "Reflexão", desafio: "Desafio A Volta ao Mundo em 80 Dias" } },
   11: { t: "PROCV, PROCH, PROCX e validação de dados", forma: "torre", cor: "#B0315A", icone: "tinta", des: "desafio",
        nomes: { cores: "Alquimista das Cores", "": "Alquimista das Cores" }, hab: "PROCV exato e aproximado, coluna certa e tabela travada, PROCH, PROCX para a esquerda e com \"se não achar\", validação de lista, número e data",
-       et: { aquec1: "Consulta Relâmpago", comando: "Ache na tabela", pista: "Pista Ninja · Busca e validação", desafio: "Desafio O Laboratório de Cores", reflexao: "Reflexão" } },
+       et: { aquec1: "Consulta Relâmpago", comando: "Ache na tabela", pista: "Pista Ninja · Busca e validação", reflexao: "Reflexão", desafio: "Desafio O Laboratório de Cores" } },
   12: { t: "Gráficos e minigráficos", forma: "oito", cor: "#2D6B3F", icone: "tela", des: "desafio",
        nomes: { final: "Diretor da Transmissão", "": "Diretor da Transmissão" }, hab: "escolha do gráfico pela pergunta, seleção com Ctrl, séries e Alternar Linha/Coluna, categorias em ordem inversa, eixo honesto, dispersão e título ligado à célula",
-       et: { aquec1: "Gráfico Relâmpago", comando: "O gráfico certo", pista: "Pista Ninja · Gráficos", desafio: "Desafio A Final ao Vivo", reflexao: "Reflexão" } }
+       et: { aquec1: "Gráfico Relâmpago", comando: "O gráfico certo", pista: "Pista Ninja · Gráficos", reflexao: "Reflexão", desafio: "Desafio A Final ao Vivo" } },
+  13: { t: "Impressão e Estreia do Básico", forma: "escudo", cor: "#8E3B2E", icone: "E13", des: "desafio",
+       nomes: { "": "Analista da Pedal Forte" }, hab: "configurar a página, área de impressão, títulos que se repetem, cabeçalho e rodapé, ajustar à página, PDF, comentários e notas",
+       et: { aquec1: "Impressão Relâmpago", comando: "Pronto para imprimir", pista: "Pista Ninja · Impressão", reflexao: "Reflexão", desafio: "Desafio A Fábrica de Bicicletas" } },
+  14: { t: "Tabelas, nomes, validação e proteção", forma: "hex", cor: "#1F5F8B", icone: "E14", des: "desafio",
+       nomes: { "": "Guardião do Porto" }, hab: "tabela de verdade com nome, coluna calculada, linha de totais, segmentação, nomes, listas que crescem, listas dependentes, validação e proteção",
+       et: { aquec1: "Doca Relâmpago", comando: "A planilha que se defende", pista: "Pista Ninja · Tabelas e defesas", reflexao: "Reflexão", desafio: "Desafio O Porto Blindado" } },
+  15: { t: "Lógica avançada, erros e auditoria", forma: "torre", cor: "#5B4B8A", icone: "E15", des: "desafio",
+       nomes: { "": "Mecânico(a) de Voo" }, hab: "E, OU, NÃO e XOU, SES, SEERRO e SENÃODISP, os tipos de erro, mostrar fórmulas, rastrear precedentes e avaliar fórmula",
+       et: { aquec1: "Checklist Relâmpago", comando: "O computador de bordo", pista: "Pista Ninja · Lógica e erros", reflexao: "Reflexão", desafio: "Desafio O Voo de Teste" } },
+  16: { t: "SOMASES, funções BD, Filtro Avançado e Subtotal", forma: "circulo", cor: "#243B6B", icone: "E16", des: "desafio",
+       nomes: { "": "Astrônomo(a) de Plantão" }, hab: "CONT.SES, SOMASES e MÉDIASES, grade de critérios, funções BD, Filtro Avançado e Subtotal",
+       et: { aquec1: "Feira Relâmpago", comando: "A central de consultas", pista: "Pista Ninja · Consultas e totais", reflexao: "Reflexão", desafio: "Desafio O Céu sob Encomenda" } },
+  17: { t: "Datas avançadas e dias úteis", forma: "hex", cor: "#B9770E", icone: "E17", des: "desafio",
+       nomes: { "": "Mestre(a) do Cronograma" }, hab: "DIATRABALHO e DIATRABALHOTOTAL com feriados, as versões .INTL com folgas, FIMMÊS, DATAM, DATADIF e NÚMSEMANA",
+       et: { aquec1: "Prazo Relâmpago", comando: "O escritório de prazos", pista: "Pista Ninja · Prazos e calendários", reflexao: "Reflexão", desafio: "Desafio A Obra no Calendário" } },
+  18: { t: "Texto, limpeza de dados e Preenchimento Relâmpago", forma: "oito", cor: "#1F618D", icone: "E18", des: "desafio",
+       nomes: { "": "Mestre(a) da Triagem" }, hab: "ARRUMAR, PRI.MAIÚSCULA, ESQUERDA, DIREITA, EXT.TEXTO, LOCALIZAR, TEXTOANTES e TEXTODEPOIS, SUBSTITUIR, juntar textos, TEXTO, VALOR e Ctrl+E",
+       et: { aquec1: "Faxina Relâmpago", comando: "A lavanderia de dados", pista: "Pista Ninja · Textos e limpeza", reflexao: "Reflexão", desafio: "Desafio A Triagem da Madrugada" } },
+  19: { t: "Pesquisa e referência", forma: "escudo", cor: "#2E6B5E", icone: "E19", des: "desafio",
+       nomes: { "": "Mestre(a) dos Endereços" }, hab: "CORRESP, ÍNDICE, ÍNDICE com CORRESP, busca de dupla entrada, PROCX aproximado e de trás para frente, DESLOC, INDIRETO e ESCOLHER",
+       et: { aquec1: "Busca Relâmpago", comando: "A central de endereços", pista: "Pista Ninja · Buscas e endereços", reflexao: "Reflexão", desafio: "Desafio O Robô do Armazém" } }
 };
 var TITULOS = { 1: "Ambiente do Excel e navegação", 2: "Seleção, edição e estrutura da planilha", 3: "Preenchimento, colar especial, classificação e filtro", 4: "Formatação de células e formatos numéricos", 5: "Fórmulas e operadores", 6: "Referências, vínculos e nomes", 7: "Funções matemáticas e estatísticas", 8: "Operadores lógicos, SE e SE aninhado", 9: "SOMASE, CONT.SE, MÉDIASE e formatação condicional", 10: "Datas e horas", 11: "PROCV, PROCH, PROCX e validação de dados", 12: "Gráficos e minigráficos", 13: "Impressão e Estreia do Básico", 14: "Tabelas, nomes, validação e proteção", 15: "Lógica avançada, erros e auditoria", 16: "SOMASES, funções BD, Filtro Avançado e Subtotal", 17: "Datas avançadas e dias úteis", 18: "Texto, limpeza de dados e Preenchimento Relâmpago", 19: "Pesquisa e referência", 20: "Matrizes dinâmicas, LET e LAMBDA", 21: "Power Query: importar, tratar e atualizar", 22: "Funções financeiras e análise de hipóteses", 23: "Tabelas e gráficos dinâmicos", 24: "Painel: controles de formulário e gráficos avançados", 25: "Macros e VBA", 26: "IA no Excel e automação moderna", 27: "Grande Final" };
 function tituloE(n) { return CAT[n] ? CAT[n].t : (TITULOS[n] || "Encontro " + n); }
@@ -58,7 +79,7 @@ function etapasDe(n) {
   if (c) return Object.keys(c.et);
   return ORDEM.map(function (x) { return x === "*" ? "desafio" : x; });
 }
-function nomeEtapa(n, id) { return (CAT[n] && CAT[n].et[id]) || ({ aquec1: "Aquecimento 1", comando: "Comando", aquec2: "Aquecimento 2", pista: "Pista Ninja", desafio: "Desafio", reflexao: "Reflexão" })[id] || id; }
+function nomeEtapa(n, id) { return (CAT[n] && CAT[n].et[id]) || ({ aquec1: "Aquecimento 1", comando: "Comando", aquec2: "Aquecimento 2", pista: "Pista Ninja", reflexao: "Reflexão", desafio: "Desafio" })[id] || id; }
 function nomeEmblema(n, des) { var c = CAT[n]; return c ? (c.nomes[des || ""] || c.nomes[Object.keys(c.nomes)[0]]) : "Desafio do " + codE(n); }
 
 var RANKS = [

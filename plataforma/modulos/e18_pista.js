@@ -74,5 +74,5 @@ return {
   emo: ["🧽", "✂️", "🔪", "🔎", "✉️", "🔁", "🔗", "🔢"],
   regra: "Cada obstáculo pede a função da estação. As luzes acendem verde quando o texto sai IGUAL, letra por letra (maiúscula e espaço contam). Texto digitado não vale: o PALCO exige a fórmula.",
   aviso: { ic: "📦", t: "Desafio: A TRIAGEM DA MADRUGADA", d: "No centro de triagem do Expresso Andorinha, os caminhões chegam de madrugada com etiquetas escritas de todo jeito. Você monta a esteira que limpa cada carga, e o PALCO despeja as cargas da noite: o pacote limpo vai para o caminhão certo, o sujo cai no rejeito.",
-    msg: "Próxima parada: o desafio A Triagem da Madrugada (🎧 use fone). Depois, a Reflexão." }
+    msg: "Próxima parada: a Reflexão. Depois, o desafio A Triagem da Madrugada (🎧 use fone)." }
 };

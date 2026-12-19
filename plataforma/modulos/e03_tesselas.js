@@ -281,7 +281,7 @@ return function tesselas(c) {
         var ms = document.getElementById("ms" + i); ms.style.display = "";
         var v = parseInt(inp.value, 10), lg = lugar(P, leitura[i]);
         if (v !== P.n) { ms.className = "msg erro"; ms.textContent = "Ainda não é esse. " + (lg < 11 ? "Só " + lg + " de 11 tiras estão no lugar: olhe o mosaico ao lado." : "O painel está montado: leia o número com calma."); PALCO.som("erro"); return; }
-        if (k >= 5 && lg < 11) { ms.className = "msg erro"; ms.textContent = "⚠ Número certo, mas o painel ainda tem tira repetida ou tessela danificada. Termine a restauração."; PALCO.som("erro"); return; }
+        if (lg < 11) { ms.className = "msg erro"; ms.textContent = "⚠ Número certo, mas o painel ainda tem tira repetida ou tessela danificada. Termine a restauração."; PALCO.som("erro"); return; }
         var p = S.pts - (st.dicas[k] ? 1 : 0); if (resta() <= 0) p = Math.ceil(p / 2);
         st.res[k + "-" + i] = p; salva(); PALCO.som("fim");
         PALCO.celebra(document.getElementById("es" + i), "🏛️ +" + p, 1300);

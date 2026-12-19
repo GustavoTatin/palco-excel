@@ -74,7 +74,7 @@ var DOCA = [["MSCU1048372", "Atlântico Sul", "Café", 18.4], ["TGHU2290115", "M
 var AQ = {
   cod: 14, aba: "AQUECIMENTO E14", titulo: "DOCA <span>RELÂMPAGO</span>", ic: "⚓", t3: 300, t2: 480, linhas: 40,
   regra1: "Os comandos novos da aula, juntos com o professor: a lista da doca (H4:K16) vira uma tabela de verdade, ganha nomes, lista suspensa e, no fim, a planilha fica trancada.",
-  dica: "Tabela: Ctrl+T e a guia Design da Tabela. Nomes: guia Fórmulas (Criar a partir da Seleção, Gerenciador de Nomes). Lista: Dados › Validação de Dados. Proteção: Revisão.",
+  dica: "Tabela: Ctrl+Alt+T e a guia Design da Tabela. Nomes: guia Fórmulas (Criar a partir da Seleção, Gerenciador de Nomes). Lista: Dados › Validação de Dados. Proteção: Revisão.",
   apoio: "Faça na ordem: o pedido 12 tranca a planilha.",
   monta: async function (ws, ctx) {
     var cab = ws.getRange("H4:K4");
@@ -88,7 +88,7 @@ var AQ = {
     await ctx.sync();
   },
   pedidos: [[
-    Q("Transforme a lista H4:K16 em TABELA (com cabeçalhos)", ["H4", "Ctrl+T", "OK"], TT(function () { return true; })),
+    Q("Transforme a lista H4:K16 em TABELA (com cabeçalhos)", ["H4", "Ctrl+Alt+T", "OK"], TT(function () { return true; })),
     Q("Dê à tabela o nome Doca", ["Design da Tabela", "Nome da Tabela", "Doca"], TT(function (t) { return sa(t.name) === "doca"; })),
     Q("Troque o estilo da tabela (qualquer outro)", ["Design da Tabela", "Estilos de Tabela"], TT(function (t) { return t.style && t.style !== "TableStyleMedium2"; })),
     Q("Ligue a Linha de Totais", ["Ctrl+Shift+T"], TT(function (t) { return t.showTotals === true; })),
@@ -124,12 +124,12 @@ function num(x) { return typeof x === "number" ? x : NaN; }
 function perto(a, b) { return Math.abs(num(a) - b) < 1e-6 * Math.max(1, Math.abs(b)); }
 
 var MAGICAS = [
-  C({ t: "CTRL+T E O NOME DA TABELA", keys: ["B4", "Ctrl+T", "Minha tabela tem cabeçalhos ☑", "Design da Tabela", "Nome da Tabela: Estoque"],
-    passos: ["Clique numa célula da lista (B4) e aperte Ctrl+T. Confira o intervalo e deixe marcado Minha tabela tem cabeçalhos.",
+  C({ t: "CTRL+ALT+T E O NOME DA TABELA", keys: ["B4", "Ctrl+Alt+T", "Minha tabela tem cabeçalhos ☑", "Design da Tabela", "Nome da Tabela: Estoque"],
+    passos: ["Clique numa célula da lista (B4) e aperte Ctrl+Alt+T. Confira o intervalo e deixe marcado Minha tabela tem cabeçalhos.",
       "A tabela ganha filtro, faixas e um NOME. Design da Tabela › Nome da Tabela: troque Tabela1 por Estoque (sem espaço) e Enter.",
       "Estilos de Tabela trocam as cores; Primeira Coluna e Linhas em Tiras ligam detalhes. Converter em Intervalo desfaz a tabela."],
     tarefa: "Transforme B4:F14 em tabela (com cabeçalhos) e dê a ela o nome Estoque.",
-    demo: [passo(["B4", "Ctrl+T"], "Ctrl+T: a lista B4:F14 vira tabela, com filtro em cada cabeçalho e faixas.", viraTabela("B4:F14"), 2600),
+    demo: [passo(["B4", "Ctrl+Alt+T"], "Ctrl+Alt+T: a lista B4:F14 vira tabela, com filtro em cada cabeçalho e faixas.", viraTabela("B4:F14"), 2600),
       passo(["Design da Tabela", "Nome da Tabela", "Estoque"], "Nome da Tabela: Estoque. Agora as fórmulas chamam a tabela pelo nome, não pelo endereço.",
         async function (H, ctx) { var x = await TB.tabela(H, ctx, 24); if (x) x.t.name = "Estoque"; }, 3000)],
     desfaz: apaga,
@@ -145,7 +145,7 @@ var MAGICAS = [
     desfaz: apaga,
     confere: async function (H, ctx) {
       var r = H.r("D5:G14"); r.load("values,formulas"); await ctx.sync();
-      return r.values.every(function (l, i) { return /\[/.test(String(r.formulas[i][3])) && perto(l[3], l[0] * l[1]); });
+      return r.values.every(function (l, i) { return /\[/.test(String(r.formulas[i][3])) && perto(l[3], l[1] * l[2]); }); // D=CATEGORIA, E=QTD, F=PREÇO, G=TOTAL
     } }, 1),
   C({ t: "LINHA DE TOTAIS", keys: ["Ctrl+Shift+T", "·", "QTD", "▼", "Soma"], vals: [["B4:G4", [CAB.concat(["TOTAL"])]], ["B5:F14", TB.itens(10, 2)]], nf: [["F5:G14", "\"R$\" #,##0.00"]],
     monta: async function (H, ctx) { await viraTabela("B4:G14")(H, ctx); await calc("G5:G14", "=[@QTD]*[@PREÇO]")(H, ctx); },
@@ -269,9 +269,9 @@ var MAGICAS = [
 ];
 var CMD = { cod: 14, aba: "COMANDO E14", titulo: "A PLANILHA QUE <span>SE DEFENDE</span>", resumo: "A PLANILHA QUE SE DEFENDE · seu resumo de tabelas, nomes, validação e proteção", magicas: MAGICAS, proxima: "a Pista Ninja" };
 
-var PERG = ["Qual a diferença entre uma lista formatada com bordas e uma TABELA de verdade (Ctrl+T)? O que a tabela faz sozinha quando ganha uma linha nova?",
+var PERG = ["Qual a diferença entre uma lista formatada com bordas e uma TABELA de verdade (Ctrl+Alt+T)? O que a tabela faz sozinha quando ganha uma linha nova?",
   "Por que a lista suspensa que usa um NOME ligado à coluna da tabela cresce sozinha, e a que usa $I$5:$I$8 não?",
-  "No Porto Blindado, que defesa deixou passar um ataque (ou barrou um navio legítimo)? Como você descobriu qual regra estava errada?",
+  "Na Pista Ninja, que defesa (lista, validação ou proteção) deu mais trabalho? Como você conferiu que ela barrava o dado errado e deixava passar o certo?",
   "Onde, no seu trabalho ou estágio, uma planilha deveria se defender de quem digita errado? Que regra você colocaria primeiro?"];
 
 // desafio em arquivo próprio, carregado só quando o aluno entra nele (como no E13)
@@ -299,7 +299,7 @@ if (PALCO.teste) PALCO.teste.e14 = { CMD: CMD, TB: TB, AQ: AQ };
 PALCO.modulos[14] = {
   etapas: [
     { id: "aquec1", ic: "⚓", t: "Aquecimento · Doca Relâmpago", d: "12 pedidos com os comandos novos da aula (tabela, nomes, lista e proteção), feitos junto com o professor e com as teclas à vista", min: 15, abrir: usa(function (M, c) { M.rodada(c, AQ, "aquec1", 1); }) },
-    { id: "comando", ic: "🛡️", t: "A planilha que se defende", d: "10 comandos: Ctrl+T e nome da tabela, coluna calculada, linha de totais, segmentação, criar nomes, Gerenciador de Nomes, lista que cresce, lista dependente, validação personalizada e proteção", min: 40, abrir: usa(function (M, c) { M.comando(c, CMD); }) },
+    { id: "comando", ic: "🛡️", t: "A planilha que se defende", d: "10 comandos: Ctrl+Alt+T e nome da tabela, coluna calculada, linha de totais, segmentação, criar nomes, Gerenciador de Nomes, lista que cresce, lista dependente, validação personalizada e proteção", min: 40, abrir: usa(function (M, c) { M.comando(c, CMD); }) },
     { id: "pista", ic: "🥷", t: "Pista Ninja · Tabelas e defesas", d: "24 obstáculos em 8 estações, 3 por estação", min: 40, abrir: usa(function (M, c) { M.pista(c, "e14_pista.js"); }) },
     { id: "reflexao", ic: "💭", t: "Reflexão", d: "Como você aprendeu hoje", min: 10, abrir: usa(function (M, c) { M.reflexao(c, PERG); }) },
     { id: "desafio", ic: "⚓", t: "Desafio: O PORTO BLINDADO", d: "7 marés · você blinda a alfândega do Porto de Santa Brisa com tabelas, nomes, listas, regras e proteção. A cada maré o PALCO manda navios de verdade e contrabandistas: quem é legítimo atraca, quem é contrabando tem que ser barrado", min: 70, abrir: extra("e14_porto.js", "O PORTO <span>BLINDADO</span>") }]

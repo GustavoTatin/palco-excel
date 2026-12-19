@@ -8,7 +8,7 @@ function soma(l) { return l.reduce(function (s, x) { return s + x; }, 0); }
 function col(t, j) { return t.map(function (l) { return l[j]; }); }
 function onde(t, f) { return t.filter(f); }
 function viva(a, v) { return [a, String(v), "n"]; }
-function nada(a) { return { a: a, ok: function (r) { return r.values.every(function (l) { return l.every(function (x) { return x === "" || x == null; }); }); } }; }
+function nada(a) { return { a: a, f: false, ok: function (r) { return r.values.every(function (l) { return l.every(function (x) { return x === "" || x == null; }); }); } }; }
 
 // vendas da feira (VENDEDOR, PRODUTO, VALOR)
 var V1 = [["Ana", "Bolo", 30], ["Bia", "Pão", 12], ["Ana", "Torta", 25], ["Caio", "Bolo", 18], ["Ana", "Bolo", 15], ["Bia", "Bolo", 22]];
@@ -143,5 +143,5 @@ return {
   emo: ["➕", "🔢", "⚖️", "🎯", "🗂️", "🔀", "🔒", "📑"],
   regra: "Cada obstáculo pede a função da estação. As luzes acendem verde quando a sua fórmula dá o resultado certo; nas grades, a conferência também olha o critério que você escreveu.",
   aviso: { ic: "🔭", t: "Desafio: O CÉU SOB ENCOMENDA", d: "No Observatório da Serra, a astrônoma Iara recebe pedidos de visitantes: quantas estrelas, qual brilho, quais constelações. Você escreve as consultas e a cúpula acende o céu que elas encontram, noite após noite.",
-    msg: "Próxima parada: o desafio O Céu sob Encomenda (🎧 use fone). Depois, a Reflexão." }
+    msg: "Próxima parada: a Reflexão. Depois, o desafio O Céu sob Encomenda (🎧 use fone)." }
 };
