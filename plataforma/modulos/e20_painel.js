@@ -328,7 +328,7 @@ var PISTAS = [null,
   "Joana: \"Para Santos (90 km), com tarifa 0,30 e taxa 5,00, quanto dá a passagem? A taxa entra uma vez ou por km?\"",
   "Joana: \"Qual terminal aparece primeiro no seu painel? Ele está em ordem de horário?\""];
 
-if (PALCO.teste) PALCO.teste.painel = { mundo: mundo, rodadas: rodadas, umaRodada: umaRodada, gera: gera, calc: calc, julga: julga, resumo: resumo, status: status, placar: placar,
+if (PALCO.teste) PALCO.teste.painel = { PISTAS: PISTAS, mundo: mundo, rodadas: rodadas, umaRodada: umaRodada, gera: gera, calc: calc, julga: julga, resumo: resumo, status: status, placar: placar,
   controles: controles, tabelas: tabelas, desejavel: desejavel, Sorte: Sorte, FICHA: FICHA, FASES: FASES, ABAS: ABAS, TABS: TABS, MODS: MODS, DICAS: DICAS, VALOR: VALOR, TOTAL: TOTAL,
   temFn: temFn, usaOk: usaOk, bate: bate, porque: porque, SAIF: SAIF, CTL: CTL, hora: hora };
 
