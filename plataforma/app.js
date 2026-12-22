@@ -257,7 +257,8 @@
   // MAPA 3D (07/12/2026): carrossel com as cenas do desafio de cada encontro (vídeos originais em cenas/)
   var DESAFIO = { 1: "Caça ao Tesouro", 2: "Maratona de Manipulação", 3: "Tesselas", 4: "O Baile de Máscaras", 5: "Refloresta: o Drone Colibri", 6: "Torre Viva", 7: "O Relógio da Estação", 8: "A Orquestra de uma Planilha Só", 9: "O Mapa da Água", 10: "A Volta ao Mundo em 80 Dias", 11: "O Laboratório de Cores", 12: "A Final ao Vivo", 13: "A Fábrica de Bicicletas", 14: "O Porto Blindado", 15: "O Voo de Teste", 16: "O Céu sob Encomenda", 17: "A Obra no Calendário", 18: "A Triagem da Madrugada", 19: "O Robô do Armazém", 20: "O Painel da Rodoviária", 21: "O Malote das Lojas", 22: "O Balcão da Cooperativa", 23: "A Rota dos Food Trucks", 24: "O Simulador de Voo", 25: "O Aprendiz de Feiticeiro", 26: "O Laboratório de Crash Test", 27: "O Pódio das Profissões" };
   var TEMA = {}; // desafios com tema definido, ainda em produção (os do E13 ao E27 já estão no ar, em DESAFIO)
-  var CENA = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]; // encontros com maquete em cenas/ (anim, giro e capa); os demais mostram o cartão lacrado
+  var CENA = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]; // encontros com maquete em cenas/ (anim, giro e capa); os demais mostram o cartão lacrado
+  var SO_CAPA = [20, 21, 22, 23, 24, 25, 26, 27]; // maquetes que por enquanto só têm a capa (eNN.jpg); tirar o número daqui quando entrarem o -anim.mp4 e o -giro.mp4
   var GLIFO = ["↖", "▭", "▽", "0,00", "=", "$", "Σ", "SE", "≥", "D/M", "PROC", "▁▃▅", "PDF", "▦", "#N/D", "BD", "DU", "Aa", "⌖", "{ }", "PQ", "%", "⟲", "◐", "VBA", "fx", "★"];
   var THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", THREE = null;
   function feitasDe(a) {
@@ -347,9 +348,12 @@
       var g = new T.Group(), tex, video = null, poster = null;
       if ((DESAFIO[a.n] || TEMA[a.n]) && CENA.indexOf(a.n) >= 0) { // maquete animada também para os desafios ainda em produção
         var base = BASE + "cenas/" + cod(a.n).toLowerCase();
-        video = novoVideo(base + "-anim.mp4", true); tex = new T.VideoTexture(video); tex.colorSpace = T.SRGBColorSpace;
-        var giro = novoVideo(base + "-giro.mp4", false), gtex = new T.VideoTexture(giro); gtex.colorSpace = T.SRGBColorSpace;
-        giro.addEventListener("seeked", function () { gtex.needsUpdate = true; });
+        var giro = null, gtex = null;
+        if (SO_CAPA.indexOf(a.n) < 0) {
+          video = novoVideo(base + "-anim.mp4", true); tex = new T.VideoTexture(video); tex.colorSpace = T.SRGBColorSpace;
+          giro = novoVideo(base + "-giro.mp4", false); gtex = new T.VideoTexture(giro); gtex.colorSpace = T.SRGBColorSpace;
+          giro.addEventListener("seeked", function () { gtex.needsUpdate = true; });
+        }
         var img = new Image(); img.crossOrigin = "anonymous"; poster = new T.Texture(img); poster.colorSpace = T.SRGBColorSpace;
         img.onload = function () { poster.needsUpdate = true; }; img.src = base + ".jpg";
       } else tex = lacrado(i);
