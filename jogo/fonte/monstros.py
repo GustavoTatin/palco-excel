@@ -45,7 +45,7 @@ def ogro(p,t,modo):
     for i in range(n):
         a=T*i/n; box(mad if i%2 else mad2,(.92*cos(a),.92*sin(a),-.72),(.13,.40,1.35),.04,(0,0,math.degrees(a)),g)
     for z in(-1.12,-.35): tor(fe,(0,0,z),1.0,.075,parent=g)
-    text(mat('ht','#fff3d6',.4,emit=.35),'######',.62,.04,(0,-1.13,-.76),(0,0,0),g,.014)
+    pass # placa sem texto: o erro é escrito pela cena, só para quem já o conhece
     c=empty((0,0,.06*b if modo=='idle' else 0),p)
     sph(pele,(0,0,.18),1.12,(1.12,1.0,.52),parent=c)        # pneuzinho que sobra do barril
     sph(pele,(0,-.05,1.0),.86,(1.05,.95,.92),parent=c)
@@ -108,7 +108,7 @@ def fantasma(p,t,modo):
     boca(c,(0,-.98,-.02),.19,.24 if modo!='dor' else .1,False,'#16304f')
     # crachá sem nome
     g=empty((.0,-1.12,-.62),c,(6,5*b,0)); box(mat('cr','#fff3d6',.5,emit=.15),(0,0,0),(1.15,.07,.6),.05,parent=g); box(mat('cv','#a0442f',.5),(0,-.02,.24),(1.15,.08,.17),.04,parent=g)
-    text(mat('nt','#16304f',.5),'#NOME?',.36,.02,(0,-.06,-.07),parent=g,bev=.004)
+    pass # placa sem texto: o erro é escrito pela cena, só para quem já o conhece
 # ---------- 5 morcego #VALOR! ----------
 def morcego(p,t,modo):
     b=sin(T*t); m=mat('mo','#3f7f8f',.5,sss=.2,emit=.12); m2=mat('mo2','#255564',.55,emit=.08); as_=mat('asa','#e58a4a',.45,sss=.3,emit=.16)
@@ -124,7 +124,7 @@ def morcego(p,t,modo):
         for q in((s*1.65,.75),(s*1.25,-.35),(s*.72,-.42)): tube(m2,[(0,-.02,.3),(s*.7,-.05,.92),(q[0],-.05,q[1])],.055,[1.3,1,.5],parent=w)
         sph(m2,(s*.28,-.1,-.85),.16,(1,1.4,.8),parent=c)
     boca(c,(0,-.86,-.18),.22,.11 if modo!='atk' else .2)
-    text(mat('vt','#ffffff',.4,emit=.4),'#VALOR!',.42,.03,(0,-.97,-.52),(-24,0,0),c,.012)
+    pass # placa sem texto: o erro é escrito pela cena, só para quem já o conhece
 # ---------- 6 bruxa da referência circular ----------
 def bruxa(p,t,modo):
     b=sin(T*t); ro=mat('br','#3d2a78',.6,emit=.08); ro2=mat('br2','#7a3fc0',.5,emit=.14); pe=mat('bp','#9fd66b',.4,sss=.3,emit=.12); ou=mat('bo','#ffcf4d',.28,metal=.5,emit=.35)

@@ -6,7 +6,7 @@
   const guarda = { ler(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, por(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem espaço ou sem permissão: o jogo segue */ } } };
   const aj = Object.assign({ som: true, musica: true, calmo: false, movimento: !matchMedia("(prefers-reduced-motion: reduce)").matches, vel: 1 }, guarda.ler(AJ) || {});
   const som = CA1.criarSom(); som.efeitos(aj.som); som.musica(aj.musica);
-  const J = $("jogo"), palco = $("palco"), folha = $("folha"), miolo = $("miolo"); let S, cena, rodando = false, aba = "equipar", ouroV = 0, sel = null, dprMax = Math.min(window.devicePixelRatio || 1, 2.5);
+  const J = $("jogo"), palco = $("palco"), folha = $("folha"), miolo = $("miolo"); let S, cena, rodando = false, aba = "mapa", ouroV = 0, sel = null, dprMax = Math.min(window.devicePixelRatio || 1, 2.5);
 
   /* ---------- carregar ---------- */
   const imagens = {};
@@ -21,14 +21,14 @@
   function comecar(quente) {
     const sv = (quente && quente.sv) || guarda.ler(CHAVE); S = CA1.novoJogo(undefined, sv); ouroV = S.sv.moedas; window.CA1jogo = S;
     cena = CA1.criarCena($("cena"), { imagens, calmo: !aj.movimento, convida: () => rodando && !aj.tocou, som: (n, k) => { if (rodando) som.tocar(n, k); }, bolso: () => { const a = $("bolsa").getBoundingClientRect(), b = palco.getBoundingClientRect(); return [a.left - b.left + 17, a.top - b.top + 17]; }, moedaChegou: (v) => { ouroV = Math.min(S.sv.moedas, ouroV + v); ouroSujo = true; const b = $("bolsa"); b.classList.remove("pulo"); void b.offsetWidth; b.classList.add("pulo"); } });
-    new ResizeObserver(medir).observe(palco); medir(); cena.quadroEm($("moeda"), "ce_moeda"); cena.quadroEm($("meta").firstElementChild, "ce_moeda"); J.classList.toggle("parado", !aj.movimento); som.prepara(CA1.FASES[S.sv.fase].reg); som.regiao(CA1.FASES[S.sv.fase].reg); cena.quadroEm($("rosto"), "corpo_determinado");
-    if (sv && sv.maiorFase) { $("btComecar").textContent = "Continuar"; $("inicioInfo").textContent = (S.sv.jornada > 1 ? "Jornada " + S.sv.jornada + ", " : "") + "fase " + (S.sv.fase + 1) + ": " + CA1.FASES[S.sv.fase].nome; }
+    new ResizeObserver(medir).observe(palco); medir(); cena.quadroEm($("moeda"), "ce_moeda"); cena.quadroEm($("meta").firstElementChild, "ce_moeda"); J.classList.toggle("parado", !aj.movimento); { const R0 = CA1.faseDe(S).reg; som.prepara(R0); som.regiao(R0); } cena.quadroEm($("rosto"), "corpo_determinado");
+    if (sv && (sv.maiorFase || (sv.bloco && Object.keys(sv.bloco.dom || {}).length))) { const F = CA1.faseDe(S); $("btComecar").textContent = "Continuar"; $("inicioInfo").textContent = (F.bloco ? "Bloco 1, fase " : "Revisão, fase ") + (F.n + 1) + ": " + F.nome; }
     $("btComecar").onclick = iniciar; $("btConfig").onclick = ajustes; $("btFuria").onclick = furia; $("cena").addEventListener("pointerdown", toque); $("btVel").onclick = () => { aj.vel = aj.vel === 1 ? 2 : 1; salvaAj(); som.tocar("toque"); vel(); }; vel(); abas(); painel(); requestAnimationFrame(quadro);
   }
   const vel = () => { $("btVel").textContent = aj.vel + "×"; $("btVel").classList.toggle("ativo", aj.vel > 1); };
   function iniciar() {
     som.ligar(); som.tocar("nivel"); semToque = 0; J.classList.remove("abertura"); $("inicio").hidden = true; $("rodape").hidden = false; rodando = true; vista = null; topo(true); trilha();
-    const t = CA1.tesouroParado(S); S.sv.visto = Date.now(); setTimeout(() => { if (!rodando || !folha.hidden) return; if (t) tesouro(t); else presente(); }, 900);
+    const t = CA1.tesouroParado(S); S.sv.visto = Date.now(); setTimeout(() => { if (!rodando || !folha.hidden) return; if (novidade()) return; if (t) tesouro(t); else presente(); }, 900);
   }
   /* o dedo ajuda o Celo: faísca no monstro tocado, e a fúria no botão */
   let semToque = 0; function toque(e) { if (!rodando || pausa || !folha.hidden || cena.ocupada()) return; semToque = 0; const b = palco.getBoundingClientRect(); if (CA1.tocar(S, cena.mundoX(e.clientX - b.left))) { if (!aj.tocou) { aj.tocou = true; salvaAj(); } cenaEv(); } }
@@ -48,13 +48,13 @@
     const v = rodando ? aj.vel : 1; let L = [];
     if (!pausa) for (let k = 0; k < v; k++) { if (!cena.ocupada() && !(S.espera && rodando)) { if (!rodando && S.espera) { S = CA1.novoJogo(undefined, S.sv); } const e = CA1.passo(S, real * cena.lento()); if (rodando) ouvir(e); cena.eventos(e, S); L = L.concat(e); if (!rodando && S.x > 640) CA1.iniciarFase(S); } cena.atualizar(S, real); }
     cena.desenhar(S);
-    if (rodando) { som.clima({ luta: S.briga && !S.espera ? 1 : 0, chefe: S.guardiao ? 1 : 0, furia: S.furiaT > 0 && !S.espera ? 1 : 0 }); if (S.espera && S.espera !== vista && !cena.ocupada()) abrirEspera(); topo(); tSalva += real; if (tSalva > 4) { tSalva = 0; salvar(); } tPainel += real; if (tPainel > .7) { tPainel = 0; avisos(); if (aba === "forja" || aba === "missoes") atualizaVivo(); } relogio(real); }
+    if (rodando) { som.clima({ luta: S.briga && !S.espera ? 1 : 0, chefe: S.guardiao ? 1 : 0, furia: S.furiaT > 0 && !S.espera ? 1 : 0 }); if (S.espera && S.espera !== vista && !cena.ocupada()) abrirEspera(); topo(); tSalva += real; if (tSalva > 4) { tSalva = 0; salvar(); } tPainel += real; if (tPainel > .7) { tPainel = 0; avisos(); if (aba === "equipar" || aba === "missoes") atualizaVivo(); } relogio(real); }
   }
   let vista = null;
   function ouvir(L) {
     for (const e of L) {
-      if (e.e === "fase") { trilha(); vista = null; som.regiao(CA1.FASES[e.fase].reg); cena.quadroEm($("rosto"), "corpo_determinado"); }
-      else if (e.e === "novoMonstro") novoMonstro(e.tipo); else if (e.e === "meta") { const m = $("meta"); m.classList.remove("feita"); void m.offsetWidth; m.classList.add("feita"); }
+      if (e.e === "fase") { trilha(); vista = null; som.regiao(e.reg); cena.quadroEm($("rosto"), "corpo_determinado"); }
+      else if (e.e === "novoMonstro") { if (!CA1.noBloco(S)) novoMonstro(e.tipo); } else if (e.e === "meta") { const m = $("meta"); m.classList.remove("feita"); void m.offsetWidth; m.classList.add("feita"); }
       else if (e.e === "item" || e.e === "nivel") { if (aba === "equipar") painel(); }
     }
   }
@@ -62,9 +62,9 @@
   /* ---------- topo ---------- */
   const cacheT = {}; const poe = (id, v, f) => { if (cacheT[id] !== v) { cacheT[id] = v; f(v); } };
   function topo(tudo) {
-    const sv = S.sv, F = CA1.FASES[sv.fase]; if (tudo) for (const k in cacheT) delete cacheT[k];
-    poe("fase", (sv.jornada > 1 ? sv.jornada + "ª jornada · " : "") + (sv.fase + 1) + ". " + F.nome, (v) => $("nomeFase").textContent = v); poe("nv", sv.nv, (v) => $("nivel").textContent = v);
-    const p = Math.max(0, S.vida / S.vidaMax); poe("vida", Math.round(p * 200), () => { const b = $("barraVida"); b.firstElementChild.style.transform = "scaleX(" + p + ")"; b.classList.toggle("baixa", p < .3); }); poe("vtxt", CA1.curto(Math.max(0, S.vida)) + " / " + CA1.curto(S.vidaMax), (v) => $("barraVida").lastElementChild.textContent = v);
+    const sv = S.sv, F = CA1.faseDe(S); if (tudo) for (const k in cacheT) delete cacheT[k];
+    poe("fase", (F.bloco ? "" : sv.jornada > 1 ? "Revisão, " + sv.jornada + "ª volta · " : "Revisão · ") + (F.n + 1) + ". " + F.nome, (v) => $("nomeFase").textContent = v); poe("nv", sv.nv, (v) => $("nivel").textContent = v);
+    const p = Math.max(0, S.vida / S.vidaMax); poe("vida", Math.round(p * 200), () => { const b = $("barraVida"); b.firstElementChild.style.transform = "scaleX(" + p + ")"; b.classList.toggle("baixa", p < .3); }); poe("vtxt", CA1.curto(Math.ceil(Math.max(0, S.vida))) + " / " + CA1.curto(S.vidaMax), (v) => $("barraVida").lastElementChild.textContent = v);
     poe("xp", Math.round(sv.xp / CA1.xpPara(sv.nv) * 100), (v) => $("barraXp").firstElementChild.style.transform = "scaleX(" + v / 100 + ")");
     if (!cena.C.moeda.length) ouroV = sv.moedas; poe("ouro", CA1.curto(Math.min(ouroV, sv.moedas)), (v) => $("ouro").textContent = v);
     const mt = CA1.metaAtual(S); poe("mt", mt.nome + (mt.meta > 1 ? ": " + mt.v + " de " + mt.meta : ""), (v) => $("metaTxt").textContent = v); poe("mv", mt.v / mt.meta, (v) => $("meta").querySelector("i").style.transform = "scaleX(" + v + ")");
@@ -72,18 +72,19 @@
     poe("rd", !!(cena.C.cine || cena.C.num.some((n) => n.baixo)), (v) => { $("rodape").classList.toggle("sai", v); $("combo").classList.toggle("sai", v); $("chefe").classList.toggle("sai", v); });
     poe("co", S.combo >= 5 ? S.combo : 0, (v) => { const b = $("combo"); b.hidden = !v; b.textContent = v + " seguidos"; });
     const g = S.guardiao, vg = g && [...cena.C.vis.values()].find((x) => x.id === g.id); poe("chefe", g ? g.id : 0, (v) => { $("chefe").hidden = !v; if (v) { $("chefeNome").textContent = g.nome; } });
-    if (g) { const q = Math.max(0, (vg && vg.preso ? vg.vida : g.vida / g.vidaMax)); poe("cv", Math.round(q * 300), () => $("chefe").querySelector("i").style.transform = "scaleX(" + q + ")"); const l = g.rodadas === 3 ? [.7, .42, .16][g.feitas] : .42; poe("cl", l, () => $("chefe").querySelector("s").style.left = l * 100 + "%"); }
+    if (g) { const q = Math.max(0, (vg && vg.preso ? vg.vida : g.vida / g.vidaMax)); poe("cv", Math.round(q * 300), () => $("chefe").querySelector("i").style.transform = "scaleX(" + q + ")"); const l = g.escudo ? 1 - (g.feitas + 1) / g.rodadas : g.rodadas === 3 ? [.7, .42, .16][g.feitas] : .42; poe("cl", l, () => $("chefe").querySelector("s").style.left = l * 100 + "%"); }
     poe("tr", Math.round(Math.min(1, S.x / S.total) * 200), (v) => { const u = $("trilha").firstElementChild; if (u) u.style.transform = "scaleX(" + v / 200 + ")"; [...$("trilha").children].forEach((c) => { if (c.dataset.x) c.classList.toggle("ok", S.x > +c.dataset.x); }); });
   }
-  function trilha() { $("trilha").innerHTML = "<u></u>" + S.roteiro.map((r) => '<i data-x="' + r.x + '" class="' + (r.tipo === "bau" ? "bau" : r.tipo === "guardiao" ? "fim" : "") + '" style="left:' + Math.min(100, r.x / S.total * 100) + '%"></i>').join(""); delete cacheT.tr; }
+  function trilha() { $("trilha").innerHTML = "<u></u>" + S.roteiro.map((r) => '<i data-x="' + r.x + '" class="' + (r.tipo === "bau" ? "bau" : r.tipo === "guardiao" ? "fim" : r.tipo === "escudo" ? "esc" : r.tipo === "grupo" && CA1.noBloco(S) ? "peq" : "") + '" style="left:' + Math.min(100, r.x / S.total * 100) + '%"></i>').join(""); delete cacheT.tr; }
   let tNovo = 0; function novoMonstro(t) { const m = CA1.MONSTROS[t], n = $("novo"); if (t === "dragao") return; n.innerHTML = '<canvas width="150" height="150"></canvas><div><b>' + m.nome + "</b> <code>" + m.erro + "</code><p>" + m.licao + "</p></div>"; n.hidden = false; cena.quadroEm(n.firstElementChild, t + "_idle_00"); clearTimeout(tNovo); tNovo = setTimeout(() => n.hidden = true, 6500); n.onclick = () => n.hidden = true; }
 
   /* ---------- abas ---------- */
   const IC = { equipar: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>', forja: '<path d="M4 8h9a4 4 0 004 4h3v2h-7l-1 4h2v2H7v-2h2l-1-4C5 14 4 11 4 8z"/>', bonus: '<rect x="4" y="6" width="10" height="14" rx="2"/><path d="M9 3l9 2a2 2 0 012 2l-2 10"/>', grimorio: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/>', missoes: '<path d="M6 21V4h12l-3 4 3 4H6"/>' };
-  const ABAS = [["equipar", "Equipar"], ["forja", "Forja"], ["bonus", "Bônus"], ["grimorio", "Grimório"], ["missoes", "Missões"]];
-  function abas() { const n = $("abas"); n.setAttribute("role", "tablist"); n.innerHTML = ABAS.map(([k, t]) => '<button role="tab" data-a="' + k + '" aria-selected="' + (k === aba) + '"><svg viewBox="0 0 24 24">' + IC[k] + "</svg>" + t + "</button>").join(""); n.onclick = (e) => { const b = e.target.closest("button"); if (b) { som.tocar("toque"); irAba(b.dataset.a); } }; }
+  IC.mapa = '<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/>'; IC.treino = '<rect x="3.500" y="5" width="17" height="14" rx="2"/><path d="M3.500 10h17M9.500 5v14"/>';
+  const ABAS = () => CA1.noBloco(S) ? [["mapa", "Mapa"], ["treino", "Treino"], ["equipar", "Cavaleiro"], ["missoes", "Missões"]] : [["mapa", "Mapa"], ["treino", "Treino"], ["equipar", "Cavaleiro"], ["bonus", "Bônus"], ["grimorio", "Grimório"], ["missoes", "Missões"]];
+  function abas() { const n = $("abas"); n.setAttribute("role", "tablist"); n.style.gridTemplateColumns = "repeat(" + ABAS().length + ",minmax(0,1fr))"; n.innerHTML = ABAS().map(([k, t]) => '<button role="tab" data-a="' + k + '" aria-selected="' + (k === aba) + '"><svg viewBox="0 0 24 24">' + IC[k] + "</svg>" + t + "</button>").join(""); n.onclick = (e) => { const b = e.target.closest("button"); if (b) { som.tocar("toque"); irAba(b.dataset.a); } }; }
   function irAba(a) { aba = a; sel = null; [...$("abas").children].forEach((b) => b.setAttribute("aria-selected", b.dataset.a === a)); miolo.scrollTop = 0; painel(); }
-  function avisos() { const sv = S.sv, barato = CA1.SLOTS.some((s) => sv.equip[s] && CA1.custoForja(S, s) <= sv.moedas); $("abas").children[1].classList.toggle("tem", barato && aba !== "forja"); $("abas").children[4].classList.toggle("tem", CA1.missoesProntas(S).length > 0 && aba !== "missoes"); }
+  function avisos() { const sv = S.sv, barato = CA1.SLOTS.some((s) => sv.equip[s] && CA1.custoForja(S, s) <= sv.moedas); const tem = (a, v) => { const b = $("abas").querySelector("[data-a=" + a + "]"); if (b) b.classList.toggle("tem", v && aba !== a); }; tem("equipar", barato); tem("missoes", CA1.missoesProntas(S).length > 0); tem("treino", CA1.noBloco(S) && S.sv.bloco.voltar.length > 0); }
   const cv = (n, s) => '<canvas width="' + (s || 120) + '" height="' + (s || 120) + '" data-q="' + n + '"></canvas>', cvi = (it) => '<canvas width="132" height="132" data-it="' + it.familia + ":" + it.rar + ":" + it.slot + '"></canvas>';
   function pintar(raiz) { raiz.querySelectorAll("canvas[data-q]").forEach((c) => cena.quadroEm(c, c.dataset.q)); raiz.querySelectorAll("canvas[data-it]").forEach((c) => { const [familia, rar, slot] = c.dataset.it.split(":"); cena.iconeEm(c, { familia, rar: +rar, slot }); }); }
   const ICC = { alca: '<rect x="4" y="4" width="12" height="12"/><path d="M20 11v9h-9M17 17l3 3"/>', gelo: '<path d="M12 3v18M4 7.5l16 9M20 7.5l-16 9"/>', cor: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16" /><path d="M5 5h6v6H5z" fill="currentColor"/>', filtro: '<path d="M4 5h16l-6 8v6l-4-2v-4z"/>', volta: '<path d="M9 5L4 10l5 5M4 10h10a5 5 0 010 10h-3"/>', ordem: '<path d="M7 4v15M3.5 15.5L7 19l3.5-3.5M14 6h7M14 11h5M14 16h3"/>', ok: '<path d="M4 12.5l5 5L20 6.5"/>', lupa: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>', graf: '<path d="M4 20V4M4 20h16M7 15l4-5 3 3 6-7"/>', macro: '<path d="M7 4l13 8-13 8z"/>', col: '<path d="M4 5h16v14H4zM9.5 5v14M15 5v14"/>' };
@@ -91,15 +92,45 @@
   const pontos = (n) => '<span class="pontos">' + [1, 2, 3].map((i) => '<i class="' + (i <= n ? "on" : "") + '"></i>').join("") + "</span>";
 
   const raros = (f) => { const a = S.sv.album[f] || 0; return '<span class="raros" aria-label="Raridades já encontradas">' + [0, 1, 2, 3].map((r) => '<i class="' + (a >> r & 1 ? "on" : "") + '" style="--k:var(--r' + r + ')"></i>').join("") + "</span>"; };
+  /* mapa: as fases do bloco, o que cada uma ensina e onde a pessoa está */
+  const estrelas = (n) => '<span class="est" aria-label="' + n + ' de 3 estrelas">' + [1, 2, 3].map((i) => '<svg viewBox="0 0 24 24" class="' + (i <= n ? "on" : "") + '"><path d="M12 3l2.800 5.800 6.300.800-4.600 4.400 1.200 6.300L12 17.200 6.300 20.300l1.200-6.300L2.900 9.600l6.300-.800z"/></svg>').join("") + "</span>";
+  const NV = ["Ainda não usado", "Com ajuda", "Sozinho", "Dominado"], nivelDe = (id) => { const B = CA1.blocoDe(S), D = S.sv.bloco.dom; return Object.keys(B.comandos).reduce((m, k) => B.comandos[k].licao === id && D[k] ? Math.max(m, D[k].nv) : m, 0); };
+  const R1 = () => CA1.ROTEIROS[CA1.blocoDe(S).id], runas = (n) => '<span class="runas" aria-label="' + NV[n] + '">' + [1, 2, 3].map((i) => '<i class="' + (i <= n ? "on" : "") + '"></i>').join("") + "</span>";
+  function mapaH() {
+    const B = CA1.blocoDe(S), b = S.sv.bloco, no = CA1.noBloco(S); let h = '<h3 class="sub">Bloco 1: ' + B.nome + '</h3><p class="metaB">Encontro ' + B.encontro + ". Dos comandos mais simples até o chefe, que mistura tudo.</p>";
+    h += B.fases.map((F, i) => { const ab = i <= b.maior, at = no && i === b.fase; return '<div class="faseM' + (at ? " at" : "") + (ab ? "" : " fech") + '"><b class="nF">' + (i + 1) + "</b><div><b>" + F.nome + "</b><small>" + (F.novos.length ? F.novos.map((c) => B.comandos[c].nome).join(", ") : "Todos os comandos do bloco, sem aviso") + "</small></div>" + (at ? '<span class="aqui">Aqui</span>' : ab ? '<button class="bt quieto" data-ir="' + i + '">' + (b.estr[i] ? "Jogar" : "Ir") + "</button>" : '<svg class="cade" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>') + (b.estr[i] ? estrelas(b.estr[i]) : "") + "</div>"; }).join("");
+    return h + '<h3 class="sub">Jornada de revisão</h3><div class="linhaP"><div><b>Fase ' + (S.sv.fase + 1) + ": " + CA1.FASES[S.sv.fase].nome + "</b><small>Perguntas rápidas de todos os encontros. Seu lugar está guardado.</small></div>" + (no ? '<button class="bt quieto" data-modo="jornada">Ir</button>' : '<button class="bt ouro" data-modo="bloco">Voltar ao bloco</button>') + "</div>";
+  }
+  function treinoH() {
+    const R = R1(), B = CA1.blocoDe(S), v = S.sv.bloco.voltar.map((q) => B.comandos[q.cmd].licao); let h = '<h3 class="sub">Campo de Treino</h3><p class="metaB">Um comando por vez: ver, fazer junto, fazer sozinho e guardar a regra.</p>';
+    return h + R.blocos.map((g) => '<div class="grupoT"><b>' + esc(g.titulo) + "</b><small>" + esc(g.meta) + "</small></div>" + R.comandos.filter((c) => c.bloco === g.id).map((c) => { const n = nivelDe(c.id), vi = S.sv.bloco.lic[c.id]; return '<div class="linhaP cmdT"><div><b>' + esc(c.nome) + "</b><small>" + esc(c.resolve) + "</small>" + (v.includes(c.id) ? '<em class="rever">Vale treinar de novo</em>' : "") + "</div>" + runas(n) + '<button class="bt ' + (vi ? "quieto" : "ouro") + '" data-lic="' + c.id + '">' + (vi ? "Rever" : "Treinar") + "</button></div>"; }).join("")).join("");
+  }
+  function mudaModo(m) { som.tocar("equipa"); CA1.trocarModo(S, m); S.ev = []; vista = null; sel = null; if (!ABAS().some((x) => x[0] === aba)) aba = "mapa"; abas(); const F = CA1.faseDe(S); som.regiao(F.reg); cena.eventos([{ e: "fase", fase: F.n, reg: F.reg }], S); trilha(); topo(true); painel(); salvar(); if (m === "jornada" && !aj.turma && S.sv.maiorFase >= 1) turma(); }
+
+  /* ---------- campo de treino e duelo ---------- */
+  const opsF = () => ({ calmo: !aj.movimento, cara: (c, e) => cena.quadroEm(c, "corpo_" + e), som: (n, k) => som.tocar(n, k) });
+  function cheia(h) { abre(h || ""); folha.className = "folha noite cheia"; }
+  function treinar(id, depois) { const q = R1().comandos.find((c) => c.id === id); if (!q || (!depois && !folha.hidden)) return; if (!depois) pausa = true; folha.onclick = null; cheia(); const fim = (ok) => { if (ok) S.sv.bloco.lic[id] = 1; fecha(); if (!depois) pausa = false; painel(); salvar(); if (depois) depois(ok); }; CA1.licao(folha, q, Object.assign(opsF(), { botao: depois ? "Usar na luta" : "Terminar o treino", fim: () => fim(true), sair: () => fim(false) })); }
+  function licaoNova(E) {
+    const C = CA1.blocoDe(S).comandos[E.cmd]; const D = E.denovo; if (!D && S.sv.bloco.lic[C.licao]) { vista = null; CA1.depoisDaLicao(S); return; } som.tocar("rugido");
+    abre('<div class="quem"><span>' + (D ? "Pausa para treinar" : "Escudo novo") + '</span></div><h3 class="perg">' + (D ? "Este escudo está difícil. Vamos ver o comando de novo, com calma?" : "Para este escudo você precisa de um comando novo.") + '</h3><div class="cmdNovo"><b>' + esc(C.nome) + "</b><span>" + esc(C.teclas) + "</span><p>" + esc(C.faz) + '</p></div><div class="dupla"><button class="bt ouro" data-x="ap">' + (D ? "Rever agora" : "Aprender agora") + '</button></div><button class="linkP esc" data-x="sei">' + (D ? "Seguir sem rever" : "Já sei usar") + '</button>');
+    folha.onclick = (e) => { const b = e.target.closest("[data-x]"); if (!b || S.espera !== E) return; som.tocar("toque"); const vai = () => { vista = null; CA1.depoisDaLicao(S); }; if (b.dataset.x === "sei") { fecha(); vai(); } else { folha.onclick = null; treinar(C.licao, vai); } };
+  }
+  function desafio(E) {
+    const o = S.ini.find((q) => q.id === E.id); folha.onclick = null; abre(""); folha.className = "folha duelo"; const tit = (E.rodadas ? "<b>" + esc(o ? o.nome : "Guardião") + "</b>, escudo " + E.rodada + " de " + E.rodadas : "<b>" + esc(o ? o.nome : "Escudo") + "</b>") + (E.volta ? ", de volta" : "");
+    CA1.duelo(folha, E.p, Object.assign(opsF(), { titulo: tit, carga: (k) => { cena.C.celo.brilho = Math.max(cena.C.celo.brilho || 0, .25 + .5 * k); }, errou: () => vibra([60, 40, 60]), rola: () => requestAnimationFrame(() => folha.scrollTo({ top: folha.scrollHeight, behavior: "smooth" })), fim: (R) => { if (S.espera !== E) return; if (R.ok) vibra(30); CA1.resolver(S, R); const su = E.subiu, C = CA1.blocoDe(S).comandos[E.p.cmd]; fecha(); vista = null; CA1.seguirDesafio(S); const L = S.ev; S.ev = []; ouvir(L); cena.eventos(L, S); if (su >= 2) aviso(C.nome + ": " + (su === 3 ? "dominado!" : "você fez sozinho!"), su); painel(); salvar(); } }));
+  }
+  const vibra = (v) => { if (navigator.vibrate && aj.movimento) try { navigator.vibrate(v); } catch (e) { /* sem vibração */ } };
+  function aviso(t, n) { const q = $("novo"); q.innerHTML = '<span class="avN">' + runas(n) + "</span><div><b>" + esc(t) + "</b></div>"; q.hidden = false; clearTimeout(tNovo); tNovo = setTimeout(() => { q.hidden = true; }, 3600); q.onclick = () => { q.hidden = true; }; }
+
   function painel() {
     const sv = S.sv, a = CA1.atributos(S); let h = "";
-    if (aba === "equipar") {
-      h = '<div class="placar"><div><b>' + CA1.curto(CA1.poder(S)) + "</b>Poder</div><div><b>" + CA1.curto(a.atk) + "</b>Ataque</div><div><b>" + CA1.curto(a.vida) + "</b>Vida</div><div><b>" + CA1.curto(a.def) + "</b>Defesa</div></div><div class='pecas'>";
+    if (aba === "mapa") h = mapaH(); else if (aba === "treino") h = treinoH();
+    else if (aba === "equipar") {
+      h = '<div class="placar"><div><b>' + CA1.curto(CA1.poder(S)) + "</b>Poder</div><div><b>" + CA1.curto(a.atk) + "</b>Ataque</div><div><b>" + CA1.curto(a.vida) + "</b>Vida</div><div><b>" + CA1.curto(a.def) + '</b>Defesa</div></div><div class="cab"><p>A defesa segura parte do golpe quando você erra um escudo.</p><button class="bt ouro" id="tudo">Melhorar tudo</button></div>' + CA1.SLOTS.map((s) => { const it = sv.equip[s]; return '<div class="linhaP">' + (it ? cvi(it) : '<span class="selo" style="background:var(--noite3)">?</span>') + "<div><b>" + (it ? CA1.FAMILIAS[it.familia].nome : CA1.SLOT_NOME[s]) + "</b><small>" + (it ? "Melhoria " + sv.forja[s] + (sv.forja[s] % 5 === 4 ? ". A próxima é um salto!" : ". Faltam " + (5 - sv.forja[s] % 5) + " para o salto") : "Ainda não encontrado") + '</small></div><button class="bt" data-s="' + s + '">' + (it ? CA1.curto(CA1.custoForja(S, s)) + " moedas" : "Vazio") + "</button></div>"; }).join("");
       const fs = Object.keys(CA1.FAMILIAS); if (!sel) sel = sv.equip.arma ? sv.equip.arma.familia : null; const F0 = sel && CA1.FAMILIAS[sel];
-      h += '<div class="detalhe">' + (F0 ? "<b>" + F0.nome + ".</b> " + F0.poder : "O Celo começou de mãos vazias. Os baús e os guardiões guardam os 9 equipamentos.") + "</div>";
+      h += '<h3 class="sub">Coleção</h3><div class="pecas"><div class="detalhe">' + (F0 ? "<b>" + F0.nome + ".</b> " + F0.poder : "O Celo começou de mãos vazias. Os baús e os guardiões guardam os 9 equipamentos.") + "</div>";
       h += fs.map((f) => { const it = sv.colecao[f], F = CA1.FAMILIAS[f], usa = it && sv.equip[F.slot] && sv.equip[F.slot].familia === f; return it ? '<button class="peca' + (usa ? " usa" : "") + '" data-f="' + f + '" aria-pressed="' + !!usa + '" style="--c:var(--r' + it.rar + ')">' + cvi(it) + F.nome + "<small>" + CA1.RARIDADES[it.rar].nome + " · força " + CA1.curto(it.forca) + "</small>" + raros(f) + "</button>" : '<div class="peca falta">' + cvi({ familia: f, rar: 0, slot: F.slot }) + F.nome + "</div>"; }).join("") + "</div>";
-    } else if (aba === "forja") {
-      h = '<div class="cab"><p>Cada melhoria soma 10% de força. A cada 5, vem um salto de 25%.</p><button class="bt ouro" id="tudo">Melhorar tudo</button></div>' + CA1.SLOTS.map((s) => { const it = sv.equip[s]; return '<div class="linhaP">' + (it ? cvi(it) : '<span class="selo" style="background:var(--noite3)">?</span>') + "<div><b>" + (it ? CA1.FAMILIAS[it.familia].nome : CA1.SLOT_NOME[s]) + "</b><small>" + (it ? "Melhoria " + sv.forja[s] + (sv.forja[s] % 5 === 4 ? ". A próxima é um salto!" : ". Faltam " + (5 - sv.forja[s] % 5) + " para o salto") : "Ainda não encontrado") + '</small></div><button class="bt" data-s="' + s + '">' + (it ? CA1.curto(CA1.custoForja(S, s)) + " moedas" : "Vazio") + "</button></div>"; }).join("");
     } else if (aba === "bonus") {
       const L = Object.keys(sv.cartas); h = L.length ? L.map((k) => '<div class="linhaP">' + selo(k) + "<div><b>" + CA1.CARTAS[k].nome + "</b><small>" + CA1.CARTAS[k].txt[sv.cartas[k] - 1] + "</small></div>" + pontos(sv.cartas[k]) + "</div>").join("") : '<p class="vazio">Vença a primeira fase para escolher um bônus. Eles valem até o dragão.</p>';
       if (sv.comp.coruja || sv.comp.filhote) h += '<h3 class="sub">Companheiros</h3>' + (sv.comp.coruja ? '<div class="linhaP">' + cv("coruja_idle_0") + "<div><b>Coruja PROCX</b><small>Acha o alvo e atira penas enquanto o Celo luta.</small></div></div>" : "") + (sv.comp.filhote ? '<div class="linhaP">' + cv("filhote_idle_0") + "<div><b>Refzinho</b><small>O filhote do dragão. Cospe fogo a seu favor.</small></div></div>" : "");
@@ -109,11 +140,13 @@
     } else h = CA1.MISSOES.slice().sort((x, y) => (sv.missoes[x.id] || 0) - (sv.missoes[y.id] || 0)).map((m) => { const v = Math.min(m.meta, sv.cont[m.cont]), ok = v >= m.meta, pg = sv.missoes[m.id]; return '<div class="linhaP"><div><b>' + m.nome + "</b><small>" + (pg ? "Recebido" : (m.cont === "melhorRar" ? (ok ? "Pronto" : "Ainda não") : v + " de " + m.meta) + " · prêmio de " + CA1.curto(m.ouro)) + '</small><div class="medidor"><i style="width:' + v / m.meta * 100 + '%"></i></div></div>' + (pg ? "" : '<button class="bt ouro" data-m="' + m.id + '"' + (ok ? "" : " disabled") + ">Pegar</button>") + "</div>"; }).join("");
     miolo.innerHTML = h; pintar(miolo); atualizaVivo();
   }
-  function atualizaVivo() { const sv = S.sv; if (aba === "forja") { let algum = false; miolo.querySelectorAll("[data-s]").forEach((b) => { const s = b.dataset.s, ok = !!sv.equip[s] && sv.moedas >= CA1.custoForja(S, s); b.disabled = !ok; algum = algum || ok; }); const t = $("tudo"); if (t) t.disabled = !algum; } else if (aba === "missoes") { const n = CA1.missoesProntas(S).length; if (n !== miolo.querySelectorAll("[data-m]:not(:disabled)").length) painel(); } }
+  function atualizaVivo() { const sv = S.sv; if (aba === "equipar") { let algum = false; miolo.querySelectorAll("[data-s]").forEach((b) => { const s = b.dataset.s, ok = !!sv.equip[s] && sv.moedas >= CA1.custoForja(S, s); b.disabled = !ok; algum = algum || ok; }); const t = $("tudo"); if (t) t.disabled = !algum; } else if (aba === "missoes") { const n = CA1.missoesProntas(S).length; if (n !== miolo.querySelectorAll("[data-m]:not(:disabled)").length) painel(); } }
   miolo.onclick = (e) => {
     const b = e.target.closest("button"); if (!b || b.disabled) return;
     if (b.dataset.f) { sel = b.dataset.f; const at = S.sv.equip[CA1.FAMILIAS[sel].slot]; if (!at || at.familia !== sel) { CA1.equipar(S, sel); cenaJa(); } else som.tocar("toque"); painel(); }
     else if (b.dataset.s) { if (CA1.forjar(S, b.dataset.s)) { cenaJa(); painel(); } } else if (b.id === "tudo") { if (CA1.forjarTudo(S)) { cenaJa(); painel(); } }
+    else if (b.dataset.ir) { const i = +b.dataset.ir; if (CA1.irPara(S, i)) { som.tocar("equipa"); S.ev = []; vista = null; trilha(); topo(true); painel(); salvar(); } }
+    else if (b.dataset.lic) treinar(b.dataset.lic); else if (b.dataset.modo) mudaModo(b.dataset.modo);
     else if (b.dataset.m) { if (CA1.pegarMissao(S, b.dataset.m)) { som.tocar("meta"); painel(); } }
   };
   function cenaJa() { const L = S.ev; S.ev = []; cena.eventos(L.length ? [L[L.length - 1]] : [], S); topo(); avisos(); salvar(); }
@@ -121,7 +154,7 @@
   /* ---------- folhas ---------- */
   function abre(h, noite) { folha.innerHTML = h; folha.className = "folha" + (noite ? " noite" : ""); folha.hidden = false; folha.scrollTop = 0; J.classList.add("com-folha"); $("novo").hidden = true; pintar(folha); }
   function fecha() { folha.hidden = true; folha.innerHTML = ""; J.classList.remove("com-folha"); rel = null; }
-  function abrirEspera() { const E = S.espera; vista = E; if (E.tipo === "golpe" || E.tipo === "bau") pergunta(E); else if (E.tipo === "fim") setTimeout(() => S.espera === E && fimFase(E), 650); else if (E.tipo === "vitoria") setTimeout(() => S.espera === E && vitoria(E), 2600); else if (E.tipo === "queda") setTimeout(() => S.espera === E && queda(), 900); }
+  function abrirEspera() { const E = S.espera; vista = E; if (E.tipo === "desafio") desafio(E); else if (E.tipo === "licao") licaoNova(E); else if (E.tipo === "golpe" || E.tipo === "bau") pergunta(E); else if (E.bloco) setTimeout(() => S.espera === E && fimFaseBloco(E), 650); else if (E.tipo === "fim") setTimeout(() => S.espera === E && fimFase(E), 650); else if (E.tipo === "vitoria") setTimeout(() => S.espera === E && vitoria(E), 2600); else if (E.tipo === "queda") setTimeout(() => S.espera === E && queda(), 900); }
   let rel = null;
   function relogio(dt) { if (!rel || pausa) return; rel.t -= dt; if (rel.barra) { const p = Math.max(0, rel.t / rel.total); rel.barra.firstElementChild.style.transform = "scaleX(" + p + ")"; rel.barra.className = "pavio" + (p < .25 ? " fim" : p < .55 ? " meio" : ""); if (p < .3) { const s = Math.ceil(rel.t); if (s !== rel.s) { rel.s = s; som.tocar("tique"); } } } if (rel.txt) { const s = Math.ceil(rel.t); if (s !== rel.s) { rel.s = s; rel.txt.textContent = rel.frase + s + " s"; } } if (rel.t <= 0) { const f = rel.fim; rel = null; f(); } }
 
@@ -164,7 +197,7 @@
   }
   const melhorCarta = (E) => ordemCarta.find((k) => E.cartas.includes(k)) || E.cartas[0];
   /* parada de verdade: salva, volta para a abertura e o jogo espera */
-  function parar() { fecha(); pausa = false; salvar(); rodando = false; som.pausar(); J.classList.add("abertura"); $("inicio").hidden = false; $("rodape").hidden = true; $("novo").hidden = true; $("btComecar").textContent = "Continuar"; $("inicioInfo").textContent = "Tudo guardado. Próxima: fase " + (S.sv.fase + 1) + ", " + CA1.FASES[S.sv.fase].nome + "."; medir(); }
+  function parar() { fecha(); pausa = false; salvar(); rodando = false; som.pausar(); J.classList.add("abertura"); $("inicio").hidden = false; $("rodape").hidden = true; $("novo").hidden = true; $("btComecar").textContent = "Continuar"; { const F = CA1.faseDe(S); $("inicioInfo").textContent = "Tudo guardado. " + (F.bloco ? "Bloco 1, fase " : "Revisão, fase ") + (F.n + 1) + ": " + F.nome + "."; } medir(); }
   /* uma pergunta só, depois da primeira vitória: assim as decisões seguem o que a turma já viu */
   function turma() {
     pausa = true; let n = 4; const mostra = () => { folha.querySelector(".passo b").textContent = n; };
@@ -177,7 +210,25 @@
     abre("<h2>Presente do dia " + p.dias + "</h2><p>" + (p.item ? CA1.FAMILIAS[p.item.familia].nome + ", " + CA1.RARIDADES[p.item.rar].nome.toLowerCase() + ", e " : "") + CA1.curto(p.moedas) + ' moedas. O próximo espera por você, sem pressa.</p><div class="dias">' + [0, 1, 2, 3, 4, 5, 6].map((i) => '<span class="' + (i < p.casa ? "foi" : i === p.casa ? "hoje" : "") + '">' + cv(i % 2 || i === 6 ? "bau_idle_0" : "ce_moeda", 52) + (Math.floor((p.dias - 1) / 7) * 7 + i + 1) + "</span>").join("") + '</div><div class="dupla"><button class="bt ouro" id="pegar">Receber</button></div>', true); som.tocar(p.item ? "raro" + p.item.rar : "meta");
     $("pegar").onclick = () => { fecha(); pausa = false; painel(); salvar(); };
   }
+  /* fim de fase do bloco: o que aprendeu, o prêmio e o motivo da próxima */
+  function fimFaseBloco(E) {
+    const B = CA1.blocoDe(S), F = B.fases[E.fase], it = E.item, b = S.sv.bloco, ult = E.tipo === "fimBloco", N = B.fases[E.fase + 1], cs = ult ? Object.keys(B.comandos) : F.novos; cena.quadroEm($("rosto"), "corpo_comemorando"); folha.onclick = null;
+    const linha = (c) => { const n = b.dom[c] ? b.dom[c].nv : 0; return '<div class="linhaP"><div><b>' + B.comandos[c].nome + "</b><small>" + B.comandos[c].onde + "</small></div><span class='nvT'>" + runas(n) + NV[n] + "</span></div>"; };
+    abre('<div class="topoF"><h2>' + (ult ? "Bloco 1 vencido" : "Fase vencida") + "</h2>" + estrelas(E.estrelas) + "</div><p>" + (E.estrelas === 3 ? "Quase sem erro e sem pedir ajuda." : E.erros > 2 ? "Os comandos que escaparam voltam mais à frente, em outra situação." : E.ajudas ? "Sem pedir ajuda, você leva 3 estrelas." : "Com no máximo um erro, você leva 3 estrelas.") + '</p><div class="ganhos"><span>' + cv("ce_moeda", 60) + "+" + CA1.curto(E.moedas) + '</span><span class="it" style="color:var(--r' + it.rar + ')">' + cvi(it) + "<small>" + CA1.FAMILIAS[it.familia].nome + "<br>" + CA1.RARIDADES[it.rar].nome + (it.moedas ? ", virou " + CA1.curto(it.moedas) : "") + "</small></span>" + (E.comp ? '<span class="it">' + cv("coruja_idle_0") + "<small>Uma coruja<br>agora voa com você</small></span>" : "") + '</div><h3 class="sub">' + (ult ? "O que você leva do bloco" : "O que você treinou") + '</h3><div class="cxT">' + cs.map(linha).join("") + "</div>" + (N ? '<div class="proxF"><small>Próxima fase</small><b>' + N.nome + "</b><span>" + (N.novos.length ? "Comandos novos: " + N.novos.map((c) => B.comandos[c].nome).join(", ") : "Todos os comandos do bloco, sem aviso") + ".</span></div>" : "") + '<div class="dupla"><button class="bt ouro" data-k="vai">' + (ult ? "Jogar o chefe de novo" : "Seguir viagem") + '</button></div><button class="linkP" data-k="para">Parar por aqui</button>', true);
+    if (ult) som.tocar("vitoria"); folha.onclick = (e) => { const k = e.target.closest("[data-k]"); if (!k || S.espera !== E) return; som.tocar("equipa"); fecha(); CA1.continuar(S); S.ev = []; vista = null; const G = CA1.faseDe(S); cena.eventos([{ e: "fase", fase: G.n, reg: G.reg }], S); som.regiao(G.reg); cena.quadroEm($("rosto"), "corpo_determinado"); trilha(); topo(true); painel(); salvar(); if (k.dataset.k === "para") parar(); };
+  }
+  function quedaBloco(E) {
+    const C = E.cmd && CA1.blocoDe(S).comandos[E.cmd]; cena.quadroEm($("rosto"), "corpo_triste"); folha.onclick = null;
+    abre("<h2>O Celo caiu</h2><p>Nada se perde: ele levanta aqui mesmo, com a vida cheia." + (C ? " O escudo pedia <b>" + esc(C.nome) + "</b>." : "") + "</p>" + (C ? '<p class="regraL">' + esc(C.porque) + "</p>" : "") + '<div class="dupla">' + (C ? '<button class="bt ouro" data-k="t">Treinar e voltar</button>' : "") + '<button class="bt ' + (C ? "quieto" : "ouro") + '" data-k="v">Só voltar</button></div>', true);
+    const vai = () => { if (S.espera !== E) return; vista = null; CA1.levantar(S); const L = S.ev; S.ev = []; cena.eventos(L, S); cena.quadroEm($("rosto"), "corpo_determinado"); painel(); salvar(); }; folha.onclick = (e) => { const b = e.target.closest("[data-k]"); if (!b) return; if (b.dataset.k === "t") { folha.onclick = null; treinar(C.licao, vai); } else { fecha(); vai(); } };
+  }
+  function novidade() {
+    if (S.sv.bloco.avisado || !S.sv.maiorFase) { S.sv.bloco.avisado = 1; return false; } S.sv.bloco.avisado = 1; pausa = true; folha.onclick = null;
+    abre("<h2>Agora o jogo ensina</h2><p>Cada escudo é um problema numa mini planilha, e só cai com o comando certo. No Campo de Treino você vê e pratica cada comando.</p><p>Suas moedas, armas e níveis continuam. A jornada antiga ficou guardada na fase " + (S.sv.fase + 1) + ', no Mapa.</p><div class="dupla"><button class="bt ouro" data-x="ok">Começar o bloco 1</button></div><button class="linkP" data-x="jor">Continuar a jornada antiga</button>', true);
+    folha.onclick = (e) => { const b = e.target.closest("[data-x]"); if (!b) return; fecha(); pausa = false; if (b.dataset.x === "jor") mudaModo("jornada"); salvar(); }; return true;
+  }
   function queda() {
+    if (CA1.noBloco(S)) { quedaBloco(S.espera); return; }
     cena.quadroEm($("rosto"), "corpo_triste"); abre("<h2>O Celo caiu</h2><p>Nada se perde. Ele levanta com mais coragem: +" + S.sv.coragem * 15 + "% de ataque até vencer esta fase.</p>" + (CA1.SLOTS.some((s) => S.sv.equip[s] && CA1.custoForja(S, s) <= S.sv.moedas) ? "<p>Você tem " + CA1.curto(S.sv.moedas) + ' moedas para gastar na forja.</p><div class="dupla"><button class="bt ouro" data-k="f">Melhorar e voltar</button><button class="bt quieto" data-k="v">Só voltar</button></div>' : '<div class="dupla"><button class="bt ouro" data-k="v">Levantar</button></div>') + '<p class="rel" id="auto"></p>', true);
     const vai = (k) => { if (!S.espera || S.espera.tipo !== "queda") return; if (k === "f") { const n = CA1.forjarTudo(S); S.ev = []; if (n) som.tocar("forja"); } fecha(); CA1.levantar(S); painel(); salvar(); }; folha.onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) vai(b.dataset.k); }; rel = { t: 15, total: 15, txt: $("auto"), frase: "Ele levanta sozinho em ", fim: () => vai("f") };
   }
@@ -199,7 +250,7 @@
       if (k) { let v; if (k.startsWith("auto-")) { const q = k.slice(5); v = S.sv.auto[q] = !S.sv.auto[q]; if (q === "equipar" && v) S.sv.travado = {}; } else { v = aj[k] = !aj[k]; if (k === "movimento") { J.classList.toggle("parado", !v); cena.calma(!v); } if (k === "som") som.efeitos(v); if (k === "musica") som.musica(v); salvaAj(); } b.setAttribute("aria-checked", v); som.tocar("toque"); }
       else if (b.dataset.x === "ok") { fecha(); pausa = false; salvar(); }
       else if (!certeza) { certeza = true; b.textContent = "Apagar tudo mesmo?"; b.classList.remove("quieto"); }
-      else { rodando = false; try { localStorage.removeItem(CHAVE); } catch (x) { /* nada salvo */ } S = CA1.novoJogo(); window.CA1jogo = S; ouroV = 0; fecha(); pausa = false; vista = null; rodando = true; trilha(); topo(true); painel(); salvar(); } };
+      else { rodando = false; try { localStorage.removeItem(CHAVE); } catch (x) { /* nada salvo */ } S = CA1.novoJogo(); window.CA1jogo = S; ouroV = 0; aba = "mapa"; abas(); fecha(); pausa = false; vista = null; rodando = true; trilha(); topo(true); painel(); salvar(); } };
   }
 
   document.addEventListener("visibilitychange", () => { if (document.hidden) { salvar(); som.pausar(); } else if (rodando) { som.voltar(); const t = CA1.tesouroParado(S); S.sv.visto = Date.now(); if (t && folha.hidden) tesouro(t); } });

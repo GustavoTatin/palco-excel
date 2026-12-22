@@ -48,6 +48,7 @@
     golpe: () => soma([[chiado(.07, 4200, 1300, .8), .8], [metal(.16, [1870, 2790, 4180, 5230], .06), .8], [tomba(.12, 210, 82), .95]]),
     critico: () => sala(soma([[chiado(.14, 5200, 900, .7), .9], [metal(.4, [1480, 2230, 3390, 5010], .16), .9], [tomba(.26, 240, 44), 1.3], [tomba(.1, 900, 2400), .16]]), .25, .3),
     martelo: () => soma([[tomba(.36, 150, 36, (t) => cai(t, .12)), 1.3], [chiado(.2, 1300, 180, .8, "g"), 1], [metal(.12, [430, 960, 1510], .05), .4]]),
+    quebra: () => sala(soma([[chiado(.22, 7200, 3000, .8, "a", (t) => cai(t, .06)), .8], [metal(.5, [2310, 3170, 4290, 5630, 7010], .11), .9], [tomba(.12, 520, 160), .6]]), .28, .4),
     flecha: () => soma([[chiado(.05, 3600, 1400, 1), .6], [tomba(.1, 330, 150), 1], [metal(.07, [690, 1240], .03), .5]]), toquinho: () => soma([[tomba(.06, 900, 1500), .6], [chiado(.03, 6000, 4000, 1), .3]]),
     corda: () => { let g = 0; return faz(.2, (t, i) => { if (i % 190 === 0) g = acaso(); return g * Math.sin(TAU * (260 + 500 * t) * t) * Math.sin(Math.PI * t / .2) * .6; }); }, solta: () => soma([[corda(45, .22, .7, .97), 1], [chiado(.16, 1600, 4200, 1.6, "f", (t) => Math.sin(Math.PI * t / .16)), .5]]),
     escudo: () => sala(soma([[metal(.5, [540, 1130, 1760, 2650], .18), 1.1], [chiado(.05, 3000, 1500, 1), .7], [tomba(.1, 200, 120), .7]]), .25, .3),
@@ -115,6 +116,7 @@
     const T0 = {
       zunido: () => x("zunido", .16), zunido2: () => x("zunido2", .24), corda: () => x("corda", .12), solta: () => x("solta", .4),
       golpe: (c) => { x("golpe", .42, 0, .92 + Math.random() * .16); n("alaude", escada(degrau(c)) + 12, 0, .1, .2); }, critico: (c) => { x("critico", .6); n("sino", escada(degrau(c)) + 24, 0, .24, .5); n("sino", escada(degrau(c) + 2) + 24, .05, .2, .5); }, martelo: () => x("martelo", .7, 0, .95 + Math.random() * .1), flecha: () => x("flecha", .42, 0, .95 + Math.random() * .12), toquinho: () => x("toquinho", .22, 0, .9 + Math.random() * .4),
+      quebra: () => x("quebra", .6), casa: (k) => { n("alaude", escada(Math.min(9, (k || 1) - 1)) + 12, 0, .34, .4); },
       escudo: () => x("escudo", .42), dor: () => x("dor", .4, 0, .94 + Math.random() * .12), passo: () => x("passo", .11, 0, .85 + Math.random() * .3), vento: () => x("vento", .22), barril: () => x("barril", .4, 0, .9 + Math.random() * .2), divide: () => x("divide", .4), estoura: () => x("estoura", .45),
       morre: (c, q) => { x(q, .42, 0, .94 + Math.random() * .12); const d = degrau(c); n("sino", escada(d) + 12, .03, .34, .6); n("sino", escada(d + 1) + 12, .09, .24, .6); },
       explode: () => { x("explode", .85); abaixa(.25, 2.1); abre([0, 2, 4, 7], .11, "metais", .34, .5, .42); acordeT([7, 9, 11], "metais", .3, 1.3, .9); acordeT([0, 4, 7], "cordas", .2, 1.6, .9); n("surdo", 0, .9, .8); n("prato", 0, .9, .4); abre([14, 16, 18, 21], .06, "sino", .22, .8, 1.0); },

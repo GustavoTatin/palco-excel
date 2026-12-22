@@ -1,6 +1,6 @@
 # Cavaleiro A1
 
-Jogo automático de celular em que o Celo caminha e luta sozinho contra os erros do Excel. O jogador decide o golpe final respondendo a uma situação rápida de Excel. Abre em `index.html`, sem instalação, sem biblioteca e sem servidor próprio. O progresso fica só no aparelho.
+Jogo de celular em que o Celo caminha sozinho e cada monstro tem um escudo: um problema numa mini planilha, que só cai com o comando certo. Abre em `index.html`, sem instalação, sem biblioteca e sem servidor próprio. O progresso fica só no aparelho.
 
 | Arquivo | O que faz |
 | --- | --- |
@@ -11,6 +11,19 @@ Jogo automático de celular em que o Celo caminha e luta sozinho contra os erros
 | `js/ui.js` | painéis, folha da pergunta, ajustes e salvamento |
 | `arte/` | atlas de imagens; `fonte/` tem os scripts que os geram |
 
+## Blocos
+
+Um bloco é conteúdo, não código. `js/blocos/e01.js` diz os comandos, as situações e as fases; `js/problemas.js` sorteia os dados de cada tipo de situação e o motor do PALCO (`motor/`, cópia de `app/motor`) confere a resposta. `roteiros/e01.js` é gerado do roteiro do método com `fonte/roteiro.sh` e alimenta o Campo de Treino.
+
+| Arquivo | O que faz |
+| --- | --- |
+| `js/mesa.js` | a mini planilha, sem tela: cursor, seleção, teclas e mouse |
+| `js/problemas.js` | tipos de situação e botões de cada luta |
+| `js/folhinha.js` | a mini planilha na tela e a luta |
+| `js/licao.js` | Campo de Treino: ver, fazer junto, sozinho, guardar |
+
+A jornada antiga, com as perguntas de `js/perguntas.js`, continua em Mapa, como revisão.
+
 ## Trocar a arte por quadros de vídeo
 
 `fonte/sequencia.py` recebe pastas de PNG com fundo transparente e um pedido com a altura do personagem, a linha do chão, o quadro em que a arma encosta e quanto a estrada anda em um passo. Ele gera `arte/sequencias.js`. Personagem que não estiver no pedido continua com a arte atual. O formato está explicado no começo do script.
@@ -18,6 +31,8 @@ Jogo automático de celular em que o Celo caminha e luta sozinho contra os erros
 ## Conferir
 
 ```
+node testes/conferir-bloco.js 60
+node testes/simular-bloco.js
 node testes/conferir-perguntas.js 400
 node testes/simular.js 6 1
 ```
