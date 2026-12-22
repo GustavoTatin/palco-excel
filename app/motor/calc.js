@@ -496,6 +496,14 @@
     return function (v) { if (typeof v !== "string") return false; var k = compara(v, rest); return op === "<" ? k < 0 : op === ">" ? k > 0 : op === "<=" ? k <= 0 : k >= 0; };
   }
   P.criterio = criterio;
+  // na grade de critérios (BDSOMA e família), texto sem sinal quer dizer "começa com": Ana pega Anabela; =Ana é exato
+  function criterioGrade(c) {
+    if (typeof c !== "string" || /^(<|>|=)/.test(c) || c === "") return criterio(c);
+    var d = P.leDigitado(c);
+    if (typeof d.v === "number" || typeof d.v === "boolean" || ehErr(d.v)) return criterio(c);
+    var re = new RegExp("^" + curinga(c), "i");
+    return function (v) { return typeof v === "string" && re.test(v); };
+  }
   // pares (intervalo, critério) → máscara de linhas/colunas
   function mascara(pares) {
     var M0 = mat(pares[0][0]), L = M0.length, C = M0[0].length, ok = [];
@@ -540,7 +548,7 @@
       var passa = K.length < 2;
       for (var r = 1; r < K.length && !passa; r++) {
         var linhaOk = true, temAlgo = false;
-        for (var c = 0; c < kc.length; c++) { var cv = K[r][c]; if (cv === null || cv === "") continue; temAlgo = true; var col = cab.indexOf(kc[c]); if (col < 0) { linhaOk = false; break; } if (!criterio(cv)(B[i][col])) { linhaOk = false; break; } }
+        for (var c = 0; c < kc.length; c++) { var cv = K[r][c]; if (cv === null || cv === "") continue; temAlgo = true; var col = cab.indexOf(kc[c]); if (col < 0) { linhaOk = false; break; } if (!criterioGrade(cv)(B[i][col])) { linhaOk = false; break; } }
         if (linhaOk) passa = true; if (!temAlgo) passa = true;
       }
       if (passa) v.push(ci === undefined ? null : B[i][ci]);
