@@ -78,8 +78,79 @@ centolinha:{
  dano:{dur:.55,f:t=>{const g=k(t,[0,0],[.13,1,'o'],[.4,.8],[1,0]),z=S(t*32)*(1-t),o={cabeca:{x:34*g,y:-14*g,r:9*g+4*z},pisca:{o:t>.08&&t<.55?1:0}};for(let i=0;i<9;i++){const h=k(t,[.03*i,0],[.03*i+.13,1,'o'],[.03*i+.4,.4],[1,0]);o['gomo'+i]={x:(26-2*i)*h,y:-26*h*(i%2?1:-.15)}}return o}},
  queda:{dur:1.5,para:1,f:t=>{const j=k(t,[.08,0],[.2,-.12],[.44,1,'i']),c=t>.46?1:0,b=k(t,[.44,0],[.5,1,'o'],[.64,-.5],[.78,.2],[1,0]),o={tras:{x:-137*j},cabeca:{y:-12*k(t,[.5,0],[.6,1,'o'],[.75,0]),r:-4*b,o:c?0:1},cabeca_b:{o:c}};for(let i=0;i<9;i++){const h=k(t,[.46+.03*Math.abs(i-4.5),0],[.52+.03*Math.abs(i-4.5),1,'o'],[.72+.03*Math.abs(i-4.5),0]);o['gomo'+i]={y:-26*h,...vol(1+.04*h)};if(i>4){o['perto'+i]={r:16*S(T*3*t)*(t<.46&&t>.08?1:0)};o['longe'+i]={r:-16*S(T*3*t)*(t<.46&&t>.08?1:0)}}}return o}}
 }});
+/* === animacoes dos monstros do bloco 2 === */
+// conserto: q = susto antes, c = ja resolvido, b = quique depois
+const cons=(t,m)=>({q:k(t,[.03,0],[.16,1,'o'],[m-.04,1.15],[m,0,'i']),c:t>=m?1:0,b:k(t,[m,0],[m+.07,1,'o'],[m+.2,-.55],[m+.34,.25],[1,0]),z:t<m?S(t*46)*k(t,[.05,0],[m-.04,1]):0});
+const bate=(t,c)=>({p:k(t,[0,0],[.26,1,'o'],[c-.08,1.1],[c,0,'i'],[1,0]),g:k(t,[c-.08,0],[c,1,'i'],[c+.13,.9],[1,0]),v:(a,b)=>k(t,[0,1],[.26,a],[c-.04,b,'i'],[c+.04,a+.03],[c+.2,1.03],[1,1])});
+const leva=t=>({g:k(t,[0,0],[.13,1,'o'],[.4,.8],[1,0]),z:S(t*32)*(1-t),o:t>.08&&t<.55?1:0});
+Object.assign(ANIM,{
+gosma:{
+ parado:{dur:1.7,loop:1,f:t=>{const a=S(T*t),b=S(T*t-.8),c=S(T*t-1.6);return{base:{sx:1-.02*a},corpo:{...vol(1+.035*a),r:1.2*b},antena:{r:5*b,skx:.05*c},lampiao:{r:-9*c},braco_e:{r:2.5*b},braco_d:{r:-6*b,y:-5*a},pisca:{o:pis(t,.62)}}}},
+ andar:{dur:.95,loop:1,passo:120,f:t=>{const w=S(T*t),q=S(2*T*t),l=S(T*t-1);return{base:{sx:1+.09*w,x:-14*w},corpo:{...vol(1-.06*w),r:-3*w,skx:.05*l},antena:{r:8*l},lampiao:{r:-16*S(T*t-1.7)},braco_e:{r:4*l},braco_d:{r:-9*l}}}},
+ golpe:{dur:.8,contato:.46,f:t=>{const{p,g,v}=bate(t,.46);return{base:{x:14*p-36*g,sx:1+.05*g},corpo:{...vol(v(.86,1.12)),x:18*p-44*g,r:6*p-8*g,skx:-.06*p+.1*g},antena:{r:22*p-30*g,sy:1+.1*g},lampiao:{r:-20*p+44*g},braco_e:{r:-12*p+16*g},braco_d:{r:20*p-26*g}}}},
+ dano:{dur:.55,f:t=>{const{g,z,o}=leva(t);return{corpo:{...vol(1-.13*g),x:22*g,r:6*g+2*z},base:{sx:1+.05*g,x:18*g},antena:{r:15*g+6*z},lampiao:{r:-26*g-14*z},braco_e:{r:16*g},braco_d:{r:-22*g+8*z},pisca:{o}}}},
+ queda:{dur:1.5,para:1,f:t=>{const{q,c,b,z}=cons(t,.46);return{corpo:{...vol(1+.08*q-.11*b),r:1.4*z},base:{sx:1+.05*b},antena:{r:-8*q+16*b+3*z},lampiao:{r:22*q-26*b},braco_e:{r:-6*q+8*b},braco_d:{r:16*q-18*b},feliz:{o:c}}}}
+},
+trocaletra:{
+ parado:{dur:1.5,loop:1,f:t=>{const a=S(T*t),b=S(T*t-.9),c=S(T*t-1.6);return{corpo:{...vol(1+.018*a),r:1.2*b},pena1:{r:-4*c,y:-6*b},pena2:{r:3*c,y:-9*b},pena3:{r:5*c,y:-6*b},asa_e:{r:6*b},asa_d:{r:-6*b},rabo:{r:7*c},corneta:{r:2*b},pisca:{o:pis(t,.4)}}}},
+ andar:{dur:.62,loop:1,passo:160,f:t=>{const w=S(T*t),q=S(2*T*t);return{raiz:{y:-8-9*q},perna_e:{r:24*w,y:-16*Math.max(0,S(T*t+1.3))},perna_d:{r:-24*w,y:-16*Math.max(0,-S(T*t+1.3))},corpo:{r:4*w,...vol(1+.03*S(2*T*t-.6))},pena1:{y:-8*S(2*T*t-1),r:-6*w},pena2:{y:-11*S(2*T*t-1.3),r:-6*w},pena3:{y:-8*S(2*T*t-1.6),r:-6*w},asa_e:{r:16*q},asa_d:{r:-16*q},rabo:{r:10*w},corneta:{r:-3*w}}}},
+ golpe:{dur:.8,contato:.46,f:t=>{const{p,g,v}=bate(t,.46),n=S(t*70)*g;return{raiz:{x:26*p-34*g},corpo:{...vol(v(1.07,.93)),r:9*p-10*g},corneta:{r:9*p-7*g+1.5*n,sx:1-.05*p+.16*g,sy:1-.05*p+.2*g},pena1:{r:-10*p-14*g,y:-26*g},pena2:{r:-3*p+2*g,y:-34*g},pena3:{r:8*p+16*g,y:-26*g},asa_e:{r:-26*p+30*g},asa_d:{r:26*p-30*g},rabo:{r:-14*p+18*g},perna_e:{x:-10*g},pisca:{o:t>.4&&t<.62?1:0}}}},
+ dano:{dur:.55,f:t=>{const{g,z,o}=leva(t);return{raiz:{x:40*g,r:5*g},corpo:{...vol(1-.07*g),r:5*g+3*z},pena1:{r:-26*g,y:-20*g,x:-14*g},pena2:{r:9*z,y:-34*g},pena3:{r:26*g,y:-20*g,x:14*g},asa_e:{r:34*g+10*z},asa_d:{r:-34*g-10*z},corneta:{r:12*g+7*z},rabo:{r:-18*g},pisca:{o}}}},
+ queda:{dur:1.5,para:1,f:t=>{const{q,c,b,z}=cons(t,.48),s=k(t,[.08,0],[.44,1]);return{corpo:{...vol(1+.05*q-.08*b),r:1.5*z},pena1:{x:58*S(PI*s),y:-40*S(PI*s)-9*b,r:-16*b},pena2:{x:-26*S(2*PI*s),y:-60*S(PI*s)-12*b},pena3:{x:-58*S(PI*s),y:-40*S(PI*s)-9*b,r:16*b},asa_e:{r:20*q-24*b},asa_d:{r:-20*q+24*b},corneta:{r:-5*q+5*b,sy:1+.12*Math.max(0,b)},rabo:{r:12*b},feliz:{o:c}}}}
+},
+fantasma:{
+ parado:{dur:2.2,loop:1,f:t=>{const a=S(T*t),b=S(T*t-.9),c=S(T*t-1.8);return{raiz:{y:-10-14*a,r:1.6*b},corpo:vol(1+.03*b),braco_e:{r:6*c},braco_d:{r:-6*c},pisca:{o:pis(t,.55)}}}},
+ andar:{dur:1.3,loop:1,passo:190,f:t=>{const a=S(T*t),b=S(T*t-.9),c=S(T*t-1.8);return{raiz:{y:-14-18*a,r:-4+3*b},corpo:{...vol(1+.045*b),skx:.05*c},braco_e:{r:12*c-4},braco_d:{r:12*b-4}}}},
+ golpe:{dur:.9,contato:.48,f:t=>{const{p,g,v}=bate(t,.48);return{raiz:{y:-10-34*p+22*g,x:40*p-84*g,r:7*p-9*g},corpo:vol(v(.92,1.14)),braco_e:{r:14*p-17*g,sy:1+.1*g},braco_d:{r:-26*p-6*g}}}},
+ dano:{dur:.55,f:t=>{const{g,z,o}=leva(t);return{raiz:{x:44*g,y:-10-10*g,r:9*g+3*z},corpo:{...vol(1-.1*g),skx:-.08*g},braco_e:{r:-13*g+4*z},braco_d:{r:12*g+4*z},pisca:{o}}}},
+ queda:{dur:1.6,para:1,f:t=>{const{q,c,b,z}=cons(t,.46);return{raiz:{y:-10-22*k(t,[.46,0],[.62,1,'o'],[1,0]),x:3*z},corpo:vol(1-.1*q+.1*Math.max(0,b)-.05*Math.max(0,-b)),braco_e:{r:-14*q+20*b},braco_d:{r:14*q-20*b},feliz:{o:c}}}}
+},
+ogro:{
+ parado:{dur:2,loop:1,f:t=>{const a=S(T*t),b=S(T*t-.8),c=S(T*t-1.5);return{corpo:vol(1+.022*a),cabeca:{y:-5*a,r:1.6*b},anel:{r:.8*c},braco_e:{r:4*b},braco_d:{r:-4*b},perna_e:{r:5*c},pisca:{o:pis(t,.36)}}}},
+ andar:{dur:.95,loop:1,passo:130,f:t=>{const w=S(T*t),q=S(2*T*t);return{raiz:{y:-6-8*q,r:4*w},perna_e:{r:-20*w,y:-12*Math.max(0,S(T*t+1.3))},perna_d:{r:20*w,y:-12*Math.max(0,-S(T*t+1.3))},anel:{r:-2*w,y:-3*S(2*T*t-.6)},corpo:{r:2*w,...vol(1+.025*S(2*T*t-.5))},cabeca:{r:-4*w,y:-5*S(2*T*t-.9)},braco_e:{r:14*w},braco_d:{r:14*w}}}},
+ golpe:{dur:1,contato:.5,f:t=>{const{p,g,v}=bate(t,.5);return{raiz:{x:40*p-92*g,y:-36*S(PI*cl((t-.34)/.16,0,1)),r:8*p-9*g},anel:{r:3*p-4*g},corpo:{r:5*p-8*g,...vol(v(.95,1.06))},cabeca:{r:8*p-12*g,y:12*g,x:-14*g},braco_e:{r:38*p-30*g},braco_d:{r:-36*p+22*g},perna_e:{r:16*p-10*g},perna_d:{r:-14*g}}}},
+ dano:{dur:.55,f:t=>{const{g,z,o}=leva(t);return{raiz:{x:32*g,r:5*g},corpo:{r:4*g+2*z,...vol(1-.05*g)},cabeca:{r:10*g+5*z,y:-10*g},anel:{r:-3*g},braco_e:{r:26*g+8*z},braco_d:{r:-26*g-8*z},perna_e:{r:14*g},pisca:{o}}}},
+ queda:{dur:1.6,para:1,f:t=>{const{q,c,b,z}=cons(t,.5);return{raiz:{r:1.2*z},corpo:{sx:1-.05*q+.05*b,sy:1+.07*q-.06*b},cabeca:{y:-12*q-10*b,r:2*z},anel:{o:1-c,sx:1-.06*q},anel_b:{o:c,sx:1+.07*b,sy:1-.05*b},braco_e:{r:20*q-26*b},braco_d:{r:-20*q+26*b},feliz:{o:c}}}}
+},
+bruxa:{
+ parado:{dur:2.1,loop:1,f:t=>{const a=S(T*t),b=S(T*t-.8),c=S(T*t-1.6);return{raiz:{y:-6},anel:{y:7*a,r:2.6*b},corpo:{y:-12*a,r:1.6*b,...vol(1+.012*c)},chapeu:{r:1.4*c},ponta:{r:7*c},braco_e:{r:5*b},braco_d:{r:-5*b},pisca:{o:pis(t,.44)}}}},
+ andar:{dur:1.1,loop:1,passo:190,f:t=>{const a=S(T*t),b=S(T*t-.8),c=S(T*t-1.6);return{raiz:{y:-10-9*a,r:-4+2*b},anel:{r:5*b,y:6*a,sx:1+.015*c},corpo:{r:3*c,y:-8*b},chapeu:{r:1.8*c},ponta:{r:12*c+4},braco_e:{r:10*b},braco_d:{r:10*c}}}},
+ golpe:{dur:.95,contato:.48,f:t=>{const{p,g,v}=bate(t,.48);return{raiz:{x:34*p-70*g,y:-8-30*p+16*g},anel:{r:10*p-12*g,x:-30*g,sx:1+.06*g},corpo:{r:10*p-13*g,...vol(v(.95,1.06))},chapeu:{r:-3*p+3*g,y:-6*g},ponta:{r:-22*p+30*g},braco_e:{r:34*p-28*g},braco_d:{r:-34*p+20*g}}}},
+ dano:{dur:.55,f:t=>{const{g,z,o}=leva(t);return{raiz:{x:38*g,y:-6},anel:{r:-9*g+4*z},corpo:{r:9*g+3*z,...vol(1-.05*g)},chapeu:{y:-9*g,r:2.5*g+z},ponta:{r:22*g+9*z},braco_e:{r:26*g},braco_d:{r:-26*g},pisca:{o}}}},
+ queda:{dur:1.6,para:1,f:t=>{const{q,c,b,z}=cons(t,.5),w=S(t*30)*k(t,[.04,0],[.3,1],[.5,.2]);return{raiz:{y:-6},anel:{o:1-c,r:12*w,sy:1+.1*w},anel_b:{o:c,y:-10*b,sx:1+.04*b},corpo:{r:8*w*(1-c),y:-16*b,...vol(1-.05*b)},chapeu:{y:-4*q-6*b,r:2*w*(1-c)},ponta:{r:14*w+20*b},braco_e:{r:-14*q-22*b},braco_d:{r:14*q+22*b},feliz:{o:c}}}}
+},
+torre:{
+ parado:{dur:2,loop:1,f:t=>{const h=i=>S(T*t-.75*i);return{andar1:{r:.7*h(0)},andar2:{r:-1.6*h(1),x:2*h(1)},andar3:{r:2.2*h(2),x:-3*h(2)},cabeca:{r:-3*h(3)},bandeira:{r:7*h(4),skx:.08*h(5)},braco_e:{r:8*h(3)},braco_d:{r:8*h(3.6)}}}},
+ andar:{dur:1.15,loop:1,passo:150,f:t=>{const w=S(T*t),q=S(2*T*t),h=i=>S(T*t-.8*i);return{raiz:{y:-6-7*q,r:1.4*w},pe_e:{x:-26*w,y:-22*Math.max(0,S(T*t+1.4))},pe_d:{x:26*w,y:-22*Math.max(0,-S(T*t+1.4))},andar1:{r:1.8*h(0)},andar2:{r:-3*h(1),x:5*h(1)},andar3:{r:3.6*h(2),x:-6*h(2)},cabeca:{r:-5*h(3)},bandeira:{r:14*h(4)},braco_e:{r:15*h(2.5)},braco_d:{r:15*h(3)}}}},
+ golpe:{dur:1.1,contato:.5,f:t=>{const{p,g}=bate(t,.5);return{raiz:{x:20*p-40*g},pe_e:{x:-30*g},andar1:{r:3*p-4*g},andar2:{r:5*p-6*g,x:8*p-14*g},andar3:{r:6*p-8*g,x:10*p-22*g},cabeca:{r:9*p-14*g,x:8*p-26*g,y:8*g},bandeira:{r:-26*p+34*g},braco_e:{r:46*p-40*g},braco_d:{r:24*p-52*g}}}},
+ dano:{dur:.6,f:t=>{const{g,z}=leva(t);return{raiz:{x:22*g},andar1:{r:2*g+z},andar2:{r:-5*g+2*z,x:-10*g},andar3:{r:8*g-2*z,x:16*g},cabeca:{r:-9*g+4*z,y:-20*g,x:-10*g},bandeira:{r:26*g+12*z},braco_e:{r:-22*g+8*z},braco_d:{r:22*g+8*z}}}},
+ queda:{dur:1.9,para:1,f:t=>{const{q,c,b,z}=cons(t,.54),w=t<.54?S(t*30)*k(t,[.02,0],[.3,1],[.5,.5]):0,j=k(t,[.4,0],[.54,1,'i']),o={o:1-c};return{raiz:vol(1-.07*b),pe_e:o,pe_d:o,andar1:{r:2*w-1.5*j,...o},andar2:{r:-6*w-2*j,x:9*w+16*j,...o},andar3:{r:7*w-2*j,x:-10*w,...o},cabeca:{r:-9*w-9*j,x:6*w-14*j,...o},bandeira:{r:22*w-10*j,...o},braco_e:{r:20*w,...o},braco_d:{r:20*w,...o},tudo_b:{o:c}}}}
+},
+repeteco:{
+ parado:{dur:1.2,loop:1,f:t=>{const a=S(T*t),b=S(T*t-.9);return{corpo:{...vol(1+.018*a),r:1.4*b},braco_e:{r:9*b},braco_d:{r:-5*b,y:-4*a},pisca:{o:pis(t,.5)}}}},
+ andar:{dur:.62,loop:1,passo:150,f:t=>{const u=cl(t/.62,0,1),h=S(PI*u),q=k(t,[0,1],[.12,0],[.58,0],[.66,1,'o'],[.86,-.35],[1,1]);return{raiz:{y:-46*h,r:-5*h*(1-u),...vol(1-.1*q+.04*h)},braco_e:{r:22*h-8*q},braco_d:{r:-14*h+6*q}}}},
+ golpe:{dur:.85,contato:.52,f:t=>{const p=k(t,[0,0],[.2,1,'o'],[.3,0]),h=k(t,[.2,0],[.38,1,'o'],[.44,1],[.52,0,'i']),g=k(t,[.5,0],[.54,1,'o'],[.68,-.45],[.82,.2],[1,0]),x=k(t,[.2,0],[.44,1],[.7,1],[1,0]);return{raiz:{x:-74*x,y:-128*h,r:7*S(PI*h)*(t<.44?1:0)-5*x*h,...vol(1-.14*p+.07*h-.17*g)},braco_e:{r:40*h-16*g},braco_d:{r:-26*h+12*g},pisca:{o:t>.44&&t<.6?1:0}}}},
+ dano:{dur:.55,f:t=>{const{g,z,o}=leva(t);return{raiz:{x:36*g,r:10*g+3*z},corpo:vol(1-.05*g),braco_e:{r:30*g+10*z},braco_d:{r:-22*g},pisca:{o}}}},
+ queda:{dur:1.6,para:1,f:t=>{const{c,b}=cons(t,.5),n=t<.5?Math.abs(S(t*PI/.125)):0,m=k(t,[0,1],[.38,.35],[.5,0]);return{raiz:{y:-52*n*m,...vol(1-.1*(1-n)*m*(t>.02?1:0)-.08*b)},braco_e:{r:24*n*m-16*b},braco_d:{r:-16*n*m+10*b},feliz:{o:c}}}}
+},
+senta:{
+ parado:{dur:2.4,loop:1,f:t=>{const a=S(T*t),b=S(T*t-.8),c=S(T*t-1.6);return{corpo:vol(1+.02*a),pompom:{r:4*c},braco_e:{r:4*b},braco_d:{r:-4*b},pergaminho:{sx:1-.006*a},pisca:{o:pis(t,.3,.36)}}}},
+ andar:{dur:.95,loop:1,passo:110,f:t=>{const u=cl(t/.6,0,1),h=S(PI*u),q=k(t,[0,1],[.12,0],[.56,0],[.64,1,'o'],[.86,-.35],[1,1]);return{raiz:{y:-18*h},pergaminho:{y:6*h,r:-1.5*h},corpo:{y:-16*h,...vol(1-.07*q+.03*h)},pompom:{r:-7*h+5*q},braco_e:{r:16*h-6*q},braco_d:{r:-16*h+6*q}}}},
+ golpe:{dur:1.05,contato:.54,f:t=>{const p=k(t,[0,0],[.2,1,'o'],[.3,0]),h=k(t,[.2,0],[.4,1,'o'],[.46,1],[.54,0,'i']),g=k(t,[.52,0],[.56,1,'o'],[.7,-.4],[.84,.2],[1,0]),x=k(t,[.2,0],[.46,1],[.72,1],[1,0]);return{raiz:{x:-66*x},pergaminho:{x:66*x*(t<.54?1:k(t,[.54,1],[1,0])),sy:1-.16*g,sx:1+.04*g},corpo:{y:-118*h,r:-4*h,...vol(1-.08*p+.05*h-.13*g)},pompom:{r:9*h-11*g},braco_e:{r:38*h-14*g},braco_d:{r:-38*h+14*g}}}},
+ dano:{dur:.6,f:t=>{const{g,z,o}=leva(t);return{raiz:{x:20*g},corpo:{r:5*g+1.5*z,...vol(1-.05*g)},pompom:{r:8*g+5*z},braco_e:{r:22*g},braco_d:{r:-22*g},pisca:{o}}}},
+ queda:{dur:1.7,para:1,f:t=>{const h=k(t,[.08,0],[.32,1,'o'],[.4,1],[.52,0,'i']),c=t>=.4?1:0,b=k(t,[.52,0],[.58,1,'o'],[.72,-.5],[.86,.2],[1,0]),u=k(t,[.12,0],[.4,1,'i']);return{corpo:{y:-104*h,...vol(1+.04*h-.1*b)},pergaminho:{x:230*u,y:-20*S(PI*u),r:12*u,o:1-c},almofada:{o:c,sy:1-.1*Math.max(0,b),sx:1+.03*b,y:0},pompom:{r:-8*h+9*b},braco_e:{r:30*h-14*b},braco_d:{r:-30*h+14*b},feliz:{o:c}}}}
+},
+risquinho:{
+ parado:{dur:1.6,loop:1,f:t=>{const a=S(T*t),b=S(T*t-.8),c=S(T*t-1.5);return{corpo:{y:-5*a,...vol(1+.015*a)},cabeca:{r:2*b,y:-3*b},teia:{y:-4*c,sx:1+.015*b},pisca:{o:pis(t,.58)}}}},
+ andar:{dur:.7,loop:1,passo:110,f:t=>{const w=S(T*t),q=S(2*T*t),l=(f)=>({r:13*S(T*t+f),y:-12*Math.max(0,S(T*t+f+1.4))});return{corpo:{y:-6-6*q,r:1.6*w},cabeca:{r:-3*w,y:-4*S(2*T*t-.9)},teia:{y:-5*S(2*T*t-1.3)},perna_e1:l(0),perna_e2:l(2.1),perna_e3:l(4.2),perna_d1:l(PI),perna_d2:l(PI+2.1),perna_d3:l(PI+4.2)}}},
+ golpe:{dur:.8,contato:.46,f:t=>{const{p,g,v}=bate(t,.46);return{corpo:{x:26*p-34*g,y:8*p-6*g,r:5*p-6*g,...vol(v(.95,1.05))},cabeca:{r:4*p-5*g,x:5*p-7*g},teia:{x:10*p-26*g,sx:1-.05*p+.12*g,sy:1-.05*p+.14*g,r:4*p-5*g},perna_e1:{r:-8*g},perna_d1:{r:8*p}}}},
+ dano:{dur:.55,f:t=>{const{g,z,o}=leva(t);return{corpo:{x:26*g,y:-10*g,r:5*g+2*z},cabeca:{r:9*g+4*z,y:-8*g},teia:{r:8*g+5*z,sx:1-.1*g},perna_e1:{r:16*g},perna_e2:{r:12*g},perna_d1:{r:-10*g},perna_d3:{r:-14*g},pisca:{o}}}},
+ queda:{dur:1.5,para:1,f:t=>{const{q,c,b,z}=cons(t,.46),r={o:c};return{corpo:{y:-8*q+6*b,...vol(1-.06*b)},cabeca:{r:1.5*z,y:-8*q-10*b},teia:{o:1-c,sx:1-.35*k(t,[.2,0],[.46,1,'i']),sy:1-.45*k(t,[.2,0],[.46,1,'i'])},mao_be1:{r:22*b,...r},mao_be2:{r:14*b,...r},mao_bd1:{r:-18*b,...r},mao_bd2:{r:-12*b,...r},feliz:{o:c}}}}
+}});
 // depois do conserto: calmo e feliz, em ciclo
-for(const n of['meio','dragao','oca','bau','placa','senhor','centolinha']){const q=ANIM[n].queda.f,p=ANIM[n].parado;ANIM[n].vitoria={dur:p.dur,loop:1,f:t=>{const a=q(1),b=p.f(t),o={};for(const k in{...a,...b}){if(/^cubo\d/.test(k)){o[k]=a[k];continue}const x=a[k]||{},y=b[k]||{};o[k]={x:(x.x||0)+(y.x||0),y:(x.y||0)+(y.y||0)*.5,r:(x.r||0)+(y.r||0),sx:(x.sx??1)*(y.sx??1),sy:(x.sy??1)*(y.sy??1),skx:y.skx||0,o:x.o??y.o}}if(o.pisca)o.pisca={o:0};return o}}}
+for(const n of['meio','dragao','oca','bau','placa','senhor','centolinha','gosma','trocaletra','fantasma','ogro','bruxa','torre','repeteco','senta','risquinho']){const q=ANIM[n].queda.f,p=ANIM[n].parado;ANIM[n].vitoria={dur:p.dur,loop:1,f:t=>{const a=q(1),b=p.f(t),o={};for(const k in{...a,...b}){if(/^cubo\d/.test(k)){o[k]=a[k];continue}const x=a[k]||{},y=b[k]||{};o[k]={x:(x.x||0)+(y.x||0),y:(x.y||0)+(y.y||0)*.5,r:(x.r||0)+(y.r||0),sx:(x.sx??1)*(y.sx??1),sy:(x.sy??1)*(y.sy??1),skx:y.skx||0,o:x.o??y.o}}if(o.pisca)o.pisca={o:0};return o}}}
+// torre: respira inteira depois de alinhada
+ANIM.torre.vitoria={dur:2,loop:1,f:t=>{const o=ANIM.torre.queda.f(1);o.raiz=vol(1+.014*S(T*t));return o}};
 function fl(t,a,e){const o={};for(let i=1;i<6;i++){const s=T*t+i*1.9;o['cubo'+i]={y:a*S(s),x:(e-1)*(i<4?-60:60),r:7*S(s+1),sx:1,sy:1}}return o}
 // no conserto, as celulas soltas voltam para os buracos
 const BUR=[[715,352],[640,398],[455,472],[572,520],[728,776]];
