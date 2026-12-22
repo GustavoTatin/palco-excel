@@ -1,0 +1,2 @@
+Celo Sans vem de Alegreya Sans e Celo Gotica vem de Grenze Gotisch (SIL OFL 1.1).
+Mudei só o desenho padrão dos algarismos (para o 0 não parecer a letra o) e o nome, como a licença pede.
