@@ -173,7 +173,10 @@
     var L = ATALHOS.slice(); if (mod.shift) L = [["L", "Filtro"], ["$", "Moeda"], ["%", "Porcentagem"], ["!", "Número"], [":", "Hora atual"], ["F3", "Criar nomes"], ["V", "Colar valores"], ["ArrowDown", "Selecionar até o fim ↓"], ["ArrowRight", "Selecionar até o fim →"], ["End", "Selecionar até o fim"], ["~", "Formato Geral"]];
     if (mod.alt) L = [["V", "Colar Especial"], ["T", "Criar Tabela"]];
     d.innerHTML = L.map(function (x) { var nome = { ArrowDown: "↓", ArrowRight: "→", PageDown: "PgDn", PageUp: "PgUp" }[x[0]] || x[0]; return '<button data-k="' + esc(x[0]) + '"><b>' + esc(pre + nome) + "</b>" + esc(x[1]) + "</button>"; }).join("");
-    $("planilha").parentNode.appendChild(d);
+    document.body.appendChild(d);
+    // fica logo acima da faixa de teclas, sem cobri-la (Ctrl + seta continua ao alcance do dedo)
+    var T = teclas.getBoundingClientRect(), topo = $("planilha").getBoundingClientRect().top;
+    d.style.position = "fixed"; d.style.bottom = (window.innerHeight - T.top + 4) + "px"; d.style.maxHeight = Math.max(120, T.top - topo - 8) + "px";
     Array.prototype.forEach.call(d.querySelectorAll("button"), function (b) { b.onclick = function () { var k = b.dataset.k; var c = mod.ctrl, s = mod.shift, al = mod.alt; mod.ctrl = mod.shift = mod.alt = false; escondeAtalhos(); montaTeclas(); grade.tecla(k, c, s, al) || cmd.atalho(k, c, s, al); }; });
   }
   function escondeAtalhos() { var d = $("atalhos"); if (d) d.remove(); }
@@ -274,6 +277,8 @@
     fetch(ORIGEM + "plataforma/app.css").then(function (r) { return r.text(); }).then(function (css) { var st = document.createElement("style"); st.textContent = escopo(css) + "\n#app{padding:12px 14px}\n@media (max-width:640px){#app #lista>div{flex-wrap:wrap}#app #lista>div>span:last-child{flex:1 1 100%;text-align:left!important;padding-left:46px}#app .m3d{margin:0 -14px}#app .m3d-palco{height:min(48vh,420px);min-height:220px;margin-top:-64px}#app #linhaProf{position:relative;z-index:2}#app .m3d-dica{display:none}}"; document.head.insertBefore(st, document.head.querySelector('link[rel=stylesheet]')); })
       .then(function () { return fetch(ORIGEM + "plataforma/app.js").then(function (r) { return r.text(); }); })
       .then(function (js) { js = js.split("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js").join(new URL(RAIZ + "app/vendor/three.module.min.js", location.href).href); new Function(js)(); })
+      // o motor comum já carregado desde o início (o aquecimento do E02, aberto antes de qualquer mágica, precisa dele)
+      .then(function () { if (window.PALCO && !window.PALCO.motor) return fetch(ORIGEM + "plataforma/modulos/motor.js").then(function (r) { return r.text(); }).then(function (m) { new Function("PALCO", m)(window.PALCO); }); })
       .catch(function (e) { R.innerHTML = '<div class="msg erro">Não consegui carregar o PALCO: ' + esc(e.message) + "</div>"; });
   }
   var sess = le("palco_sessao", null);

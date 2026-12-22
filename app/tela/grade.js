@@ -153,6 +153,7 @@
         var x = C.x, y = L.y, w = C.w, h = L.h;
         if (m) { w = 0; for (var j = m.c1; j <= m.c2; j++) w += a.largura(j) * z; h = 0; for (var i = m.r1; i <= m.r2; i++) h += a.altura(i) * z; }
         var f = a.fmt(r, c), cf = a.cfs.length ? a.cfDe(r, c) : null, txt = a.texto(r, c), nf = a.formato(r, c);
+        if (self.mostraFormulas) { var xf = a.cel(r, c); if (xf && xf.f) { txt = P.enParaPt(xf.f); v = txt; cf = null; } }
         if (cf && cf.icone) { ctx.fillStyle = cf.corIcone; ctx.font = Math.round(12 * z) + "px " + FONTE; ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillText(cf.icone, x + 3, y + h / 2); x += 14 * z; w -= 14 * z; }
         ctx.font = fonteDe(Object.assign({}, f, cf && cf.neg ? { neg: true } : {}), z);
         var cor = (cf && cf.cor) || P.corDoFormato(v, nf) || f.cor || "#000000";

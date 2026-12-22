@@ -176,7 +176,16 @@
   RP.getSpillingToRange = RP.getSpillingToRangeOrNullObject = function () { var d = this._aba.despejo(this._r1, this._c1); if (!d) return nulo(); return rng(this._aba, this._r1, this._c1, this._r1 + d[0] - 1, this._c1 + d[1] - 1); };
   RP.getSpillParent = RP.getSpillParentOrNullObject = function () { var a = this._aba.ancoraDe(this._r1, this._c1); if (!a) { var x = this._aba.cel(this._r1, this._c1); return x && x.f ? rng(this._aba, this._r1, this._c1, this._r1, this._c1) : nulo(); } return rng(this._aba, a[0], a[1], a[0], a[1]); };
   RP.getMergedAreasOrNullObject = function () { var a = this._aba, R = this, ms = a.mesclas.filter(function (m) { return !(m.r2 < R._r1 || m.r1 > R._r2 || m.c2 < R._c1 || m.c1 > R._c2); }); if (!ms.length) return nulo(); var m = ms[0]; var o = rng(a, m.r1, m.c1, m.r2, m.c2); o.areaCount = ms.length; o.areas = carregavel({ items: ms.map(function (x) { return rng(a, x.r1, x.c1, x.r2, x.c2); }) }); return o; };
-  RP.getCellProperties = function () { falta("Range.getCellProperties"); return carregavel({ value: [] }); };
+  // propriedades de cada célula (formato da fonte, preenchimento, endereço), como no Office.js
+  RP.getCellProperties = function () {
+    var a = this._aba, L = limites(this), out = [];
+    for (var r = this._r1; r <= L[0]; r++) { var lin = []; for (var c = this._c1; c <= L[1]; c++) { var f = a.fmt(r, c);
+      lin.push({ address: nomeAbaEnd(a) + "!" + endA1(r, c, r, c), rowIndex: r, columnIndex: c, hidden: !!(a.linOculta[r] || a.colOculta[c]),
+        format: { fill: { color: f.fill || "#FFFFFF" }, font: { bold: !!f.neg, italic: !!f.ital, color: f.cor || "#000000", name: f.fonte || "Calibri", size: f.tam || 11, underline: f.sub || "None", strikethrough: !!f.tach },
+          horizontalAlignment: f.ha || "General", verticalAlignment: f.va || "Bottom", wrapText: !!f.quebra, indentLevel: f.recuo || 0, protection: { locked: f.travada !== false, formulaHidden: !!f.oculta } }, style: f.estilo || "Normal" }); }
+      out.push(lin); }
+    return carregavel({ value: out });
+  };
   RP.select = function () { var a = this._aba; pasta.ativar(a); a.sel = { r1: this._r1, c1: this._c1, r2: Math.min(this._r2, P.MAXR - 1), c2: Math.min(this._c2, P.MAXC - 1), ar: this._r1, ac: this._c1 }; pasta.muda("sel"); };
   RP.activate = RP.select;
   RP.calculate = function () { pasta.recalcula(); };
