@@ -192,7 +192,7 @@
         const q = [0, .12, .2, .28][carta(S, "filtro")]; if (q && r() < q) o.filtrar = true;
       }); }
       else if (p.tipo === "escudo") { const C = F0.bloco.comandos[p.q[0]], rod = S.rodaV || (S.rodaV = {}), nv = [[C.bicho, C.vilao]].concat(C.outros || []), V = nv[(rod[p.q[0]] = (rod[p.q[0]] === undefined ? 0 : rod[p.q[0]] + 1)) % nv.length], o = criar(S, V[0], p.x + 190, { escudo: true, q: p.q, escala: 1.22, nome: F0.F.semNome ? "Escudo sem marca" : V[1], casca: 0, tE: 0 }); o.larg *= 1.18; o.vida = o.vidaMax *= 2; }
-      else if (p.tipo === "bau") S.bau = { x: p.x, trancado: p.trancado, aberto: false };
+      else if (p.tipo === "bau") S.bau = { x: p.x, trancado: p.trancado, aberto: false, sorte: S.rng() }, S.bau.cor = p.trancado ? 2 : S.bau.sorte < .22 + .02 * S.sv.fase ? 1 : 0; /* a cor do baú já conta o que vem dentro */
       else if (p.tipo === "fonte") S.fonte = { x: p.x, usada: false };
       else if (p.tipo === "pedra") S.pedra = { x: p.x, usada: false };
       else {
@@ -369,7 +369,7 @@
   function forjarTudo(S) { let n = 0; for (;;) { const v = SLOTS.filter((s) => S.sv.equip[s]).sort((a, b) => custoForja(S, a) - custoForja(S, b))[0]; if (!v || !forjar(S, v) || ++n > 400) return n; } }
   /* o baú para o mundo por um instante: treme, abre, a luz sobe e o prêmio aparece */
   function abrirBau(S, bonus) {
-    const r = S.rng, rar = Math.min(3, bonus + (r() < .22 + .02 * S.sv.fase ? 1 : 0)), m = Math.round(24 * esc(S, 1.2) * (1 + .5 * bonus) * (1 + [0, .25, .5, .8][carta(S, "localizar")])), x = S.bau ? S.bau.x : S.x + 60;
+    const r = S.rng, rar = Math.min(3, bonus + ((S.bau && S.bau.sorte !== undefined ? S.bau.sorte : r()) < .22 + .02 * S.sv.fase ? 1 : 0)), m = Math.round(24 * esc(S, 1.2) * (1 + .5 * bonus) * (1 + [0, .25, .5, .8][carta(S, "localizar")])), x = S.bau ? S.bau.x : S.x + 60;
     S.pausa = .62; S.ev.push({ e: "bauTreme", x, rar }); S.depois = () => { moedas(S, m); curar(S, .3); S.ev.push({ e: "bauAbre", x, moedas: m, rar }); receber(S, gerarItem(S, rar), x); S.pausa = 1.15; S.depois = () => { S.ev.push({ e: "bauSome", x }); S.bau = null; }; };
   }
 

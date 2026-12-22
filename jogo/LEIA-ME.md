@@ -15,7 +15,7 @@ Jogo de celular em que o Celo caminha sozinho e cada monstro tem um escudo: um p
 
 Um bloco é conteúdo, não código. `js/blocos/e01.js` diz os comandos, as situações e as fases; `js/problemas.js` sorteia os dados de cada tipo de situação e o motor do PALCO (`motor/`, cópia de `app/motor`) confere a resposta. `roteiros/e01.js` é gerado do roteiro do método com `fonte/roteiro.sh` e alimenta o Campo de Treino.
 
-O bloco 2 (`js/blocos/e02.js`) segue a mesma receita, com os sorteios dele no próprio arquivo. A resposta certa não é escrita à mão: o caminho ideal roda no motor e o resultado vira o pedido, então outro caminho que chegue lá também vale. Para um bloco novo: gerar o roteiro (`fonte/roteiro.sh`), escrever `js/blocos/eNN.js`, somar as duas linhas no `index.html` e, se houver comando novo de planilha, uma operação em `js/mesa-ops.js`.
+Os blocos 2 e 3 (`js/blocos/e02.js` e `e03.js`) seguem a mesma receita, com os sorteios no próprio arquivo (as peças comuns estão em `CA1.KIT`). A resposta certa não é escrita à mão: o caminho ideal roda no motor e o resultado vira o pedido, então outro caminho que chegue lá também vale. Quando o sorteio já nasce resolvido, sorteia de novo. Do terceiro botão sem efeito em diante, o toque conta, para apertar tudo não virar caminho. Quem cai volta contra golpes mais leves até o fim da fase. Para um bloco novo: gerar o roteiro (`fonte/roteiro.sh`), escrever `js/blocos/eNN.js`, somar as duas linhas no `index.html` e, se houver comando novo de planilha, uma operação em `js/mesa-ops.js`.
 
 Cada bloco herda os comandos e as situações dos anteriores (é de onde sai a revisão). No save, fase, estrelas e vitórias são de cada bloco (`bloco` é o atual, `blocos` guarda os outros), e o que a pessoa sabe (`dom`, `lic`, `voltar`) é um só. Todos os blocos ficam abertos no Mapa, para acompanhar a aula.
 
@@ -50,3 +50,6 @@ node testes/simular.js 6 1
 ```
 
 O primeiro resolve cada fórmula com um avaliador independente e confere que só uma carta está certa. O segundo joga sozinho, com acertos de 35% a 95%, e mostra tempo, quedas e perguntas por fase.
+
+## Cenários e telas
+`arte/cenario.*`, `fundo_0..9`, `capim`, `lajotas` e `tela_*` vêm do projeto visual (`projeto/cenarios`). O jogo carrega o fundo da fase atual e a capa primeiro, e os outros enquanto a pessoa joga; sem um fundo, a cena antiga é desenhada no lugar.

@@ -28,7 +28,7 @@
       longe: ["cristal", "torre", "arvore_seca", "cristal"], perto: ["cristal", "ouro", "arvore_seca", "cristal", "ouro", "pedra", "lapide", "tocha"], grama: ["#5a2a3c", "#40192e", "#260d1f"], laje: ["#d9a58c", "#a86a5c", "#5c2c3a"], letra: "#5c2c3a", luz: "rgba(255,130,60,.07)", folhas: ["#ff9a3d", "#ffd34d", "#ff5a3a"], brilho: 1, sombra: "rgba(20,4,14,.5)" },
     /* lugares do bloco 1 */
     { ceu: ["#63c3e6", "#bdeee2", "#fff0c0"], astro: ["#fffbe0", .74, 88, 30], nuvem: "rgba(255,255,255,.85)", serra: ["#9ad8c4", "#74c4a0", "#52a980"], nevoa: "#e8f8d8", raios: "rgba(255,250,205,.5)", vao: 104,
-      longe: ["sebe", "topiaria", "sebe", "sebe_arco", "sebe"], perto: ["sebe", "topiaria", "sebe", "sebe", "sebe_arco", "sebe", "topiaria", "sebe"], frente: ["arbusto", "cogumelo"], grama: ["#86cc5c", "#4f9f4a", "#2c6d3c"], laje: ["#f3e6c6", "#dcc493", "#94784f"], letra: "#8a6c42", luz: "rgba(255,250,200,.06)", folhas: ["#ffb3c8", "#fff0a0", "#a8e08a"], sombra: "rgba(20,60,30,.3)" },
+      longe: ["sebe", "topiaria", "sebe", "sebe_arco", "sebe"], perto: ["sebe", "topiaria", "sebe", "sebe", "sebe_arco", "sebe", "topiaria", "sebe"], frente: ["arbusto", "cogumelo"], grama: ["#93b38a", "#5f8a6c", "#385c4c"], laje: ["#f3e6c6", "#dcc493", "#94784f"], letra: "#8a6c42", luz: "rgba(255,250,200,.06)", folhas: ["#ffb3c8", "#fff0a0", "#a8e08a"], sombra: "rgba(20,60,30,.3)" },
     { ceu: ["#5fb2ea", "#ffe3a6", "#ffc062"], astro: ["#fff1b8", .7, 120, 40], nuvem: "rgba(255,240,215,.8)", serra: ["#efc678", "#dfa250", "#bd7f3a"], nevoa: "#ffe6b0", raios: "rgba(255,225,140,.45)", vao: 122,
       longe: ["celeiro", "trigo", "moinho", "trigo", "arvore2"], perto: ["trigo", "feno", "trigo", "espantalho", "carroca", "trigo", "celeiro", "cerca", "trigo", "feno"], frente: ["trigo", "feno"], grama: ["#edc65a", "#c0953a", "#7d5e26"], laje: ["#f0d6a2", "#d6ab6c", "#8f6840"], letra: "#84603a", luz: "rgba(255,215,120,.09)", folhas: ["#ffe08a", "#f0b94a", "#fff0c0"], sombra: "rgba(80,50,10,.3)" },
     { ceu: ["#2b2064", "#7a529f", "#f09aa8"], astro: ["#ffe6c8", .72, 104, 34], nuvem: "rgba(200,160,220,.45)", serra: ["#7a62b8", "#5f4a98", "#46367a"], nevoa: "#9a78c4", estrelas: 1, vao: 132,
@@ -40,6 +40,9 @@
     { ceu: ["#3a1c4e", "#b2463e", "#ffac52"], astro: ["#ffd98a", .5, 170, 60], nuvem: "rgba(110,40,60,.5)", serra: ["#8c3a56", "#6a2844", "#471a34"], nevoa: "#d8684a", vao: 104,
       longe: ["sebe_o", "torre", "arco_o", "sebe_o"], perto: ["sebe_o", "topiaria_o", "sebe_o", "tocha", "arco_o", "sebe_o", "estandarte", "sebe_o"], frente: ["topiaria_o", "pedra"], grama: ["#b8603a", "#84402e", "#4c2226"], laje: ["#ecc8a4", "#c0906e", "#70423a"], letra: "#70423a", luz: "rgba(255,140,70,.08)", folhas: ["#ff9a3d", "#ffd34d", "#e2543a"], sombra: "rgba(50,14,20,.45)" }
   ];
+
+  /* fundo pintado de cada lugar: cor do céu (em cima) e do campo (embaixo), para continuar a pintura fora dela */
+  const FUNDO = [["#cad5de","#af754f"],["#cbc6e0","#8b8064"],["#192d4f","#314d6a"],["#7a3643","#5b292d"],["#c1dfe7","#7d8875"],["#afd3e2","#a68138"],["#7572ac","#6a5677"],["#42589e","#404d7e"],["#796d95","#583949"],["#958394","#4c281f"]];
 
   function criarCena(canvas, op) {
     op = op || {}; let ctx = canvas.getContext("2d"), H = 378; const novoCanvas = op.novoCanvas || ((w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; });
@@ -87,8 +90,8 @@
       o.longe = T.longe.map((n) => { const f = A["ce_" + n], a = novoCanvas(Math.ceil(f[3] * .62), Math.ceil(f[4] * .62)), x = a.getContext("2d"); if (img[f[0]]) x.drawImage(img[f[0]], f[1], f[2], f[3], f[4], 0, 0, a.width, a.height); x.globalCompositeOperation = "source-atop"; x.globalAlpha = i === 2 ? .5 : i > 3 ? .5 : .45; x.fillStyle = T.nevoa; x.fillRect(0, 0, a.width, a.height); return [a, f]; });
       const cf = A.ce_castelo, a = o.castelo = novoCanvas(cf[3], cf[4]), x = a.getContext("2d"); if (img[cf[0]]) x.drawImage(img[cf[0]], cf[1], cf[2], cf[3], cf[4], 0, 0, cf[3], cf[4]); x.globalCompositeOperation = "source-atop"; x.globalAlpha = [.5, .38, .3, .55][i] || .45; x.fillStyle = T.nevoa; x.fillRect(0, 0, cf[3], cf[4]);
       /* lajes da estrada (células) e grama */
-      o.laje = [0, 1, 2].map((v) => laje(T, v, r)); o.buraco = buraco(T);
-      o.grama = tufo(T, r);
+      o.laje = [0, 1, 2].map((v) => img.lajotas ? lajePintada(T, v + (i % 2)) : laje(T, v, r)); o.buraco = buraco(T);
+      o.grama = img.capim ? capimPintado(T) : tufo(T, r);
       o.nuvem = [0, 1].map(() => { const n = novoCanvas(220, 90), z = n.getContext("2d"); z.fillStyle = T.nuvem; for (let k = 0; k < 6; k++) { z.beginPath(); z.ellipse(50 + k * 24 + r() * 10, 58 - Math.sin(k / 5 * PI) * 22, 26 + r() * 12, 18 + r() * 8, 0, 0, TAU); z.fill(); } z.globalCompositeOperation = "destination-out"; z.fillRect(0, 66, 220, 40); return n; });
       /* luz da borda: vinheta */
       const vg = o.vinheta = novoCanvas(256, 256), z = vg.getContext("2d"), rg = z.createRadialGradient(128, 118, 60, 128, 128, 190); rg.addColorStop(0, "rgba(0,0,0,0)"); rg.addColorStop(1, i === 0 || i === 4 || i === 5 ? "rgba(20,40,30,.2)" : "rgba(12,4,24,.38)"); z.fillStyle = rg; z.fillRect(0, 0, 256, 256);
@@ -97,6 +100,17 @@
       return cache[i] = o;
     }
     const LJ = 66; // largura de uma célula da estrada
+    function lajePintada(T, v) { // a mesma laje em perspectiva, com a pedra desenhada por cima da cor do lugar
+      const s = 3, c = novoCanvas((LJ + 26) * s, 62 * s), x = c.getContext("2d"), inc = 20, n = 280; x.scale(s, s);
+      const g = x.createLinearGradient(0, 0, 0, 44); g.addColorStop(0, T.laje[1]); g.addColorStop(1, T.laje[0]); x.fillStyle = T.laje[2]; x.fillRect(1, 40, LJ - 2, 16); x.save(); x.beginPath(); x.moveTo(inc + 1, 2); x.lineTo(inc + LJ - 1, 2); x.lineTo(LJ - 1, 42); x.lineTo(1, 42); x.closePath(); x.clip(); x.fillStyle = g; x.fillRect(0, 0, 100, 44);
+      x.globalCompositeOperation = "multiply"; x.transform((LJ - 2) / n, 0, -inc / n, 40 / n, inc + 1, 2); x.drawImage(img.lajotas, v * n, 0, n, n, 0, 0, n, n); x.restore();
+      const f = x.createLinearGradient(0, 42, 0, 56); f.addColorStop(0, "rgba(255,255,255,.28)"); f.addColorStop(.25, "rgba(255,255,255,0)"); f.addColorStop(1, "rgba(0,0,0,.28)"); x.fillStyle = f; x.fillRect(1, 41, LJ - 2, 15); return c;
+    }
+    function capimPintado(T) { // capim em cinza, colorido com as três cores do lugar: claro na ponta, escuro no pé
+      const W2 = 1120, H2 = 260, c = novoCanvas(W2, H2), x = c.getContext("2d"), im = img.capim; x.drawImage(im, 0, 0, W2, im.height); x.fillStyle = "#777"; x.fillRect(0, im.height - 2, W2, H2);
+      const g = x.createLinearGradient(0, 0, 0, im.height); g.addColorStop(0, T.grama[0]); g.addColorStop(.35, T.grama[0]); g.addColorStop(.75, T.grama[1]); g.addColorStop(1, T.grama[2]); const m = novoCanvas(W2, H2), y = m.getContext("2d"); y.drawImage(c, 0, 0); y.globalCompositeOperation = "source-in"; y.fillStyle = g; y.fillRect(0, 0, W2, H2);
+      x.globalCompositeOperation = "multiply"; x.drawImage(m, 0, 0); x.globalCompositeOperation = "lighter"; x.globalAlpha = .22; x.drawImage(m, 0, 0); c.larg = 560; return c;
+    }
     function laje(T, v, r) {
       const s = 3, c = novoCanvas((LJ + 26) * s, 62 * s), x = c.getContext("2d"); x.scale(s, s); const inc = 20;
       const topo = () => { x.beginPath(); x.moveTo(inc + 2, 3); x.lineTo(inc + LJ - 2, 3); x.lineTo(LJ - 2, 42); x.lineTo(2, 42); x.closePath(); };
@@ -264,6 +278,7 @@
       const T = TEMAS[C.tema], P = pintaTema(C.tema), tY = topoY(), aL = altura(); ctx.setTransform(dpr * K, 0, 0, dpr * K, 0, -tY * dpr * K); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "medium";
       ctx.drawImage(P.ceu, 0, 0, 64, 512, 0, tY - 2, W, aL + 4);
       ctx.save(); const z = C.zoom, fx = W * .5, fy = CHAO - 60; const tr = C.tremor; ctx.translate(fx + (tr ? rnd(-tr, tr) : 0), fy + (tr ? rnd(-tr, tr) * .7 : 0)); ctx.scale(z, z); ctx.translate(-fx + (z - 1) * W * .2, -fy); const cam = C.cam, camF = cam + S.sv.fase * 900;
+      const painel = img["fundo_" + C.tema]; if (painel) panorama(painel, FUNDO[C.tema], camF, tY); else {
       /* astro */
       const as = T.astro, ax = W * as[1] - cam * .01 % 30, g = ctx.createRadialGradient(ax, as[2], as[3] * .6, ax, as[2], as[3] * 4.2); g.addColorStop(0, T.estrelas ? "rgba(200,215,255,.42)" : "rgba(255,240,190,.62)"); g.addColorStop(1, "rgba(255,240,190,0)");
       if (T.estrelas) { ctx.fillStyle = "#fff"; for (let i = 0; i < 46; i++) { const x = (i * 97.3) % (W + 60) - 30, y = tY + (i * 53.7) % 190; ctx.globalAlpha = .35 + .5 * Math.abs(Math.sin(C.t * 1.3 + i * 2.1)); ctx.fillRect(x, y, i % 5 ? 1.5 : 2.4, i % 5 ? 1.5 : 2.4); } ctx.globalAlpha = 1; }
@@ -273,10 +288,13 @@
       serra(P.serra[0], camF * .05, 116); const pr = (S.sv.fase + cl(S.x / (S.total || 1), 0, 1)) / CA1.TOTAL, cf = A.ce_castelo, ec = mix(9, 25, pr), cx = W * .4 - (S.x / (S.total || 1) - .5) * 22; ctx.drawImage(P.castelo, cx + cf[5] * ec, 214 + 1.5 * ec - (cf[6] + cf[4] / cf[7]) * ec + cf[6] * ec, cf[3] / cf[7] * ec, cf[4] / cf[7] * ec); serra(P.serra[1], camF * .12, 134); serra(P.serra[2], camF * .22, 150);
       /* fila distante */
       fila(P.longe.length, camF * .38, T.vao || 152, (i, x) => { const [c, f] = P.longe[i % P.longe.length], e = 15 + i * 7 % 5; ctx.drawImage(c, x + f[5] * e, CHAO - 38 - (f[4] / f[7]) * e, f[3] / f[7] * e, f[4] / f[7] * e); if (T.longe[i % T.longe.length] === "moinho") pas(x, CHAO - 38 - (pe("ce_moinho") + 0.55) * e, e, .6); });
-      ctx.fillStyle = T.grama[1]; ctx.fillRect(-80, CHAO - 42, W + 160, 60); faixaRep(P.grama, camF * .62, CHAO - 62, 768, 130, .8);
+      }
+      if (!painel) { ctx.fillStyle = T.grama[1]; ctx.fillRect(-80, CHAO - 42, W + 160, 60); } faixaRep(P.grama, camF * .62, CHAO - 62, 768, 130, .8);
       /* fila de perto */
       fila(T.perto.length, camF * .78, T.vao || 150, (i, x) => { const n = T.perto[i % T.perto.length], e = { casa: 31, casa2: 31, arvore2: 30, torre: 34, muro: 27, barraca: 26, arvore_seca: 29, cristal: 24, ouro: 20, lapide: 20, tocha: 22, placa: 19, cerca: 22, cogumelo: 16, pedra: 17, arbusto: 21, sebe: 28, sebe_o: 28, sebe_arco: 34, arco_o: 34, topiaria: 26, topiaria_o: 26, celeiro: 38, feno: 24, carroca: 25, espantalho: 26, trigo: 27, estante: 31, livros: 21, coluna: 28, lampiao: 28, muralha: 32, estandarte: 29, barril: 24, engrenagem: 27, forja: 31, bigorna: 23, caixote: 25 }[n] || 24, y = CHAO - 20 - pe("ce_" + n) * e;
         ctx.fillStyle = T.sombra; ctx.beginPath(); ctx.ellipse(x, CHAO - 21, e * 1.5, 6, 0, 0, TAU); ctx.fill(); q("ce_" + n, x, y, e); if (n === "lampiao" || n === "forja") brilho(x, n === "forja" ? CHAO - 44 : y - 1.15 * e, n === "forja" ? 52 : 46, i); if (n === "tocha") fogo(x, y - .72 * e, e * .55, i); });
+      /* um véu da cor do céu separa o cenário de quem luta */
+      if (painel) { const v = ctx.createLinearGradient(0, CHAO - 170, 0, CHAO - 20), cv = FUNDO[C.tema][0]; v.addColorStop(0, cv + "00"); v.addColorStop(.4, cv + "38"); v.addColorStop(1, cv + "4c"); ctx.fillStyle = v; ctx.fillRect(-90, CHAO - 170, W + 180, 152); }
       if (T.raios && !calmo) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (let i = 0; i < 4; i++) { const x = ((i * 137 - camF * .1) % (W + 240) + W + 240) % (W + 240) - 60, a = .1 + .07 * Math.sin(C.t * .6 + i * 1.7), g2 = ctx.createLinearGradient(0, tY, 0, CHAO); g2.addColorStop(0, T.raios); g2.addColorStop(1, "rgba(255,255,255,0)"); ctx.globalAlpha = a * 2.2; ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(x + 70, tY - 10); ctx.lineTo(x + 112 + i * 8, tY - 10); ctx.lineTo(x - 20 + i * 14, CHAO); ctx.lineTo(x - 96, CHAO); ctx.fill(); } ctx.restore(); }
       /* estrada de células */ ctx.fillStyle = T.grama[2]; ctx.fillRect(-90, CHAO + 22, W + 180, 160);
       if (C.arena) plateia(T, camF);
@@ -292,23 +310,29 @@
       /* efeitos na frente */
       ctx.save(); ctx.translate(-cam, 0); arcos(); projeteis(); particulas(); if (C.final) reencontro(); for (const v of L) barra(v); if (op.convida && op.convida() && S.briga && !C.cine) { const v = L.filter((o) => !o.morto && !o.calmo).pop(); if (v) { const k = C.t * 1.1 % 1; ctx.lineWidth = 4 * (1 - k) + 1; for (const [cor, e] of [["rgba(20,40,30,.55)", 2], ["#ffffff", 0]]) { ctx.strokeStyle = cor; ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.arc(v.x, CHAO - v.y - alturaDe(v) * .45, 16 + 30 * k + e, 0, TAU); ctx.stroke(); } ctx.globalAlpha = 1; } } numeros(); ctx.restore();
       /* primeiro plano desfocado pela velocidade */
-      if (P.frente && P.frente.length) fila(P.frente.length, camF * 1.35, 330, (i, x) => { const [c, f] = P.frente[i], e = 58; ctx.drawImage(c, x + f[5] * e, CHAO + 46, f[3] / f[7] * e, f[4] / f[7] * e); }); faixaRep(P.grama, camF * 1.35, CHAO + 40, 768, 130, 1.1);
+      if (P.frente && P.frente.length) fila(P.frente.length, camF * 1.35, 330, (i, x) => { const [c, f] = P.frente[i], e = 58; ctx.drawImage(c, x + f[5] * e, CHAO + 46, f[3] / f[7] * e, f[4] / f[7] * e); }); faixaRep(P.grama, camF * 1.35, CHAO + (painel ? 27 : 40), 768, 130, 1.1);
       ctx.restore();
       /* tela */
-      ctx.drawImage(P.vinheta, 0, tY, W, aL); moedasVoando(); itemVoando(); faixas();
+      ctx.globalAlpha = painel ? .55 : 1; ctx.drawImage(P.vinheta, 0, tY, W, aL); ctx.globalAlpha = 1; moedasVoando(); itemVoando(); faixas();
       if (C.clarao > 0) { ctx.fillStyle = "rgba(" + C.claraoCor + "," + Math.min(1, C.clarao) + ")"; ctx.fillRect(0, tY, W, aL); }
       if (C.cortina) { ctx.fillStyle = "#0b1526"; const k = suave(1 - C.cortina), R = Math.hypot(W, aL) * k, cx2 = W * .27, cy2 = CHAO - 45; ctx.beginPath(); ctx.rect(0, tY, W, aL); ctx.arc(cx2, cy2, Math.max(0, R), 0, TAU, true); ctx.fill(); }
     }
     const col = (i) => { let s = ""; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - 1 - m) / 26; } return s; };
+    /* o fundo pintado: emenda sozinho, anda devagar e continua para cima com a cor do céu */
+    function panorama(im, cor, camF, tY) {
+      const h = 312, L = im.width / im.height * h, y = CHAO - 18 - h, d = camF * .12; ctx.fillStyle = cor[0]; ctx.fillRect(-90, tY - 60, W + 180, y - tY + 62);
+      for (let x = -(((d % L) + L) % L); x < W + 90; x += L - .5) if (x + L > -90) ctx.drawImage(im, x, y, L, h);
+      if (d % L < 90 || d < 0) ctx.drawImage(im, -(((d % L) + L) % L) - L + .5, y, L, h);
+    }
     function serra(c, d, y) { const L = 1024 * .8, h = 260 * .8; for (let x = -(((d % L) + L) % L) - 60; x < W + 80; x += L - .5) ctx.drawImage(c, x, y, L, h); }
-    function faixaRep(c, d, y, l, h, e) { const L = l * e; for (let x = -(((d % L) + L) % L) - 90; x < W + 100; x += L - .6) ctx.drawImage(c, x, y, L, h * e); }
+    function faixaRep(c, d, y, l, h, e) { l = c.larg || l; const L = l * e; for (let x = -(((d % L) + L) % L) - 90; x < W + 100; x += L - .6) ctx.drawImage(c, x, y, L, h * e); }
     function fila(n, d, passoX, f) { const a = Math.floor((d - 240) / passoX), b = Math.ceil((d + W + 240) / passoX); for (let i = a; i <= b; i++) { const s = (Math.imul(i, 2654435761) >>> 0) / 4294967296; f(((i % n) + n) % n, i * passoX - d + (s - .5) * passoX * .5); } }
     function pas(x, y, e, a) { const f = A.ce_moinho_pas; ctx.save(); ctx.translate(x, y); ctx.rotate(C.t * .7); ctx.globalAlpha = a; q("ce_moinho_pas", 0, 0, e); ctx.restore(); }
     function brilho(x, y, s, i) { const k = .8 + .2 * Math.sin(C.t * 3 + i * 2), g = ctx.createRadialGradient(x, y, 2, x, y, s); g.addColorStop(0, "rgba(255,214,120," + .62 * k + ")"); g.addColorStop(1, "rgba(255,180,80,0)"); ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; ctx.fillRect(x - s, y - s, s * 2, s * 2); ctx.restore(); }
     function fogo(x, y, s, i) { const f = .85 + .15 * Math.sin(C.t * 13 + i * 3), g = ctx.createRadialGradient(x, y - s * .4, 0, x, y - s * .4, s * 4.4); g.addColorStop(0, "rgba(255,190,90,.6)"); g.addColorStop(1, "rgba(255,140,50,0)"); ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; ctx.fillRect(x - s * 4.6, y - s * 5, s * 9.2, s * 9.2); ctx.restore(); for (const [c, k] of [["#ff7a2e", 1], ["#ffc23d", .66], ["#fff3b0", .34]]) { const w = s * .62 * k, h = s * 1.7 * k * f, dx = Math.sin(C.t * 9 + i) * 2 * k; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x - w * 1.2, y - h * .5, x + dx, y - h); ctx.quadraticCurveTo(x + w * 1.2, y - h * .5, x + w, y); ctx.quadraticCurveTo(x, y + w * .7, x - w, y); ctx.fill(); } }
     const sombra = (x, w, a) => { ctx.globalAlpha = a === undefined ? 1 : a; ctx.fillStyle = TEMAS[C.tema].sombra; ctx.beginPath(); ctx.ellipse(x, CHAO + 1, w, w * .2, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; };
 
-    function bau(S) { const b = S.bau, x = b.x, e = 23, i = C.bauT ? Math.min(3, 1 + Math.floor(C.bauT * 14)) : 0, n = !C.bauT ? "bau_idle_0" : C.bauT > .26 ? "bau_dor_0" : "bau_atk_" + i, y = CHAO - 6 - pe("bau_idle_0") * e; if (b.aberto && !C.bauT && !C.bauTr && !S.espera) return; sombra(x, 32); if (C.bauT) { const g = ctx.createRadialGradient(x, y - 14, 4, x, y - 14, 78); g.addColorStop(0, "rgba(255,226,122,.75)"); g.addColorStop(1, "rgba(255,226,122,0)"); ctx.fillStyle = g; ctx.fillRect(x - 80, y - 94, 160, 160); } else if (C.bauTr) { const k = 1 - C.bauTr / .62, a = Math.sin(C.t * 46) * .09 * k; const g = ctx.createRadialGradient(x, y, 4, x, y, 70); g.addColorStop(0, "rgba(255,226,122," + .7 * k + ")"); g.addColorStop(1, "rgba(255,226,122,0)"); ctx.fillStyle = g; ctx.fillRect(x - 72, y - 72, 144, 144); ctx.save(); ctx.translate(x, CHAO - 4); ctx.rotate(a); ctx.scale(1 + .06 * k, 1 - .06 * k + .04 * Math.abs(Math.sin(C.t * 23))); ctx.translate(-x, -CHAO + 4); q(n, x, y, e); ctx.restore(); return; } else if (b.trancado) { const s = 1 + .03 * Math.sin(C.t * 6); ctx.save(); ctx.translate(x, CHAO); ctx.scale(s, s); ctx.translate(-x, -CHAO); q(n, x, y, e); ctx.restore(); return; } q(n, x, y, e); }
+    function bau(S) { const b = S.bau, x = b.x, e = 23, i = C.bauT ? Math.min(3, 1 + Math.floor(C.bauT * 14)) : 0, n = "bau" + (b.cor || 0) + (C.bauT ? "_a" : "_f"), y = CHAO - 6 - pe("bau_idle_0") * e; if (b.aberto && !C.bauT && !C.bauTr && !S.espera) return; sombra(x, 32); if (C.bauT) { const g = ctx.createRadialGradient(x, y - 14, 4, x, y - 14, 78); g.addColorStop(0, "rgba(255,226,122,.75)"); g.addColorStop(1, "rgba(255,226,122,0)"); ctx.fillStyle = g; ctx.fillRect(x - 80, y - 94, 160, 160); } else if (C.bauTr) { const k = 1 - C.bauTr / .62, a = Math.sin(C.t * 46) * .09 * k; const g = ctx.createRadialGradient(x, y, 4, x, y, 70); g.addColorStop(0, "rgba(255,226,122," + .7 * k + ")"); g.addColorStop(1, "rgba(255,226,122,0)"); ctx.fillStyle = g; ctx.fillRect(x - 72, y - 72, 144, 144); ctx.save(); ctx.translate(x, CHAO - 4); ctx.rotate(a); ctx.scale(1 + .06 * k, 1 - .06 * k + .04 * Math.abs(Math.sin(C.t * 23))); ctx.translate(-x, -CHAO + 4); q(n, x, y, e); ctx.restore(); return; } else if (b.trancado) { const s = 1 + .03 * Math.sin(C.t * 6); ctx.save(); ctx.translate(x, CHAO); ctx.scale(s, s); ctx.translate(-x, -CHAO); q(n, x, y, e); ctx.restore(); return; } q(n, x, y, e); }
 
     /* troca de arte: se existir CA1.SEQ[personagem], ele é desenhado por quadros prontos (tirados de vídeo) em vez das peças.
        Cada estado diz seus quadros; golpe diz qual quadro encosta no alvo; andar diz quantas unidades da estrada um ciclo percorre. O ponto zero de cada quadro é o chão, embaixo do corpo.
