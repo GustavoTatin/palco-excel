@@ -1,6 +1,6 @@
 // PALCO no celular · funciona sem internet depois da primeira visita (guarda as lições, a planilha livre e o que já foi aberto)
-var CACHE = "palco-movel-v3";
-var BASE = ["./", "index.html", "manifest.webmanifest", "licoes/encontros.json", "licoes/roteiros/e01.json",
+var CACHE = "palco-movel-v4";
+var BASE = ["./", "index.html", "manifest.webmanifest", "licoes/encontros.json", "licoes/roteiros/e01.json", "licoes/roteiros/e02.json",
   "../plataforma/celo/pensativo.webp", "../plataforma/celo/apontando.webp", "../plataforma/celo/joinha.webp", "../plataforma/celo/feliz.webp", "../plataforma/celo/comemorando.webp", "../plataforma/celo/ops.webp", "../plataforma/celo/uau.webp",
   "planilha.html", "app.css", "palco-movel.js", "motor/formula.js", "motor/formato.js", "motor/calc.js", "motor/ajuda.js", "motor/planilha.js", "motor/excel-shim.js",
   "tela/grafico.js", "tela/grade.js", "tela/fita.js", "tela/controles.js", "vendor/three.module.min.js",

@@ -56,7 +56,7 @@ main{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:colum
 .grade .cab{font-weight:500;color:var(--ink2)}
 .grade .chegada{background:var(--accSoft);color:var(--acc);justify-content:center;font-size:18px}
 .grade .destaque{background:var(--hi)}
-.grade .alvo{box-shadow:inset 0 0 0 2px rgba(16,124,65,.5)}
+.grade .alvo{background:rgba(16,124,65,.07)}
 .grade .resposta{box-shadow:inset 0 0 0 2px #C9A227}
 .grade .ch,.grade .rh{background:var(--head);color:var(--headInk);font-size:13px;justify-content:center;z-index:4;padding:0}
 .grade .ch{height:28px;top:0}
@@ -93,6 +93,32 @@ main{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:colum
 .abas span{padding:8px 12px;font-size:14px;color:var(--ink2);white-space:nowrap;border-bottom:3px solid transparent}
 .abas span.on{background:#fff;color:var(--acc);font-weight:500;border-bottom-color:var(--acc)}
 
+.fxr{font-size:14px;font-style:italic;color:var(--ink3);flex:none}
+.fx{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 8px;border-radius:6px;border:1px solid transparent;min-height:30px}
+.fx.edita{border-color:var(--acc);background:#fff}
+.fx .caret{display:inline-block;width:2px;height:18px;background:var(--ink);vertical-align:-3px;animation:pisca 1s steps(1) infinite}
+.grade .fixo{background:#fff;z-index:1}
+.grade .multi{white-space:pre-line;font-size:11px;line-height:1.1;align-items:center}
+.grade .nota::after{content:"";position:absolute;right:0;top:0;border:5px solid transparent;border-top-color:#C0392B;border-right-color:#C0392B}
+.grade .rh.apos{border-top:3px double var(--acc)}
+.grade .ch.apos{border-left:3px double var(--acc)}
+.grade.semgrade>div:not(.rh):not(.ch):not(.canto){border-color:transparent}
+.grade .congL{z-index:3;left:0;right:0;width:auto;height:0;padding:0;border:0;border-top:2px solid #6B7570}
+.grade .congC{z-index:3;top:0;bottom:0;height:auto;width:0;padding:0;border:0;border-left:2px solid #6B7570}
+.grade .sel.varias{border-width:1px;border-style:solid}
+.grade .recorte{z-index:3;padding:0;width:auto;height:auto;border:2px dashed var(--acc);background:transparent;animation:formiga .6s linear infinite}
+@keyframes formiga{50%{border-color:#8FCBA8}}
+.grade .marca{z-index:3;padding:0;width:auto;height:auto;border:0}
+.grade .marca.exclui,.grade .marca.apaga{background:rgba(179,64,44,.22)}
+.grade .marca.insere{background:rgba(16,124,65,.22)}
+.grade .cursor.edita{border-width:3px}
+.janela .campo.quieto{border-color:var(--line)}
+.janela .campo.quieto:after{display:none}
+.janela label{display:block;margin-top:6px}
+.abas span.edita{outline:2px solid var(--acc);background:#fff}
+.abas span.nova{background:var(--accSoft)}
+.acoes.pilha{grid-auto-flow:row}
+.acoes.pilha button{min-height:56px}
 /* teclas e antes → depois */
 .palco{position:relative;height:84px;flex:none}
 .palco>div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
@@ -175,7 +201,7 @@ button[disabled]{opacity:.45}
     <div class="topo"><button class="fechar" id="fechar" aria-label="Voltar ao caminho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="trilha" id="trilha"></div><div class="momento" id="momento"></div></div>
     <div class="fala" id="fala"><img id="celo" data-pose="pensativo" alt="Celo"><p id="frase"></p></div>
     <section class="folha" aria-label="Planilha">
-      <div class="barra"><span class="nome" id="nome">A1</span></div>
+      <div class="barra"><span class="nome" id="nome">A1</span><span class="fxr">fx</span><span class="fx" id="fx"></span></div>
       <div class="grade" id="grade"></div>
       <div class="rodape" id="rodape" hidden></div>
       <div class="abas" id="abas" hidden></div>
@@ -196,146 +222,255 @@ const num=n=>typeof n==='number'?n.toLocaleString('pt-BR',{maximumFractionDigits
 const ICO_MAO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 9a2 2 0 0 1 4 0v3"/><path d="M17 11a2 2 0 0 1 4 0v4a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3l-3-5a2 2 0 0 1 3-2l2 2"/></svg>';
 const ICO_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
 
-/* endereços */
+/* endereços: A1, A1:B2, 7:7 (linhas inteiras), C:D (colunas inteiras) */
 const letra=n=>{let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26);}return s;};
 const numCol=s=>[...s].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0);
 const ref=s=>{const m=/^([A-Z]+)(\d+)$/.exec(s);return{c:numCol(m[1]),r:+m[2]};};
-const faixa=s=>{const[a,b]=s.split(':');const A=ref(a),B=ref(b||a);return{r1:Math.min(A.r,B.r),c1:Math.min(A.c,B.c),r2:Math.max(A.r,B.r),c2:Math.max(A.c,B.c)};};
-const nomeRef=(r,c)=>letra(c)+r;
 const MAXR=1048576,MAXC=16384;
-const TECLA=/^(Ctrl|Shift|Alt|Enter|End|Home|Page Down|Page Up|Tab|Esc|Barra de espaço|F\d{1,2}|[A-Z]|←|↑|→|↓)$/;
+function faixa(s){s=String(s);let m;
+  if(m=/^(\d+)(?::(\d+))?$/.exec(s)){const a=+m[1],b=+(m[2]||m[1]);return{r1:Math.min(a,b),r2:Math.max(a,b),c1:1,c2:MAXC,txt:s};}
+  if(m=/^([A-Z]+)(?::([A-Z]+))?$/.exec(s)){const a=numCol(m[1]),b=numCol(m[2]||m[1]);return{r1:1,r2:MAXR,c1:Math.min(a,b),c2:Math.max(a,b),txt:s};}
+  const[a,b]=s.split(':');const A=ref(a),B=ref(b||a);return{r1:Math.min(A.r,B.r),c1:Math.min(A.c,B.c),r2:Math.max(A.r,B.r),c2:Math.max(A.c,B.c),txt:s};}
+const nomeRef=(r,c)=>letra(c)+r;
+const txtSel=s=>s.txt||(s.r1===s.r2&&s.c1===s.c2?nomeRef(s.r1,s.c1):nomeRef(s.r1,s.c1)+':'+nomeRef(s.r2,s.c2));
+const TECLA=/^(Ctrl|Shift|Alt|Enter|End|Home|Page Down|Page Up|Tab|Esc|Delete|Barra de espaço|F\d{1,2}|[A-Z0-9]|[+\-]|←|↑|→|↓)$/;
+const numTxt=v=>typeof v==='number'?v.toLocaleString('pt-BR',{useGrouping:false,maximumFractionDigits:10}):String(v);
 
 /* estado da planilha */
-let P={};             // abas: {nome:{faixas,celulas,papeis,v:{}}}
-let ordemAbas=[],aba='',cr=1,cc=1,sel=null,top=1,left=1,VR=12,VC=6,rodape=null,jan=null,usaRodape=false;
+let P={};             // abas: {nome:{celulas,papeis,f,c:{},ho:[],hc:[],congela,grade}}
+let usaAbas=false,ordemAbas=[],aba='',cr=1,cc=1,sel=null,sels=null,top=1,left=1,VR=12,VC=6,rodape=null,jan=null,recorte=null,usaRodape=false,marca2=null;
+const novaAba=()=>({celulas:{},papeis:{},f:[],c:{},ho:[],hc:[],congela:null,grade:true});
+function aplicaMuda(m){if(!m)return;
+  if(m.ordem){for(const n of m.ordem)if(!P[n])P[n]={...novaAba(),cur:'A1'};for(const n of Object.keys(P))if(!m.ordem.includes(n))delete P[n];ordemAbas=m.ordem.slice();if(!P[aba])aba=ordemAbas[0];}
+  for(const [n,d] of Object.entries(m)){if(n==='ordem')continue;if(!P[n])P[n]={...novaAba(),cur:'A1'};const A=P[n];
+    for(const [k,v] of Object.entries(d)){
+      if(k==='celulas')for(const [e,x] of Object.entries(v))A.c[e]=x;
+      else if(k==='linhasOcultas')A.ho=v.map(Number);
+      else if(k==='colunasOcultas')A.hc=v.map(x=>typeof x==='number'?x:numCol(x));
+      else if(k==='congela')A.congela=v;
+      else if(k==='grade')A.grade=v;
+      else A[k]=v;}}}
 function monta(pl){
   P={};ordemAbas=pl.abas.map(a=>a.nome);
-  for(const a of pl.abas)P[a.nome]={celulas:a.celulas||{},papeis:a.papeis||{},v:{},
-    f:(a.faixas||[]).map(f=>{const x=faixa(f.em);return{...f,...x,nc:x.c2-x.c1+1};}),cur:pl.cursor};
-  aba=pl.aba||ordemAbas[0];const p=ref(pl.cursor);cr=p.r;cc=p.c;sel=null;rodape=null;jan=null;
+  for(const a of pl.abas){const pap=a.papeis||{},faixasPap=[];
+    for(const [k,v] of Object.entries(pap))if(k.includes(':'))faixasPap.push({...faixa(k),p:v});
+    P[a.nome]={...novaAba(),celulas:a.celulas||{},papeis:pap,fp:faixasPap,
+      f:(a.faixas||[]).map(f=>{const x=faixa(f.em);return{...f,...x,nc:x.c2-x.c1+1};}),cur:pl.cursor};}
+  aplicaMuda(pl.muda);
+  aba=pl.aba||ordemAbas[0];const p=ref(pl.cursor);cr=p.r;cc=p.c;sel=null;sels=null;rodape=null;jan=null;recorte=null;marca2=null;
   const j=faixa(pl.janela||'A1:F14');VC=Math.min(6,Math.max(3,j.c2-j.c1+1));left=j.c1;
   let r1=j.r1;while(r1<j.r2){let cheia=false;for(let c=j.c1;c<=j.c2;c++)if(valor(r1,c)!==''||papel(r1,c))cheia=true;if(cheia)break;r1++;}
   top=Math.max(j.r1,r1-1);
-  $('abas').hidden=ordemAbas.length<2;$('rodape').hidden=!usaRodape;
+  $('abas').hidden=ordemAbas.length<2&&!usaAbas;$('rodape').hidden=!usaRodape;
   const gh=$('grade').clientHeight-28,rh=Math.max(22,Math.min(34,Math.floor(gh/(j.r2-top+1))));
   document.documentElement.style.setProperty('--rh',rh+'px');document.documentElement.style.setProperty('--fs',(rh<28?13:15)+'px');
   medidas();if(cr>top+VR-2)top=Math.max(1,cr-3);if(cc>left+VC-1)left=Math.max(1,cc-1);
   desenha();desenhaRodape();desenhaAbas();}
-function valor(r,c,nome){const A=P[nome||aba];const k=nomeRef(r,c);
-  if(k in A.v)return A.v[k];if(k in A.celulas)return A.celulas[k];
+function base(r,c,A){const k=nomeRef(r,c);
+  if(k in A.celulas)return A.celulas[k];
   for(const f of A.f){if(r<f.r1||r>f.r2||c<f.c1||c>f.c2)continue;
     if(f.valores)return f.valores[r-f.r1]?.[c-f.c1]??'';
     if(f.conta){const n=(r-f.r1)*f.nc+(c-f.c1);return f.conta.inicio+(n*f.conta.passo)%f.conta.modulo;}}
   return '';}
-const papel=(r,c)=>P[aba].papeis[nomeRef(r,c)]||'';
-const grava=(r,c,v,nome)=>{P[nome||aba].v[nomeRef(r,c)]=v;};
-function foto(){return JSON.stringify({v:Object.fromEntries(Object.entries(P).map(([k,a])=>[k,a.v])),aba,cr,cc,sel,top,left,rodape,jan});}
-function volta(s){s=JSON.parse(s);for(const k in s.v)P[k].v=s.v[k];({aba,sel,top,left,rodape,jan}=s);return s;}
+function cel(r,c,nome){const A=P[nome||aba];if(!A)return null;const k=nomeRef(r,c);
+  if(k in A.c){const x=A.c[k];return x===null?null:(typeof x==='object'?x:{v:x});}
+  const v=base(r,c,A);return v===''?null:{v};}
+function valor(r,c,nome){const x=cel(r,c,nome);return x&&x.v!==undefined&&x.v!==null?x.v:'';}
+function papel(r,c){const A=P[aba];const k=nomeRef(r,c);if(A.papeis[k])return A.papeis[k];
+  for(const f of A.fp||[])if(r>=f.r1&&r<=f.r2&&c>=f.c1&&c<=f.c2)return f.p;return '';}
+const grava=(r,c,v,nome)=>{P[nome||aba].c[nomeRef(r,c)]=(v===''||v==null)?null:{v};};
+function foto(){return JSON.stringify({P,ordemAbas,aba,cr,cc,sel,sels,top,left,rodape,jan,recorte});}
+function volta(s){s=JSON.parse(s);({P,ordemAbas,aba,sel,sels,top,left,rodape,jan,recorte}=s);marca2=null;return s;}
+
+/* linhas e colunas ocultas, painéis congelados */
+const ocR=r=>P[aba].ho.includes(r),ocC=c=>P[aba].hc.includes(c);
+function posR(x){const i=Math.floor(x);let h=0;for(const o of P[aba].ho)if(o<i)h++;return(i-1)-h+(ocR(i)?0:x-i);}
+function posC(x){const i=Math.floor(x);let h=0;for(const o of P[aba].hc)if(o<i)h++;return(i-1)-h+(ocC(i)?0:x-i);}
+function cong(){const k=P[aba].congela;if(!k)return{fr:1,fc:1};const p=ref(k);return{fr:p.r,fc:p.c};}
 
 /* desenho */
 function medidas(){const g=$('grade');const cw=Math.floor((g.clientWidth-44)/VC);
   document.documentElement.style.setProperty('--cw',cw+'px');
   const rh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rh'));
-  VR=Math.max(5,Math.floor((g.clientHeight-28)/rh));return{cw,rh};}
+  const{fr}=cong();VR=Math.max(5,Math.floor((g.clientHeight-28)/rh));return{cw,rh,W:g.clientWidth,H:g.clientHeight};}
 let extra='';
+function geo(){const m=medidas(),{fr,fc}=cong();const T=Math.max(top,fr),L=Math.max(left,fc);
+  const Y=r=>r<fr?28+posR(r)*m.rh:28+posR(fr)*m.rh+(posR(r)-posR(T))*m.rh;
+  const X=c=>c<fc?44+posC(c)*m.cw:44+posC(fc)*m.cw+(posC(c)-posC(L))*m.cw;
+  const rows=[],cols=[];
+  for(let r=1;r<fr;r++)if(!ocR(r))rows.push(r);
+  for(let r=Math.floor(T);r<=MAXR&&Y(r)<m.H;r++)if(!ocR(r))rows.push(r);
+  for(let c=1;c<fc;c++)if(!ocC(c))cols.push(c);
+  for(let c=Math.floor(L);c<=MAXC+1&&X(c)<m.W;c++)if(!ocC(c))cols.push(c);
+  return{...m,fr,fc,Y,X,rows,cols};}
+function estilo(s){if(!s)return'';let t='';
+  if(s.negrito)t+='font-weight:600;';if(s.italico)t+='font-style:italic;';
+  if(s.sublinhado||s.tachado)t+=`text-decoration:${s.sublinhado?'underline ':''}${s.tachado?'line-through':''};`;
+  if(s.cor)t+=`color:${s.cor};`;if(s.fundo)t+=`background:${s.fundo};`;
+  if(s.alinha)t+=`justify-content:${s.alinha==='centro'?'center':s.alinha==='dir'?'flex-end':'flex-start'};`;
+  if(s.borda)t+='box-shadow:inset 0 0 0 1.5px #1B1F1D;';if(s.tamanho)t+=`font-size:${Math.min(22,s.tamanho)}px;`;
+  if(s.barra!=null)t+=`background:linear-gradient(90deg,${s.corBarra||'#63A0D8'} ${Math.round(s.barra*100)}%,transparent 0);`;
+  return t;}
 function desenha(){
-  const{cw,rh}=medidas();const t=Math.floor(top),l=Math.floor(left);let s='';
+  const g=geo();const{X,Y,rows,cols,cw,rh,fr,fc}=g;let s='';
   const R=Math.round(cr),C=Math.round(cc);
-  const X=c=>44+(c-left)*cw,Y=r=>28+(r-top)*rh;
-  for(let i=0;i<=VR;i++){const r=t+i;if(r>MAXR)break;const y=Y(r);
-    for(let j=0;j<=VC;j++){const c=l+j;const x=X(c);
+  const dentro=(r,c)=>sel&&r>=sel.r1&&r<=sel.r2&&c>=sel.c1&&c<=sel.c2;
+  for(const r of rows){const y=Y(r);
+    for(const c of cols){const x=X(c);const fixo=r<fr||c<fc?' fixo':'';
       if(c>MAXC){s+=`<div class="fim" style="left:${x}px;top:${y}px"></div>`;continue;}
-      const v=valor(r,c),p=papel(r,c);
-      if(v===''&&!p){s+=`<div style="left:${x}px;top:${y}px"></div>`;continue;}
-      const cls=(typeof v==='number'?'n ':'')+p;
-      s+=`<div class="${cls}" style="left:${x}px;top:${y}px">${esc(v)}</div>`;}
-    s+=`<div class="rh${r===R||(sel&&r>=sel.r1&&r<=sel.r2)?' on':''}" style="top:${y}px">${r}</div>`;}
-  for(let j=0;j<=VC;j++){const c=l+j;if(c>MAXC)break;s+=`<div class="ch${c===C||(sel&&c>=sel.c1&&c<=sel.c2)?' on':''}" style="left:${X(c)}px">${letra(c)}</div>`;}
-  if(sel){const x1=Math.max(X(sel.c1),40),y1=Math.max(Y(sel.r1),24),x2=Math.min(X(sel.c2+1),5000),y2=Math.min(Y(sel.r2+1),5000);
-    if(x2>x1&&y2>y1)s+=`<div class="sel" style="left:${x1-1}px;top:${y1-1}px;width:${x2-x1+1}px;height:${y2-y1+1}px"></div>`;}
-  const multi=sel&&(sel.r1!==sel.r2||sel.c1!==sel.c2);
-  s+=`<div class="canto"></div><div class="cursor${multi?' dentro':''}" id="cursor" style="left:${X(cc)-1}px;top:${Y(cr)-1}px;width:${cw+1}px;height:${rh+1}px"></div>`;
-  $('grade').innerHTML=s+extra+desenhaJanela();$('nome').textContent=nomeRef(R,C);}
-function desenhaJanela(){if(!jan)return'';
+      const o=cel(r,c),p=papel(r,c);
+      if(!o&&!p){s+=`<div class="${fixo}" style="left:${x}px;top:${y}px"></div>`;continue;}
+      const v=o?o.v:'',mostra=o?(o.t!=null?o.t:numTxt(v)):'',multi=typeof v==='string'&&v.includes('\n');
+      const cls=(typeof v==='number'?'n ':'')+p+fixo+(multi?' multi':'')+(o&&o.s&&o.s.nota?' nota':'');
+      s+=`<div class="${cls}" style="left:${x}px;top:${y}px;${estilo(o&&o.s)}">${esc(mostra)}</div>`;}
+    s+=`<div class="rh${r===R||(sel&&r>=sel.r1&&r<=sel.r2)?' on':''}${r>1&&ocR(r-1)?' apos':''}" style="top:${y}px">${r}</div>`;}
+  for(const c of cols){if(c>MAXC)break;s+=`<div class="ch${c===C||(sel&&c>=sel.c1&&c<=sel.c2)?' on':''}${c>1&&ocC(c-1)?' apos':''}" style="left:${X(c)}px">${letra(c)}</div>`;}
+  const ret=(f,cls)=>{const x1=Math.max(X(f.c1),44),y1=Math.max(Y(f.r1),28),x2=Math.min(f.c2>=MAXC?g.W:X(f.c2+1),g.W+4),y2=Math.min(f.r2>=MAXR?g.H:Y(f.r2+1),g.H+4);
+    return x2>x1&&y2>y1?`<div class="${cls}" style="left:${x1-1}px;top:${y1-1}px;width:${x2-x1+1}px;height:${y2-y1+1}px"></div>`:'';};
+  if(sels)for(const f of sels)s+=ret(f,'sel varias');
+  if(sel)s+=ret(sel,'sel');
+  if(recorte)s+=ret(recorte,'recorte');
+  if(marca2)s+=ret(marca2.f,'marca '+marca2.tipo);
+  if(fr>1)s+=`<div class="congL" style="top:${28+posR(fr)*rh-1}px"></div>`;
+  if(fc>1)s+=`<div class="congC" style="left:${44+posC(fc)*cw-1}px"></div>`;
+  const multi=(sel&&(sel.r1!==sel.r2||sel.c1!==sel.c2))||(sels&&sels.length>1);
+  s+=`<div class="canto"></div><div class="cursor${multi?' dentro':''}${jan&&jan.tipo==='celula'?' edita':''}" id="cursor" style="left:${X(cc)-1}px;top:${Y(cr)-1}px;width:${cw+1}px;height:${rh+1}px"></div>`;
+  const gr=$('grade');gr.classList.toggle('semgrade',P[aba].grade===false);
+  gr.innerHTML=s+extra+desenhaJanela();$('nome').textContent=nomeRef(R,C);desenhaFx();}
+function desenhaFx(){const o=cel(Math.round(cr),Math.round(cc)),fx=$('fx');
+  if(jan&&jan.tipo==='celula'){const[a,b='']=String(jan.texto||'').split('|');fx.innerHTML=esc(a)+'<i class="caret"></i>'+esc(b);fx.classList.add('edita');return;}
+  fx.classList.remove('edita');fx.textContent=o?(o.f||(typeof o.v==='string'?o.v.replace(/\n/g,' ↵ '):numTxt(o.v))):'';}
+function desenhaJanela(){if(!jan||jan.tipo==='celula'||jan.tipo==='aba'||jan.tipo==='recorte')return'';
   if(jan.tipo==='barra'){const itens=['Média','Contagem','Contagem Numérica','Mínimo','Máximo','Soma'];const on=new Set(['Média','Contagem','Soma',...(jan.marcados||[])]);
     return `<div class="janela"><h3>Personalizar barra de status</h3><ul>${itens.map(i=>`<li class="${on.has(i)?'on':''}"><i>${on.has(i)?'✓':''}</i>${esc(i)}</li>`).join('')}</ul></div>`;}
-  const tit=jan.tipo==='irpara'?'Ir para':'Localizar',lab=jan.tipo==='irpara'?'Referência':'Localizar';
+  if(jan.tipo==='substituir'){const m=/^Localizar:\s*(.*?)(?:\s*·\s*Substituir por:\s*(.*))?$/.exec(jan.texto||'')||[];
+    return `<div class="janela"><h3>Localizar e substituir</h3><label>Localizar</label><div class="campo${m[2]!=null?' quieto':''}">${esc(m[1]||'')}</div><label>Substituir por</label><div class="campo${m[2]==null?' quieto':''}">${esc(m[2]||'')}</div></div>`;}
+  const tit=jan.tipo==='irpara'?'Ir para':jan.tipo==='localizar'?'Localizar':'',lab=jan.tipo==='irpara'?'Referência':'Localizar';
+  if(!tit)return'';
   return `<div class="janela"><h3>${tit}</h3><label>${lab}</label><div class="campo">${esc(jan.texto||'')}</div></div>`;}
 const NOMES_RODAPE={media:'Média',contagem:'Contagem',numeros:'Contagem Numérica',minimo:'Mínimo',maximo:'Máximo',soma:'Soma'};
 function desenhaRodape(pisca){const r=$('rodape');
   r.innerHTML=rodape?Object.entries(NOMES_RODAPE).filter(([k])=>k in rodape).map(([k,n])=>`<span>${n}: <b>${esc(num(rodape[k]))}</b></span>`).join(''):'';
   if(pisca){r.classList.remove('pisca');void r.offsetWidth;r.classList.add('pisca');}}
-function desenhaAbas(){$('abas').innerHTML=ordemAbas.map(n=>`<span class="${n===aba?'on':''}">${esc(n)}</span>`).join('');}
+let abaNova=null;
+function desenhaAbas(){const edita=jan&&jan.tipo==='aba'?(P[jan.texto]?jan.texto:aba):null;
+  $('abas').innerHTML=ordemAbas.map(n=>`<span class="${n===aba?'on':''}${n===edita?' edita':''}${n===abaNova?' nova':''}">${esc(n)}</span>`).join('');}
 
 /* movimentos */
 const ease=p=>p<.5?4*p*p*p:1-(-2*p+2)**3/2;
 function tween(ms,f){return new Promise(ok=>{if(calmo||!ms){f(1);return ok();}const st=performance.now();
   (function passo(t){const p=Math.min(1,(t-st)/ms);f(ease(p));if(p<1)requestAnimationFrame(passo);else ok();})(st);});}
 function vista(r,c,descendo,direita){
-  let t=top,l=left;
-  if(r<Math.ceil(t)||r>t+VR-1)t=descendo?Math.max(1,r-VR+4):Math.max(1,r-2);
-  if(c<Math.ceil(l)||c>l+VC-1)l=direita?Math.max(1,c-VC+2):Math.max(1,c-1);
+  const{fr,fc}=cong();let t=Math.max(top,fr),l=Math.max(left,fc);
+  if(r>=fr&&(r<Math.ceil(t)||posR(r)-posR(t)>VR-(fr-1)-1))t=descendo?Math.max(fr,r-VR+(fr-1)+4):Math.max(fr,r-2);
+  if(c>=fc&&(c<Math.ceil(l)||posC(c)-posC(l)>VC-1))l=direita?Math.max(fc,c-VC+2):Math.max(fc,c-1);
   return{t,l};}
 const dur=d=>d>40?1500:d>3?900:500;
 async function anda(r1,c1,manterSel){
-  if(!manterSel){sel=null;if(rodape){rodape=null;desenhaRodape();}}
-  if(jan){jan=null;}
+  if(!manterSel){sel=null;sels=null;if(rodape){rodape=null;desenhaRodape();}}
+  if(jan&&jan.tipo!=='recorte'){jan=null;desenhaAbas();}
   const r0=cr,c0=cc,t0=top,l0=left,v=vista(r1,c1,r1>r0,c1>c0);
   await tween(dur(Math.abs(r1-r0)+Math.abs(c1-c0)),e=>{cr=r0+(r1-r0)*e;cc=c0+(c1-c0)*e;top=t0+(v.t-t0)*e;left=l0+(v.l-l0)*e;desenha();});
   cr=r1;cc=c1;top=v.t;left=v.l;desenha();$('cursor').classList.add('pousou');}
 async function selTo(s){
-  const alvo=faixa(s);if(jan)jan=null;rodape=null;desenhaRodape();
-  if(!(cr>=alvo.r1&&cr<=alvo.r2&&cc>=alvo.c1&&cc<=alvo.c2)){await anda(alvo.r1,alvo.c1);}
+  const alvo=faixa(s);if(jan&&jan.tipo!=='recorte')jan=null;sels=null;rodape=null;desenhaRodape();
+  const linhas=alvo.c1===1&&alvo.c2===MAXC,colunas=alvo.r1===1&&alvo.r2===MAXR;
+  let tr=cr,tc=cc;
+  if(linhas)tr=Math.min(Math.max(cr,alvo.r1),alvo.r2);
+  if(colunas)tc=Math.min(Math.max(cc,alvo.c1),alvo.c2);
+  if(!linhas&&!colunas&&!(cr>=alvo.r1&&cr<=alvo.r2&&cc>=alvo.c1&&cc<=alvo.c2)){tr=alvo.r1;tc=alvo.c1;}
+  if(tr!==cr||tc!==cc){sel=null;await anda(tr,tc);}
   const de=sel||{r1:cr,c1:cc,r2:cr,c2:cc};
+  if(linhas||colunas){await tween(350,e=>{sel={r1:Math.round(de.r1+(alvo.r1-de.r1)*e),c1:Math.round(de.c1+(alvo.c1-de.c1)*Math.min(1,e*3)),r2:Math.round(de.r2+(alvo.r2-de.r2)*e),c2:Math.round(de.c2+(Math.min(alvo.c2,cc+VC+1)-de.c2)*e)};desenha();});
+    sel=alvo;desenha();return;}
   const far={r:alvo.r1===cr?alvo.r2:alvo.r1,c:alvo.c1===cc?alvo.c2:alvo.c1};
   const t0=top,l0=left,v=(alvo.r2-alvo.r1>=MAXR-1)?{t:top,l:left}:vista(far.r,far.c,far.r>=cr,far.c>=cc);
   const d=Math.abs(alvo.r2-de.r2)+Math.abs(alvo.c2-de.c2)+Math.abs(alvo.r1-de.r1)+Math.abs(alvo.c1-de.c1);
   await tween(alvo.r2-alvo.r1>=MAXR-1?400:dur(d),e=>{sel={r1:Math.round(de.r1+(alvo.r1-de.r1)*e),c1:Math.round(de.c1+(alvo.c1-de.c1)*e),r2:Math.round(de.r2+(alvo.r2-de.r2)*e),c2:Math.round(de.c2+(alvo.c2-de.c2)*e)};
     top=t0+(v.t-t0)*e;left=l0+(v.l-l0)*e;desenha();});
   sel=alvo;top=v.t;left=v.l;desenha();}
+async function selVarias(lista){sel=null;rodape=null;desenhaRodape();const ja=[];
+  for(const s of lista){const f=faixa(s);await anda(f.r1,f.c1,true);ja.push(f);sels=ja.slice();desenha();await sleep(calmo?0:250);}
+  sels=lista.map(faixa);desenha();}
 async function rola(s){const p=ref(s),t0=top,l0=left;await tween(700,e=>{top=t0+(p.r-t0)*e;left=l0+(p.c-l0)*e;desenha();});top=p.r;left=p.c;desenha();}
-async function trocaAba(nome){P[aba].cur=nomeRef(cr,cc);P[aba].top=top;P[aba].left=left;
-  sel=null;rodape=null;jan=null;desenhaRodape();
+async function trocaAba(nome){if(!P[nome])return;P[aba].cur=nomeRef(Math.round(cr),Math.round(cc));P[aba].top=top;P[aba].left=left;
+  sel=null;sels=null;rodape=null;jan=null;desenhaRodape();
   const i0=ordemAbas.indexOf(aba),i1=ordemAbas.indexOf(nome),passo=i1>i0?1:-1;
-  for(let i=i0+passo;passo>0?i<=i1:i>=i1;i+=passo){aba=ordemAbas[i];desenhaAbas();
-    const p=ref(P[aba].cur);cr=p.r;cc=p.c;top=P[aba].top||top;left=P[aba].left||left;
+  const pula=i0<0?[nome]:[];if(i0>=0)for(let i=i0+passo;passo>0?i<=i1:i>=i1;i+=passo)pula.push(ordemAbas[i]);
+  for(const n of pula){aba=n;desenhaAbas();
+    const p=ref(P[aba].cur||'A1');cr=p.r;cc=p.c;top=P[aba].top||1;left=P[aba].left||1;
     const v=vista(cr,cc,true,true);top=v.t;left=v.l;desenha();await sleep(calmo?0:350);}}
-async function digita(texto,f){const t=String(texto);for(let i=1;i<=t.length;i++){f(t.slice(0,i));await sleep(calmo?0:70);}}
-async function escreve(o){const p=ref(o.em);await anda(p.r,p.c);const dv=typeof o.valor==='number'?String(o.valor):o.valor;
+async function digita(texto,f){const t=String(texto);for(let i=1;i<=t.length;i++){f(t.slice(0,i));await sleep(calmo?0:60);}}
+async function escreve(o){const p=ref(o.em);await anda(p.r,p.c);const dv=typeof o.valor==='number'?String(o.valor):String(o.valor);
   await digita(dv,parcial=>{grava(p.r,p.c,parcial);desenha();});grava(p.r,p.c,o.valor);desenha();}
-async function abreJanela(o){if(o.tipo==='barra'){jan={tipo:'barra',marcados:[]};desenha();await sleep(400);
+async function abreJanela(o){
+  if(o.tipo==='barra'){jan={tipo:'barra',marcados:[]};desenha();await sleep(400);
     for(const it of (o.texto||'').split(',').map(x=>x.trim()).filter(Boolean)){jan.marcados.push(it);desenha();await sleep(calmo?0:350);}return;}
+  if(o.tipo==='recorte'){recorte=faixa(o.texto);desenha();await sleep(calmo?0:500);return;}
+  if(o.tipo==='aba'){jan={tipo:'aba',texto:o.texto};desenhaAbas();await sleep(calmo?0:500);return;}
+  if(o.tipo==='celula'){jan={tipo:'celula',texto:''};desenha();await digita(o.texto||'',t=>{jan.texto=t.includes('|')||t===o.texto?t:t+'|';desenha();});jan.texto=o.texto;desenha();return;}
   if(!jan||jan.tipo!==o.tipo)jan={tipo:o.tipo,texto:''};desenha();
   if(o.texto)await digita(o.texto,t=>{jan.texto=t;desenha();});}
-async function arrasta(o,copia){const a=faixa(o.de),b=faixa(o.para);
+function caixa(f){const g=geo();const x1=g.X(f.c1),y1=g.Y(f.r1);return{x:x1,y:y1,w:Math.max(g.cw,Math.min(g.W,g.X(Math.min(f.c2,f.c1+VC)+1))-x1),h:Math.max(g.rh,Math.min(g.H,g.Y(Math.min(f.r2,f.r1+VR)+1))-y1)};}
+async function arrasta(o,copia,muda){const a=faixa(o.de),b=faixa(o.para);
   if(!(cr===a.r1&&cc===a.c1))await anda(a.r1,a.c1);
   const v=vista(b.r1,b.c1,b.r1>a.r1,b.c1>a.c1);top=v.t;left=v.l;
-  const{cw,rh}=medidas();const val=valor(a.r1,a.c1);
-  if(!copia)grava(a.r1,a.c1,'');
-  await tween(800,e=>{const r=a.r1+(b.r1-a.r1)*e,c=a.c1+(b.c1-a.c1)*e;
-    extra=`<div class="voa ${typeof val==='number'?'n':''}" style="left:${44+(c-left)*cw}px;top:${28+(r-top)*rh}px">${esc(val)}${copia?'<b>+</b>':''}</div>`;desenha();});
-  extra='';grava(b.r1,b.c1,val);cr=b.r1;cc=b.c1;sel=null;desenha();$('cursor').classList.add('pousou');}
+  const val=valor(a.r1,a.c1),A=caixa(a),dr=b.r1-a.r1,dc=b.c1-a.c1,g=geo();
+  const B={x:g.X(b.c1),y:g.Y(b.r1)};
+  const vals=[];for(let r=a.r1;r<=a.r2;r++)for(let c=a.c1;c<=a.c2;c++)vals.push([r,c,cel(r,c)]);
+  if(!copia&&!muda)for(const [r,c] of vals)grava(r,c,'');
+  await tween(800,e=>{extra=`<div class="voa ${typeof val==='number'?'n':''}" style="left:${A.x+(B.x-A.x)*e}px;top:${A.y+(B.y-A.y)*e}px;width:${A.w}px;height:${A.h}px">${esc(numTxt(val))}${copia?'<b>+</b>':''}</div>`;desenha();});
+  extra='';
+  if(muda)aplicaMuda(muda);else for(const [r,c,x] of vals)P[aba].c[nomeRef(r+dr,c+dc)]=x;
+  cr=b.r1;cc=b.c1;sel=a.r1===a.r2&&a.c1===a.c2?null:{r1:a.r1+dr,c1:a.c1+dc,r2:a.r2+dr,c2:a.c2+dc};recorte=null;desenha();$('cursor').classList.add('pousou');}
 async function preenche(o){const de=faixa(o.de),ate=faixa(o.ate);
-  await selTo(o.de);const cel=[];for(let r=ate.r1;r<=ate.r2;r++)for(let c=ate.c1;c<=ate.c2;c++)cel.push([r,c]);
+  await selTo(o.de);const cl=[];for(let r=ate.r1;r<=ate.r2;r++)for(let c=ate.c1;c<=ate.c2;c++)cl.push([r,c]);
   const t0=top,v=vista(ate.r2,ate.c2,true,true);
   await tween(900,e=>{const r2=Math.round(de.r2+(ate.r2-de.r2)*e),c2=Math.round(de.c2+(ate.c2-de.c2)*e);sel={r1:de.r1,c1:de.c1,r2,c2};
-    cel.forEach(([r,c],i)=>{if(r<=r2&&c<=c2)grava(r,c,o.valores[i]);});top=t0+(v.t-t0)*e;desenha();});
-  cel.forEach(([r,c],i)=>grava(r,c,o.valores[i]));sel=ate;top=v.t;desenha();}
+    cl.forEach(([r,c],i)=>{if(r<=r2&&c<=c2)grava(r,c,o.valores[i]);});top=t0+(v.t-t0)*e;desenha();});
+  cl.forEach(([r,c],i)=>grava(r,c,o.valores[i]));sel=ate;top=v.t;desenha();}
+async function pisca(f,tipo,ms){marca2={f:typeof f==='string'?faixa(f):f,tipo};desenha();await sleep(calmo?0:(ms||500));marca2=null;desenha();}
+async function enche(o,muda){await selTo(o.em);const f=faixa(o.em);
+  await digita(String(o.valor),t=>{grava(f.r1,f.c1,t);desenha();});
+  const cl=[];for(let r=f.r1;r<=f.r2;r++)for(let c=f.c1;c<=f.c2;c++)cl.push([r,c]);
+  for(const [r,c] of cl){grava(r,c,o.valor);desenha();await sleep(calmo?0:90);}
+  aplicaMuda(muda);desenha();}
 async function toque(ende){const p=ref(ende);const v=vista(p.r,p.c,p.r>cr,p.c>cc);top=v.t;left=v.l;desenha();
-  const{cw,rh}=medidas();extra=`<div class="toque" style="left:${44+(p.c-left)*cw+cw/2-18}px;top:${28+(p.r-top)*rh+rh/2-18}px"></div>`;desenha();await sleep(calmo?0:450);extra='';}
+  const g=geo();extra=`<div class="toque" style="left:${g.X(p.c)+g.cw/2-18}px;top:${g.Y(p.r)+g.rh/2-18}px"></div>`;desenha();await sleep(calmo?0:450);extra='';}
+const alvoLC=o=>{if(o.linhas)return faixa(String(o.linhas).includes(':')?o.linhas:o.linhas+':'+o.linhas);if(o.colunas)return faixa(String(o.colunas).includes(':')?o.colunas:o.colunas+':'+o.colunas);if(o.celulas)return faixa(o.celulas);return null;};
 async function faz(lista){
-  for(const a of lista||[]){
-    if(a.cursor&&a.selecao){const p=ref(a.cursor);cr=p.r;cc=p.c;sel=null;await selTo(a.selecao);continue;}
-    if(a.cursor){const p=ref(a.cursor);await anda(p.r,p.c);}
+  for(const a of lista||[]){const m=a.muda;
+    if(a.cursor&&a.selecao){const p=ref(a.cursor);cr=p.r;cc=p.c;sel=null;await selTo(a.selecao);}
+    else if(a.cursor){const p=ref(a.cursor);await anda(p.r,p.c);}
     else if(a.selecao)await selTo(a.selecao);
+    else if(a.selecoes)await selVarias(a.selecoes);
     else if(a.rola)await rola(a.rola);
     else if(a.aba)await trocaAba(a.aba);
-    else if(a.escreve)await escreve(a.escreve);
-    else if(a.move)await arrasta(a.move,false);
-    else if(a.copia)await arrasta(a.copia,true);
-    else if(a.preenche)await preenche(a.preenche);
+    else if(a.escreve){await escreve(a.escreve);aplicaMuda(m);}
+    else if(a.move){await arrasta(a.move,false,m);continue;}
+    else if(a.copia){await arrasta(a.copia,true,m);continue;}
+    else if(a.recorta){await arrasta(a.recorta,false,m);continue;}
+    else if(a.preenche){await preenche(a.preenche);aplicaMuda(m);}
     else if(a.janela)await abreJanela(a.janela);
-    else if(a.rodape){rodape={...(rodape||{}),...a.rodape};desenhaRodape(true);await sleep(300);}}}
+    else if(a.rodape){rodape={...(rodape||{}),...a.rodape};desenhaRodape(true);await sleep(300);}
+    else if(a.apaga){await pisca(a.apaga,'apaga',450);if(m)aplicaMuda(m);else{const f=faixa(a.apaga);for(let r=f.r1;r<=f.r2;r++)for(let c=f.c1;c<=f.c2;c++)grava(r,c,'');}}
+    else if(a.exclui||a.insere){const f=alvoLC(a.exclui||a.insere);if(f)await pisca(f,a.exclui?'exclui':'insere',550);aplicaMuda(m);}
+    else if(a.oculta||a.reexibe){const o=a.oculta||a.reexibe;for(const k of ['linhas','colunas'])if(o[k]){const f=alvoLC({[k]:o[k]});await pisca(f,a.oculta?'exclui':'insere',400);}
+      if(m)aplicaMuda(m);else{const A=P[aba];if(o.linhas){const f=alvoLC({linhas:o.linhas});for(let r=f.r1;r<=f.r2;r++){A.ho=A.ho.filter(x=>x!==r);if(a.oculta)A.ho.push(r);}}
+        if(o.colunas){const f=alvoLC({colunas:o.colunas});for(let c=f.c1;c<=f.c2;c++){A.hc=A.hc.filter(x=>x!==c);if(a.oculta)A.hc.push(c);}}}}
+    else if(a.congela!==undefined){aplicaMuda(m||{[aba]:{congela:a.congela||null}});const{fr,fc}=cong();top=Math.max(top,fr);left=Math.max(left,fc);}
+    else if(a.grade!==undefined)aplicaMuda(m||{[aba]:{grade:a.grade}});
+    else if(a.enche){await enche(a.enche,m);continue;}
+    else if(a.substitui){if(m){const ks=Object.keys(m[aba]&&m[aba].celulas||{});for(const k of ks){const p=ref(k);marca2={f:{r1:p.r,c1:p.c,r2:p.r,c2:p.c},tipo:'insere'};desenha();await sleep(calmo?0:200);}}
+      jan=null;marca2=null;aplicaMuda(m);}
+    else if(a.abas){const x=a.abas;const antes=ordemAbas.slice();const ren=x.renomeia&&aba===x.renomeia[0]?{de:P[aba]}:null;aplicaMuda(m);
+      if(ren&&P[x.renomeia[1]]){const N=P[x.renomeia[1]];for(const k of ['cur','top','left','ho','hc','congela','grade','fp','papeis','f','celulas'])if(ren.de[k]!==undefined&&(k!=='celulas'||!Object.keys(N.celulas).length))N[k]=k==='c'?N[k]:ren.de[k];aba=x.renomeia[1];}
+      abaNova=ordemAbas.find(n=>!antes.includes(n))||(x.renomeia&&x.renomeia[1])||null;if(jan&&jan.tipo==='aba')jan=null;
+            if(!P[aba])aba=ordemAbas[0];desenhaAbas();desenha();await sleep(calmo?0:600);
+      const nova=x.cria||(x.copia&&x.copia[1]);if(nova&&P[nova]&&nova!==aba){P[aba].cur=nomeRef(Math.round(cr),Math.round(cc));aba=nova;const q=ref(P[aba].cur||'A1');cr=q.r;cc=q.c;sel=null;}
+      abaNova=null;}
+    else aplicaMuda(m);
+    desenha();desenhaAbas();}}
 
 /* fala, teclas e botões */
 function fala(txt,sub,pose,erro){$('frase').innerHTML=esc(txt)+(sub?`<small>${esc(sub)}</small>`:'');
@@ -349,14 +484,14 @@ function palco(qual,html){$('teclas').classList.toggle('ve',qual==='teclas');$('
 const kb=ks=>ks.map(k=>`<span class="k">${esc(k)}</span>`).join('<span class="mais">+</span>');
 function rotulo(e){const t=e.teclas;if(t&&t.length===1&&t[0].every(k=>TECLA.test(k))&&e.rotulo.replace(/\s/g,'')===t[0].join('+').replace(/\s/g,''))return kb(t[0]);return esc(e.rotulo);}
 let ocupado=false;
-function botoes(lista){const a=$('acoes');a.innerHTML='';
+function botoes(lista){const a=$('acoes');a.innerHTML='';a.classList.toggle('pilha',lista.length>1&&lista.some(b=>(b.t||b.rot||'').length>22));
   lista.forEach(b=>{const e=document.createElement('button');e.className=b.cls||'';e.innerHTML=b.html||esc(b.t);if(b.id)e.id=b.id;
     if(b.k)e.dataset.k=b.k;e.onclick=()=>{if(!ocupado)b.f();};a.appendChild(e);});}
 
 /* executar: o que se aperta aparece primeiro, depois a planilha muda */
 async function executa(teclas,lista,rot){
   ocupado=true;$('acoes').querySelectorAll('button').forEach(b=>b.disabled=true);
-  const antes=nomeRef(cr,cc)+(sel?'':''),antesAba=aba;
+  const antes=nomeRef(Math.round(cr),Math.round(cc)),antesAba=aba,antesOrdem=ordemAbas.join('|');
   const gs=grupos(teclas);
   if(!gs.length&&rot){palco('teclas',parte(rot));await sleep(calmo?0:700);}
   for(const g of gs){
@@ -367,13 +502,14 @@ async function executa(teclas,lista,rot){
       if(n<Math.min(g.n,4)-1){palco('teclas',combo(g.c)+vez);await sleep(calmo?0:120);}}
     const cl=g.c.length===1&&/^clique em ([A-Z]+\d+)$/.exec(g.c[0]);if(cl)await toque(cl[1]);
     await sleep(calmo?0:150);}
-  await faz(lista);await sleep(calmo?0:250);ocupado=false;return{antes,antesAba};}
-function mostraMudanca(x,erro){const agora=nomeRef(cr,cc),selTxt=sel&&(sel.r1!==sel.r2||sel.c1!==sel.c2)?nomeRef(sel.r1,sel.c1)+':'+nomeRef(sel.r2,sel.c2):'';
-  let h='';if(aba!==x.antesAba)h=`<s>${esc(x.antesAba)}</s> → <em>${esc(aba)}</em>`;
-  else if(selTxt)h=`<em>${selTxt}</em> selecionado`;
+  await faz(lista);await sleep(calmo?0:250);ocupado=false;return{antes,antesAba,antesOrdem};}
+function mostraMudanca(x,erro){const agora=nomeRef(Math.round(cr),Math.round(cc));
+  const selTxt=sels&&sels.length>1?sels.map(txtSel).join(' e '):sel&&(sel.r1!==sel.r2||sel.c1!==sel.c2)?txtSel(sel):'';
+  let h='';if(aba!==x.antesAba&&P[x.antesAba])h=`<s>${esc(x.antesAba)}</s> → <em>${esc(aba)}</em>`;
+  else if(x.antesOrdem!==ordemAbas.join('|'))h=`Abas: <em>${esc(ordemAbas.join(', '))}</em>`;
+  else if(selTxt)h=`<em>${esc(selTxt)}</em> selecionado`;
   else if(agora!==x.antes)h=`<s>${x.antes}</s> → <em>${agora}</em>`;
   palco(h?'ad':null,h);$('ad').classList.toggle('erro',!!erro);}
-
 /* encontros, roteiros, progresso e caminho */
 let ENCS=[],ENC='',RT,NOS=[],feitos=new Set();
 const cache={};
@@ -430,8 +566,10 @@ function casa(){
 /* lição de um comando: ver, junto, sozinho */
 function trilha(n,i,nome){$('trilha').innerHTML='<i></i>'.repeat(n);[...$('trilha').children].forEach((e,k)=>e.className=k<i?'feito':k===i?'agora':'');$('momento').textContent=nome;}
 let CMD,NO;
+function temAbas(x){if(!x||typeof x!=='object')return false;if(Array.isArray(x))return x.some(temAbas);
+  if(x.abas&&Array.isArray(x.abas)&&x.abas.length>1)return true;if(Array.isArray(x.faz)&&x.faz.some(a=>a&&(a.aba||a.abas)))return true;return Object.values(x).some(temAbas);}
 function abreLicao(no){NO=no;$('casa').hidden=true;$('licao').hidden=false;
-  usaRodape=JSON.stringify(no.dados).includes('"rodape"');
+  const js=JSON.stringify(no.dados);usaRodape=js.includes('"rodape"');usaAbas=temAbas(no.dados);
   if(no.sit)situacao(no.dados);else{CMD=no.dados;ver();}}
 function ver(){
   const V=CMD.ver;trilha(3,0,'Ver');monta(V.planilha);palco(null);
@@ -454,7 +592,7 @@ function pratica(cfg){
     if(k&&k.every(t=>TECLA.test(t))&&p.ajuda==='tudo')palco('teclas','<span class="dica">Dica</span>'+k.map(t=>`<span class="k fraca">${esc(t)}</span>`).join('<b>+</b>'));
     else if(k&&TECLA.test(k[0])&&p.ajuda==='meia')palco('teclas','<span class="dica">Dica</span>'+`<span class="k fraca">${esc(k[0])}</span><b>+</b><span class="k fraca">?</span>`);
     else palco(null);
-    botoes(p.toque.escolhas.map((e,j)=>({html:rotulo(e),id:'b-'+j,k:e.teclas&&e.teclas.length===1?e.teclas[0].join('+'):'',f:()=>escolhe(e)})));};
+    botoes(p.toque.escolhas.map((e,j)=>({html:rotulo(e),rot:e.rotulo,id:'b-'+j,k:e.teclas&&e.teclas.length===1?e.teclas[0].join('+'):'',f:()=>escolhe(e)})));};
   const escolhe=async e=>{const antes=foto();const ac=cr,cco=cc;
     const x=await executa(e.teclas,e.faz,e.rotulo);mostraMudanca(x,!e.certa);
     if(e.certa){erros=0;const ult=i===cfg.passos.length-1;
@@ -498,7 +636,7 @@ async function rota(){const id=location.hash.slice(1);const e=(/^e\d\d/.exec(id)
   if(id===e)return casa();
   const no=NOS.find(n=>n.id===id);if(no)abreLicao(no);else casa();}
 addEventListener('hashchange',rota);
-window.__teste={estado:()=>({aba,cr,cc,sel:sel&&(nomeRef(sel.r1,sel.c1)+':'+nomeRef(sel.r2,sel.c2))}),valor:(e,a)=>{const p=ref(e);return valor(p.r,p.c,a);},ocupado:()=>ocupado};
+window.__teste={estado:()=>({aba,cr:Math.round(cr),cc:Math.round(cc),sel:sel&&txtSel(sel),selecoes:sels&&sels.map(txtSel),ordem:ordemAbas.slice(),ab:Object.fromEntries(Object.entries(P).map(([n,A])=>[n,{ho:A.ho.slice().sort((a,b)=>a-b),hc:A.hc.map(letra).sort(),congela:A.congela,grade:A.grade}]))}),valor:(e,a)=>{const p=ref(e);return valor(p.r,p.c,a);},ocupado:()=>ocupado};
 $('fechar').onclick=()=>{location.hash=ENC;};
 $('volta').onclick=()=>{location.hash='';};
 
