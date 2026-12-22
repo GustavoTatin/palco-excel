@@ -497,6 +497,7 @@
   Aba.prototype.opcoesLista = function (V, r, c) {
     if (V.lista) return V.lista;
     var f = String(V.fonte || ""); if (f.charAt(0) !== "=") return f.split(/[;,]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (r != null && V.r1 != null) f = P.copiaFormula(f, r - V.r1, c - V.c1); // B5 sem $ anda com a linha (lista dependente)
     try { var x = P.avalia(P.parse(f), { pasta: this.pasta, aba: this, r: r, c: c, vars: null }); return P.mat(x).map(function (l) { return l[0]; }).filter(function (v) { return v !== null && v !== ""; }).map(P.txt); } catch (e) { return []; }
   };
   Aba.prototype.validaDigitado = function (r, c, v, f) {

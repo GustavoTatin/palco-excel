@@ -378,6 +378,8 @@
       "F1": [alt, function () { self.inserirGrafico("ColumnClustered"); }], "F11": [alt, function () { self.ui.aviso("O editor de VBA (Alt+F11) só existe no Excel do computador."); }], "=": [alt, function () { self.autoSoma(); }], "F9": [true, function () { self.pasta.recalcula(); self.g.desenhaLogo(); }]
     };
     if (ctrl && alt && K === "V") { this.colarEspecial(); return true; }
+    if (ctrl && alt && K === "M") { this.anotacao("com"); return true; }
+    if (shift && !ctrl && !alt && K === "F2") { this.anotacao("nota"); return true; }
     if (ctrl && shift && K === "V") { this.colar("valores"); return true; }
     if (ctrl && shift && K === "U") { this.ui.aviso("Ctrl+Shift+U expande a barra de fórmulas no Excel do computador."); return true; }
     if (shift && K === "F2") { this.ui.aviso("Comentários e anotações (Shift+F2) ficam para o Excel do computador."); return true; }
@@ -410,16 +412,23 @@
         ["🏷", "Gerenciador de Nomes", "Ctrl+F3", function () { c.gerenciadorNomes(); }], ["🏷+", "Criar a partir da Seleção", "Ctrl+Shift+F3", function () { c.criarDaSelecao(); }], ["⤶", "Rastrear Precedentes", "Ctrl+[", function () { c.precedentes(); }], ["ƒ", "Mostrar Fórmulas", "Ctrl+'", function () { c.mostrarFormulas(); }], ["⟳", "Calcular Agora", "F9", function () { c.pasta.recalcula(); c.g.desenhaLogo(); }]] },
       { aba: "Dados", itens: [["A→Z", "Classificar de A a Z", "", function () { c.classificar(false); }], ["Z→A", "Classificar de Z a A", "", function () { c.classificar(true); }], ["⇅", "Classificar...", "", function () { c.classificarDialogo(); }], ["⏷", "Filtro", "Ctrl+Shift+L", function () { c.filtro(); }],
         ["✓", "Validação de Dados", "", function () { c.validacao(); }], ["⇶", "Remover Duplicatas", "", function () { c.removerDuplicatas(); }], ["⫼", "Texto para Colunas", "", function () { c.textoParaColunas(); }], ["⚡", "Preenchimento Relâmpago", "Ctrl+E", function () { c.preenchimentoRelampago(); }]] },
-      { aba: "Revisão", itens: [["🔒", "Proteger / Desproteger Planilha", "", function () { c.proteger(); }], ["🔓", "Desbloquear células (Proteção)", "Ctrl+1", function () { c.formatarCelulas(5); }]] },
+      { aba: "Revisão", itens: [["💬", "Novo Comentário", "Ctrl+Alt+M", function () { c.anotacao("com"); }], ["🗒", "Nova Nota", "Shift+F2", function () { c.anotacao("nota"); }], ["🗑", "Excluir Comentário ou Nota", "", function () { c.apagaAnotacao(); }], ["🔒", "Proteger / Desproteger Planilha", "", function () { c.proteger(); }], ["🔓", "Desbloquear células (Proteção)", "Ctrl+1", function () { c.formatarCelulas(5); }]] },
       { aba: "Exibir", itens: [["❄", "Congelar Painéis", "", function () { c.congelar(); }], ["❄1", "Congelar Linha Superior", "", function () { c.congelar("lin"); }], ["❄A", "Congelar Primeira Coluna", "", function () { c.congelar("col"); }], ["#", "Linhas de Grade", "", function () { c.feito(function () { c.aba().grade = !c.aba().grade; }); }],
         ["🔍+", "Zoom +", "", function () { c.g.poeZoom(c.g.zoom * 1.15); }], ["🔍−", "Zoom −", "", function () { c.g.poeZoom(c.g.zoom / 1.15); }], ["100%", "Zoom 100%", "", function () { c.g.poeZoom(1); }],
         ["⊘", "Ocultar Linhas", "Ctrl+9", function () { c.ocultar("lin"); }], ["⊘|", "Ocultar Colunas", "Ctrl+0", function () { c.ocultar("col"); }], ["◎", "Reexibir Linhas", "", function () { c.ocultar("lin", true); }], ["◎|", "Reexibir Colunas", "", function () { c.ocultar("col", true); }]] }
     ];
   };
   // menu do botão direito (toque longo)
+  // comentário (conversa, Ctrl+Alt+M) e nota (lembrete amarelo, Shift+F2)
+  C.anotacao = function (tipo) {
+    var self = this, a = this.aba(), s = a.sel, x = a.cel(s.ar, s.ac), atual = x && x[tipo] ? x[tipo].texto : "";
+    this.ui.pergunta(tipo === "com" ? (atual ? "Editar Comentário" : "Novo Comentário") : (atual ? "Editar Nota" : "Nova Nota"), "Texto em " + P.endA1(s.ar, s.ac, s.ar, s.ac), atual, function (t) {
+      self.feito(function () { var c = a.garante(s.ar, s.ac); if (t) c[tipo] = { texto: t }; else delete c[tipo]; }); self.g.desenhaLogo(); });
+  };
+  C.apagaAnotacao = function () { var a = this.aba(), s = this.selUsada(); this.feito(function () { for (var r = s.r1; r <= s.r2; r++) for (var c = s.c1; c <= s.c2; c++) { var x = a.cel(r, c); if (x) { delete x.com; delete x.nota; } } }); this.g.desenhaLogo(); };
   P.MENU_CEL = function (c) {
     return [["Recortar", function () { c.copiar(true); }], ["Copiar", function () { c.copiar(); }], ["Colar", function () { c.colar("tudo"); }], ["Colar Especial...", function () { c.colarEspecial(); }], ["Colar Valores", function () { c.colar("valores"); }],
       ["Inserir...", function () { c.inserir(); }], ["Excluir...", function () { c.excluir(); }], ["Limpar Conteúdo", function () { c.limpar("conteudo"); }], ["Classificar", function () { c.classificarDialogo(); }], ["Filtrar", function () { c.filtro(); }],
-      ["Formatar Células...", function () { c.formatarCelulas(); }], ["Definir Nome...", function () { c.gerenciadorNomes(); }], ["Ocultar", function () { var s = c.sel(); c.ocultar(s.c1 === 0 && s.c2 >= P.MAXC - 1 ? "lin" : "col"); }], ["Reexibir", function () { var s = c.sel(); c.ocultar(s.c1 === 0 && s.c2 >= P.MAXC - 1 ? "lin" : "col", true); }]];
+      ["Formatar Células...", function () { c.formatarCelulas(); }], ["Definir Nome...", function () { c.gerenciadorNomes(); }], ["Novo Comentário", function () { c.anotacao("com"); }], ["Nova Nota", function () { c.anotacao("nota"); }], ["Ocultar", function () { var s = c.sel(); c.ocultar(s.c1 === 0 && s.c2 >= P.MAXC - 1 ? "lin" : "col"); }], ["Reexibir", function () { var s = c.sel(); c.ocultar(s.c1 === 0 && s.c2 >= P.MAXC - 1 ? "lin" : "col", true); }]];
   };
 })(window);

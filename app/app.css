@@ -182,3 +182,4 @@ button { font-family:inherit; }
   .painel[data-tam="mini"] .painel-app { overflow:auto; }
 }
 @media (prefers-reduced-motion: reduce) { .boas-celo { animation:none; } .painel { transition:none; } .folha-caixa, .aviso { animation:none; } }
+.dica-nota { max-width:210px; } .dica-nota b { display:block; margin-bottom:2px; }

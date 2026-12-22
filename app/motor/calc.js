@@ -86,7 +86,7 @@
   // aplica fn elemento a elemento (com expansão de linha/coluna, como o Excel)
   function difunde(args, fn) {
     var tams = args.map(tamanho), L = 1, C = 1;
-    if (!tams.some(function (t) { return t[0] * t[1] > 1; })) return fn.apply(null, args.map(um));
+    if (!tams.some(function (t) { return t[0] * t[1] > 1; })) return protege(function () { return fn.apply(null, args.map(um)); });
     tams.forEach(function (t) { L = Math.max(L, t[0]); C = Math.max(C, t[1]); });
     var M = args.map(mat), out = [];
     for (var i = 0; i < L; i++) { var lin = []; for (var j = 0; j < C; j++) {
@@ -320,8 +320,8 @@
   }, { preguica: true });
   function vazioZero(v) { return v === null ? 0 : v; }
   def("IFS", function (args, ctx) { for (var i = 0; i + 1 < args.length; i += 2) { var c = um(avalia(args[i], ctx)); if (ehErr(c)) return c; if (bool(c)) return vazioZero(avalia(args[i + 1], ctx)); } return E.NA; }, { preguica: true });
-  def("IFERROR", function (args, ctx) { var v = avalia(args[0], ctx); if (ehMat(v) || v instanceof Ref && multi(v)) { var alt = avalia(args[1], ctx); return difunde([v, alt], function (x, y) { return ehErr(x) ? y : x; }); } v = v instanceof Ref ? um(v) : v; return ehErr(v) ? vazioZero(avalia(args[1], ctx)) : v; }, { preguica: true });
-  def("IFNA", function (args, ctx) { var v = avalia(args[0], ctx); if (ehMat(v) || v instanceof Ref && multi(v)) { var alt = avalia(args[1], ctx); return difunde([v, alt], function (x, y) { return x === E.NA || (x && x.e === "#N/D") ? y : x; }); } v = v instanceof Ref ? um(v) : v; return v && v.e === "#N/D" ? vazioZero(avalia(args[1], ctx)) : v; }, { preguica: true });
+  def("IFERROR", function (args, ctx) { var v = protege(function () { return avalia(args[0], ctx); }); if (ehMat(v) || v instanceof Ref && multi(v)) { var alt = avalia(args[1], ctx); return difunde([v, alt], function (x, y) { return ehErr(x) ? y : x; }); } v = v instanceof Ref ? um(v) : v; return ehErr(v) ? vazioZero(avalia(args[1], ctx)) : v; }, { preguica: true });
+  def("IFNA", function (args, ctx) { var v = protege(function () { return avalia(args[0], ctx); }); if (ehMat(v) || v instanceof Ref && multi(v)) { var alt = avalia(args[1], ctx); return difunde([v, alt], function (x, y) { return x === E.NA || (x && x.e === "#N/D") ? y : x; }); } v = v instanceof Ref ? um(v) : v; return v && v.e === "#N/D" ? vazioZero(avalia(args[1], ctx)) : v; }, { preguica: true });
   def("AND", function (a) { var r = true, viu = false; a.forEach(function (x) { (x instanceof Ref || ehMat(x) ? plano(x).filter(function (v) { return typeof v !== "string" && v !== null; }) : [x]).forEach(function (v) { if (ehErr(v)) falha(v); viu = true; if (!bool(v)) r = false; }); }); return viu ? r : E.VAL; });
   def("OR", function (a) { var r = false, viu = false; a.forEach(function (x) { (x instanceof Ref || ehMat(x) ? plano(x).filter(function (v) { return typeof v !== "string" && v !== null; }) : [x]).forEach(function (v) { if (ehErr(v)) falha(v); viu = true; if (bool(v)) r = true; }); }); return viu ? r : E.VAL; });
   def("XOR", function (a) { var r = false; a.forEach(function (x) { plano(x).forEach(function (v) { if (ehErr(v)) falha(v); if (typeof v !== "string" && v !== null && bool(v)) r = !r; }); }); return r; });

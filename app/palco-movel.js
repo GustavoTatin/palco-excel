@@ -115,8 +115,9 @@
   function fechaListaVal() { Array.prototype.forEach.call(document.querySelectorAll(".lista-val"), function (x) { x.remove(); }); }
   function mostraDicaValidacao() {
     Array.prototype.forEach.call(document.querySelectorAll(".dica-val"), function (x) { x.remove(); });
-    var a = pasta.ativa, s = a.sel, V = a.validacaoEm(s.ar, s.ac); if (!V) return;
-    var R = grade.retangulo(s.ar, s.ac, s.ar, s.ac);
+    var a = pasta.ativa, s = a.sel, V = a.validacaoEm(s.ar, s.ac), X = a.cel(s.ar, s.ac), R = grade.retangulo(s.ar, s.ac, s.ar, s.ac);
+    if (X && (X.com || X.nota)) { var n = document.createElement("div"); n.className = "dica-val dica-nota"; n.style.left = Math.max(4, Math.min(R.x + R.w + 4, grade.el.area.clientWidth - 214)) + "px"; n.style.top = (R.x + R.w + 4 > grade.el.area.clientWidth - 214 ? R.y + R.h + 4 : R.y) + "px"; n.innerHTML = "<b>" + (X.com ? "💬 Comentário" : "🗒 Nota") + "</b>" + esc((X.com || X.nota).texto); grade.el.area.appendChild(n); }
+    if (!V) return;
     if (V.tipo === "lista" && V.seta !== false) { var b = document.createElement("div"); b.className = "dica-val"; b.style.cssText = "left:" + (R.x + R.w - 20) + "px;top:" + R.y + "px;width:20px;height:" + R.h + "px;padding:0;text-align:center;line-height:" + R.h + "px;background:#eee"; b.textContent = "▾"; grade.el.area.appendChild(b); }
     if (V.aviso && V.aviso.showPrompt !== false && (V.aviso.title || V.aviso.message)) { var d = document.createElement("div"); d.className = "dica-val"; d.style.left = (R.x + 10) + "px"; d.style.top = (R.y + R.h + 4) + "px"; d.innerHTML = "<b>" + esc(V.aviso.title || "") + "</b><br>" + esc(V.aviso.message || ""); grade.el.area.appendChild(d); }
   }
@@ -247,7 +248,7 @@
     grava("palco_sessao", { token: "treino", usuario: nome });
     $("boas").hidden = true; $("tela").hidden = false;
     grade.tamanho();
-    fetch(ORIGEM + "plataforma/app.css").then(function (r) { return r.text(); }).then(function (css) { var st = document.createElement("style"); st.textContent = escopo(css) + "\n#app{padding:12px 14px}\n@media (max-width:640px){#app #lista>div{flex-wrap:wrap}#app #lista>div>span:last-child{flex:1 1 100%;text-align:left!important;padding-left:46px}}"; document.head.insertBefore(st, document.head.querySelector('link[rel=stylesheet]')); })
+    fetch(ORIGEM + "plataforma/app.css").then(function (r) { return r.text(); }).then(function (css) { var st = document.createElement("style"); st.textContent = escopo(css) + "\n#app{padding:12px 14px}\n@media (max-width:640px){#app #lista>div{flex-wrap:wrap}#app #lista>div>span:last-child{flex:1 1 100%;text-align:left!important;padding-left:46px}#app .m3d{margin:0 -14px}#app .m3d-palco{height:min(48vh,420px);min-height:220px;margin-top:-64px}#app #linhaProf{position:relative;z-index:2}#app .m3d-dica{display:none}}"; document.head.insertBefore(st, document.head.querySelector('link[rel=stylesheet]')); })
       .then(function () { return fetch(ORIGEM + "plataforma/app.js").then(function (r) { return r.text(); }); })
       .then(function (js) { js = js.split("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js").join(new URL(RAIZ + "app/vendor/three.module.min.js", location.href).href); new Function(js)(); })
       .catch(function (e) { R.innerHTML = '<div class="msg erro">Não consegui carregar o PALCO: ' + esc(e.message) + "</div>"; });

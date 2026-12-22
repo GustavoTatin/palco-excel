@@ -186,6 +186,8 @@
       [["cima", x, y, x + w, y], ["baixo", x, y + h, x + w, y + h], ["esq", x, y, x, y + h], ["dir", x + w, y, x + w, y + h]].forEach(function (s) { var q = b[s[0]]; if (!q || !q.style || q.style === "None") return;
         ctx.strokeStyle = q.color || "#000"; ctx.lineWidth = q.weight === "Thick" ? 3 : q.weight === "Medium" ? 2 : 1; ctx.setLineDash(q.style === "Dash" ? [4, 3] : q.style === "Dot" ? [1, 2] : []); ctx.beginPath(); ctx.moveTo(s[1] + .5, s[2] + .5); ctx.lineTo(s[3] + .5, s[4] + .5); ctx.stroke(); ctx.setLineDash([]);
         if (q.style === "Double") { ctx.beginPath(); ctx.moveTo(s[1] + 2.5, s[2] + 2.5); ctx.lineTo(s[3] + 2.5, s[4] + 2.5); ctx.stroke(); } }); }); });
+    // comentário (canto roxo) e nota (canto vermelho), como no Excel
+    LZ.forEach(function (L) { CZ.forEach(function (C) { var x = a.cel(L.i, C.i); if (!x || !(x.com || x.nota)) return; var e = x.nota && !x.com ? 7 : 8; ctx.fillStyle = x.com ? "#7B3FC4" : "#D21F1F"; ctx.beginPath(); ctx.moveTo(C.x + C.w - e, L.y); ctx.lineTo(C.x + C.w, L.y); ctx.lineTo(C.x + C.w, L.y + e); ctx.closePath(); ctx.fill(); }); });
     // botões de filtro e de lista
     var F = a.filtro;
     if (F) LZ.forEach(function (L) { if (L.i !== F.r1) return; CZ.forEach(function (C) { if (C.i < F.c1 || C.i > F.c2) return; botaoFiltro(ctx, C.x + C.w - 18 * z, L.y + 2, 16 * z, L.h - 4, !!F.crit[C.i]); }); });
@@ -235,7 +237,8 @@
     if (this.editando && this.refsCor) this.refsCor.forEach(function (q) { ctx.strokeStyle = q.cor; ctx.lineWidth = 2; ctx.fillStyle = q.cor + "22"; ctx.fillRect(q.x, q.y, q.w, q.h); ctx.strokeRect(q.x + 1, q.y + 1, q.w - 2, q.h - 2); });
     // despejo da célula ativa (borda azul tracejada)
     var d = a.despAnc.get(P.chave(s.ar, s.ac)); if (d) { var Dr = this.retangulo(s.ar, s.ac, s.ar + d[0] - 1, s.ac + d[1] - 1); ctx.strokeStyle = "#4A90E2"; ctx.lineWidth = 1; ctx.setLineDash([3, 2]); ctx.strokeRect(Dr.x + .5, Dr.y + .5, Dr.w - 1, Dr.h - 1); ctx.setLineDash([]); }
-    if (s.r1 !== s.r2 || s.c1 !== s.c2) { ctx.fillStyle = SEL_FUNDO; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.fillStyle = "#FFFFFF"; ctx.fillRect(A.x + 1, A.y + 1, A.w - 2, A.h - 2); this.redesenhaAtiva(a, A); }
+    if (s.mais) s.mais.forEach(function (q) { var Q = this.retangulo(q.r1, q.c1, Math.min(q.r2, this.nl + 2000), Math.min(q.c2, this.nc + 200)); ctx.fillStyle = SEL_FUNDO; ctx.fillRect(Q.x, Q.y, Q.w, Q.h); ctx.strokeStyle = VERDE; ctx.lineWidth = 1; ctx.strokeRect(Q.x + .5, Q.y + .5, Q.w - 1, Q.h - 1); }, this);
+    if (s.r1 !== s.r2 || s.c1 !== s.c2 || s.mais) { ctx.fillStyle = SEL_FUNDO; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.fillStyle = "#FFFFFF"; ctx.fillRect(A.x + 1, A.y + 1, A.w - 2, A.h - 2); this.redesenhaAtiva(a, A); }
     if (this.copiado && this.copiado.aba === a) { var C = this.retangulo(this.copiado.r1, this.copiado.c1, this.copiado.r2, this.copiado.c2); ctx.strokeStyle = VERDE; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -(Date.now() / 60 % 9); ctx.strokeRect(C.x + 1, C.y + 1, C.w - 2, C.h - 2); ctx.setLineDash([]); var self = this; clearTimeout(this._formiga); this._formiga = setTimeout(function () { self.desenhaLogo(); }, 120); }
     if (this.apontar && this.apontar.r) { var Q = this.retangulo(this.apontar.r.r1, this.apontar.r.c1, this.apontar.r.r2, this.apontar.r.c2); ctx.strokeStyle = this.apontar.cor || "#2F6FD6"; ctx.lineWidth = 2; ctx.setLineDash([5, 3]); ctx.strokeRect(Q.x + 1, Q.y + 1, Q.w - 2, Q.h - 2); ctx.setLineDash([]); }
     ctx.strokeStyle = VERDE; ctx.lineWidth = 2; ctx.strokeRect(R.x + 1, R.y + 1, R.w - 2, R.h - 2);
@@ -380,13 +383,15 @@
     var m = a.mesclaEm(p.r, p.c); if (m) { p.r = m.r1; p.c = m.c1; }
     if (shift) { this.estende(p.r, p.c); this.avisaSel(); return; }
     var ja = a.sel.ar === p.r && a.sel.ac === p.c && a.sel.r1 === a.sel.r2 && a.sel.c1 === a.sel.c2;
+    var antes = a.sel, mais = (ctrl || this.adicionando) ? (antes.mais || []).concat([{ r1: antes.r1, c1: antes.c1, r2: antes.r2, c2: antes.c2 }]) : null;
     a.sel = { r1: p.r, c1: p.c, r2: m ? m.r2 : p.r, c2: m ? m.c2 : p.c, ar: p.r, ac: p.c };
+    if (mais) { a.sel.mais = mais; ja = false; this.avisaSel(); this.desenhaLogo(); return; }
     this.avisaSel(); this.desenhaLogo();
     if ((ja || duplo) && !longo && !this.objAtivo) this.edita(false);
     this.objAtivo = null;
   };
   GP.topoVisivel = function () { var L = (this._LZ || []).filter(function (l) { return l.y >= CAB_H; }); return L.length ? L[0].i : 0; };
-  GP.estende = function (r, c) { var a = this.aba(), s = a.sel; a.sel = { r1: Math.min(s.ar, r), c1: Math.min(s.ac, c), r2: Math.max(s.ar, r), c2: Math.max(s.ac, c), ar: s.ar, ac: s.ac }; this.desenhaLogo(); };
+  GP.estende = function (r, c) { var a = this.aba(), s = a.sel, mm = s.mais; a.sel = { r1: Math.min(s.ar, r), c1: Math.min(s.ac, c), r2: Math.max(s.ar, r), c2: Math.max(s.ac, c), ar: s.ar, ac: s.ac }; if (mm) a.sel.mais = mm; this.desenhaLogo(); };
   GP.avisaSel = function () { var a = this.aba(); (a.aoSelecionar || []).forEach(function (h) { try { h({ address: P.endA1(a.sel.r1, a.sel.c1, a.sel.r2, a.sel.c2) }); } catch (e) {} }); if (this.op.aoSelecionar) this.op.aoSelecionar(); };
   // rola para mostrar a célula ativa
   GP.seguir = function () {
@@ -540,7 +545,9 @@
     while (nr > 0 && nr < P.MAXR && a.linOculta[nr] && dr) nr += dr; while (nc > 0 && nc < P.MAXC && a.colOculta[nc] && dc) nc += dc;
     nr = Math.max(0, Math.min(P.MAXR - 1, nr)); nc = Math.max(0, Math.min(P.MAXC - 1, nc));
     var m = a.mesclaEm(nr, nc); if (m) { if (dr > 0 && m.r1 < s.ar + 1 && m.r2 >= s.ar) nr = m.r2 + 1; nr = m.r1 === nr || dr <= 0 ? m.r1 : nr; nc = dc > 0 && m.c1 <= s.ac ? m.c2 + 1 : m.c1; m = a.mesclaEm(nr, nc); }
+    var mais = this.adicionando ? (this._addBase || (this._addBase = (s.mais || []).concat([{ r1: s.r1, c1: s.c1, r2: s.r2, c2: s.c2 }]))) : null;
     a.sel = { r1: nr, c1: nc, r2: m ? m.r2 : nr, c2: m ? m.c2 : nc, ar: nr, ac: nc };
+    if (mais) a.sel.mais = mais;
     this.seguir(); this.avisaSel();
   };
   GP.seguirPonta = function (r, c) { var a = this.aba(), s = a.sel; var x = { ar: s.ar, ac: s.ac }; a.sel.ar = r; a.sel.ac = c; this.seguir(); a.sel.ar = x.ar; a.sel.ac = x.ac; this.desenhaLogo(); };
@@ -589,12 +596,14 @@
   GP.barraStatus = function () {
     var a = this.aba(), s = a.sel, el = this.el.status;
     if (this.editando) { el.innerHTML = '<span class="pl-modo">' + (this.podeApontar() ? "Apontar" : "Editar") + "</span>"; return; }
-    if (s.r1 === s.r2 && s.c1 === s.c2) { el.innerHTML = '<span class="pl-modo">Pronto</span>' + (a.protegida ? '<span>🔒 Protegida</span>' : ""); return; }
-    var u = a.usado(), r2 = Math.min(s.r2, u.r2), c2 = Math.min(s.c2, u.c2), n = 0, k = 0, soma = 0, mi = Infinity, ma = -Infinity;
-    for (var r = s.r1; r <= r2; r++) { if (a.linOculta[r]) continue; for (var c = s.c1; c <= c2; c++) { var v = a.valor(r, c); if (v === null || v === "") continue; n++; if (typeof v === "number") { k++; soma += v; mi = Math.min(mi, v); ma = Math.max(ma, v); } } }
+    var modo = this.adicionando ? "Adicionar à Seleção" : "Pronto";
+    if (s.r1 === s.r2 && s.c1 === s.c2 && !s.mais) { el.innerHTML = '<span class="pl-modo">' + modo + '</span>' + (a.protegida ? '<span>🔒 Protegida</span>' : ""); return; }
+    var u = a.usado(), n = 0, k = 0, soma = 0, mi = Infinity, ma = -Infinity;
+    (s.mais || []).concat([s]).forEach(function (q) { var r2 = Math.min(q.r2, u.r2), c2 = Math.min(q.c2, u.c2);
+      for (var r = q.r1; r <= r2; r++) { if (a.linOculta[r]) continue; for (var c = q.c1; c <= c2; c++) { var v = a.valor(r, c); if (v === null || v === "") continue; n++; if (typeof v === "number") { k++; soma += v; mi = Math.min(mi, v); ma = Math.max(ma, v); } } } });
     var nfa = a.formato(s.ar, s.ac), f = function (x) { return P.formata(x, /%|R\$|[dmy]/.test(nfa) ? nfa : "General"); };
     var itens = this.itensStatus || { media: 1, contagem: 1, soma: 1 };
-    var h = '<span class="pl-modo">Pronto</span>';
+    var h = '<span class="pl-modo">' + modo + '</span>';
     if (k && itens.media) h += "<span>Média: <b>" + esc(f(soma / k)) + "</b></span>";
     if (n > 1 && itens.contagem) h += "<span>Contagem: <b>" + n + "</b></span>";
     if (itens.contnum && k) h += "<span>Contagem Numérica: <b>" + k + "</b></span>";
@@ -707,9 +716,10 @@
     if (k === "Home") { if (ctrl) { var fl = a.congela.l, fc = a.congela.c; a.sel = { r1: fl, c1: fc, r2: fl, c2: fc, ar: fl, ac: fc }; this.el.rola.scrollTop = 0; this.el.rola.scrollLeft = 0; } else a.sel = { r1: s.ar, c1: 0, r2: s.ar, c2: 0, ar: s.ar, ac: 0 }; this.seguir(); this.avisaSel(); return true; }
     if (k === "End" && ctrl) { var u = a.usado(true); if (shift) a.sel = { r1: Math.min(s.ar, u.r2), c1: Math.min(s.ac, u.c2), r2: Math.max(s.ar, u.r2), c2: Math.max(s.ac, u.c2), ar: s.ar, ac: s.ac }; else a.sel = { r1: u.r2, c1: u.c2, r2: u.r2, c2: u.c2, ar: u.r2, ac: u.c2 }; this.seguir(); this.avisaSel(); return true; }
     if (k === "PageDown" || k === "PageUp") { if (ctrl) { var vis = this.pasta.abas.filter(function (x) { return x.visivel !== false; }), i = vis.indexOf(a); var nx = vis[i + (k === "PageDown" ? 1 : -1)]; if (nx) this.vaiAba(nx); } else this.pagina(k === "PageDown" ? 1 : -1, alt); return true; }
-    if (k === "F2") { this.edita(false); return true; }
+    if (k === "F2" && !shift) { this.edita(false); return true; }
     if (k === "Delete" || k === "Backspace") { if (k === "Backspace" && !ctrl) { this.edita(true, ""); return true; } this.acao(function () { var r2 = Math.min(s.r2, a.usado().r2), c2 = Math.min(s.c2, a.usado().c2); a.limpa(s.r1, s.c1, r2, c2, "conteudo"); }, "apagar"); P.disparaMudanca(a, P.endA1(s.r1, s.c1, s.r2, s.c2)); return true; }
-    if (k === "Escape") { this.copiado = null; this.desenhaLogo(); return true; }
+    if (k === "F8" && shift) { this.adicionando = !this.adicionando; this._addBase = null; this.barraStatus(); return true; }
+    if (k === "Escape") { this.copiado = null; if (this.adicionando) { this.adicionando = false; this._addBase = null; this.barraStatus(); } this.desenhaLogo(); return true; }
     if (k === " " && ctrl && !shift) { a.sel = { r1: 0, c1: s.c1, r2: P.MAXR - 1, c2: s.c2, ar: s.ar, ac: s.ac }; this.desenhaLogo(); this.avisaSel(); return true; }
     if (k === " " && shift && !ctrl) { a.sel = { r1: s.r1, c1: 0, r2: s.r2, c2: P.MAXC - 1, ar: s.ar, ac: s.ac }; this.desenhaLogo(); this.avisaSel(); return true; }
     if (k.length === 1 && !ctrl && !alt) { this.edita(true, k); return true; }
