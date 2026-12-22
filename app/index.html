@@ -33,19 +33,20 @@
 </div>
 
 <div id="tela" class="tela" hidden>
-  <header class="topo-app">
-    <button id="btFita" class="ic" aria-label="Fita de comandos"><span>☰</span><small>Fita</small></button>
-    <button id="btDesfaz" class="ic" aria-label="Desfazer (Ctrl+Z)"><span>↶</span><small>Desfazer</small></button>
-    <button id="btRefaz" class="ic" aria-label="Refazer (Ctrl+Y)"><span>↷</span><small>Refazer</small></button>
-    <div class="topo-marca"><img src="icones/icone-192.png" alt=""><b>PALCO</b></div>
-    <button id="btTeclas" class="ic" aria-label="Teclas do Excel"><span>⌨</span><small>Teclas</small></button>
-    <button id="btPainel" class="ic" aria-label="Mostrar ou esconder o PALCO"><span>🎭</span><small>PALCO</small></button>
+  <header class="barra-topo">
+    <button id="btVoltar" class="ic1" aria-label="Voltar">←</button>
+    <div class="titulo"><small id="tSup">PALCO</small><b id="tTit">Mapa do curso</b></div>
+    <button id="btDesfaz" class="ic1" aria-label="Desfazer">↶</button>
+    <button id="btRefaz" class="ic1" aria-label="Refazer">↷</button>
+    <button id="btMenu" class="ic1" aria-label="Mais opções">⋮</button>
   </header>
-  <main class="corpo">
+  <main class="corpo" id="corpo">
     <section id="planilha" class="planilha" aria-label="Planilha"></section>
-    <div id="teclas" class="faixa-teclas" aria-label="Teclas do Excel"></div>
-    <section id="painel" class="painel" data-tam="cheio" aria-label="PALCO">
-      <div class="painel-pega" id="pega" role="button" aria-label="Arrastar o painel do PALCO"><i></i><span id="pegaTxt">PALCO</span></div>
+    <section id="missao" class="missao" aria-live="polite" hidden></section>
+    <div id="teclas" class="faixa-teclas" aria-label="Teclas do Excel" hidden></div>
+    <nav id="acoes" class="acoes" aria-label="Ações da planilha"></nav>
+    <section id="painel" class="painel" data-modo="pagina" aria-label="PALCO">
+      <div class="painel-pega" id="pega" role="button" aria-label="Fechar o PALCO e ver a planilha"><i></i><span id="pegaTxt">PALCO</span></div>
       <div id="app" class="painel-app"></div>
     </section>
   </main>

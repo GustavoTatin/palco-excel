@@ -51,6 +51,7 @@
   // ------------------------------------------------------------------ janelas, menus e avisos
   var acaoFolha = null;
   ui.folha = function (tit, html, botoes) {
+    if ($("folha").hidden) empilha("folha");
     $("folhaTit").textContent = tit; $("folhaCorpo").innerHTML = html; var b = $("folhaBts"); b.innerHTML = "";
     (botoes || [["Fechar"]]).forEach(function (x) { var bt = document.createElement("button"); bt.textContent = x[0]; bt.onclick = function () { var r = x[1] ? x[1]($("folhaCorpo")) : null; if (r !== false) ui.fechaFolha(); }; b.appendChild(bt); });
     b.hidden = !(botoes && botoes.length);
@@ -83,8 +84,8 @@
   // ------------------------------------------------------------------ a grade
   grade = new P.Grade($("planilha"), pasta, {
     aviso: function (t, tipo) { ui.aviso(t, tipo); },
-    teclado: function () { return painel.dataset.tam !== "cheio" && $("folha").hidden; },
-    aoEditar: function (sim) { document.body.classList.toggle("editando", sim); if (sim) { painelAntes = painel.dataset.tam; if (painel.dataset.tam !== "mini") poePainel("mini"); montaTeclas(); } else { if (painelAntes && painelAntes !== "mini") poePainel(painelAntes); painelAntes = null; montaTeclas(); } },
+    teclado: function () { return painel.dataset.modo === "oculto" && $("folha").hidden; },
+    aoEditar: function (sim) { document.body.classList.toggle("editando", sim); if (sim) { if (painel.dataset.modo !== "oculto") poeModo("oculto"); empilha("edita"); } montaTeclas(); setTimeout(function () { grade.tamanho(); grade.seguir && grade.seguir(); }, 60); },
     atalho: function (k, ctrl, shift, alt) { return cmd.atalho(k, ctrl, shift, alt); },
     aoSelecionar: function () { mostraDicaValidacao(); if (grade.op.depoisToque) { var f = grade.op.depoisToque; grade.op.depoisToque = null; f(); } },
     menuAba: function (a, el) { menuAba(a); },
@@ -147,77 +148,245 @@
       ["Reexibir abas ocultas", function () { pasta.abas.forEach(function (x) { x.visivel = true; }); grade.guias(); }]]);
   }
 
-  // ------------------------------------------------------------------ faixa de teclas do Excel
-  var mod = grade.mod, teclas = $("teclas");
-  var TECLAS = [["Ctrl", "ctrl"], ["Shift", "shift"], ["Alt", "alt"], ["|"], ["↑", "ArrowUp"], ["↓", "ArrowDown"], ["←", "ArrowLeft"], ["→", "ArrowRight"], ["Enter", "Enter"], ["Tab", "Tab"], ["Esc", "Escape"], ["|"],
-    ["F2", "F2"], ["F4", "F4"], ["F5", "F5"], ["F9", "F9"], ["Home", "Home"], ["End", "End"], ["PgUp", "PageUp"], ["PgDn", "PageDown"], ["Del", "Delete"], ["Espaço", " "]];
-  var FORM = [["=", "="], [";", ";"], ["(", "("], [")", ")"], [":", ":"], ["$", "$"], ['"', '"'], ["F4", "F4"], ["&", "&"], ["<", "<"], [">", ">"], ["*", "*"], ["/", "/"], ["+", "+"], ["-", "-"], ["%", "%"], ["ƒx", "fx"], ["←", "ArrowLeft"], ["→", "ArrowRight"], ["Enter ✔", "Enter"], ["Esc ✕", "Escape"]];
-  function montaTeclas() {
-    var L = grade.editando ? FORM : TECLAS;
-    teclas.innerHTML = L.map(function (t) { if (t[0] === "|") return '<span class="tk sep"></span>'; var m = /^(ctrl|shift|alt)$/.test(t[1]); return '<button class="tk' + (m ? " mod" + (mod[t[1]] ? " on" : "") : "") + (grade.editando ? " form" : "") + '" data-k="' + esc(t[1]) + '">' + esc(t[0]) + "</button>"; }).join("");
+  // ================================================================== JEITO DE TOQUE (Android)
+  // A tela tem três modos para o PALCO: "pagina" (mapa, menu do encontro, diagnóstico, reflexão: o PALCO ocupa a tela),
+  // "oculto" (a planilha ocupa a tela e a missão do momento fica num cartão embaixo) e "folha" (o PALCO inteiro sobe por cima, como folha).
+  var R = $("app"), painel = $("painel"), missao = $("missao"), acoes = $("acoes"), teclas = $("teclas"), mod = grade.mod;
+  var tecladoAberto = false;
+  function poeModo(m) {
+    if (painel.dataset.modo === m) return;
+    painel.dataset.modo = m; document.body.dataset.modo = m;
+    if (m === "folha") empilha("folha");
+    setTimeout(function () { grade.tamanho(); }, 30);
+    atualizaMissao();
   }
+
+  // ------------------------------------------------------------------ teclas: nome da tecla → tecla de verdade
+  var NOMES_TECLA = { "↓": "ArrowDown", "↑": "ArrowUp", "←": "ArrowLeft", "→": "ArrowRight", "SETA PARA BAIXO": "ArrowDown", "SETA PARA CIMA": "ArrowUp",
+    "HOME": "Home", "END": "End", "PAGE DOWN": "PageDown", "PAGEDOWN": "PageDown", "PGDN": "PageDown", "PAGE UP": "PageUp", "PAGEUP": "PageUp", "PGUP": "PageUp",
+    "ENTER": "Enter", "TAB": "Tab", "ESC": "Escape", "ESPAÇO": " ", "BARRA DE ESPAÇO": " ", "SPACE": " ", "DELETE": "Delete", "DEL": "Delete", "BACKSPACE": "Backspace" };
+  // "Ctrl+Shift+↓" → { ctrl, shift, alt, k }; null quando não é tecla (ex.: "clicar na ★")
+  function leCombo(t) {
+    t = String(t || "").trim(); if (!t || /(^|\+)\s*\?\s*($|\+)/.test(t)) return null; // "?" = tecla escondida de propósito (o aluno lembra qual é)
+    var partes = t.split(/\s*\+\s*(?=.)/), o = { ctrl: false, shift: false, alt: false, k: null, rot: t };
+    for (var i = 0; i < partes.length; i++) {
+      var p = partes[i].trim(), P2 = p.toUpperCase();
+      if (P2 === "CTRL") { o.ctrl = true; continue; } if (P2 === "SHIFT") { o.shift = true; continue; } if (P2 === "ALT") { o.alt = true; continue; }
+      if (i !== partes.length - 1) return null;
+      if (NOMES_TECLA[P2]) o.k = NOMES_TECLA[P2];
+      else if (/^F([1-9]|1[0-2])$/.test(P2)) o.k = P2;
+      else if (p.length === 1) o.k = p;
+      else return null;
+    }
+    return o.k ? o : null;
+  }
+  // aperta a combinação como o teclado faria (o PALCO enxerga igual)
+  function aperta(o) {
+    var alvo = document.activeElement;
+    if (alvo && alvo !== document.body && /INPUT|TEXTAREA/.test(alvo.tagName) && !alvo.classList.contains("pl-ed") && !alvo.classList.contains("pl-form") && !o.ctrl && !o.alt) {
+      if (o.k === "Enter") { alvo.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); var f = alvo.form || alvo.closest(".folha"); var ok = $("folhaBts") && $("folhaBts").querySelector("button"); if (ok && !$("folha").hidden) ok.click(); return; }
+    }
+    if (grade.editando && !o.ctrl && !o.alt && o.k.length === 1) { grade.insereTexto(o.k); return; }
+    if (!grade.tecla(o.k, o.ctrl, o.shift, o.alt)) cmd.atalho(o.k, o.ctrl, o.shift, o.alt);
+  }
+  function mostraCombo(rot) { var d = $("comboToast"); if (!d) { d = document.createElement("div"); d.id = "comboToast"; d.className = "combo-toast"; document.body.appendChild(d); } d.innerHTML = rot.split(/\s*\+\s*/).map(function (x) { return "<kbd>" + esc(x) + "</kbd>"; }).join("<i>+</i>"); d.classList.remove("vai"); void d.offsetWidth; d.classList.add("vai"); }
+  // texto de um chip que não é tecla, mas é endereço ("H5", "AZ300"): numa caixa de diálogo aberta, digita; senão seleciona a célula
+  function enderecoOuTexto(t) {
+    var inp = !$("folha").hidden && $("folhaCorpo").querySelector("input");
+    if (inp) { inp.value = t; inp.focus(); return true; }
+    return false;
+  }
+
+  // ------------------------------------------------------------------ cartão da missão (o que o PALCO pede agora)
+  // visível dentro do PALCO (o painel pode estar guardado: por isso não dá para usar offsetParent)
+  function visivel(el) { for (var x = el; x && x !== R; x = x.parentElement) { if (x.hidden || x.style.display === "none" || getComputedStyle(x).display === "none" || getComputedStyle(x).visibility === "hidden") return false; } return !!el; }
+  function lerMissao() {
+    var m = { etq: "", txt: "", chips: [], bts: [], ops: [], msg: "", feitos: null, total: null };
+    var h1 = R.querySelector(".topo h1"); m.etq = h1 ? h1.textContent.replace(/\s+/g, " ").trim() : "";
+    var lista = R.querySelector("#lista");
+    if (lista) { // aquecimento: os pedidos, um de cada vez
+      var itens = Array.prototype.slice.call(lista.children), feitos = 0, atual = null;
+      itens.forEach(function (d) { var ok = d.querySelector("b[id^=ok]"); var f = ok && /✅|✔/.test(ok.textContent); if (f) feitos++; else if (!atual) atual = d; });
+      m.feitos = feitos; m.total = itens.length;
+      if (atual) { var sp = atual.querySelectorAll("span"); m.num = (sp[0] && sp[0].textContent) || ""; m.txt = sp[1] ? sp[1].textContent : atual.textContent;
+        Array.prototype.forEach.call(atual.querySelectorAll(".kmini"), function (k) { m.chips.push(k.textContent.trim()); }); }
+      else if (itens.length) m.txt = "Todos os pedidos feitos!";
+    } else {
+      var cx = R.querySelector(".caixa.obst") || R.querySelector(".caixa");
+      if (cx) {
+        var et = cx.querySelector(".etiq"), ta = cx.querySelectorAll(".tarefa");
+        m.sub = et ? et.textContent.trim() : "";
+        m.txt = ta.length ? ta[ta.length - 1].textContent.trim() : "";
+        if (ta.length > 1) m.titulo = ta[0].textContent.trim();
+        var leg = cx.querySelector("#leg"); if (leg && visivel(leg)) { m.leg = leg.textContent.trim(); if (!m.titulo) m.titulo = m.txt; }
+        var tec = cx.querySelector(".teclas"), cur = [];
+        if (tec) Array.prototype.forEach.call(tec.children, function (k) {
+          if (k.classList.contains("sep")) { if (cur.length) m.chips.push(cur.join("+")); cur = []; m.chips.push(k.textContent.trim() === "ou" ? "ou" : "→"); return; }
+          if (k.classList.contains("mais")) return;
+          cur.push(k.textContent.trim());
+        });
+        if (cur.length) m.chips.push(cur.join("+"));
+        Array.prototype.forEach.call(cx.querySelectorAll(".opcoes .op"), function (b) { if (visivel(b)) m.ops.push(b); });
+      }
+    }
+    var msg = R.querySelector(".msg"); if (msg && visivel(msg) && msg.textContent.trim()) m.msg = msg.textContent.trim().slice(0, 160);
+    // botões de ação do PALCO (os que levam o trabalho adiante)
+    var vistos = {};
+    Array.prototype.forEach.call(R.querySelectorAll("button"), function (b) {
+      if (!visivel(b) || b.disabled || vistos[b.textContent]) return;
+      if (b.closest(".opcoes") || b.closest(".m3d") || b.closest(".trilha") || b.closest("#lista")) return;
+      var t = b.textContent.trim(); if (!t || /^(VOLTAR|◄ ?MAPA DO CURSO|sair)$/i.test(t)) return;
+      vistos[t] = 1; m.bts.push(b);
+    });
+    var rel = R.querySelector(".relogio, #rel, .tempo"); if (rel && visivel(rel)) m.tempo = rel.textContent.trim();
+    return m;
+  }
+  var agMissao = 0;
+  function atualizaMissao() { if (agMissao) return; agMissao = requestAnimationFrame(function () { agMissao = 0; try { desenhaMissao(); } catch (e) {} }); }
+  function desenhaMissao() {
+    var modo = painel.dataset.modo; missao.hidden = modo !== "oculto" || !!grade.editando;
+    if (missao.hidden) return;
+    var m = lerMissao();
+    var h = '<div class="m-cab"><span class="m-etq">' + esc(m.etq || "PALCO") + (m.total ? " · " + m.feitos + " de " + m.total : "") + (m.sub ? " · " + esc(m.sub) : "") + "</span>" +
+      '<span class="m-tempo"></span><button class="m-abre" data-a="abre" aria-label="Ver o PALCO inteiro">▲ Ver tudo</button></div>';
+    if (m.titulo) h += '<div class="m-tit">' + esc(m.titulo) + "</div>";
+    h += '<div class="m-txt">' + (m.num ? '<span class="m-num">' + esc(m.num) + "</span>" : "") + esc(m.leg || m.txt || "Toque em Ver tudo para ver o que o PALCO pede.") + "</div>";
+    if (m.chips.length) h += '<div class="m-chips">' + m.chips.map(function (c, i) {
+      if (c === "→" || c === "ou") return '<span class="m-sep">' + esc(c) + "</span>";
+      var o = leCombo(c), end = !o && /^\$?[A-Z]{1,3}\$?\d+(:\$?[A-Z]{1,3}\$?\d+)?$/i.test(c);
+      return '<button class="m-chip' + (o ? " tecla" : end ? " end" : " dica") + '" data-i="' + i + '"' + (o || end ? "" : " disabled") + ">" + esc(c === "?" ? "?" : c).replace(/\+/g, '<i>+</i>') + "</button>"; }).join("") + "</div>";
+    if (m.chips.some(function (c) { return /\?/.test(c); }) && !tecladoAberto) h += '<div class="m-dica">A tecla escondida é com você: abra o <button class="m-tec" data-a="teclado">⌨ Teclado</button> e aperte a combinação.</div>';
+    if (m.ops.length) h += '<div class="m-ops">' + m.ops.map(function (b, i) { return '<button data-op="' + i + '">' + esc(b.textContent.trim()) + "</button>"; }).join("") + "</div>";
+    if (m.msg) h += '<div class="m-msg">' + esc(m.msg) + "</div>";
+    if (m.bts.length) h += '<div class="m-bts">' + m.bts.slice(0, 3).map(function (b, i) { return '<button data-b="' + i + '" class="' + (b.classList.contains("sec") ? "sec" : "") + '">' + esc(b.textContent.trim()) + "</button>"; }).join("") + "</div>";
+    if (missao._h !== h) { missao._h = h; missao.innerHTML = h; }
+    missao._m = m; var tp = missao.querySelector(".m-tempo"); if (tp) tp.textContent = m.tempo || "";
+    setTimeout(function () { grade.tamanho(); }, 0);
+  }
+  missao.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return; var m = missao._m || {};
+    if (b.dataset.a === "abre") { poeModo("folha"); return; }
+    if (b.dataset.a === "teclado") { abreTeclado(true); atualizaMissao(); return; }
+    if (b.dataset.op != null) { var op = m.ops[+b.dataset.op]; if (op) op.click(); return; }
+    if (b.dataset.b != null) { var bt = m.bts[+b.dataset.b]; if (bt) bt.click(); return; }
+    if (b.dataset.i != null) { var c = m.chips[+b.dataset.i], o = leCombo(c); b.classList.add("apertou"); setTimeout(function () { b.classList.remove("apertou"); }, 300);
+      if (o) { mostraCombo(c); aperta(o); } else if (!enderecoOuTexto(c)) ui.aviso("Toque na célula " + c + " na planilha (ou escreva " + c + " na Caixa de Nome, lá em cima à esquerda).", "dica"); }
+  });
+  // o PALCO redesenha a tela: decide o modo e refaz o cartão
+  var temPlanilha = false;
+  function decideModo() {
+    var h1 = R.querySelector(".topo h1"), titulo = h1 ? h1.textContent.replace(/\s+/g, " ").trim() : "PALCO";
+    $("pegaTxt").textContent = titulo.slice(0, 40); $("tTit").textContent = titulo; $("tSup").textContent = ENC ? "ENCONTRO " + String(ENC).padStart(2, "0") : "PALCO EXCEL";
+    var pagina = R.querySelector(".m3d, .etapas, #u, textarea, .diag, .camarim") || !R.querySelector(".caixa, #lista");
+    var usa = R.querySelector("#lista, .caixa.obst, #fan, .fan");
+    if (pagina && !usa) { temPlanilha = false; poeModo("pagina"); }
+    else if (painel.dataset.modo === "pagina" && temPlanilha) poeModo("oculto");
+    atualizaMissao();
+  }
+  // o PALCO mexeu na planilha: ela aparece (o cartão leva a missão)
+  function palcoMexeu() { if (grade.editando) return; temPlanilha = true; var usa = R.querySelector("#lista, .caixa, #fan"); if (usa && painel.dataset.modo === "pagina") poeModo("oculto"); else if (painel.dataset.modo === "folha" && R.querySelector("#fan.ao-vivo")) poeModo("oculto"); atualizaMissao(); }
+  new MutationObserver(function () { decideModo(); }).observe(R, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["style", "class", "disabled"] });
+  $("pega").onclick = function () { poeModo(temPlanilha || R.querySelector("#lista, .caixa.obst") ? "oculto" : "pagina"); };
+
+  // ------------------------------------------------------------------ barra de ações (embaixo, como no Excel do celular)
+  var ACOES = [["✎", "Editar", function () { grade.edita(false); }], ["ƒx", "Função", function () { ui.inserirFuncao(); }], ["⧉", "Copiar", function () { cmd.copiar(); }],
+    ["📋", "Colar", function () { cmd.colar("tudo"); }], ["⌨", "Teclado", function () { abreTeclado(!tecladoAberto); }], ["☰", "Comandos", function () { abreComandos(); }]];
+  acoes.innerHTML = ACOES.map(function (a, i) { return '<button data-i="' + i + '" id="ac' + i + '"><span>' + a[0] + "</span><small>" + a[1] + "</small></button>"; }).join("");
+  acoes.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) ACOES[+b.dataset.i][2](); });
+
+  // ------------------------------------------------------------------ teclado do Excel (atalhos são conteúdo do curso: aqui eles são teclas de verdade)
+  var TECLAS = [["Ctrl", "ctrl"], ["Shift", "shift"], ["Alt", "alt"], ["Esc", "Escape"], ["Tab", "Tab"], ["Enter", "Enter"], ["F2", "F2"], ["F4", "F4"], ["F5", "F5"], ["F9", "F9"],
+    ["Home", "Home"], ["End", "End"], ["PgUp", "PageUp"], ["PgDn", "PageDown"], ["↑", "ArrowUp"], ["←", "ArrowLeft"], ["↓", "ArrowDown"], ["→", "ArrowRight"], ["Del", "Delete"], ["Espaço", " "]];
+  var FORM = [["=", "="], [";", ";"], ["(", "("], [")", ")"], [":", ":"], ["$", "$"], ['"', '"'], ["F4", "F4"], ["&", "&"], ["<", "<"], [">", ">"], ["*", "*"], ["/", "/"], ["+", "+"], ["-", "-"], ["%", "%"], ["ƒx", "fx"], ["←", "ArrowLeft"], ["→", "ArrowRight"]];
+  var ATALHOS = [["C", "Copiar"], ["X", "Recortar"], ["V", "Colar"], ["Z", "Desfazer"], ["Y", "Refazer"], ["N", "Negrito"], ["I", "Itálico"], ["S", "Sublinhado"], ["1", "Formatar Células"], ["D", "Preencher Abaixo"], ["R", "Preencher à Direita"], ["L", "Localizar"], ["U", "Substituir"], ["T", "Selecionar Tudo"],
+    ["E", "Preench. Relâmpago"], [";", "Data de hoje"], ["'", "Copiar de cima"], ["[", "Precedentes"], ["9", "Ocultar linha"], ["0", "Ocultar coluna"], ["-", "Excluir"], ["+", "Inserir"], ["F3", "Gerenciador de Nomes"]];
+  function montaTeclas() {
+    teclas.classList.toggle("form", !!grade.editando); teclas.classList.toggle("grande", !grade.editando && tecladoAberto);
+    teclas.hidden = !grade.editando && !tecladoAberto; acoes.hidden = !!grade.editando;
+    var L = grade.editando ? FORM : TECLAS, h = "";
+    if (grade.editando) h = L.map(function (t) { return '<button class="tk form" data-k="' + esc(t[1]) + '">' + esc(t[0]) + "</button>"; }).join("") + '<button class="tk ok" data-k="Enter">✔</button><button class="tk no" data-k="Escape">✕</button>';
+    else {
+      var pre = (mod.ctrl ? "Ctrl+" : "") + (mod.shift ? "Shift+" : "") + (mod.alt ? "Alt+" : "");
+      h = '<div class="tk-cab"><b>' + (pre ? "Segurando " + esc(pre.slice(0, -1).replace(/\+/g, " + ")) + ": agora toque a outra tecla" : "Teclado do Excel: toque Ctrl, Shift ou Alt e depois a tecla, como no computador") + '</b><button class="tk-x" data-k="fechar" aria-label="Fechar o teclado">✕</button></div>' +
+        '<div class="tk-grade">' + L.map(function (t) { var m = /^(ctrl|shift|alt)$/.test(t[1]); return '<button class="tk' + (m ? " mod" + (mod[t[1]] ? " on" : "") : "") + '" data-k="' + esc(t[1]) + '">' + esc(t[0]) + "</button>"; }).join("") + "</div>";
+      if (mod.ctrl) h += '<div class="tk-at">' + (mod.shift ? [["L", "Filtro"], ["$", "Moeda"], ["%", "Porcentagem"], ["F3", "Criar nomes"], ["↓", "Selecionar até o fim ↓"], ["→", "Selecionar até o fim →"], ["End", "Selecionar até o fim"]] : ATALHOS).map(function (x) { return '<button data-k="' + esc(x[0] === "↓" ? "ArrowDown" : x[0] === "→" ? "ArrowRight" : x[0]) + '"><b>' + esc(pre + x[0]) + "</b>" + esc(x[1]) + "</button>"; }).join("") + "</div>";
+    }
+    teclas.innerHTML = h;
+    setTimeout(function () { grade.tamanho(); }, 0);
+  }
+  function abreTeclado(sim) { tecladoAberto = sim; missao._h = null; atualizaMissao(); if (!sim) { mod.ctrl = mod.shift = mod.alt = false; } else empilha("teclado"); $("ac4").classList.toggle("on", sim); montaTeclas(); }
   teclas.addEventListener("pointerdown", function (e) {
-    var b = e.target.closest(".tk"); if (!b || !b.dataset.k) return; e.preventDefault();
+    var b = e.target.closest("button"); if (!b || !b.dataset.k) return; e.preventDefault();
     var k = b.dataset.k;
-    if (/^(ctrl|shift|alt)$/.test(k)) { mod[k] = !mod[k]; b.classList.toggle("on", mod[k]); if (mod.ctrl) mostraAtalhos(); else escondeAtalhos(); return; }
+    if (k === "fechar") { abreTeclado(false); return; }
+    if (/^(ctrl|shift|alt)$/.test(k)) { mod[k] = !mod[k]; montaTeclas(); return; }
     if (k === "fx") { ui.inserirFuncao(); return; }
     if (grade.editando && k.length === 1) { grade.insereTexto(k); return; }
-    grade.tecla(k, mod.ctrl, mod.shift, mod.alt);
-    if (mod.ctrl || mod.alt || mod.shift) { mod.ctrl = mod.alt = mod.shift = false; escondeAtalhos(); montaTeclas(); }
+    var rot = (mod.ctrl ? "Ctrl+" : "") + (mod.shift ? "Shift+" : "") + (mod.alt ? "Alt+" : "") + (b.textContent.replace(/^Ctrl\+(Shift\+)?/, "") || k);
+    if (mod.ctrl || mod.alt) mostraCombo(rot);
+    aperta({ k: k, ctrl: mod.ctrl, shift: mod.shift, alt: mod.alt });
+    if (mod.ctrl || mod.alt || mod.shift) { mod.ctrl = mod.alt = mod.shift = false; montaTeclas(); }
   });
-  var ATALHOS = [["C", "Copiar"], ["X", "Recortar"], ["V", "Colar"], ["Z", "Desfazer"], ["Y", "Refazer"], ["N", "Negrito"], ["I", "Itálico"], ["S", "Sublinhado"], ["1", "Formatar Células"], ["D", "Preencher Abaixo"], ["R", "Preencher à Direita"], ["L", "Localizar"], ["U", "Substituir"], ["T", "Selecionar Tudo"],
-    ["E", "Preench. Relâmpago"], [";", "Data de hoje"], ["'", "Copiar de cima"], ["[", "Precedentes"], ["9", "Ocultar linha"], ["0", "Ocultar coluna"], ["-", "Excluir"], ["+", "Inserir"], ["F3", "Gerenciador de Nomes"], ["Home", "Início (A1)"], ["End", "Última célula"], ["PageDown", "Próxima aba"], ["PageUp", "Aba anterior"], ["ArrowDown", "Fim do bloco ↓"], ["ArrowRight", "Fim do bloco →"]];
-  function mostraAtalhos() {
-    escondeAtalhos(); var d = document.createElement("div"); d.className = "atalhos"; d.id = "atalhos";
-    var pre = "Ctrl+" + (mod.shift ? "Shift+" : "") + (mod.alt ? "Alt+" : "");
-    var L = ATALHOS.slice(); if (mod.shift) L = [["L", "Filtro"], ["$", "Moeda"], ["%", "Porcentagem"], ["!", "Número"], [":", "Hora atual"], ["F3", "Criar nomes"], ["V", "Colar valores"], ["ArrowDown", "Selecionar até o fim ↓"], ["ArrowRight", "Selecionar até o fim →"], ["End", "Selecionar até o fim"], ["~", "Formato Geral"]];
-    if (mod.alt) L = [["V", "Colar Especial"], ["T", "Criar Tabela"]];
-    d.innerHTML = L.map(function (x) { var nome = { ArrowDown: "↓", ArrowRight: "→", PageDown: "PgDn", PageUp: "PgUp" }[x[0]] || x[0]; return '<button data-k="' + esc(x[0]) + '"><b>' + esc(pre + nome) + "</b>" + esc(x[1]) + "</button>"; }).join("");
-    document.body.appendChild(d);
-    // fica logo acima da faixa de teclas, sem cobri-la (Ctrl + seta continua ao alcance do dedo)
-    var T = teclas.getBoundingClientRect(), topo = $("planilha").getBoundingClientRect().top;
-    d.style.position = "fixed"; d.style.bottom = (window.innerHeight - T.top + 4) + "px"; d.style.maxHeight = Math.max(120, T.top - topo - 8) + "px";
-    Array.prototype.forEach.call(d.querySelectorAll("button"), function (b) { b.onclick = function () { var k = b.dataset.k; var c = mod.ctrl, s = mod.shift, al = mod.alt; mod.ctrl = mod.shift = mod.alt = false; escondeAtalhos(); montaTeclas(); grade.tecla(k, c, s, al) || cmd.atalho(k, c, s, al); }; });
-  }
-  function escondeAtalhos() { var d = $("atalhos"); if (d) d.remove(); }
   montaTeclas();
-  $("btTeclas").onclick = function () { teclas.classList.toggle("oculto"); this.classList.toggle("on", !teclas.classList.contains("oculto")); };
-  $("btTeclas").classList.add("on");
+
+  // ------------------------------------------------------------------ comandos (no lugar da Fita: uma lista com busca, como o menu do Excel do celular)
+  var recentes = le("palco_movel_recentes", []);
+  function abreComandos() {
+    var F = P.FITA(cmd), todos = [];
+    F.forEach(function (g) { g.itens.forEach(function (it) { todos.push({ g: g.aba, ic: it[0], nome: it[1], at: it[2], fn: it[3] }); }); });
+    var c = ui.folha("Comandos", '<input id="cmB" class="cm-busca" placeholder="Procure um comando (ex.: classificar, negrito, filtro)" autocomplete="off"><div id="cmL" class="cm-lista"></div>', null);
+    function lista(q) {
+      var sem = function (s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }, Q = sem(q || ""), h = "", ult = null;
+      var L = Q ? todos.filter(function (x) { return sem(x.nome + " " + x.g + " " + (x.at || "")).indexOf(Q) >= 0; }) : todos;
+      if (!Q && recentes.length) { var R2 = recentes.map(function (n) { return todos.filter(function (x) { return x.nome === n; })[0]; }).filter(Boolean); if (R2.length) L = R2.map(function (x) { return Object.assign({}, x, { g: "Usados por último" }); }).concat(L); }
+      L.forEach(function (x, i) { if (x.g !== ult) { h += '<div class="cm-g">' + esc(x.g) + "</div>"; ult = x.g; } h += '<button data-n="' + esc(x.nome) + '"><span class="cm-ic">' + esc(x.ic) + "</span><b>" + esc(x.nome) + "</b>" + (x.at ? "<kbd>" + esc(x.at) + "</kbd>" : "") + "</button>"; });
+      c.querySelector("#cmL").innerHTML = h || '<p class="cm-vazio">Nenhum comando com esse nome.</p>';
+    }
+    c.querySelector("#cmB").oninput = function () { lista(this.value); }; lista("");
+    c.querySelector("#cmL").addEventListener("click", function (e) { var b = e.target.closest("button[data-n]"); if (!b) return; var x = todos.filter(function (y) { return y.nome === b.dataset.n; })[0]; if (!x) return;
+      recentes = [x.nome].concat(recentes.filter(function (n) { return n !== x.nome; })).slice(0, 5); grava("palco_movel_recentes", recentes); ui.fechaFolha(); x.fn(); });
+  }
+
+  // ------------------------------------------------------------------ topo: voltar, desfazer, refazer, menu
   $("btDesfaz").onclick = function () { if (grade.editando) grade.cancela(); if (pasta.ctrlZ()) cmd.depois(); };
   $("btRefaz").onclick = function () { if (pasta.ctrlY()) cmd.depois(); };
-
-  // ------------------------------------------------------------------ Fita
-  var abaFita = 0;
-  $("btFita").onclick = function () {
-    var F = P.FITA(cmd);
-    var c = ui.folha("Fita", '<div class="fita-abas">' + F.map(function (x, i) { return '<button data-a="' + i + '"' + (i === abaFita ? ' class="on"' : "") + ">" + esc(x.aba) + "</button>"; }).join("") + '</div><div class="fita-grade" id="fitaG"></div>', null);
-    function mostra(i) { abaFita = i; Array.prototype.forEach.call(c.querySelectorAll(".fita-abas button"), function (b) { b.classList.toggle("on", +b.dataset.a === i); });
-      var g = c.querySelector("#fitaG"); g.innerHTML = F[i].itens.map(function (it, j) { return '<button data-j="' + j + '"><span class="' + (it[4] || "") + '">' + esc(it[0]) + "</span><b>" + esc(it[1]) + "</b>" + (it[2] ? "<small>" + esc(it[2]) + "</small>" : "") + "</button>"; }).join("");
-      Array.prototype.forEach.call(g.querySelectorAll("button"), function (b) { b.onclick = function () { ui.fechaFolha(); F[i].itens[+b.dataset.j][3](); }; }); }
-    Array.prototype.forEach.call(c.querySelectorAll(".fita-abas button"), function (b) { b.onclick = function () { mostra(+b.dataset.a); }; });
-    mostra(abaFita);
+  $("btMenu").onclick = function () {
+    ui.menuLista("PALCO", [["Comandos", abreComandos], ["Teclado do Excel", function () { abreTeclado(true); }], [painel.dataset.modo === "oculto" ? "Ver o PALCO inteiro" : "Ver a planilha", function () { poeModo(painel.dataset.modo === "oculto" ? "folha" : "oculto"); }],
+      ["Mostrar fórmulas", function () { cmd.mostrarFormulas(); }], ["Como usar no celular", ajudaToque], ["Mapa do curso", function () { vaiMapa(); }]]);
   };
+  function ajudaToque() {
+    ui.folha("Como usar no celular", '<div class="ajuda-toque">' +
+      "<p><b>Tocar</b> numa célula seleciona. <b>Tocar de novo</b> (ou Editar) começa a escrever.</p>" +
+      "<p><b>Arrastar a bolinha verde</b> do canto aumenta a seleção. O <b>+</b> ao lado preenche (a alça).</p>" +
+      "<p><b>Segurar o dedo</b> numa célula abre o menu (copiar, colar, inserir, formatar).</p>" +
+      "<p>As <b>teclas do cartão</b> (como Ctrl + ↓) são teclas de verdade: tocar nelas aperta a combinação, como no computador. Decore o nome: no laboratório você usa as mesmas.</p>" +
+      "<p><b>Teclado</b> abre todas as teclas do Excel. <b>Comandos</b> procura qualquer comando da Fita pelo nome.</p>" +
+      "<p>Com um teclado físico (Bluetooth ou cabo), os atalhos funcionam direto.</p></div>", [["Entendi"]]);
+  }
+  function vaiMapa() { var b = Array.prototype.slice.call(R.querySelectorAll("button")).filter(function (x) { return /MAPA DO CURSO/i.test(x.textContent); })[0]; if (b) { b.click(); return; } var v = R.querySelector("#btV"); if (v) v.click(); }
 
-  // ------------------------------------------------------------------ painel do PALCO (arrastável)
-  var painel = $("painel"), painelAntes = null;
-  function poePainel(t) { painel.dataset.tam = t; $("btPainel").classList.toggle("on", t !== "mini"); setTimeout(function () { grade.tamanho(); }, 240); }
-  $("btPainel").onclick = function () { poePainel(painel.dataset.tam === "mini" ? "meio" : "mini"); };
-  (function () {
-    var pega = $("pega"), y0 = null, h0 = 0, alt = 0;
-    pega.addEventListener("pointerdown", function (e) { y0 = e.clientY; h0 = painel.getBoundingClientRect().height; alt = painel.parentNode.getBoundingClientRect().height; pega.setPointerCapture(e.pointerId); painel.style.transition = "none"; });
-    pega.addEventListener("pointermove", function (e) { if (y0 === null) return; var h = Math.max(46, Math.min(alt, h0 - (e.clientY - y0))); painel.dataset.tam = "livre"; painel.style.height = h + "px"; });
-    pega.addEventListener("pointerup", function (e) { if (y0 === null) return; var h = painel.getBoundingClientRect().height, moveu = Math.abs(e.clientY - y0) > 6; y0 = null; painel.style.transition = ""; painel.style.height = "";
-      if (!moveu) { poePainel(painel.dataset.tam === "mini" || h < 80 ? "meio" : "mini"); return; }
-      poePainel(h < alt * .2 ? "mini" : h > alt * .75 ? "cheio" : "meio"); });
-  })();
-  // o painel acompanha o PALCO: mapa e menu da aula ocupam a tela; quando o PALCO mexe na planilha, a planilha aparece
-  var R = $("app");
-  new MutationObserver(function () {
-    var mapa = R.querySelector(".m3d, .etapas, #u");
-    var txt = (R.querySelector(".topo h1") || {}).textContent || "PALCO";
-    $("pegaTxt").textContent = txt.replace(/\s+/g, " ").trim().slice(0, 40);
-    if (mapa && !painelAntes && painel.dataset.tam !== "cheio") poePainel("cheio");
-  }).observe(R, { childList: true, subtree: false });
+  // ------------------------------------------------------------------ botão voltar do Android (e a seta do topo)
+  var pilha = [];
+  function empilha(c) { pilha.push(c); try { history.pushState({ palco: pilha.length }, ""); } catch (e) {} }
+  function voltar() {
+    if (!$("folha").hidden) { ui.fechaFolha(); return true; }
+    if (grade.editando) { grade.cancela(); return true; }
+    if (painel.dataset.modo === "folha") { poeModo("oculto"); return true; }
+    if (tecladoAberto) { abreTeclado(false); return true; }
+    var v = R.querySelector("#btV"); if (v && visivel(v)) { v.click(); return true; }
+    var b = Array.prototype.slice.call(R.querySelectorAll("button")).filter(function (x) { return /VOLTAR|MAPA DO CURSO/i.test(x.textContent) && visivel(x); })[0]; if (b) { b.click(); return true; }
+    return false; // no mapa: o Android sai do app
+  }
+  $("btVoltar").onclick = function () { voltar(); };
+  window.addEventListener("popstate", function () { pilha.pop(); if (voltar()) { try { history.pushState({ palco: 1 }, ""); } catch (e) {} } else history.back(); });
+  try { history.pushState({ palco: 1 }, ""); } catch (e) {}
+
+  // ------------------------------------------------------------------ teclado virtual do Android: a tela encolhe acima dele e a célula fica à vista
+  if (window.visualViewport) {
+    var vv = window.visualViewport;
+    var ajusta = function () { document.documentElement.style.setProperty("--alt", vv.height + "px"); document.body.classList.toggle("tec-aberto", window.innerHeight - vv.height > 120); setTimeout(function () { grade.tamanho(); if (grade.editando && grade.seguir) grade.seguir(); }, 50); };
+    vv.addEventListener("resize", ajusta); ajusta();
+  }
   // o que só o Excel do computador faz: o app avisa dentro do PALCO, sem mudar o PALCO
   var ENC = 0, NAO = {
     21: "O Power Query (Dados › Obter Dados) só existe no Excel do computador. Aqui você acompanha a demonstração e entende cada passo; para fazer de verdade, use o Excel do laboratório. Toque em PULAR quando terminar.",
@@ -237,8 +406,7 @@
     var d = document.createElement("div"); d.className = "nota-movel"; d.innerHTML = "<b>📱 No celular</b>" + esc(txt); alvo.parentNode.insertBefore(d, alvo);
   }
   new MutationObserver(function () { try { avisoMovel(); } catch (e) {} }).observe(R, { childList: true, subtree: true });
-  var tPainel = null;
-  pasta.ouvintes.push(function (o) { if (o === "excel" || o === "abas" || o === "ativa") { if (painel.dataset.tam === "cheio" && !R.querySelector(".m3d, .etapas")) { clearTimeout(tPainel); tPainel = setTimeout(function () { poePainel("meio"); }, 60); } if (o === "abas" || o === "ativa") grade.guias(); grade.extensao(); grade.desenhaLogo(); } });
+  pasta.ouvintes.push(function (o) { if (o === "excel" || o === "abas" || o === "ativa") { palcoMexeu(); if (o === "abas" || o === "ativa") grade.guias(); grade.extensao(); grade.desenhaLogo(); } });
 
   // o CSS do PALCO foi feito para a janela inteira do suplemento: aqui ele vale só dentro do painel (#app) e nos avisos de insígnia
   function escopo(css) {
@@ -274,7 +442,7 @@
     grava("palco_sessao", { token: "treino", usuario: nome });
     $("boas").hidden = true; $("tela").hidden = false;
     grade.tamanho();
-    fetch(ORIGEM + "plataforma/app.css").then(function (r) { return r.text(); }).then(function (css) { var st = document.createElement("style"); st.textContent = escopo(css) + "\n#app{padding:12px 14px}\n@media (max-width:640px){#app #lista>div{flex-wrap:wrap}#app #lista>div>span:last-child{flex:1 1 100%;text-align:left!important;padding-left:46px}#app .m3d{margin:0 -14px}#app .m3d-palco{height:min(48vh,420px);min-height:220px;margin-top:-64px}#app #linhaProf{position:relative;z-index:2}#app .m3d-dica{display:none}}"; document.head.insertBefore(st, document.head.querySelector('link[rel=stylesheet]')); })
+    fetch(ORIGEM + "plataforma/app.css").then(function (r) { return r.text(); }).then(function (css) { var st = document.createElement("style"); st.textContent = escopo(css) + "\n#app{padding:12px 14px;font-size:15px}\n#app>.topo:first-child h1{display:none}\n#app .kmini,#app .tecla{font-size:14px}\n@media (max-width:640px){#app #lista>div{flex-wrap:wrap}#app #lista>div>span:last-child{flex:1 1 100%;text-align:left!important;padding-left:46px}#app .m3d{margin:0 -14px}#app .m3d-palco{height:min(48vh,420px);min-height:220px;margin-top:-64px}#app #linhaProf{position:relative;z-index:2}#app .m3d-dica{display:none}}"; document.head.insertBefore(st, document.head.querySelector('link[rel=stylesheet]')); })
       .then(function () { return fetch(ORIGEM + "plataforma/app.js").then(function (r) { return r.text(); }); })
       .then(function (js) { js = js.split("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js").join(new URL(RAIZ + "app/vendor/three.module.min.js", location.href).href); new Function(js)(); })
       // o motor comum já carregado desde o início (o aquecimento do E02, aberto antes de qualquer mágica, precisa dele)
