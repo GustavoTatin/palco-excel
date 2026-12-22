@@ -45,10 +45,10 @@
     diabrete: { nome: "Diabrete", erro: "#DIV/0!",  vida: 1.1, atk: 1.0, cad: 1.5, vel: 60, larg: 70, licao: "Divisão por zero ou por célula vazia. Conserte o divisor.", jeito: "Na metade da vida, se divide em dois." },
     fantasma: { nome: "Fantasma", erro: "#NOME?",   vida: 1.15,atk: 1.0, cad: 1.8, vel: 48, larg: 68, voa: 14, licao: "O Excel não reconheceu um nome: função escrita errada ou texto sem aspas.", jeito: "Cada terceiro golpe passa direto por ele." },
     bruxa:    { nome: "Bruxa",    erro: "Circular", vida: 1.4, atk: 1.1, cad: 2.0, vel: 40, larg: 84, voa: 8, licao: "Referência circular: a fórmula usa a própria célula onde está.", jeito: "Gira em círculo e se cura sem parar." },
-    centolinha: { nome: "Centolinha", erro: "", vida: 1.2, atk: .9, cad: 1.7, vel: 42, larg: 150, esc: .8, alt: 66, passo: 1, licao: "Uma lista comprida, com um vão no meio. Ctrl + seta corre até a borda.", jeito: "Quando você acerta, ela se junta de novo." },
-    oca:      { nome: "Boca Oca",  erro: "",     vida: 1.15, atk: 1.0, cad: 1.6, vel: 50, larg: 90, alt: 84, passo: 1, licao: "Uma célula vazia no meio dos dados. O salto para nela.", jeito: "Vazia por dentro, até ganhar uma flor." },
-    placa:    { nome: "Placa Trocada", erro: "", vida: 1.0, atk: .9,  cad: 1.5, vel: 56, larg: 80, alt: 100, passo: 1, licao: "O endereço está ao contrário. Primeiro a coluna, depois a linha.", jeito: "Diz 3B quando queria dizer B3." },
-    guarda:   { nome: "Guarda-Abas", erro: "",   vida: 1.5, atk: 1.15, cad: 1.9, vel: 38, larg: 86, alt: 88, passo: 1, licao: "O dado existe, mas mora em outra aba ou longe da vista.", jeito: "Fecha a boca quando você acha o que ele escondia." },
+    centolinha: { nome: "Centolinha", erro: "", vida: 1.2, atk: .9, cad: 1.7, vel: 42, larg: 150, esc: .82, alt: 80, passo: 1, licao: "Uma lista comprida, com um vão no meio. Ctrl + seta corre até a borda.", jeito: "Quando você acerta, ela se junta de novo." },
+    oca:      { nome: "Boca Oca",  erro: "",     vida: 1.15, atk: 1.0, cad: 1.6, vel: 50, larg: 92, alt: 88, passo: 1, licao: "Uma célula vazia no meio dos dados. O salto para nela.", jeito: "Vazia por dentro, até ganhar uma flor." },
+    placa:    { nome: "Placa Trocada", erro: "", vida: 1.0, atk: .9,  cad: 1.5, vel: 56, larg: 82, alt: 106, passo: 1, licao: "O endereço está ao contrário. Primeiro a coluna, depois a linha.", jeito: "Diz 3B quando queria dizer B3." },
+    guarda:   { nome: "Guarda-Abas", erro: "",   vida: 1.5, atk: 1.15, cad: 1.9, vel: 38, larg: 92, alt: 92, passo: 1, licao: "O dado existe, mas mora em outra aba ou longe da vista.", jeito: "Fecha a boca quando você acha o que ele escondia." },
     senhor:   { nome: "Senhor do Labirinto", erro: "", vida: 1.6, atk: 1.2, cad: 2.2, vel: 28, larg: 128, esc: .74, alt: 150, passo: 1, licao: "Mistura todos os comandos do bloco.", jeito: "Não diz qual comando usar." },
     dragao:   { nome: "Dragão",   erro: "#REF!",    vida: 1.0, atk: 1.6, cad: 2.6, vel: 22, larg: 176, licao: "Referência perdida: apagaram a célula que a fórmula usava. Ctrl+Z traz de volta.", jeito: "Ficou furioso porque perdeu a sua referência." }
   };
@@ -93,7 +93,7 @@
     return { v: 1, fase: 0, jornada: 1, moedas: 0, nv: 1, xp: 0, album: {}, rapida: { i: 0, v: 0 }, dias: 0, dia: "", encontro: 0, furia: 0, colecao: {}, equip: { arma: null, escudo: null, elmo: null, armadura: null }, travado: {},
       forja: { arma: 0, escudo: 0, elmo: 0, armadura: 0 }, cartas: {}, comp: { coruja: false, filhote: false }, conceitos: {}, revisar: [], recentes: [],
       cont: { mortes: 0, acertos: 0, erros: 0, seq: 0, melhorSeq: 0, rapidos: 0, forjas: 0, familias: 0, melhorRar: 0, dominados: 0, dragoes: 0 },
-      missoes: {}, vistos: {}, modo: "bloco", bloco: { id: "E01", fase: 0, maior: 0, dom: {}, voltar: [], estr: {}, rec: [], lic: {}, fim: 0, avisado: 0 }, visto: Date.now(), maiorFase: 0, coragem: 0, auto: { equipar: true, carta: true, forja: false } };
+      missoes: {}, vistos: {}, visual: { cor: "verde" }, arena: { pos: 0, v: 0, d: 0, sombra: 0, n: 0 }, modo: "bloco", bloco: { id: "E01", fase: 0, maior: 0, dom: {}, voltar: [], estr: {}, rec: [], lic: {}, fim: 0, avisado: 0 }, visto: Date.now(), maiorFase: 0, coragem: 0, auto: { equipar: true, carta: true, forja: false } };
   }
   function juntar(base, s) { // aceita save antigo sem quebrar
     if (!s || typeof s !== "object" || s.v !== 1) return base;
@@ -420,12 +420,18 @@
   }
   /* nível de cada comando: 1 fez com ajuda, 2 fez sozinho, 3 fez sozinho de novo em outra situação */
   function resolver(S, R) {
-    const E = S.espera; if (!E || E.tipo !== "desafio" || E.res) return null; E.res = R; const b = S.sv.bloco, sv = S.sv, cmd = E.p.cmd, d = b.dom[cmd] = b.dom[cmd] || { ok: 0, erro: 0, seq: 0, nv: 0, sits: [] }, so = R.ok && !R.ajuda && E.apoio >= 2; const nv0 = d.nv;
-    if (R.ajuda) S.ajudasF++;
-    if (R.ok) { d.ok++; sv.cont.acertos++; sv.cont.seq++; sv.cont.melhorSeq = Math.max(sv.cont.melhorSeq, sv.cont.seq); if (R.mestre) sv.cont.rapidos++; meta(S, "acertos", 1); if (so) { d.seq++; if (!d.sits.includes(E.p.id)) d.sits.push(E.p.id); } d.nv = Math.max(d.nv, so ? (d.seq >= 2 && (d.sits.length >= 2 || blocoDe(S).situacoes[cmd].length === 1) ? 3 : 2) : 1); if (so || E.volta) b.voltar = b.voltar.filter((v) => v.cmd !== cmd); }
-    else { d.erro++; d.seq = 0; d.nv = Math.max(1, Math.min(d.nv, 2)); sv.cont.erros++; sv.cont.seq = 0; S.errosF++; S.perfeito = false; if (!b.voltar.some((v) => v.cmd === cmd)) b.voltar.push({ cmd }); }
-    sv.cont.dominados = Object.values(b.dom).filter((q) => q.nv >= 3).length + Object.values(sv.conceitos).filter((q) => q.seq >= 2).length; E.subiu = d.nv > nv0 ? d.nv : 0; return E;
+    const E = S.espera; if (!E || E.tipo !== "desafio" || E.res) return null; E.res = R; E.subiu = anota(S, E.p, R, E.apoio, E.volta); if (R.ajuda) S.ajudasF++; if (R.ok) { if (R.mestre) S.sv.cont.rapidos++; meta(S, "acertos", 1); } else { S.errosF++; S.perfeito = false; } return E;
   }
+  /* o que a pessoa mostrou saber, na fase ou na arena. h guarda as últimas 12 vezes: [acertou, décimos de segundo até decidir, teve ajuda] */
+  function anota(S, p, R, apoio, volta) {
+    const b = S.sv.bloco, sv = S.sv, cmd = p.cmd, d = b.dom[cmd] = b.dom[cmd] || { ok: 0, erro: 0, seq: 0, nv: 0, sits: [] }, so = R.ok && !R.ajuda && apoio >= 2, nv0 = d.nv;
+    d.h = (d.h || []).concat([[R.ok ? 1 : 0, R.ms ? Math.max(1, Math.round(R.ms / 100)) : 0, R.ajuda || apoio < 2 ? 1 : 0]]).slice(-12);
+    if (R.ok) { d.ok++; sv.cont.acertos++; sv.cont.seq++; sv.cont.melhorSeq = Math.max(sv.cont.melhorSeq, sv.cont.seq); if (so) { d.seq++; if (!d.sits.includes(p.id)) d.sits.push(p.id); } d.nv = Math.max(d.nv, so ? (d.seq >= 2 && (d.sits.length >= 2 || blocoDe(S).situacoes[cmd].length === 1) ? 3 : 2) : 1); if (so || volta) b.voltar = b.voltar.filter((v) => v.cmd !== cmd); }
+    else { d.erro++; d.seq = 0; d.nv = Math.max(1, Math.min(d.nv, 2)); sv.cont.erros++; sv.cont.seq = 0; if (!b.voltar.some((v) => v.cmd === cmd)) b.voltar.push({ cmd }); }
+    sv.cont.dominados = Object.values(b.dom).filter((q) => q.nv >= 3).length + Object.values(sv.conceitos).filter((q) => q.seq >= 2).length; return d.nv > nv0 ? d.nv : 0;
+  }
+  /* o que mudaria nos números com outra peça ou mais uma melhoria, sem mexer no jogo */
+  function comPeca(S, it, mais) { const sv = S.sv, e = Object.assign({}, sv.equip), f = Object.assign({}, sv.forja); if (it) e[it.slot] = it; if (mais) f[mais]++; return atributos({ sv: Object.assign({}, sv, { equip: e, forja: f }) }); }
   function seguirDesafio(S) {
     const E = S.espera; if (!E || !E.res) return; const R = E.res, o = S.ini.find((q) => q.id === E.id), A = atributos(S); S.espera = null; if (!o) return; const C = blocoDe(S).comandos[E.p.cmd];
     if (R.ok) { o.refaz = null; o.errSeq = 0; o.reviu = false; o.feitas = (o.feitas || 0) + 1; const fim = !o.lista || o.feitas >= o.rodadas, alvoV = fim ? 0 : o.vidaMax * (1 - o.feitas / o.rodadas); S.ev.push({ e: "decisivo", id: o.id, v: Math.max(o.vida - alvoV, A.atk * 7), fim, rapido: R.mestre, golpe: C.golpe, formula: C.teclas, seq: S.sv.cont.seq });
@@ -470,7 +476,7 @@
     const sv = S.sv; if (sv.dia === hoje) return null; sv.dia = hoje; sv.dias++; const k = (sv.dias - 1) % 7, m = Math.round((30 + 14 * k) * esc(S, 1.2)); moedas(S, m); let it = null; if (k % 2 === 1 || k === 6) { it = gerarItem(S, k === 6 ? 2 : 1); receber(S, it); S.ev = []; }
     return { dias: sv.dias, casa: k, moedas: m, item: it };
   }
-  Object.assign(CA1, { faseDe, noBloco, blocoDe, resolver, seguirDesafio, depoisDaLicao, irPara, trocarModo, usarFuria, tocar, metaAtual, presente, multForja, METAS, RARIDADES, FAMILIAS, SLOTS, SLOT_NOME, CARTAS, MONSTROS, FASES, REGIOES, MISSOES, TOTAL, semente, saveNovo, novoJogo, passo, atributos, poder, custoForja, xpPara, arma, equipar, forjar, forjarTudo,
+  Object.assign(CA1, { anota, sabidos, comPeca, JEITO, faseDe, noBloco, blocoDe, resolver, seguirDesafio, depoisDaLicao, irPara, trocarModo, usarFuria, tocar, metaAtual, presente, multForja, METAS, RARIDADES, FAMILIAS, SLOTS, SLOT_NOME, CARTAS, MONSTROS, FASES, REGIOES, MISSOES, TOTAL, semente, saveNovo, novoJogo, passo, atributos, poder, custoForja, xpPara, arma, equipar, forjar, forjarTudo,
     responder, seguirGolpe, escolherCarta, continuar: (S) => { if (S.espera && !(S.espera.cartas && S.espera.cartas.length) && /^(fim|fimBloco|vitoria)$/.test(S.espera.tipo)) proxima(S); }, levantar, missoesProntas, pegarMissao, tesouroParado, gerarItem, receber, iniciarFase, faseGlobal: fg, formulaDe });
   if (typeof module !== "undefined") module.exports = CA1;
 })(typeof window !== "undefined" ? window : globalThis);

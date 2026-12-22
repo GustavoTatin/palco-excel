@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Cavaleiro A1</title>
-<meta name="claude:search" content="Jogo medieval de celular em que o Celo, uma célula de planilha verde, caminha e luta sozinho contra monstros que são os erros do Excel. Cada monstro tem um escudo que é um problema numa mini planilha: o jogador escolhe o comando do Excel que resolve. Tem Campo de Treino com lições curtas dos atalhos do encontro 1, fases por comando, equipamentos e forja. RPG em português para aprender Excel.">
+<meta name="claude:search" content="Jogo medieval de celular em que o Celo, uma célula de planilha verde, caminha e luta sozinho contra monstros que são os erros do Excel. Cada monstro tem um escudo que é um problema numa mini planilha: o jogador escolhe o comando do Excel que resolve. Tem Campo de Treino com lições curtas dos atalhos do encontro 1, fases por comando, equipamentos, visual, estatísticas do que o aluno domina e Arena contra Celos do computador. RPG em português para aprender Excel.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e1a26">
 <link rel="stylesheet" href="estilo.css">
@@ -14,19 +14,14 @@
     <canvas id="cena" role="img" aria-label="O Celo caminhando e lutando contra os erros do Excel"></canvas>
     <header class="topo" id="topo">
       <div class="heroi"><canvas id="rosto" width="96" height="96"></canvas><b id="nivel">1</b></div>
-      <div class="vida"><div class="linha1"><span id="nomeFase"></span></div><div class="barra" id="barraVida"><i></i><em></em></div><div class="barra xp" id="barraXp"><i></i></div></div>
+      <div class="vida"><div class="barra" id="barraVida"><i></i><em></em></div><div class="barra xp" id="barraXp"><i></i></div></div>
       <div class="bolsa" id="bolsa"><canvas id="moeda" width="56" height="56"></canvas><b id="ouro">0</b></div>
-      <button class="redondo" id="btVel" aria-label="Velocidade do jogo">1×</button>
       <button class="redondo" id="btConfig" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.6"/><circle cx="8.5" cy="17" r="2.6"/></svg></button>
     </header>
-    <div class="trilha" id="trilha" aria-hidden="true"></div>
     <div class="chefe" id="chefe" hidden><span id="chefeNome"></span><div class="barra"><i></i><s></s></div></div>
     <div class="novo" id="novo" role="status" hidden></div>
     <b class="combo" id="combo" hidden></b>
-    <div class="rodape" id="rodape" hidden>
-      <div class="meta" id="meta"><canvas width="60" height="60"></canvas><div><span id="metaTxt"></span><div class="medidor"><i></i></div></div></div>
-      <button class="furia" id="btFuria"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><circle id="arcoF" cx="32" cy="32" r="28" pathLength="100"/></svg><span>Fúria</span></button>
-    </div>
+    <div class="rodape" id="rodape" hidden><button class="furia" id="btFuria"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><circle id="arcoF" cx="32" cy="32" r="28" pathLength="100"/></svg><span>Fúria</span></button></div>
     <div class="inicio" id="inicio">
       <h1>Cavaleiro A1</h1>
       <p>O Celo anda sozinho.<br>O escudo só cai com o comando certo.</p>
@@ -35,14 +30,21 @@
     </div>
   </main>
   <section class="painel" id="painel" aria-label="Painel do cavaleiro">
-    <div class="miolo" id="miolo"></div>
+    <div class="casa" id="casa">
+      <div class="casaT"><div><small id="casaP"></small><b id="casaN"></b></div><button class="bt quieto" id="btMapa">Mapa</button></div>
+      <div class="trilha" id="trilha" aria-hidden="true"></div>
+      <div class="chips" id="chips"></div>
+      <div class="meta" id="meta"><canvas width="60" height="60"></canvas><div><span id="metaTxt"></span><div class="medidor"><i></i></div></div></div>
+    </div>
     <nav class="abas" id="abas"></nav>
   </section>
+  <section class="pagina" id="pagina" hidden><header class="pgT"><h2 id="pgNome"></h2><button class="fecha" id="pgX" aria-label="Voltar ao jogo">✕</button></header><div class="segs" id="segs"></div><div class="miolo" id="miolo"></div></section>
   <section class="folha" id="folha" hidden aria-live="polite"></section>
 </div>
 <script src="arte/arte.js"></script>
 <script src="arte/lugares.js"></script>
-<script src="arte/sequencias.js"></script>
+<script src="arte/rig.js"></script>
+<script src="js/boneco.js"></script>
 <script src="motor/formula.js"></script>
 <script src="motor/formato.js"></script>
 <script src="motor/calc.js"></script>
@@ -57,6 +59,8 @@
 <script src="js/som.js"></script>
 <script src="js/folhinha.js"></script>
 <script src="js/licao.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/telas.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

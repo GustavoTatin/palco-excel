@@ -21,6 +21,8 @@ Um bloco é conteúdo, não código. `js/blocos/e01.js` diz os comandos, as situ
 | `js/problemas.js` | tipos de situação e botões de cada luta |
 | `js/folhinha.js` | a mini planilha na tela e a luta |
 | `js/licao.js` | Campo de Treino: ver, fazer junto, sozinho, guardar |
+| `js/telas.js` | Equipamento, Visual, Progresso e Arena |
+| `js/arena.js` | regras do duelo contra o Celo do computador, sem tela |
 
 A jornada antiga, com as perguntas de `js/perguntas.js`, continua em Mapa, como revisão.
 
@@ -28,11 +30,16 @@ A jornada antiga, com as perguntas de `js/perguntas.js`, continua em Mapa, como 
 
 `fonte/sequencia.py` recebe pastas de PNG com fundo transparente e um pedido com a altura do personagem, a linha do chão, o quadro em que a arma encosta e quanto a estrada anda em um passo. Ele gera `arte/sequencias.js`. Personagem que não estiver no pedido continua com a arte atual. O formato está explicado no começo do script.
 
+## Vilões articulados
+
+`sh fonte/viloes.sh PASTA_DAS_PECAS` traz do projeto visual o `boneco.js`, o `rig.json` e as folhas de cada vilão (`arte/rig.js` e `arte/v_*.webp`). Personagem que não estiver lá usa as peças antigas.
+
 ## Conferir
 
 ```
 node testes/conferir-bloco.js 60
 node testes/simular-bloco.js
+node testes/simular-arena.js
 node testes/conferir-perguntas.js 400
 node testes/simular.js 6 1
 ```
