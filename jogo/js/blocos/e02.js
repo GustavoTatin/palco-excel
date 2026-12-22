@@ -18,6 +18,7 @@
   const qtd = (r) => ent(r, 2, 60);
   const veja = (def, ideal, opcoes, certa, x) => Object.assign({ def, ideal, opcoes, certa, cols: 5 }, x);
 
+  CA1.KIT = { ent, um, mistura, lista, nomes, ordem, um1, pede, veja, COISA, GENTE }; /* os próximos blocos usam as mesmas peças */
   Object.assign(CA1.TIPOS_PROBLEMA, {
     /* excluir linha */
     foraLinha(r, f) {

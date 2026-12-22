@@ -147,10 +147,13 @@
     const O = p.tipo === "coluna" || p.tipo === "rota" ? BARALHO[p.tipo].filter((q) => L.includes(q)) : null; return O || mistura(r, L);
   }
 
+  /* quando o sorteio já sai resolvido (lista que nasceu em ordem), sorteia de novo */
+  function sorteia(r, tipo, f) { for (let i = 0; ; i++) try { return TIPOS[tipo](r, f); } catch (e) { if (e.message !== "nada mudou" || i > 40) throw e; } }
+
   /* junta o sorteio com o texto da situação */
   function montar(r, bloco, sit, apoio, sabe) {
     if (sit.forma === "situacao") { const R = CA1.ROTEIROS && CA1.ROTEIROS[sit.roteiro.slice(0, 3).toUpperCase()], q = R && R.situacoes.find((x) => x.id === sit.roteiro), C = bloco.comandos[sit.cmd]; return { id: sit.id, cmd: sit.cmd, forma: "situacao", tipo: "situacao", nome: C.nome, golpe: C.golpe, cena: q.pede, pergunta: q.decidir.pergunta, dica: C.dica, porque: C.porque, apoio: 2, baralho: [], situ: q }; }
-    const f = Object.assign({ forma: sit.forma }, sit.cfg), q = TIPOS[sit.tipo](r, f), tr = (t) => String(t).replace(/\{(\w+)\}/g, (_, k) => q.troca && q.troca[k] !== undefined ? q.troca[k] : "{" + k + "}"), cena = Array.isArray(sit.cena) ? um(r, sit.cena) : sit.cena;
+    const f = Object.assign({ forma: sit.forma }, sit.cfg), q = sorteia(r, sit.tipo, f), tr = (t) => String(t).replace(/\{(\w+)\}/g, (_, k) => q.troca && q.troca[k] !== undefined ? q.troca[k] : "{" + k + "}"), cena = Array.isArray(sit.cena) ? um(r, sit.cena) : sit.cena;
     const C = bloco.comandos[sit.cmd], p = Object.assign({ id: sit.id, cmd: sit.cmd, forma: sit.forma, tipo: sit.tipo, nome: C.nome, golpe: C.golpe, cena: tr(cena), pergunta: tr(sit.pergunta), dica: tr(sit.dica || C.dica), porque: tr(sit.porque || C.porque), apoio: apoio === undefined ? 2 : apoio }, q);
     if (p.toques && p.forma === "fazer") p.toques += p.apoio === 0 && p.toques > 1 ? 1 : 0; p.par = q.toques; p.baralho = q.baralho || baralho(r, p, sabe); return p;
   }

@@ -15,9 +15,10 @@
   /* abas: [{nome, cel:{A1:valor}, tom:{A1:"trilha"}}] */
   function novaMesa(def) {
     const p = new P.Pasta(), M = { pasta: p, abas: [], i: def.aba || 0, linhas: def.linhas || 8, toques: 0, st: { media: 1, contagem: 1, soma: 1 }, hist: [] };
-    def.abas.forEach((d, k) => { const a = k ? p.novaAba(d.nome) : p.abas[0]; a.nome = d.nome; for (const id in d.cel) { const q = lerEnd(id); a.escreveValor(q[0], q[1], d.cel[id]); } M.abas.push({ a, nome: d.nome, tom: Object.assign({}, d.tom), sel: { r1: 0, c1: 0, r2: 0, c2: 0, ar: 0, ac: 0, pr: 0, pc: 0 } }); });
+    def.abas.forEach((d, k) => { const a = k ? p.novaAba(d.nome) : p.abas[0]; a.nome = d.nome; for (const id in d.cel) { const q = lerEnd(id); a.escreveValor(q[0], q[1], d.cel[id]); } for (const fx in d.nf || {}) { const q = lerFaixa(fx); for (let r = q.r1; r <= q.r2; r++) for (let c = q.c1; c <= q.c2; c++) a.garante(r, c).nf = d.nf[fx]; } M.abas.push({ a, nome: d.nome, tom: Object.assign({}, d.tom), sel: { r1: 0, c1: 0, r2: 0, c2: 0, ar: 0, ac: 0, pr: 0, pc: 0 } }); });
     if (def.some) { (def.some.linhas || []).forEach((i) => { M.abas[0].a.linOculta[i] = true; }); (def.some.colunas || []).forEach((i) => { M.abas[0].a.colOculta[i] = true; }); }
-    p.marcaSujo(); p.garante(); if (def.cursor) por(M, ...lerEnd(def.cursor)); return M;
+    p.marcaSujo(); p.garante(); if (def.antes) { if (def.cursor) por(M, ...lerEnd(def.cursor)); def.antes.forEach((q) => faz(M, q)); }
+    if (def.cursor) por(M, ...lerEnd(def.cursor)); return M;
   }
   const at = (M) => M.abas[M.i], sel = (M) => at(M).sel;
   function por(M, r, c) { at(M).sel = { r1: r, c1: c, r2: r, c2: c, ar: r, ac: c, pr: r, pc: c }; }

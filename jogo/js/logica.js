@@ -119,7 +119,7 @@
   function poeBloco(S, id) { const b = S.sv.bloco; if (b.id === id || !nBloco(id)) return; const g = {}; DOBLOCO.forEach((k) => { g[k] = b[k]; }); S.sv.blocos = Object.assign({}, S.sv.blocos, { [b.id]: g }); const n = noSave(S.sv, id); DOBLOCO.forEach((k) => { b[k] = k === "estr" ? Object.assign({}, n[k]) : n[k] || 0; }); b.id = id; }
   /* fase global: no bloco, os monstros pequenos acompanham a força que a pessoa já tinha */
   /* do bloco 2 em diante eles crescem mais devagar: quem não melhora as peças também chega ao fim */
-  const fgB = (S) => { const m = Math.max(S.sv.bloco.fase, S.sv.maiorFase - 1); return nBloco(S.sv.bloco.id) > 1 && m > 6 ? 6 + Math.floor((m - 6) * .45) : m; };
+  const fgB = (S) => { const m = Math.max(S.sv.bloco.fase, S.sv.maiorFase - 1); return nBloco(S.sv.bloco.id) > 1 && m > 6 ? 6 + Math.floor(Math.min(8, m - 6) * .45 + Math.max(0, m - 14) * .15) : m; };
   const fg = (S) => noBloco(S) ? fgB(S) : (S.sv.jornada - 1) * TOTAL + S.sv.fase;
   /* a fase em que a pessoa está, seja do bloco ou da jornada de revisão */
   function faseDe(S) { if (!noBloco(S)) { const F = FASES[S.sv.fase]; return { nome: F.nome, reg: F.reg, m: F.m, g: F.g, gn: F.gn, n: S.sv.fase, total: TOTAL }; } const B = blocoDe(S), F = B.fases[S.sv.bloco.fase]; return { nome: F.nome, reg: F.reg, lugar: F.lugar, m: F.bichos, g: F.chefe.bicho, gn: F.chefe.nome, n: S.sv.bloco.fase, total: B.fases.length, parte: F.parte, bloco: B, F }; }
@@ -145,7 +145,7 @@
     iniciarFase(S); return S;
   }
   function iniciarFase(S) {
-    const F = faseDe(S), r = S.rng; S.errosF = 0; S.ajudasF = 0; S.x = 0; S.v = 0; S.pausa = 0; S.combo = 0; S.comboT = 0; S.furiaT = 0; S.prontaT = 0; S.toqueT = 0; S.briga = false; S.fonte = null; S.pedra = null; S.ini = []; S.fundo = 0; S.comboSoma = 0; S.macroT = 5; S.compT = 2; S.caiu = 0; S.seerro = false; S.desfez = 0; S.ganhos = { moedas: 0, itens: [], xp: 0 };
+    const F = faseDe(S), r = S.rng; S.folego = 0; S.errosF = 0; S.ajudasF = 0; S.x = 0; S.v = 0; S.pausa = 0; S.combo = 0; S.comboT = 0; S.furiaT = 0; S.prontaT = 0; S.toqueT = 0; S.briga = false; S.fonte = null; S.pedra = null; S.ini = []; S.fundo = 0; S.comboSoma = 0; S.macroT = 5; S.compT = 2; S.caiu = 0; S.seerro = false; S.desfez = 0; S.ganhos = { moedas: 0, itens: [], xp: 0 };
     S.estado = "anda"; S.tAtk = .3; S.golpe = null; S.vida = atributos(S).vida; S.vidaMax = S.vida; S.bau = null; S.guardiao = null; S.fimT = 0; S.perfeito = true;
     /* roteiro da fase: grupos curtos, um prêmio no meio, fonte de vida e guardião no fim */
     if (noBloco(S)) { roteiroBloco(S, F); return; }
@@ -168,7 +168,7 @@
     S.roteiro.push({ x: x - 30, tipo: "fonte" }); x += 170; S.roteiro.push({ x, tipo: "guardiao" }); S.total = x; S.passoR = 0; S.ev.push({ e: "fase", fase: S.sv.bloco.fase, reg: F.reg });
   }
   function criar(S, tipo, x, op) {
-    const m = MONSTROS[tipo], v = 54 * esc(S, 1.285) * m.vida * (fg(S) ? 1 : .6), a = 30 * esc(S, 1.292) * m.atk * (fg(S) ? 1 : .4);
+    const m = MONSTROS[tipo], v = 54 * esc(S, 1.285) * m.vida * (fg(S) ? 1 : .6), a = 30 * esc(S, 1.292) * m.atk * (fg(S) ? 1 : .4) * Math.pow(.8, S.folego || 0);
     const o = Object.assign({ id: S.prox++, tipo, x, y: m.voa || 0, vida: v, vidaMax: v, atk: a, cad: m.cad, t: .15 + S.rng() * .5, est: "anda", te: 0, kx: 0, v: 0, pas: S.rng() * 6, larg: m.larg, escala: 1, golpes: 0, casca: tipo === "ogro" ? 3 : 0, trava: 0, cura: 2.2 }, op || {}); if (m.esc) { o.escala *= m.esc; o.larg *= m.esc; }
     if (!S.sv.vistos[tipo]) { S.sv.vistos[tipo] = 1; S.ev.push({ e: "novoMonstro", tipo }); }
     S.ini.push(o); return o;
@@ -476,7 +476,7 @@
     const E = S.espera; if (!E || !E.cartas || E.cartas.indexOf(id) < 0) return false; S.sv.cartas[id] = carta(S, id) + 1; E.cartas = []; proxima(S); return true;
   }
   function proxima(S) { const sv = S.sv; S.espera = null; if (noBloco(S)) { sv.bloco.fase = Math.min(blocoDe(S).fases.length - 1, sv.bloco.fase + 1); iniciarFase(S); return; } if (sv.fase === TOTAL - 1) { sv.fase = 0; sv.jornada++; sv.cartas = {}; } else sv.fase++; iniciarFase(S); }
-  function levantar(S) { if (S.espera && S.espera.tipo === "queda") { S.espera = null; if (noBloco(S)) { S.vida = S.vidaMax; S.golpe = null; for (const o of S.ini) if (o.tE !== undefined) o.tE = -.8; S.ev.push({ e: "levanta" }); } else iniciarFase(S); } }
+  function levantar(S) { if (S.espera && S.espera.tipo === "queda") { S.espera = null; if (noBloco(S)) { S.vida = S.vidaMax; S.golpe = null; /* quem cai volta contra golpes mais leves, até o fim da fase: a dificuldade é pensar, não apanhar */ if ((S.folego || 0) < 4) { S.folego = (S.folego || 0) + 1; for (const o of S.ini) o.atk *= .8; } for (const o of S.ini) if (o.tE !== undefined) o.tE = -.8; S.ev.push({ e: "levanta" }); } else iniciarFase(S); } }
 
   /* ---------- missões e tesouro de quando o jogo estava fechado ---------- */
   const missoesProntas = (S) => MISSOES.filter((m) => !S.sv.missoes[m.id] && S.sv.cont[m.cont] >= m.meta);

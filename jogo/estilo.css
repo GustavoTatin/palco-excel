@@ -293,7 +293,7 @@ kbd+u,.op u,.cmd u{margin:0 4px;text-decoration:none;font-weight:700;color:#8d74
 .fichaL .var{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}.fichaL .var span{white-space:nowrap}
 
 /* bloco 2: linhas ocultas, painéis congelados, grade, célula aberta, recorte e várias áreas */
-.gr .gap{position:relative;overflow:visible}.gr .ch.gap{box-shadow:inset 3px 0 0 #107c41}.gr .lh.gap{box-shadow:inset 0 3px 0 #107c41}
+.gr .gap{position:relative;overflow:visible}.gr .ch.gap{box-shadow:inset 3px 0 0 #107c41}.gr .lh.gap{box-shadow:inset 0 3px 0 #107c41}.gr .lh.azul{color:#1a5fd0}.ce.encolhe{font-size:12px;letter-spacing:-.5px}
 .gr .fzB{border-bottom:2px solid #33463a}.gr .fzR{border-right:2px solid #33463a}
 .gr.semgrade .ce{border-color:transparent}.gr.semgrade .ce.borda,.gr.semgrade .t-borda,.ce.borda,.t-borda{box-shadow:inset 0 0 0 1px #33463a}
 .ce.duas{white-space:pre;font-size:calc(var(--al) * .43);line-height:1.12;padding-top:1px}
@@ -303,3 +303,9 @@ kbd+u,.op u,.cmd u{margin:0 4px;text-decoration:none;font-weight:700;color:#8d74
 .guias{overflow:hidden}.guias span{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .seqT b{font-size:16px}
 @media (prefers-reduced-motion:reduce){.ce.edt u,.pica{animation:none}}
+
+/* bloco 3: datas e setinha do filtro */
+.ce.data{font-size:12px;padding:0 3px;letter-spacing:-.2px}
+.ce.flt::after{content:"";position:absolute;right:2px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:3px;background:#fff linear-gradient(#4d5f54,#4d5f54) center/0 0 no-repeat;box-shadow:0 0 0 1px #9fb0a5;clip-path:none}
+.ce.flt::before{content:"";position:absolute;z-index:1;right:5px;top:50%;margin-top:-2px;border:4px solid transparent;border-top-color:#4d5f54;border-bottom:0}
+.ce.flt.ligado::after{background:#107c41;box-shadow:none}.ce.flt.ligado::before{border-top-color:#fff}

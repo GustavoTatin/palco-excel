@@ -1,6 +1,6 @@
 /* Confere os problemas de um bloco: a solução indicada resolve, cabe nos toques, o caminho mais curto não é menor e o jeito ingênuo falha.
    uso: node testes/conferir-bloco.js [sorteios por situação] */
-const path = require("path"), J = path.join(__dirname, ".."); for (const f of ["motor/formula", "motor/formato", "motor/calc", "motor/planilha", "js/mesa", "js/mesa-ops", "js/problemas", "js/blocos/e01", "js/blocos/e02", "roteiros/e01", "roteiros/e02", "js/logica"]) require(path.join(J, f + ".js"));
+const path = require("path"), J = path.join(__dirname, ".."); for (const f of ["motor/formula", "motor/formato", "motor/calc", "motor/planilha", "js/mesa", "js/mesa-ops", "js/problemas", "js/blocos/e01", "js/blocos/e02", "js/blocos/e03", "roteiros/e01", "roteiros/e02", "roteiros/e03", "js/logica"]) require(path.join(J, f + ".js"));
 const C = globalThis.CA1, Me = C.mesa, N = +process.argv[2] || 200; let tot = 0, ruins = 0; const falha = (id, m, p) => { if (ruins++ < 25) console.log("FALHA", id, m, JSON.stringify(p.ideal), JSON.stringify(p.alvo), p.prever || ""); };
 for (const B of C.BLOCOS) {
   const res = {};
@@ -12,6 +12,8 @@ for (const B of C.BLOCOS) {
       for (const q of p.ideal) { if (!Me.faz(M, q)) falha(sit.id, "passo recusado " + JSON.stringify(q), p); if (q.digita !== undefined) resp = q.digita; else if (!q.liga) tq++; }
       const s = Me.sel(M), aq = Me.end(s.ar, s.ac);
       if (p.alvo) { if (!Me.chegou(M, p.alvo, resp)) falha(sit.id, "solução não resolve, parou em " + aq, p); if (tq > p.toques) falha(sit.id, "não cabe nos toques", p); }
+      if (p.para) { const z = Me.sel(M); if (Me.end(z.r2, z.c2) !== p.para) falha(sit.id, "foi até " + Me.end(z.r2, z.c2), p); }
+      if (p.vistas !== undefined) { const Q = Me.at(M).filtro.q; let n = 0; for (let l = Q.r1 + 1; l <= Q.r2; l++) if (!Me.at(M).a.linOculta[l]) n++; if (n !== p.vistas) falha(sit.id, "aparecem " + n, p); }
       if (p.prever && !p.apostou && aq !== p.prever) falha(sit.id, "previsão errada: " + aq, p);
       if (p.alvo && (p.alvo.estado || p.alvo.areas)) { /* nenhum outro caminho mais curto com os mesmos botões */
         const op = p.baralho.reduce((L, q) => L.concat(q === "Ctrl+U" ? p.trocas.map((x) => ({ troca: x })) : q.op === "nome" ? p.nomes.map((x) => ({ renomeia: x })) : [q]), []); let F = [[]], curto = 0; for (let n = 1; n < p.ideal.length && n < 3 && !curto && i < 40; n++) { const N = []; for (const c of F) for (const q of op) { const K = nova(); let ok = true; for (const z of c.concat([q])) if (Me.faz(K, z) === false) { ok = false; break; } if (!ok) continue; if (Me.chegou(K, p.alvo)) { curto = 1; falha(sit.id, "caminho menor " + JSON.stringify(c.concat([q])), p); break; } N.push(c.concat([q])); } F = N; } }
