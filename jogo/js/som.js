@@ -68,7 +68,9 @@
     decisivo: () => sala(soma([[tomba(1.1, 170, 24, (t) => cai(t, .36)), 1.6], [chiado(.9, 7000, 90, .7, "g", (t) => cai(t, .22)), 1.4], [metal(1, [1570, 2350, 3530, 5280], .38), .8]]), .35, .6), raio: () => { let g = 0; return faz(.5, (t, i) => { if (i % (5 + (Math.abs(acaso()) * 38 | 0)) === 0) g = acaso(); return g * cai(t, .16); }); }, corrente: () => soma([0, .06, .11, .18].map((a, i) => [metal(.16, [980 + i * 90, 2240, 3510], .05), 1, a])),
     macro: () => chiado(.4, 500, 5200, 1.4, "f", (t) => Math.sin(Math.PI * t / .4)), errado: () => soma([[tomba(.16, 300, 210, (t) => cai(t, .08)), .9], [tomba(.24, 220, 150, (t) => cai(t, .1)), .9, .13]]), tique: () => soma([[tomba(.03, 1900, 1500), 1], [metal(.05, [2400], .015), .4]]), toque: () => tomba(.05, 560, 760)
   };
-  const cache = {}; const amostra = (inst, m) => { const k = inst + "_" + (PERC[inst] ? 0 : m); if (!cache[k]) { sem = 1 + m * 131 + inst.length * 977; cache[k] = INST[inst](m); } return k; }, efeito = (n) => { const k = "fx_" + n; if (!cache[k]) { sem = 31 + n.length * 577; cache[k] = nivela(FX[n](), .9); } return k; };
+  /* corta o fim que ninguém ouve: menos memória e menos vozes ao mesmo tempo */
+  const apara = (b) => { let i = b.length - 1; while (i > 800 && Math.abs(b[i]) < .004) i--; if (i > b.length - 400) return b; const c = b.slice(0, i + 1); for (let k = 0; k < 160; k++) c[c.length - 1 - k] *= k / 160; return c; };
+  const cache = {}; const amostra = (inst, m) => { const k = inst + "_" + (PERC[inst] ? 0 : m); if (!cache[k]) { sem = 1 + m * 131 + inst.length * 977; cache[k] = apara(INST[inst](m)); } return k; }, efeito = (n) => { const k = "fx_" + n; if (!cache[k]) { sem = 31 + n.length * 577; cache[k] = apara(nivela(FX[n](), .9)); } return k; };
 
   /* ---------- as quatro músicas ---------- */
   const NOTA = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, midi = (s) => { const m = /^([A-G])([#b]?)(\d)$/.exec(s); return 12 * (+m[3] + 1) + NOTA[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0); };
@@ -105,9 +107,9 @@
     const T = () => TEMAS[reg], grau = (g) => { const e = T().escala; return T().tom + 12 * Math.floor(g / 7) + e[((g % 7) + 7) % 7]; };
     /* escada de cinco notas: sobe sempre, nunca desafina com a música */
     const PENTA = () => T().escala[2] === 4 ? [0, 1, 2, 4, 5] : [0, 2, 3, 4, 6], escada = (k) => { const p = PENTA(); return grau(p[k % 5] + 7 * Math.floor(k / 5)); };
-    const n = (inst, m, at, v, d, lado) => B.nota(amostra(inst, m), B.agora() + at, v, lado || 0, 1, d || 1, "fx"), x = (nome, v, at, taxa) => B.nota(efeito(nome), B.agora() + (at || 0), v, 0, taxa || 1, 9, "fx");
+    let colhe = null; const n = (inst, m, at, v, d, lado) => colhe ? colhe.add(inst + " " + m) : B.nota(amostra(inst, m), B.agora() + at, v, lado || 0, 1, d || 1, "fx"), x = (nome, v, at, taxa) => colhe ? 0 : B.nota(efeito(nome), B.agora() + (at || 0), v, 0, taxa || 1, 9, "fx");
     const abre = (g, p, inst, v, d, at) => g.forEach((q, i) => n(inst, grau(q), (at || 0) + i * p, v, d, (i % 2 ? .3 : -.3))), acordeT = (g, inst, v, d, at) => g.forEach((q, i) => n(inst, grau(q), at || 0, v, d, (i - 1) * .4));
-    const canal = (c, v, tau) => { if (alvo[c] !== v) { alvo[c] = v; B.ganho(c, v, tau); } }, abaixa = (v, d) => B.mergulha(v, d);
+    const canal = (c, v, tau) => { if (alvo[c] !== v) { alvo[c] = v; B.ganho(c, v, tau); } }, abaixa = (v, d) => { if (!colhe) B.mergulha(v, d); };
     /* golpes encadeados sobem um degrau por vez e recomeçam no topo da escada */
     const degrau = (c) => Math.min(14, Math.floor((c || 0) / 1.5));
     const T0 = {
@@ -138,17 +140,17 @@
       tocar, agenda, ligar() { tocando = true; prox = B.agora() + .12; canal("base", 1, .3); }, efeitos(v) { efeitos = v; }, musica(v) { musica = v; B.ganho("mus", v ? 1 : 0, .1); prox = 0; }, regiao(r) { if (r === reg && pul) return; reg = r; pul = 0; prox = B.agora() + .35; },
       clima(c) { clima.luta = c.luta; clima.chefe = c.chefe; clima.furia = c.furia; canal("luta", c.luta ? .8 : 0, c.luta ? .12 : .7); canal("chefe", c.chefe ? .75 : 0, c.chefe ? .3 : .8); canal("furia", c.furia ? .8 : 0, c.furia ? .06 : .5); canal("base", c.chefe ? .62 : c.luta ? .85 : 1, .4); },
       /* lista do que cada região usa, para calcular aos poucos na tela de abertura */
-      precisa(r) { const s = new Map(); for (const p of partitura(r)) for (const [, i, m] of p) s.set(i + m, () => amostra(i, m)); return [...s.values()]; }, precisaFx: () => Object.keys(FX).map((k) => () => efeito(k))
+      precisa(r) { const s = new Map(); for (const p of partitura(r)) for (const [, i, m] of p) s.set(i + m, () => amostra(i, m)); return [...s.values()]; }, precisaFx() { colhe = new Set(); const a = [cadeia, tMoeda]; tMoeda = B.agora(); for (const k in T0) for (let i = 0; i < (k === "raro" ? 4 : k === "combo" ? 9 : /golpe|critico|morre|moeda|forja/.test(k) ? 21 : 1); i++) T0[k](k === "decisivo" ? "chuva" : i, "morre_gosma"); [cadeia, tMoeda] = a; const L = [...colhe]; colhe = null; return Object.keys(FX).map((k) => () => efeito(k)).concat(L.map((q) => { const [i, m] = q.split(" "); return () => amostra(i, +m); })); }
     };
   }
   const CANAIS = ["base", "luta", "chefe", "furia"], VOL = { mus: .5, fx: .8 };
 
   /* ---------- no navegador ---------- */
   CA1.criarSom = function () {
-    let ac = null, fx, mus, duck, ef = true, mu = true, fila = []; const nos = {}, bufs = {}, AC = raiz.AudioContext || raiz.webkitAudioContext;
+    let ac = null, fx, mus, duck, ef = true, mu = true, fila = [], vozes = 0; const nos = {}, bufs = {}, AC = raiz.AudioContext || raiz.webkitAudioContext;
     const B = {
       agora: () => ac ? ac.currentTime : 0,
-      nota(k, t, v, lado, taxa, d, c) { if (!ac) return; let b = bufs[k]; if (!b) { const s = cache[k]; b = bufs[k] = ac.createBuffer(1, s.length, SR); b.getChannelData(0).set(s); } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; if (taxa !== 1) s.playbackRate.value = taxa; t = Math.max(t, ac.currentTime); g.gain.setValueAtTime(v, t); const fim = Math.min(b.duration / taxa, d + .5); if (d + .5 < b.duration / taxa) g.gain.setTargetAtTime(0, t + d, .09); s.connect(g); if (lado && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = lado; g.connect(p); p.connect(c === "fx" ? fx : nos[c]); } else g.connect(c === "fx" ? fx : nos[c]); s.start(t); s.stop(t + fim); },
+      nota(k, t, v, lado, taxa, d, c) { if (!ac || (c !== "fx" && v < .2 && vozes > 70)) return; let b = bufs[k]; if (!b) { const s = cache[k]; b = bufs[k] = ac.createBuffer(1, s.length, SR); b.getChannelData(0).set(s); cache[k] = 1; } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; if (taxa !== 1) s.playbackRate.value = taxa; t = Math.max(t, ac.currentTime); g.gain.setValueAtTime(v, t); const fim = Math.min(b.duration / taxa, d + .5); if (d + .5 < b.duration / taxa) g.gain.setTargetAtTime(0, t + d, .09); s.connect(g); if (lado && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = lado; g.connect(p); p.connect(c === "fx" ? fx : nos[c]); } else g.connect(c === "fx" ? fx : nos[c]); s.start(t); s.stop(t + fim); vozes++; s.onended = () => { vozes--; }; },
       ganho(c, v, tau) { if (!ac) return; const g = c === "mus" ? mus : nos[c]; g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(c === "mus" ? v * VOL.mus : v, ac.currentTime, tau); },
       mergulha(v, d) { if (!ac) return; const t = ac.currentTime, g = duck.gain; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, .04); g.setTargetAtTime(1, t + d, .5); }
     };
@@ -161,7 +163,7 @@
       if (ac.state === "suspended") ac.resume().catch(() => {}); M.regiao(reg0); M.ligar(); setInterval(() => { if (ac.state === "running") M.agenda(.45); }, 110);
     }
     return { ligar, prepara: (r) => prepara(M.precisa(r).concat(M.precisaFx())), tocar(n, k) { if (ac && ac.state === "running") M.tocar(n, k); }, efeitos(v) { ef = v; M.efeitos(v); }, musica(v) { mu = v; M.musica(v); },
-      regiao(r) { if (r !== reg0) prepara(M.precisa(r)); reg0 = r; if (ac) M.regiao(r); }, clima(c) { if (!ac || (c.luta === clima0.luta && c.chefe === clima0.chefe && c.furia === clima0.furia)) return; clima0 = c; M.clima(c); }, pausar() { if (ac && ac.state === "running") ac.suspend().catch(() => {}); }, voltar() { if (ac && ac.state === "suspended") ac.resume().catch(() => {}); } };
+      regiao(r) { if (r !== reg0) { prepara(M.precisa(r).concat(M.precisaFx())); const velhas = Object.keys(bufs).filter((k) => !k.startsWith("fx_")); setTimeout(() => { for (const k of velhas) { delete bufs[k]; delete cache[k]; } prepara(M.precisa(r).concat(M.precisaFx())); }, 9000); } reg0 = r; if (ac) M.regiao(r); }, clima(c) { if (!ac || (c.luta === clima0.luta && c.chefe === clima0.chefe && c.furia === clima0.furia)) return; clima0 = c; M.clima(c); }, pausar() { if (ac && ac.state === "running") ac.suspend().catch(() => {}); }, voltar() { if (ac && ac.state === "suspended") ac.resume().catch(() => {}); } };
   };
 
   /* ---------- mesa de gravação: mesma música, em arquivo ---------- */
