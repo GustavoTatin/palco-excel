@@ -71,7 +71,7 @@ function preencheAba(ws, a) {
   (a.faixas || []).forEach(function (f) { var V = valoresDe(f).map(function (l) { return l.map(function (v) { return v == null ? "" : v; }); }); ws.getRange(f.em).values = V; mede(faixa(f.em), V); });
   Object.keys(a.celulas || {}).forEach(function (e) { var v = a.celulas[e]; if (vazia(v)) return; ws.getRange(e).values = [[v]]; mede(faixa(e), [[v]]); });
   Object.keys(a.papeis || {}).forEach(function (e) { PAPEL[a.papeis[e]](ws.getRange(e)); });
-  Object.keys(larg).forEach(function (c) { if (larg[c] > 7) ws.getRange(letra(+c) + ":" + letra(+c)).format.columnWidth = Math.min(200, larg[c] * 7 + 14); });
+  Object.keys(larg).forEach(function (c) { if (larg[c] > 6) ws.getRange(letra(+c) + ":" + letra(+c)).format.columnWidth = Math.min(200, larg[c] * 7 + 14); });
 }
 // monta a planilha de um exercício em abas novas (assim o Ctrl+End não lembra do exercício anterior) e apaga as antigas
 async function monta(D, pl, ouve) {
@@ -226,7 +226,7 @@ var CSS = ".tr-fio{display:flex;gap:10px;margin:0 0 12px}.tr-fio div{flex:1}.tr-
   ".tr-n{font-size:14px;font-weight:700;margin:0 0 8px}.tr-m{display:flex;gap:14px;font-size:12px;margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid var(--azul)}.tr-m span{opacity:.5}.tr-m span.on{opacity:1;color:var(--ouro);font-weight:700}.tr-m span.ok{opacity:.85;color:#6FCF97}.tr-m em{margin-left:auto;font-style:normal;opacity:.7}" +
   ".tr-f{display:flex;gap:12px;align-items:flex-start}.tr-f img{width:66px;height:66px;object-fit:contain;flex:none}.tr-f div{flex:1;min-width:0}" +
   ".tr-p{font-size:18px;font-weight:700;line-height:1.32;margin:0}.tr-s{font-size:13.5px;line-height:1.45;margin:0 0 6px;opacity:.86}.tr-s.dep{margin:8px 0 0}" +
-  ".tr-k{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 2px;min-height:44px}.tr-k b{min-width:42px;height:42px;padding:0 11px;border-radius:8px;background:linear-gradient(#F7F1E3,#D8CCB0);color:#1B1B1B;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #8C7B66}" +
+  ".tr-k{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 2px;min-height:44px}.tr-k:empty{display:none}.tr-k b{min-width:42px;height:42px;padding:0 11px;border-radius:8px;background:linear-gradient(#F7F1E3,#D8CCB0);color:#1B1B1B;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #8C7B66}" +
   ".tr-k b.q{background:var(--azul);color:var(--creme);box-shadow:0 4px 0 #171C22}.tr-k b.g{background:none;color:var(--creme);border:1px dashed var(--ouro);box-shadow:none;font-weight:600;font-size:13.5px;height:auto;min-height:42px;padding:6px 11px}.tr-k u{text-decoration:none;color:var(--ouro);font-weight:800}" +
   ".tr-jan{margin:14px 0 0;background:#F3F3F3;color:#1B1B1B;border-radius:8px;overflow:hidden;font-size:13px;border:1px solid #C9C9C9}.tr-jan h4{margin:0;padding:7px 11px;font-size:12.5px;font-weight:600;background:#fff;border-bottom:1px solid #DDD}.tr-jan div{padding:9px 11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tr-jan span.cp{flex:1;min-width:90px;min-height:28px;background:#fff;border:1px solid #9A9A9A;border-radius:3px;padding:4px 7px}.tr-jan span.bt{border:1px solid #9A9A9A;border-radius:4px;background:#fff;padding:4px 10px}" +
   ".tr-jan.rod div{justify-content:flex-end;gap:14px}.tr-jan.rod b{font-weight:700}.tr-leg{font-size:12px;opacity:.75;margin:5px 0 0}" +
