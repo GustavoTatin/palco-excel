@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>PALCO Excel no celular</title>
+<meta name="claude:search" content="App de treino do curso Excel Completo: uma planilha que funciona no celular, com fórmulas em português, e os encontros do PALCO com aquecimentos, mágicas, pista ninja e desafios. Parece o Excel, com o mascote Celo guiando o aluno.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0E1114">
+<meta name="palco-raiz" content="../">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="boas" class="boas">
+  <div class="boas-cena">
+    <img src="../plataforma/celo/acenando.webp" alt="Celo, o mascote do PALCO, acenando" class="boas-celo">
+  </div>
+  <div class="boas-txt">
+    <h1>PALCO <span>EXCEL</span></h1>
+    <p>Treine os encontros do curso no celular, numa planilha que entende fórmulas em português, do mesmo jeito que o Excel.</p>
+    <form id="boasForm" autocomplete="off">
+      <label for="boasNome">Como você quer ser chamado?</label>
+      <input id="boasNome" maxlength="30" placeholder="Seu nome" autocomplete="given-name">
+      <button id="boasEntrar" type="submit">ENTRAR NO PALCO ▶</button>
+    </form>
+    <p class="boas-nota">Modo treino: o seu progresso fica guardado neste celular.</p>
+  </div>
+</div>
+
+<div id="tela" class="tela" hidden>
+  <header class="topo-app">
+    <button id="btFita" class="ic" aria-label="Fita de comandos"><span>☰</span><small>Fita</small></button>
+    <button id="btDesfaz" class="ic" aria-label="Desfazer (Ctrl+Z)"><span>↶</span><small>Desfazer</small></button>
+    <button id="btRefaz" class="ic" aria-label="Refazer (Ctrl+Y)"><span>↷</span><small>Refazer</small></button>
+    <div class="topo-marca"><img src="icones/icone-192.png" alt=""><b>PALCO</b></div>
+    <button id="btTeclas" class="ic" aria-label="Teclas do Excel"><span>⌨</span><small>Teclas</small></button>
+    <button id="btPainel" class="ic" aria-label="Mostrar ou esconder o PALCO"><span>🎭</span><small>PALCO</small></button>
+  </header>
+  <main class="corpo">
+    <section id="planilha" class="planilha" aria-label="Planilha"></section>
+    <div id="teclas" class="faixa-teclas" aria-label="Teclas do Excel"></div>
+    <section id="painel" class="painel" data-tam="cheio" aria-label="PALCO">
+      <div class="painel-pega" id="pega" role="button" aria-label="Arrastar o painel do PALCO"><i></i><span id="pegaTxt">PALCO</span></div>
+      <div id="app" class="painel-app"></div>
+    </section>
+  </main>
+</div>
+
+<div id="folha" class="folha" hidden role="dialog" aria-modal="true"><div class="folha-caixa"><div class="folha-topo"><b id="folhaTit"></b><button class="x" id="folhaX" aria-label="Fechar">✕</button></div><div class="folha-corpo" id="folhaCorpo"></div><div class="folha-bts" id="folhaBts"></div></div></div>
+<div id="aviso" class="aviso" role="status" hidden></div>
+
+<script src="motor/formula.js"></script>
+<script src="motor/formato.js"></script>
+<script src="motor/calc.js"></script>
+<script src="motor/ajuda.js"></script>
+<script src="motor/planilha.js"></script>
+<script src="motor/excel-shim.js"></script>
+<script src="tela/grafico.js"></script>
+<script src="tela/grade.js"></script>
+<script src="tela/fita.js"></script>
+<script src="palco-movel.js"></script>
+</body>
+</html>
