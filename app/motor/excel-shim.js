@@ -689,13 +689,17 @@
   var pendente = false;
   function avisa() { pasta.marcaSujo(); if (pendente) return; pendente = true; Promise.resolve().then(function () { pendente = false; pasta.muda("excel"); }); }
 
-  var fila = Promise.resolve();
+  var fila = Promise.resolve(), ativos = 0;
   P.instalaExcel = function (p, alvo) {
     pasta = p; alvo = alvo || G;
     var Excel = {
       run: function (a, b) {
         var fn = typeof a === "function" ? a : b;
-        var vez = fila.then(function () { var ctx = new Contexto(); return Promise.resolve().then(function () { return fn(ctx); }).then(function (r) { pasta.garante(); return r; }); });
+        // um Excel.run dentro de outro (o acerto da pista grava o placar enquanto confere) roda na hora, como no Excel de verdade;
+        // esperar na fila travava: o de fora espera o de dentro, e o de dentro espera o de fora acabar
+        function roda() { var ctx = new Contexto(); ativos++; return Promise.resolve().then(function () { return fn(ctx); }).then(function (r) { ativos--; pasta.garante(); return r; }, function (e) { ativos--; throw e; }); }
+        if (ativos > 0) return roda();
+        var vez = fila.then(roda);
         fila = vez.catch(function () {});
         return vez;
       },

@@ -138,6 +138,8 @@
           var L3 = []; for (var q = Math.min(i1, i2); q <= Math.max(i1, i2); q++) L3.push(new Ref(ctx.pasta.abas[q], n.r1, n.c1, n.r2, n.c2)); return new Ref3(L3); }
         var aba = n.aba ? ctx.pasta.aba(n.aba) : ctx.aba; if (!aba) return E.REF; return new Ref(aba, n.r1, n.c1, n.r2, n.c2);
       case "range": var a = avalia(n.a, ctx), b = avalia(n.b, ctx);
+        // 'LOJA A:LOJA C'!C5:C10: o intervalo vale em cada aba do grupo (soma 3D)
+        if (a instanceof Ref3 && b instanceof Ref) return new Ref3(a.refs.map(function (x) { return new Ref(x.aba, Math.min(x.r1, b.r1), Math.min(x.c1, b.c1), Math.max(x.r2, b.r2), Math.max(x.c2, b.c2)); }));
         if (!(a instanceof Ref) || !(b instanceof Ref)) return ehErr(a) ? a : ehErr(b) ? b : E.VAL;
         return new Ref(a.aba, Math.min(a.r1, b.r1), Math.min(a.c1, b.c1), Math.max(a.r2, b.r2), Math.max(a.c2, b.c2));
       case "spill": var s = avalia(n.a, ctx); if (!(s instanceof Ref)) return E.REF; var ext = s.aba.despejo(s.r1, s.c1); if (!ext) return E.REF; return new Ref(s.aba, s.r1, s.c1, s.r1 + ext[0] - 1, s.c1 + ext[1] - 1);
