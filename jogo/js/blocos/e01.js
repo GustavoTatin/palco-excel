@@ -78,12 +78,12 @@
         { id: "z6", forma: "situacao", roteiro: "e01-sit-tabela-furada" }
       ],
       salto: [
-        { id: "s1", tipo: "coluna", forma: "fazer", cfg: { saltos: 1 }, cena: ["O Ogro se escondeu no fim da trilha. São dezenas de linhas.", "O último item da fila guarda a bandeira."], pergunta: "Chegue à bandeira com poucos toques." },
+        { id: "s1", tipo: "coluna", forma: "fazer", cfg: { saltos: 1 }, cena: ["O Ogro se escondeu no fim da trilha. São dezenas de linhas.", "O último item da fila guarda a bandeira."], pergunta: "Chegue à bandeira com poucos toques.", dica: "A bandeira está na última célula cheia. Que salto para exatamente nela?" },
         { id: "s2", tipo: "coluna", forma: "prever", cfg: { saltos: 1 }, cena: ["O Celo vai apertar Ctrl + ↓ uma vez.", "Antes de saltar, um cavaleiro mede a distância."], pergunta: "Toque na célula onde o cursor vai parar." },
-        { id: "s3", tipo: "coluna", forma: "fazer", cfg: { saltos: 3 }, cena: ["A trilha tem buracos. A bandeira está depois do vazio.", "Uma ponte caiu no meio do caminho e deixou linhas vazias."], pergunta: "Chegue à bandeira contando cada parada." },
+        { id: "s3", tipo: "coluna", forma: "fazer", cfg: { saltos: 3, mapa: 1 }, cena: ["A trilha tem buracos. A bandeira está depois do vazio.", "Uma ponte caiu no meio do caminho e deixou linhas vazias."], pergunta: "Chegue à bandeira contando cada parada." },
         { id: "s4", tipo: "coluna", forma: "fazer", cfg: { curto: 1 }, cena: ["Cuidado: aqui a bandeira está perto, no meio do bloco."], pergunta: "Chegue à bandeira sem passar dela.", porque: "Ctrl + ↓ só para em bordas. Para uma célula no meio do bloco, bem perto, a seta sozinha resolve." },
-        { id: "s5", tipo: "coluna", forma: "fazer", cfg: { saltos: 1, meio: 1 }, cena: ["A bandeira está quase no fim, e o fim fica longe.", "O vigia parou um pouco antes da borda."], pergunta: "Chegue à bandeira. Dá para passar dela e voltar.", porque: "Salte até a borda com Ctrl + ↓ e volte com a seta sozinha. Saltar e corrigir é mais rápido que andar tudo." },
-        { id: "s6", tipo: "coluna", forma: "fazer", cfg: { saltos: 2, sobe: 1 }, cena: ["O Celo está no fim da trilha e esqueceu a espada lá atrás."], pergunta: "Volte até a bandeira." },
+        { id: "s5", tipo: "coluna", forma: "fazer", cfg: { saltos: 1, meio: 1 }, cena: ["O fim fica longe, e a bandeira está {N} antes dele.", "O vigia parou {N} antes da última célula cheia."], pergunta: "Chegue à bandeira. Dá para passar dela e voltar.", dica: "Que salto chega à última célula cheia? E como voltar {N}?", porque: "Salte até a borda com Ctrl + ↓ e volte com a seta sozinha. Saltar e corrigir é mais rápido que andar tudo." },
+        { id: "s6", tipo: "coluna", forma: "fazer", cfg: { saltos: 2, sobe: 1, mapa: 1 }, cena: ["O Celo está no fim da trilha e esqueceu a espada lá atrás."], pergunta: "Volte até a bandeira." },
         { id: "s7", tipo: "coluna", forma: "qual", cfg: {}, cena: ["O rastro mostra de onde o cursor saiu e onde ele parou."], pergunta: "Que tecla fez esse caminho de uma vez?" },
         { id: "s8", tipo: "coluna", forma: "prever", cfg: { saltos: 2 }, cena: ["Agora são dois saltos seguidos."], pergunta: "Ctrl + ↓ duas vezes. Onde o cursor para?" },
         { id: "z1", forma: "situacao", roteiro: "e01-sit-ultimo-preco" }
@@ -95,12 +95,12 @@
         { id: "e4", tipo: "rota", forma: "fazer", cfg: { par: 4, densidade: .38 }, cena: ["Quatro saltos, nenhum a mais.", "Aqui a primeira ideia quase sempre passa do ponto."], pergunta: "Ache a rota até a bandeira." }
       ],
       extremos: [
-        { id: "x1", tipo: "extremos", forma: "fazer", cfg: {}, cena: ["Ninguém sabe até onde vai este celeiro."], pergunta: "Vá à última célula usada, onde está a bandeira." },
+        { id: "x1", tipo: "extremos", forma: "fazer", cfg: {}, cena: ["Ninguém sabe até onde vai este celeiro."], pergunta: "Vá à última célula usada, onde está a bandeira.", dica: "Daqui não dá para ver o fim. Que comando vai direto à última célula usada?" },
         { id: "x2", tipo: "extremos", forma: "prever", cfg: {}, cena: ["Alguém deixou uma nota solta longe da lista.", "Repare no que está fora da tabela."], pergunta: "Onde Ctrl + End vai parar? Toque na célula." },
-        { id: "x3", tipo: "extremos", forma: "digita", cfg: {}, cena: ["O rei quer saber o tamanho do celeiro."], pergunta: "Qual é o número da última linha usada desta aba?" },
-        { id: "x4", tipo: "extremos", forma: "fazer", cfg: { canto: 1 }, cena: ["A bandeira está na última linha, mas na coluna A."], pergunta: "Chegue lá em no máximo dois toques.", porque: "Ctrl + End leva ao canto. Home sozinho volta para a coluna A da mesma linha." },
-        { id: "x5", tipo: "extremos", forma: "fazer", cfg: { volta: 1 }, cena: ["O Celo se perdeu no fim do mundo."], pergunta: "Volte para A1 num toque só." },
-        { id: "x6", tipo: "extremos", forma: "digita", cfg: { coluna: 1 }, cena: ["O mapa tem uma nota perdida lá para a direita."], pergunta: "Qual é a letra da última coluna usada?" }
+        { id: "x3", tipo: "extremos", forma: "digita", cfg: {}, cena: ["O rei quer saber o tamanho do celeiro."], pergunta: "Qual é o número da última linha usada desta aba?", dica: "Vá à última célula usada e leia a linha dela no endereço." },
+        { id: "x4", tipo: "extremos", forma: "fazer", cfg: { canto: 1 }, cena: ["A bandeira está na última linha, mas na coluna A."], pergunta: "Chegue lá em no máximo dois toques.", dica: "Um comando leva ao canto. Que tecla volta para a coluna A?", porque: "Ctrl + End leva ao canto. Home sozinho volta para a coluna A da mesma linha." },
+        { id: "x5", tipo: "extremos", forma: "fazer", cfg: { volta: 1 }, cena: ["O Celo se perdeu no fim do mundo."], pergunta: "Volte para A1 num toque só.", dica: "Que comando volta para A1, esteja onde estiver?" },
+        { id: "x6", tipo: "extremos", forma: "digita", cfg: { coluna: 1 }, cena: ["O mapa tem uma nota perdida lá para a direita."], pergunta: "Qual é a letra da última coluna usada?", dica: "Vá à última célula usada e leia a coluna dela no endereço." }
       ],
       irpara: [
         { id: "i1", tipo: "endereco", forma: "fazer", cfg: { pulos: 1 }, cena: ["A Bruxa escondeu o baú e deixou o endereço escrito.", "Um recado: \"está na célula que escrevi aí\"."], pergunta: "Vá direto ao baú, em um toque." },

@@ -19,18 +19,19 @@
   const TIPOS = {
     /* uma coluna com buracos: Ctrl+seta para de borda em borda */
     coluna(r, f) {
-      const c = ent(r, 1, 3), cel = {}, tom = {}, n = f.saltos || 1, B = [], perto = f.forma === "prever" || f.forma === "qual", ini = ent(r, 1, perto ? 2 : 3); let y = ini;
+      const c = ent(r, 1, 3), cel = {}, tom = {}, n = f.saltos || 1, B = [], perto = f.forma === "prever" || f.forma === "qual", ini = f.mapa ? 1 : ent(r, 1, perto ? 2 : 3); let y = ini;
       cel[end(y - 1, c)] = f.titulo || "TRILHA"; tom[end(y - 1, c)] = "cab";
       if (perto) { const a = ini > 1 ? 3 : ent(r, 3, 4), g = ent(r, 1, 2), b = ent(r, 2, 3); let k = y; for (let i = 0; i < a; i++) cel[end(k++, c)] = um(r, COISAS); k += g; const x = k; for (let i = 0; i < b; i++) cel[end(k++, c)] = um(r, COISAS); B.push([y, y + a - 1], [x, k - 1]); }
+      else if (f.mapa) { y = 1; const a = ent(r, 2, 3), g = ent(r, 1, 2), b = ent(r, 2, Math.min(3, 7 - a - g)), x = y + a + g; for (let i = 0; i < a; i++) cel[end(y + i, c)] = um(r, COISAS); for (let i = 0; i < b; i++) cel[end(x + i, c)] = um(r, COISAS); B.push([y, y + a - 1], [x, x + b - 1]); }
       else for (let i = 0; i < Math.ceil((n + 1) / 2) + 1; i++) { const t = ent(r, 14, i ? 90 : 60) * (f.longo ? 9 : 1); for (let k = 0; k < t; k++) cel[end(y + k, c)] = um(r, COISAS); B.push([y, y + t - 1]); y += t + ent(r, 2, 9); }
       Object.keys(cel).forEach((k) => { if (!tom[k]) tom[k] = "cheia"; }); if (c < 3 && r() < .6) B.forEach(([a, b]) => { for (let k = a; k <= b; k++) { cel[end(k, c + 1)] = ent(r, 2, 98); } });
       const sobe = f.sobe, comeco = sobe ? B[B.length - 1][1] : B[0][0], def = { abas: [{ nome: "Trilha", cel, tom }], cursor: end(comeco, c) }, dir = sobe ? "Ctrl+ArrowUp" : "Ctrl+ArrowDown";
       if (f.forma === "prever") { const k = f.saltos || 1, M = Me.nova(def), ideal = Array(k).fill(dir), alvo = andar(M, ideal); return { def, ideal, prever: alvo, mostra: ideal.map(Me.nomeTecla) }; }
       if (f.forma === "qual") { const M = Me.nova(def), fim = andar(M, [dir]), T = [dir, "ArrowDown", "PageDown", "Ctrl+ArrowRight"]; return { def, ideal: [dir], de: def.cursor, para: fim, opcoes: mistura(r, T), certa: dir }; }
-      const M = Me.nova(def); let ideal = Array(n).fill(dir), alvo;
-      if (f.meio) { const k = ent(r, 1, 2); ideal = ideal.concat(Array(k).fill(sobe ? "ArrowDown" : "ArrowUp")); }
+      const M = Me.nova(def); let ideal = Array(n).fill(dir), alvo, troca;
+      if (f.meio) { const k = ent(r, 1, 2); troca = { N: k > 1 ? "duas linhas" : "uma linha" }; ideal = ideal.concat(Array(k).fill(sobe ? "ArrowDown" : "ArrowUp")); }
       if (f.curto) ideal = Array(ent(r, 2, 3)).fill("ArrowDown");
-      alvo = andar(M, ideal); tom[alvo] = "bandeira"; return { def, ideal, alvo: { cursor: alvo }, toques: ideal.length };
+      alvo = andar(M, ideal); tom[alvo] = "bandeira"; return { def, ideal, alvo: { cursor: alvo }, toques: ideal.length, troca };
     },
     /* mapa que cabe na tela: planejar a rota. A caveira é onde não se pode parar */
     rota(r, f) {
