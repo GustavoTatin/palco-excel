@@ -1,7 +1,7 @@
 // PALCO no celular · funciona sem internet depois da primeira visita (guarda o app e o que já foi aberto)
-var CACHE = "palco-movel-v1";
+var CACHE = "palco-movel-v2";
 var BASE = ["./", "index.html", "app.css", "palco-movel.js", "manifest.webmanifest", "motor/formula.js", "motor/formato.js", "motor/calc.js", "motor/ajuda.js", "motor/planilha.js", "motor/excel-shim.js",
-  "tela/grafico.js", "tela/grade.js", "tela/fita.js", "icones/icone-192.png", "icones/icone-512.png", "../plataforma/app.js", "../plataforma/app.css", "../plataforma/modulos/motor.js", "../plataforma/celo/acenando.webp"];
+  "tela/grafico.js", "tela/grade.js", "tela/fita.js", "tela/controles.js", "vendor/three.module.min.js", "icones/icone-mask-512.png", "icones/apple-180.png", "icones/icone-192.png", "icones/icone-512.png", "../plataforma/app.js", "../plataforma/app.css", "../plataforma/modulos/motor.js", "../plataforma/celo/acenando.webp"];
 self.addEventListener("install", function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(BASE); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener("activate", function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 // rede primeiro (o professor publica correções), cópia guardada quando não houver internet
