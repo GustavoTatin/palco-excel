@@ -8,7 +8,7 @@ var SITE = "https://gustavotatin.github.io/palco-excel/";
 var CAT = {
   1: { t: "Ambiente do Excel e navegação", forma: "circulo", cor: "#7A1F2B", icone: "bau", des: "desafio",
        nomes: { "": "Caçador de Tesouros" }, hab: "navegação pelo teclado, Ir para, barra de status e seleção da região atual",
-       et: { diagnostico: "Diagnóstico · ponto de partida", aquec1: "Navegação Relâmpago", comando: "Navegar sem procurar", pista: "Pista Ninja · Navegação", reflexao: "Reflexão", desafio: "Desafio Caça ao Tesouro" } },
+       et: { diagnostico: "Diagnóstico · ponto de partida", aquec1: "Chegar e procurar", comando: "Selecionar e usar", pista: "Pista Ninja · Navegação", reflexao: "Reflexão", desafio: "Desafio Caça ao Tesouro" } },
   2: { t: "Seleção, edição e estrutura da planilha", forma: "escudo", cor: "#2B6CB0", icone: "chave", des: "desafio",
        nomes: { "": "Maratonista da Manipulação" }, hab: "seleção contínua e descontínua, inserir, excluir, ocultar e mover linhas, colunas e abas, congelar painéis e edição rápida",
        et: { aquec1: "Pista de Atalhos 1 · rodada 1", comando: "Arrumar sem bagunçar", aquec2: "Pista de Atalhos 1 · rodada 2", pista: "Pista Ninja · Estrutura e edição", desafio: "Desafio Maratona de Manipulação", reflexao: "Reflexão" } },
