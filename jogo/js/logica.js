@@ -45,6 +45,11 @@
     diabrete: { nome: "Diabrete", erro: "#DIV/0!",  vida: 1.1, atk: 1.0, cad: 1.5, vel: 60, larg: 70, licao: "Divisão por zero ou por célula vazia. Conserte o divisor.", jeito: "Na metade da vida, se divide em dois." },
     fantasma: { nome: "Fantasma", erro: "#NOME?",   vida: 1.15,atk: 1.0, cad: 1.8, vel: 48, larg: 68, voa: 14, licao: "O Excel não reconheceu um nome: função escrita errada ou texto sem aspas.", jeito: "Cada terceiro golpe passa direto por ele." },
     bruxa:    { nome: "Bruxa",    erro: "Circular", vida: 1.4, atk: 1.1, cad: 2.0, vel: 40, larg: 84, voa: 8, licao: "Referência circular: a fórmula usa a própria célula onde está.", jeito: "Gira em círculo e se cura sem parar." },
+    centolinha: { nome: "Centolinha", erro: "", vida: 1.2, atk: .9, cad: 1.7, vel: 42, larg: 150, esc: .8, alt: 66, passo: 1, licao: "Uma lista comprida, com um vão no meio. Ctrl + seta corre até a borda.", jeito: "Quando você acerta, ela se junta de novo." },
+    oca:      { nome: "Boca Oca",  erro: "",     vida: 1.15, atk: 1.0, cad: 1.6, vel: 50, larg: 90, alt: 84, passo: 1, licao: "Uma célula vazia no meio dos dados. O salto para nela.", jeito: "Vazia por dentro, até ganhar uma flor." },
+    placa:    { nome: "Placa Trocada", erro: "", vida: 1.0, atk: .9,  cad: 1.5, vel: 56, larg: 80, alt: 100, passo: 1, licao: "O endereço está ao contrário. Primeiro a coluna, depois a linha.", jeito: "Diz 3B quando queria dizer B3." },
+    guarda:   { nome: "Guarda-Abas", erro: "",   vida: 1.5, atk: 1.15, cad: 1.9, vel: 38, larg: 86, alt: 88, passo: 1, licao: "O dado existe, mas mora em outra aba ou longe da vista.", jeito: "Fecha a boca quando você acha o que ele escondia." },
+    senhor:   { nome: "Senhor do Labirinto", erro: "", vida: 1.6, atk: 1.2, cad: 2.2, vel: 28, larg: 128, esc: .74, alt: 150, passo: 1, licao: "Mistura todos os comandos do bloco.", jeito: "Não diz qual comando usar." },
     dragao:   { nome: "Dragão",   erro: "#REF!",    vida: 1.0, atk: 1.6, cad: 2.6, vel: 22, larg: 176, licao: "Referência perdida: apagaram a célula que a fórmula usava. Ctrl+Z traz de volta.", jeito: "Ficou furioso porque perdeu a sua referência." }
   };
 
@@ -102,7 +107,7 @@
   /* fase global: no bloco, os monstros pequenos acompanham a força que a pessoa já tinha */
   const fg = (S) => noBloco(S) ? Math.max(S.sv.bloco.fase, S.sv.maiorFase - 1) : (S.sv.jornada - 1) * TOTAL + S.sv.fase;
   /* a fase em que a pessoa está, seja do bloco ou da jornada de revisão */
-  function faseDe(S) { if (!noBloco(S)) { const F = FASES[S.sv.fase]; return { nome: F.nome, reg: F.reg, m: F.m, g: F.g, gn: F.gn, n: S.sv.fase, total: TOTAL }; } const B = blocoDe(S), F = B.fases[S.sv.bloco.fase]; return { nome: F.nome, reg: F.reg, m: F.bichos, g: F.chefe.bicho, gn: F.chefe.nome, n: S.sv.bloco.fase, total: B.fases.length, parte: F.parte, bloco: B, F }; }
+  function faseDe(S) { if (!noBloco(S)) { const F = FASES[S.sv.fase]; return { nome: F.nome, reg: F.reg, m: F.m, g: F.g, gn: F.gn, n: S.sv.fase, total: TOTAL }; } const B = blocoDe(S), F = B.fases[S.sv.bloco.fase]; return { nome: F.nome, reg: F.reg, lugar: F.lugar, m: F.bichos, g: F.chefe.bicho, gn: F.chefe.nome, n: S.sv.bloco.fase, total: B.fases.length, parte: F.parte, bloco: B, F }; }
   const esc = (S, r) => Math.pow(r, fg(S));
   const carta = (S, id) => S.sv.cartas[id] || 0;
   function atributos(S) {
@@ -149,7 +154,7 @@
   }
   function criar(S, tipo, x, op) {
     const m = MONSTROS[tipo], v = 54 * esc(S, 1.285) * m.vida * (fg(S) ? 1 : .6), a = 30 * esc(S, 1.292) * m.atk * (fg(S) ? 1 : .4);
-    const o = Object.assign({ id: S.prox++, tipo, x, y: m.voa || 0, vida: v, vidaMax: v, atk: a, cad: m.cad, t: .15 + S.rng() * .5, est: "anda", te: 0, kx: 0, v: 0, pas: S.rng() * 6, larg: m.larg, escala: 1, golpes: 0, casca: tipo === "ogro" ? 3 : 0, trava: 0, cura: 2.2 }, op || {});
+    const o = Object.assign({ id: S.prox++, tipo, x, y: m.voa || 0, vida: v, vidaMax: v, atk: a, cad: m.cad, t: .15 + S.rng() * .5, est: "anda", te: 0, kx: 0, v: 0, pas: S.rng() * 6, larg: m.larg, escala: 1, golpes: 0, casca: tipo === "ogro" ? 3 : 0, trava: 0, cura: 2.2 }, op || {}); if (m.esc) { o.escala *= m.esc; o.larg *= m.esc; }
     if (!S.sv.vistos[tipo]) { S.sv.vistos[tipo] = 1; S.ev.push({ e: "novoMonstro", tipo }); }
     S.ini.push(o); return o;
   }
@@ -171,7 +176,7 @@
         if (c === 3 || (c && k === 0)) o.trava = c === 1 ? 2.4 : 3.4;
         const q = [0, .12, .2, .28][carta(S, "filtro")]; if (q && r() < q) o.filtrar = true;
       }); }
-      else if (p.tipo === "escudo") { const C = F0.bloco.comandos[p.q[0]], o = criar(S, C.bicho, p.x + 190, { escudo: true, q: p.q, escala: 1.22, nome: F0.F.semNome ? "Escudo sem marca" : C.vilao, casca: 0, tE: 0 }); o.larg *= 1.18; o.vida = o.vidaMax *= 2; }
+      else if (p.tipo === "escudo") { const C = F0.bloco.comandos[p.q[0]], rod = S.rodaV || (S.rodaV = {}), nv = [[C.bicho, C.vilao]].concat(C.outros || []), V = nv[(rod[p.q[0]] = (rod[p.q[0]] === undefined ? 0 : rod[p.q[0]] + 1)) % nv.length], o = criar(S, V[0], p.x + 190, { escudo: true, q: p.q, escala: 1.22, nome: F0.F.semNome ? "Escudo sem marca" : V[1], casca: 0, tE: 0 }); o.larg *= 1.18; o.vida = o.vidaMax *= 2; }
       else if (p.tipo === "bau") S.bau = { x: p.x, trancado: p.trancado, aberto: false };
       else if (p.tipo === "fonte") S.fonte = { x: p.x, usada: false };
       else if (p.tipo === "pedra") S.pedra = { x: p.x, usada: false };
@@ -222,7 +227,7 @@
       else {
         /* cada bicho anda do seu jeito: quem pula só avança no ar */
         const quer = livre > 3 && o.x - S.x < 460 && !o.kx ? 1 : 0; o.pas += dt * (o.tipo === "gosma" ? 6.2 : o.tipo === "diabrete" ? 8.5 : 6) * (quer || Math.sin(o.pas) > .05 && !m.voa ? 1 : 0);
-        const ritmo = m.voa ? 1 : o.tipo === "ogro" || o.tipo === "dragao" ? .75 + .5 * Math.max(0, Math.sin(o.pas * 2)) : Math.max(0, Math.sin(o.pas)) * 3.1; o.v = quer ? m.vel * ritmo * (o.guard ? .8 : 1) : 0; o.x -= Math.min(o.v * dt, Math.max(0, livre));
+        const ritmo = m.voa ? 1 : o.tipo === "ogro" || o.tipo === "dragao" || m.passo ? .75 + .5 * Math.max(0, Math.sin(o.pas * 2)) : Math.max(0, Math.sin(o.pas)) * 3.1; o.v = quer ? m.vel * ritmo * (o.guard ? .8 : 1) : 0; o.x -= Math.min(o.v * dt, Math.max(0, livre));
         o.andando = quer;
         if (primeiro && livre <= 16 && !o.carregando) {
           o.t -= dt; if (o.t <= 0 && o.est !== "ataca") { o.est = "ataca"; o.te = 0; o.t = m.bate || .36; S.ev.push({ e: "monstroPrepara", id: o.id, bate: o.t }); }
