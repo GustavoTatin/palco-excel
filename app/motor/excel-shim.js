@@ -710,7 +710,7 @@
       HostType: { Excel: "Excel" }, PlatformType: { Android: "Android" }, EventType: {}
     };
   };
-  P.planilhaDe = planilhaDe;
+  P.planilhaDe = planilhaDe; P.leEndereco = leEndereco;
   // avisos para o motor (aluno mexeu numa célula)
   P.disparaMudanca = function (aba, end) { (aba.aoMudar || []).forEach(function (h) { try { h({ address: end, changeType: "RangeEdited", source: "Local", worksheetId: aba.id }); } catch (e) {} }); };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -83,6 +83,7 @@
   // ------------------------------------------------------------------ a grade
   grade = new P.Grade($("planilha"), pasta, {
     aviso: function (t, tipo) { ui.aviso(t, tipo); },
+    teclado: function () { return painel.dataset.tam !== "cheio" && $("folha").hidden; },
     aoEditar: function (sim) { document.body.classList.toggle("editando", sim); if (sim) { painelAntes = painel.dataset.tam; if (painel.dataset.tam !== "mini") poePainel("mini"); montaTeclas(); } else { if (painelAntes && painelAntes !== "mini") poePainel(painelAntes); painelAntes = null; montaTeclas(); } },
     atalho: function (k, ctrl, shift, alt) { return cmd.atalho(k, ctrl, shift, alt); },
     aoSelecionar: function () { mostraDicaValidacao(); if (grade.op.depoisToque) { var f = grade.op.depoisToque; grade.op.depoisToque = null; f(); } },
@@ -123,7 +124,9 @@
   }
   grade.el.rola.addEventListener("scroll", function () { Array.prototype.forEach.call(document.querySelectorAll(".dica-val"), function (x) { x.remove(); }); fechaListaVal(); }, { passive: true });
   // gráficos: tocar abre os elementos do gráfico; arrastar move
+  grade.controles = P.Controles(grade, ui, pasta);
   grade.ligaObjeto = function (el, g) {
+    if (g.ct) { grade.controles.liga(el, g); return; }
     var ini = null;
     el.addEventListener("pointerdown", function (e) { e.stopPropagation(); ini = { x: e.clientX, y: e.clientY, t: g.top, l: g.left, m: false }; el.setPointerCapture(e.pointerId); grade.objAtivo = g; grade.desenhaLogo(); });
     el.addEventListener("pointermove", function (e) { if (!ini) return; var dx = e.clientX - ini.x, dy = e.clientY - ini.y; if (Math.abs(dx) + Math.abs(dy) > 8) ini.m = true; if (ini.m) { g.left = Math.max(0, ini.l + dx * .75 / grade.zoom); g.top = Math.max(0, ini.t + dy * .75 / grade.zoom); grade.desenhaLogo(); } });
@@ -132,6 +135,7 @@
   // menu do toque longo
   grade.menu = function () { ui.menuLista("Célula " + P.colLetra(pasta.ativa.sel.ac + 1) + (pasta.ativa.sel.ar + 1), P.MENU_CEL(cmd)); };
   function menuAba(a) {
+    if (pasta.protegida) { ui.aviso("A estrutura da pasta está protegida: não dá para inserir, excluir, renomear, mover, ocultar nem reexibir abas. Desproteja em Fita › Revisão › Proteger Pasta de Trabalho."); return; }
     ui.menuLista("Aba " + a.nome, [
       ["Renomear", function () { ui.pergunta("Renomear Aba", "Nome", a.nome, function (n) { n = (n || "").trim(); if (!n || n === a.nome) return; if (/[\\\/?*\[\]:]/.test(n) || n.length > 31) { ui.aviso("Nome de aba inválido."); return; } grade.acao(function () { P.planilhaDe(a).name = n; }); grade.guias(); }); }],
       ["Excluir", function () { if (pasta.abas.length < 2) { ui.aviso("A pasta precisa ter pelo menos uma aba."); return; } grade.acao(function () { pasta.removeAba(a); }); grade.vaiAba(pasta.ativa); }],
@@ -211,6 +215,25 @@
     $("pegaTxt").textContent = txt.replace(/\s+/g, " ").trim().slice(0, 40);
     if (mapa && !painelAntes && painel.dataset.tam !== "cheio") poePainel("cheio");
   }).observe(R, { childList: true, subtree: false });
+  // o que só o Excel do computador faz: o app avisa dentro do PALCO, sem mudar o PALCO
+  var ENC = 0, NAO = {
+    21: "O Power Query (Dados › Obter Dados) só existe no Excel do computador. Aqui você acompanha a demonstração e entende cada passo; para fazer de verdade, use o Excel do laboratório. Toque em PULAR quando terminar.",
+    23: "Tabela dinâmica, segmentação de dados e gráfico dinâmico ainda não existem nesta versão do app. Aqui você acompanha a demonstração e a ideia de cada giro; para fazer, use o Excel do laboratório. Toque em PULAR quando terminar.",
+    25: "Macros e VBA (gravar, Alt+F11, rodar) só existem no Excel do computador. Aqui você lê o código e o que ele faria; para gravar e rodar, use o Excel do laboratório. Toque em PULAR quando terminar." };
+  var NAO_MAGICA = [[/SEGMENTA[ÇC][ÃA]O DE DADOS/, "A segmentação de dados ainda não existe nesta versão do app: acompanhe a demonstração e faça no Excel do laboratório. Toque em PULAR quando terminar."],
+    [/OUTRO ARQUIVO/, "No celular o app trabalha com uma pasta só, então o vínculo com outro arquivo fica para o Excel do laboratório. Acompanhe a demonstração e toque em PULAR."],
+    [/ANALISAR DADOS/, "Analisar Dados é a IA do Excel do computador (Microsoft 365) e não existe aqui. Acompanhe a demonstração e toque em PULAR."],
+    [/SCRIPTS DO OFFICE|GRAVAR A[ÇC][ÕO]ES/, "Os Scripts do Office (Automatizar) só existem no Excel do computador e na web. Acompanhe a demonstração e toque em PULAR."]];
+  function avisoMovel() {
+    var h1 = R.querySelector(".topo h1"), m = h1 && /ENCONTRO\s*(\d+)/.exec(h1.textContent); if (m) ENC = +m[1];
+    if (R.querySelector(".nota-movel")) return;
+    var txt = null, alvo = null;
+    var t = R.querySelector(".caixa .tarefa"); if (t) { NAO_MAGICA.forEach(function (x) { if (!txt && x[0].test(t.textContent.toUpperCase())) txt = x[1]; }); alvo = t.closest(".caixa"); }
+    if (!txt && NAO[ENC] && !R.querySelector(".m3d")) { txt = NAO[ENC]; alvo = R.querySelector(".caixa, .etapas"); }
+    if (!txt || !alvo) return;
+    var d = document.createElement("div"); d.className = "nota-movel"; d.innerHTML = "<b>📱 No celular</b>" + esc(txt); alvo.parentNode.insertBefore(d, alvo);
+  }
+  new MutationObserver(function () { try { avisoMovel(); } catch (e) {} }).observe(R, { childList: true, subtree: true });
   var tPainel = null;
   pasta.ouvintes.push(function (o) { if (o === "excel" || o === "abas" || o === "ativa") { if (painel.dataset.tam === "cheio" && !R.querySelector(".m3d, .etapas")) { clearTimeout(tPainel); tPainel = setTimeout(function () { poePainel("meio"); }, 60); } if (o === "abas" || o === "ativa") grade.guias(); grade.extensao(); grade.desenhaLogo(); } });
 

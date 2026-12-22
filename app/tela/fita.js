@@ -410,15 +410,126 @@
         ["⊕", "Linhas na Planilha", "", function () { c.inserir("lin"); }], ["⊕|", "Colunas na Planilha", "", function () { c.inserir("col"); }], ["🗒", "Nova Planilha", "Shift+F11", function () { c.g.acao(function () { var a = c.pasta.novaAba(); c.g.vaiAba(a); }); }], ["T", "Caixa de Texto", "", function () { c.ui.pergunta("Caixa de Texto", "Texto", "", function (t) { if (t) c.feito(function () { P.planilhaDe(c.aba()).shapes.addTextBox(t); }); }); }]] },
       { aba: "Fórmulas", itens: [["ƒx", "Inserir Função", "Shift+F3", function () { c.ui.inserirFuncao(); }], ["Σ", "AutoSoma", "Alt+=", function () { c.autoSoma(); }], ["x̄", "Média", "", function () { c.autoSoma("MÉDIA"); }], ["#", "Contar Números", "", function () { c.autoSoma("CONT.NÚM"); }], ["▲", "Máx", "", function () { c.autoSoma("MÁXIMO"); }], ["▼", "Mín", "", function () { c.autoSoma("MÍNIMO"); }],
         ["🏷", "Gerenciador de Nomes", "Ctrl+F3", function () { c.gerenciadorNomes(); }], ["🏷+", "Criar a partir da Seleção", "Ctrl+Shift+F3", function () { c.criarDaSelecao(); }], ["⤶", "Rastrear Precedentes", "Ctrl+[", function () { c.precedentes(); }], ["ƒ", "Mostrar Fórmulas", "Ctrl+'", function () { c.mostrarFormulas(); }], ["⟳", "Calcular Agora", "F9", function () { c.pasta.recalcula(); c.g.desenhaLogo(); }]] },
-      { aba: "Dados", itens: [["A→Z", "Classificar de A a Z", "", function () { c.classificar(false); }], ["Z→A", "Classificar de Z a A", "", function () { c.classificar(true); }], ["⇅", "Classificar...", "", function () { c.classificarDialogo(); }], ["⏷", "Filtro", "Ctrl+Shift+L", function () { c.filtro(); }],
+      { aba: "Dados", itens: [["A→Z", "Classificar de A a Z", "", function () { c.classificar(false); }], ["Z→A", "Classificar de Z a A", "", function () { c.classificar(true); }], ["⇅", "Classificar...", "", function () { c.classificarDialogo(); }], ["⏷", "Filtro", "Ctrl+Shift+L", function () { c.filtro(); }], ["🎯", "Atingir Meta", "", function () { c.atingirMeta(); }], ["▦", "Tabela de Dados", "", function () { c.tabelaDados(); }], ["🗂", "Gerenciador de Cenários", "", function () { c.cenarios(); }],
         ["✓", "Validação de Dados", "", function () { c.validacao(); }], ["⇶", "Remover Duplicatas", "", function () { c.removerDuplicatas(); }], ["⫼", "Texto para Colunas", "", function () { c.textoParaColunas(); }], ["⚡", "Preenchimento Relâmpago", "Ctrl+E", function () { c.preenchimentoRelampago(); }]] },
-      { aba: "Revisão", itens: [["💬", "Novo Comentário", "Ctrl+Alt+M", function () { c.anotacao("com"); }], ["🗒", "Nova Nota", "Shift+F2", function () { c.anotacao("nota"); }], ["🗑", "Excluir Comentário ou Nota", "", function () { c.apagaAnotacao(); }], ["🔒", "Proteger / Desproteger Planilha", "", function () { c.proteger(); }], ["🔓", "Desbloquear células (Proteção)", "Ctrl+1", function () { c.formatarCelulas(5); }]] },
+      { aba: "Desenvolvedor", itens: [["⇔", "Barra de Rolagem", "", function () { c.g.controles.inserir("rolagem"); }], ["⇕", "Botão de Rotação", "", function () { c.g.controles.inserir("rotacao"); }], ["☑", "Caixa de Seleção", "", function () { c.g.controles.inserir("caixa"); }],
+        ["◉", "Botão de Opção", "", function () { c.g.controles.inserir("opcao"); }], ["⬚", "Caixa de Grupo", "", function () { c.g.controles.inserir("grupo"); }], ["▾", "Caixa de Combinação", "", function () { c.g.controles.inserir("combinacao"); }], ["☰", "Caixa de Listagem", "", function () { c.g.controles.inserir("listagem"); }],
+        ["⚙", "Macros e VBA", "Alt+F11", function () { c.ui.aviso("Macros (VBA) e o Editor do Visual Basic só existem no Excel do computador. Aqui você estuda o código e o que ele faria; para gravar e rodar, use o Excel do laboratório."); }]] },
+      { aba: "Revisão", itens: [["🛡", "Proteger Pasta de Trabalho (Estrutura)", "", function () { c.protegerPasta(); }], ["💬", "Novo Comentário", "Ctrl+Alt+M", function () { c.anotacao("com"); }], ["🗒", "Nova Nota", "Shift+F2", function () { c.anotacao("nota"); }], ["🗑", "Excluir Comentário ou Nota", "", function () { c.apagaAnotacao(); }], ["🔒", "Proteger / Desproteger Planilha", "", function () { c.proteger(); }], ["🔓", "Desbloquear células (Proteção)", "Ctrl+1", function () { c.formatarCelulas(5); }]] },
       { aba: "Exibir", itens: [["❄", "Congelar Painéis", "", function () { c.congelar(); }], ["❄1", "Congelar Linha Superior", "", function () { c.congelar("lin"); }], ["❄A", "Congelar Primeira Coluna", "", function () { c.congelar("col"); }], ["#", "Linhas de Grade", "", function () { c.feito(function () { c.aba().grade = !c.aba().grade; }); }],
         ["🔍+", "Zoom +", "", function () { c.g.poeZoom(c.g.zoom * 1.15); }], ["🔍−", "Zoom −", "", function () { c.g.poeZoom(c.g.zoom / 1.15); }], ["100%", "Zoom 100%", "", function () { c.g.poeZoom(1); }],
         ["⊘", "Ocultar Linhas", "Ctrl+9", function () { c.ocultar("lin"); }], ["⊘|", "Ocultar Colunas", "Ctrl+0", function () { c.ocultar("col"); }], ["◎", "Reexibir Linhas", "", function () { c.ocultar("lin", true); }], ["◎|", "Reexibir Colunas", "", function () { c.ocultar("col", true); }]] }
     ];
   };
   // menu do botão direito (toque longo)
+  // ------------------------------------------------------------------ Teste de Hipóteses (Dados)
+  C.endCel = function (t) { var p = P.leEndereco(String(t || "").trim(), this.aba()); return p; };
+  // Atingir Meta: muda a célula variável até a fórmula chegar ao valor (método da secante, com bissecção de reserva)
+  C.atingirMeta = function () {
+    var self = this, a = this.aba(), s = a.sel, ini = P.endA1(s.ar, s.ac, s.ar, s.ac);
+    this.ui.folha("Atingir Meta", '<label>Definir célula</label><input id="amD" value="' + ini + '"><label>Para valor</label><input id="amV" inputmode="decimal"><label>Alternando célula</label><input id="amA">',
+      [["OK", function (f) {
+        var d, al, alvo = P.leDigitado(f.querySelector("#amV").value).v;
+        try { d = self.endCel(f.querySelector("#amD").value); al = self.endCel(f.querySelector("#amA").value); } catch (e) { self.ui.aviso("Referência inválida."); return false; }
+        var ad = d.aba, aa = al.aba, xd = ad.cel(d.r1, d.c1), xa = aa.cel(al.r1, al.c1);
+        if (!xd || !xd.f) { self.ui.aviso("A célula definida deve conter uma fórmula."); return false; }
+        if (xa && xa.f) { self.ui.aviso("A célula variável deve conter um valor, não uma fórmula."); return false; }
+        if (typeof alvo !== "number") { self.ui.aviso("Digite um número em Para valor."); return false; }
+        var orig = xa ? xa.v : null, res = null;
+        function F(x) { aa.escreveValor(al.r1, al.c1, x); self.pasta.garante(); var v = ad.valor(d.r1, d.c1); return typeof v === "number" ? v - alvo : NaN; }
+        var x0 = typeof orig === "number" ? orig : 0, x1 = x0 === 0 ? 1 : x0 * 1.1, f0 = F(x0), f1 = F(x1);
+        for (var i = 0; i < 100 && isFinite(f1); i++) {
+          if (Math.abs(f1) < 1e-7) { res = x1; break; }
+          var x2 = f1 === f0 ? x1 + 1 : x1 - f1 * (x1 - x0) / (f1 - f0); x0 = x1; f0 = f1; x1 = x2; f1 = F(x1);
+        }
+        if (res === null && isFinite(f1) && Math.abs(f1) < 1e-4) res = x1;
+        aa.escreveValor(al.r1, al.c1, orig); self.pasta.garante();
+        if (res === null) { self.ui.aviso("Atingir Meta com a célula " + P.endA1(d.r1, d.c1, d.r1, d.c1) + ": não encontrou uma solução."); return; }
+        self.feito(function () { aa.escreveValor(al.r1, al.c1, res); }, "Atingir Meta");
+        self.ui.aviso("Atingir Meta com a célula " + P.endA1(d.r1, d.c1, d.r1, d.c1) + ": encontrou uma solução. Valor de destino: " + P.formata(alvo, "General") + ".");
+      }], ["Cancelar"]]);
+    setTimeout(function () { var i = document.getElementById("amV"); if (i) i.focus(); }, 80);
+  };
+  // Tabela de Dados: a fórmula do canto, com a entrada da linha trocada pelo cabeçalho de cima e a da coluna pelo da esquerda
+  C.tabelaDados = function () {
+    var self = this, a = this.aba(), s = this.selUsada();
+    if (s.r2 - s.r1 < 1 || s.c2 - s.c1 < 1) { this.ui.aviso("Selecione a tabela inteira: a fórmula no canto de cima à esquerda, os valores de entrada na primeira linha e na primeira coluna."); return; }
+    this.ui.folha("Tabela de Dados", '<label>Célula de entrada da linha</label><input id="tdL"><label>Célula de entrada da coluna</label><input id="tdC">', [["OK", function (f) {
+      var tl = f.querySelector("#tdL").value.trim(), tc = f.querySelector("#tdC").value.trim(), L = null, K = null;
+      try { if (tl) L = self.endCel(tl); if (tc) K = self.endCel(tc); } catch (e) { self.ui.aviso("Referência de entrada inválida."); return false; }
+      if (!L && !K) { self.ui.aviso("Informe pelo menos uma célula de entrada."); return false; }
+      var canto = a.cel(s.r1, s.c1);
+      if (!canto || !canto.f) { self.ui.aviso("Ponha a fórmula no canto de cima à esquerda da seleção (" + P.endA1(s.r1, s.c1, s.r1, s.c1) + ")."); return false; }
+      function troca(f, alvo, nova) { if (!alvo) return f; var re = new RegExp("(^|[^A-Z0-9_!$])\\$?" + P.endA1(alvo.r1, alvo.c1, alvo.r1, alvo.c1).replace(/([A-Z]+)(\d+)/, "$1\\$?$2") + "(?![0-9A-Z(])", "g"); return f.replace(re, function (m0, p1) { return p1 + nova; }); }
+      self.feito(function () {
+        for (var r = s.r1 + 1; r <= s.r2; r++) for (var c = s.c1 + 1; c <= s.c2; c++) {
+          var f = canto.f; f = troca(f, L, P.endA1(s.r1, c, s.r1, c).replace(/(\d+)$/, "$$$1")); f = troca(f, K, "$" + P.endA1(r, s.c1, r, s.c1));
+          if (!L) f = f; a.escreveFormula(r, c, f);
+        }
+      }, "Tabela de Dados");
+      self.ui.aviso("Tabela de Dados pronta. No Excel do computador cada célula mostraria {=TABELA(" + (tl || "") + ";" + (tc || "") + ")}; aqui o app escreve a conta equivalente em cada célula.");
+    }], ["Cancelar"]]);
+  };
+  // Gerenciador de Cenários: guarda conjuntos de valores, mostra um de cada vez e monta a aba Resumo do cenário
+  C.cenarios = function () {
+    var self = this, a = this.aba(); a.cenarios = a.cenarios || [];
+    function lista() { return a.cenarios.length ? a.cenarios.map(function (c, i) { return '<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="cen" value="' + i + '"' + (i === 0 ? " checked" : "") + '> <b>' + P.esc(c.nome) + "</b> · " + P.esc(c.cels.join(";")) + "</label>"; }).join("") : '<p style="opacity:.7">Nenhum cenário definido. Escolha Adicionar.</p>'; }
+    function escolhido(f) { var r = f.querySelector("input[name=cen]:checked"); return r ? a.cenarios[+r.value] : null; }
+    this.ui.folha("Gerenciador de Cenários", '<div id="cnL">' + lista() + "</div>", [
+      ["Adicionar", function () { self.cenarioNovo(); return false; }],
+      ["Mostrar", function (f) { var c = escolhido(f); if (!c) return false; self.feito(function () { c.cels.forEach(function (e, i) { var p = self.endCel(e); p.aba.escreveValor(p.r1, p.c1, c.vals[i]); }); }, "Mostrar cenário"); }],
+      ["Resumo", function () { self.cenarioResumo(); return false; }],
+      ["Excluir", function (f) { var c = escolhido(f); if (c) a.cenarios.splice(a.cenarios.indexOf(c), 1); f.querySelector("#cnL").innerHTML = lista(); return false; }],
+      ["Fechar"]]);
+  };
+  C.cenarioNovo = function () {
+    var self = this, a = this.aba(), s = a.sel, sug = P.endA1(s.r1, s.c1, s.r2, s.c2);
+    this.ui.folha("Adicionar Cenário", '<label>Nome do cenário</label><input id="cnN"><label>Células variáveis (ex.: C6;C7 ou C6:C7)</label><input id="cnC" value="' + sug + '"><label>Valores, na mesma ordem, separados por ;</label><input id="cnV">', [["OK", function (f) {
+      var nome = f.querySelector("#cnN").value.trim(), cels = [], vals;
+      if (!nome) { self.ui.aviso("Dê um nome ao cenário."); return false; }
+      try { f.querySelector("#cnC").value.split(";").forEach(function (t) { var p = self.endCel(t); for (var r = p.r1; r <= p.r2; r++) for (var c = p.c1; c <= p.c2; c++) cels.push((p.aba !== a ? p.aba.nome + "!" : "") + P.endA1(r, c, r, c)); }); } catch (e) { self.ui.aviso("Células variáveis inválidas."); return false; }
+      var tv = f.querySelector("#cnV").value.trim();
+      vals = tv ? tv.split(";").map(function (x) { var d = P.leDigitado(x.trim()); return d.v; }) : cels.map(function (e) { var p = self.endCel(e); return p.aba.valor(p.r1, p.c1); });
+      if (vals.length !== cels.length) { self.ui.aviso("Informe um valor para cada célula variável (" + cels.length + ")."); return false; }
+      a.cenarios = (a.cenarios || []).filter(function (c) { return c.nome !== nome; }).concat([{ nome: nome, cels: cels, vals: vals }]);
+      setTimeout(function () { self.cenarios(); }, 0);
+    }], ["Cancelar", function () { setTimeout(function () { self.cenarios(); }, 0); }]]);
+  };
+  C.cenarioResumo = function () {
+    var self = this, a = this.aba(), L = a.cenarios || [];
+    if (!L.length) { this.ui.aviso("Defina pelo menos um cenário antes do Resumo."); return; }
+    this.ui.folha("Resumo do Cenário", '<label>Células de resultado</label><input id="crR" value="' + P.endA1(a.sel.r1, a.sel.c1, a.sel.r2, a.sel.c2) + '">', [["OK", function (f) {
+      var res = [], pasta = self.pasta;
+      try { f.querySelector("#crR").value.split(";").forEach(function (t) { if (!t.trim()) return; var p = self.endCel(t); for (var r = p.r1; r <= p.r2; r++) for (var c = p.c1; c <= p.c2; c++) res.push({ aba: p.aba, r: r, c: c }); }); } catch (e) { self.ui.aviso("Células de resultado inválidas."); return false; }
+      var cels = L[0].cels, orig = cels.map(function (e) { var p = self.endCel(e); return p.aba.valor(p.r1, p.c1); });
+      var col = [["Resumo do cenário", ""], ["", "Valores atuais:"]].map(function (l) { return l.concat(L.map(function (c, i) { return i === 0 && l[0] ? "" : (l[0] ? "" : c.nome); })); });
+      var linhas = [["Células variáveis:", ""].concat(L.map(function () { return ""; }))];
+      cels.forEach(function (e, i) { linhas.push(["$" + e.replace(/([A-Z]+)(\d+)/, "$1$$$2"), orig[i]].concat(L.map(function (c) { return c.vals[i]; }))); });
+      linhas.push(["Células de resultado:", ""].concat(L.map(function () { return ""; })));
+      var resultados = L.map(function (c) { c.cels.forEach(function (e, i) { var p = self.endCel(e); p.aba.escreveValor(p.r1, p.c1, c.vals[i]); }); pasta.garante(); return res.map(function (q) { return q.aba.valor(q.r, q.c); }); });
+      cels.forEach(function (e, i) { var p = self.endCel(e); p.aba.escreveValor(p.r1, p.c1, orig[i]); }); pasta.garante();
+      var atuais = res.map(function (q) { return q.aba.valor(q.r, q.c); });
+      res.forEach(function (q, j) { linhas.push(["$" + P.endA1(q.r, q.c, q.r, q.c).replace(/([A-Z]+)(\d+)/, "$1$$$2"), atuais[j]].concat(resultados.map(function (v) { return v[j]; }))); });
+      var nome = "Resumo do cenário", k = 2; while (pasta.aba(nome)) nome = "Resumo do cenário " + (k++);
+      self.feito(function () {
+        var nova = pasta.novaAba ? pasta.novaAba(nome) : pasta.adiciona(nome);
+        var T = col.concat(linhas);
+        T.forEach(function (l, r) { l.forEach(function (v, c) { if (v !== "" && v !== null && v !== undefined) nova.escreveValor(r + 1, c + 1, v); }); });
+        var fonte = cels.map(function (e) { var p = self.endCel(e); return p.aba.formato(p.r1, p.c1); }).concat(res.map(function (q) { return q.aba.formato(q.r, q.c); }));
+        fonte.forEach(function (nf, i) { var r = i < cels.length ? 4 + i : 5 + i; if (nf && nf !== "General") for (var c = 2; c <= 2 + L.length; c++) nova.garante(r, c).nf = nf; });
+        nova.largura && (nova.larg[1] = 150);
+        nova.poeFmt(1, 1, "neg", true); pasta.ativar(nova);
+      }, "Resumo do cenário");
+      pasta.muda("abas");
+    }], ["Cancelar"]]);
+  };
+
+  C.protegerPasta = function () {
+    var self = this, pasta = this.pasta;
+    if (pasta.protegida) { if (pasta.senhaPasta) { this.ui.pergunta("Desproteger Pasta de Trabalho", "Senha", "", function (t) { if (t !== pasta.senhaPasta) { self.ui.aviso("A senha fornecida não está correta."); return; } pasta.protegida = false; pasta.senhaPasta = null; self.ui.aviso("Estrutura da pasta desprotegida."); }, true); return; }
+      pasta.protegida = false; this.ui.aviso("Estrutura da pasta desprotegida."); return; }
+    this.ui.pergunta("Proteger Estrutura e Janelas", "Senha (opcional; no laboratório, deixe em branco)", "", function (t) { pasta.protegida = true; pasta.senhaPasta = t || null; self.ui.aviso("Estrutura protegida: as abas não podem ser inseridas, excluídas, renomeadas, movidas nem ocultadas."); }, true);
+  };
   // comentário (conversa, Ctrl+Alt+M) e nota (lembrete amarelo, Shift+F2)
   C.anotacao = function (tipo) {
     var self = this, a = this.aba(), s = a.sel, x = a.cel(s.ar, s.ac), atual = x && x[tipo] ? x[tipo].texto : "";

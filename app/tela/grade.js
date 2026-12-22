@@ -260,7 +260,7 @@
   };
   GP.objetos = function (a, sl, st) {
     var sobre = this.el.sobre, self = this, z = this.zoom;
-    var lista = (a.graficos || []).concat(a.formas || []);
+    var lista = (a.graficos || []).concat(a.formas || []).concat(a.controles || []);
     var vistos = {};
     lista.forEach(function (g) {
       var id = g.id || (g.id = "obj" + Math.random().toString(36).slice(2, 8)); vistos[id] = 1;
@@ -268,6 +268,7 @@
       if (!el) { el = document.createElement("div"); el.className = "pl-obj"; el.dataset.obj = id; sobre.appendChild(el); self.ligaObjeto(el, g); }
       var x = CAB_W + g.left / 0.75 * z - sl, y = CAB_H + g.top / 0.75 * z - st;
       el.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)"; el.style.width = (g.width / 0.75 * z) + "px"; el.style.height = (g.height / 0.75 * z) + "px";
+      if (g.ct && self.controles) { el.classList.add("pl-ct"); var sc = self.controles.assinatura(g) + g.width + "," + g.height + "," + z; if (el._sig !== sc) { el._sig = sc; el.innerHTML = self.controles.html(g, g.width / 0.75 * z, g.height / 0.75 * z); } el.classList.toggle("ativo", self.objAtivo === g); return; }
       var sig = JSON.stringify([g.tipo, g.titulo, g.texto, g.legenda, g.rotulos, g.rotSerie, g.eixo, g.cores, g.width, g.height, z, g.fonte ? P.seriesDoGrafico(g) : null]);
       if (el._sig !== sig) { el._sig = sig; el.innerHTML = g.fonte ? P.svgGrafico(g, g.width / 0.75 * z, g.height / 0.75 * z) : '<div class="pl-caixa" style="background:' + (g.cor || "#FFF") + '">' + esc(g.texto || "") + "</div>"; }
       el.classList.toggle("ativo", self.objAtivo === g);
@@ -284,8 +285,8 @@
     if (!this._alca) { this._alca = document.createElement("div"); this._alca.className = "pl-alca"; sobre.appendChild(this._alca); this._alcaP = document.createElement("div"); this._alcaP.className = "pl-alca pl-alca-p"; sobre.appendChild(this._alcaP); this.ligaAlcas(); }
     var mostra = !this.editando || !!this.apontar;
     this._alca.style.display = mostra ? "" : "none"; this._alcaP.style.display = this.editando ? "none" : "";
-    this._alca.style.transform = "translate(" + (R.x + R.w - 13) + "px," + (R.y + R.h + 2) + "px)";
-    this._alcaP.style.transform = "translate(" + (R.x + R.w + 4) + "px," + (R.y + R.h - 6) + "px)";
+    this._alca.style.transform = "translate(" + (R.x + R.w - 6) + "px," + (R.y + R.h - 6) + "px)";
+    this._alcaP.style.transform = "translate(" + (R.x + R.w + 18) + "px," + (R.y + R.h - 30) + "px)";
   };
   GP.ligaAlcas = function () {
     var self = this;
@@ -646,7 +647,7 @@
     form.addEventListener("input", function () { self.editando && (self.el.ed.value = form.value); self.aoDigitar(); });
     ed.addEventListener("input", function () { form.value = ed.value; self.aoDigitar(); });
     [form, ed].forEach(function (x) { x.addEventListener("keydown", function (e) { if (self.editando) { self.teclaEdicao(e); e.palcoTratou = true; } }); x.addEventListener("click", function () { self.apontar = null; self.autocompleta(); }); });
-    this.el.nova.onclick = function () { self.acao(function () { var a = self.pasta.novaAba(); self.vaiAba(a); }, "aba"); };
+    this.el.nova.onclick = function () { if (self.pasta.protegida) { if (self.op.aviso) self.op.aviso("A estrutura da pasta está protegida: não dá para inserir abas. Desproteja em Fita › Revisão › Proteger Pasta de Trabalho."); return; } self.acao(function () { var a = self.pasta.novaAba(); self.vaiAba(a); }, "aba"); };
   };
   GP.irPara = function (t) {
     var p = this.pasta, a = this.aba(), alvo = null;
@@ -694,7 +695,7 @@
     document.addEventListener("keydown", function (e) {
       if (self.editando || e.palcoTratou) return;
       var alvo = e.target; if (alvo && (alvo.tagName === "INPUT" || alvo.tagName === "TEXTAREA" || alvo.isContentEditable) && alvo !== self.el.ed) return;
-      if (!self.raiz.offsetParent) return;
+      if (!self.raiz.offsetParent || (self.op.teclado && !self.op.teclado())) return;
       var r = self.tecla(e.key, e.ctrlKey || e.metaKey, e.shiftKey, e.altKey);
       if (r) e.preventDefault();
     });
