@@ -5,7 +5,7 @@
   "use strict";
   const CA1 = raiz.CA1 = raiz.CA1 || {}, P = raiz.PlanilhaPalco;
   const SETA = { ArrowDown: [1, 0], ArrowUp: [-1, 0], ArrowRight: [0, 1], ArrowLeft: [0, -1] };
-  const NOME = { ArrowDown: "↓", ArrowUp: "↑", ArrowRight: "→", ArrowLeft: "←", PageDown: "Page Down", PageUp: "Page Up" };
+  const NOME = { ArrowDown: "↓", ArrowUp: "↑", ArrowRight: "→", ArrowLeft: "←", PageDown: "Page Down", PageUp: "Page Up", Space: "Espaço", Menos: "-", Mais: "+", Escape: "Esc" };
   const nomeTecla = (t) => t.split("+").map((x) => NOME[x] || x).join(" + ");
   const end = (r, c) => P.colLetra(c + 1) + (r + 1);
   function lerEnd(t) { const m = /^\$?([A-Z]{1,3})\$?(\d{1,7})$/.exec(String(t).trim().toUpperCase()); if (!m) return null; const c = P.colNum(m[1]) - 1, r = +m[2] - 1; return r >= 0 && r < P.MAXR && c < P.MAXC ? [r, c] : null; }
@@ -16,6 +16,7 @@
   function novaMesa(def) {
     const p = new P.Pasta(), M = { pasta: p, abas: [], i: def.aba || 0, linhas: def.linhas || 8, toques: 0, st: { media: 1, contagem: 1, soma: 1 }, hist: [] };
     def.abas.forEach((d, k) => { const a = k ? p.novaAba(d.nome) : p.abas[0]; a.nome = d.nome; for (const id in d.cel) { const q = lerEnd(id); a.escreveValor(q[0], q[1], d.cel[id]); } M.abas.push({ a, nome: d.nome, tom: Object.assign({}, d.tom), sel: { r1: 0, c1: 0, r2: 0, c2: 0, ar: 0, ac: 0, pr: 0, pc: 0 } }); });
+    if (def.some) { (def.some.linhas || []).forEach((i) => { M.abas[0].a.linOculta[i] = true; }); (def.some.colunas || []).forEach((i) => { M.abas[0].a.colOculta[i] = true; }); }
     p.marcaSujo(); p.garante(); if (def.cursor) por(M, ...lerEnd(def.cursor)); return M;
   }
   const at = (M) => M.abas[M.i], sel = (M) => at(M).sel;
@@ -52,20 +53,23 @@
   }
   function barra(M) {
     const a = at(M).a, s = sel(M), u = a.usado(); let n = 0, k = 0, soma = 0, mi = Infinity, ma = -Infinity;
-    for (let r = s.r1; r <= Math.min(s.r2, u.r2); r++) for (let c = s.c1; c <= Math.min(s.c2, u.c2); c++) { const v = a.valor(r, c); if (v === null || v === undefined || v === "") continue; n++; if (typeof v === "number") { k++; soma += v; mi = Math.min(mi, v); ma = Math.max(ma, v); } }
-    return { n, k, soma, media: k ? soma / k : null, min: k ? mi : null, max: k ? ma : null, uma: s.r1 === s.r2 && s.c1 === s.c2 };
+    for (const q of [s].concat(s.outras || [])) for (let r = q.r1; r <= Math.min(q.r2, u.r2); r++) for (let c = q.c1; c <= Math.min(q.c2, u.c2); c++) { const v = a.valor(r, c); if (v === null || v === undefined || v === "") continue; n++; if (typeof v === "number") { k++; soma += v; mi = Math.min(mi, v); ma = Math.max(ma, v); } }
+    return { n, k, soma, media: k ? soma / k : null, min: k ? mi : null, max: k ? ma : null, uma: s.r1 === s.r2 && s.c1 === s.c2 && !s.outras };
   }
   /* um passo de qualquer tipo, escrito como dado: "Ctrl+End", {ir:"AZ417"}, {pega:"alca", ate:"B9"}, {em:"B4"} */
   function faz(M, p) {
+    if (CA1.mesa.extra) { const x = CA1.mesa.extra(M, p); if (x !== undefined) return x; }
     if (typeof p === "string") return tecla(M, p); if (p.ir) return irPara(M, p.ir); if (p.em) { const q = lerFaixa(p.em); at(M).sel = { r1: q.r1, c1: q.c1, r2: q.r2, c2: q.c2, ar: q.r1, ac: q.c1, pr: q.r2, pc: q.c2 }; return true; }
     if (p.pega) { const q = lerEnd(p.ate); return arrasta(M, p.pega, q[0], q[1], p.ctrl); } if (p.acha) return acha(M, p.acha); if (p.liga) { M.st[p.liga] = 1; return true; } if (p.digita !== undefined) return true; return false;
   }
-  const mostraPasso = (p) => typeof p === "string" ? nomeTecla(p) : p.ir ? "F5, " + p.ir + ", Enter" : p.acha ? "Ctrl + L, " + p.acha : p.em ? "Clique em " + p.em : p.pega ? (p.pega === "alca" ? "Puxar pela alça" : p.pega === "borda" ? (p.ctrl ? "Ctrl + arrastar pela borda" : "Arrastar pela borda") : "Selecionar até " + p.ate) : p.liga ? "Ligar " + { max: "Máximo", min: "Mínimo", contnum: "Contagem Numérica" }[p.liga] : "Responda " + p.digita;
+  const mostraPasso = (p) => typeof p === "string" ? nomeTecla(p) : CA1.mesa.mostraExtra && CA1.mesa.mostraExtra(p) ? CA1.mesa.mostraExtra(p) : p.ir ? "F5, " + p.ir + ", Enter" : p.acha ? "Ctrl + L, " + p.acha : p.em ? "Clique em " + p.em : p.pega ? (p.pega === "alca" ? "Puxar pela alça" : p.pega === "borda" ? (p.ctrl ? "Ctrl + arrastar pela borda" : "Arrastar pela borda") : "Selecionar até " + p.ate) : p.liga ? "Ligar " + { max: "Máximo", min: "Mínimo", contnum: "Contagem Numérica" }[p.liga] : "Responda " + p.digita;
   /* chegou? */
   const norm = (v) => String(v).trim().toUpperCase().replace(/\./g, "").replace(/\s+/g, " ");
   function chegou(M, alvo, resp) {
     const s = sel(M);
     if (alvo.aba !== undefined && M.i !== alvo.aba) return false;
+    if (alvo.estado) return !M.edita && CA1.mesa.estado(M) === alvo.estado;
+    if (alvo.areas) return !M.edita && CA1.mesa.areas(M) === alvo.areas;
     if (alvo.cursor) { const q = lerEnd(alvo.cursor); return s.ar === q[0] && s.ac === q[1] && s.r1 === s.r2 && s.c1 === s.c2; }
     if (alvo.sel) return faixa(s) === alvo.sel;
     if (alvo.mundo) { const a = at(M).a; return Object.keys(alvo.mundo).every((id) => { const q = lerEnd(id), v = a.valor(q[0], q[1]), w = alvo.mundo[id]; return w === "" ? v === null || v === undefined || v === "" : norm(v) === norm(w); }); }

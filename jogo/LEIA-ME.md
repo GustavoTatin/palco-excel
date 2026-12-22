@@ -15,8 +15,13 @@ Jogo de celular em que o Celo caminha sozinho e cada monstro tem um escudo: um p
 
 Um bloco é conteúdo, não código. `js/blocos/e01.js` diz os comandos, as situações e as fases; `js/problemas.js` sorteia os dados de cada tipo de situação e o motor do PALCO (`motor/`, cópia de `app/motor`) confere a resposta. `roteiros/e01.js` é gerado do roteiro do método com `fonte/roteiro.sh` e alimenta o Campo de Treino.
 
+O bloco 2 (`js/blocos/e02.js`) segue a mesma receita, com os sorteios dele no próprio arquivo. A resposta certa não é escrita à mão: o caminho ideal roda no motor e o resultado vira o pedido, então outro caminho que chegue lá também vale. Para um bloco novo: gerar o roteiro (`fonte/roteiro.sh`), escrever `js/blocos/eNN.js`, somar as duas linhas no `index.html` e, se houver comando novo de planilha, uma operação em `js/mesa-ops.js`.
+
+Cada bloco herda os comandos e as situações dos anteriores (é de onde sai a revisão). No save, fase, estrelas e vitórias são de cada bloco (`bloco` é o atual, `blocos` guarda os outros), e o que a pessoa sabe (`dom`, `lic`, `voltar`) é um só. Todos os blocos ficam abertos no Mapa, para acompanhar a aula.
+
 | Arquivo | O que faz |
 | --- | --- |
+| `js/mesa-ops.js` | o que muda a planilha: inserir, excluir, ocultar, congelar, escrever, substituir, encaixar e abas |
 | `js/mesa.js` | a mini planilha, sem tela: cursor, seleção, teclas e mouse |
 | `js/problemas.js` | tipos de situação e botões de cada luta |
 | `js/folhinha.js` | a mini planilha na tela e a luta |

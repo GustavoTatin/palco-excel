@@ -93,19 +93,28 @@
     return { v: 1, fase: 0, jornada: 1, moedas: 0, nv: 1, xp: 0, album: {}, rapida: { i: 0, v: 0 }, dias: 0, dia: "", encontro: 0, furia: 0, colecao: {}, equip: { arma: null, escudo: null, elmo: null, armadura: null }, travado: {},
       forja: { arma: 0, escudo: 0, elmo: 0, armadura: 0 }, cartas: {}, comp: { coruja: false, filhote: false }, conceitos: {}, revisar: [], recentes: [],
       cont: { mortes: 0, acertos: 0, erros: 0, seq: 0, melhorSeq: 0, rapidos: 0, forjas: 0, familias: 0, melhorRar: 0, dominados: 0, dragoes: 0 },
-      missoes: {}, vistos: {}, visual: { cor: "verde" }, arena: { pos: 0, v: 0, d: 0, sombra: 0, n: 0 }, modo: "bloco", bloco: { id: "E01", fase: 0, maior: 0, dom: {}, voltar: [], estr: {}, rec: [], lic: {}, fim: 0, avisado: 0 }, visto: Date.now(), maiorFase: 0, coragem: 0, auto: { equipar: true, carta: true, forja: false } };
+      missoes: {}, vistos: {}, visual: { cor: "verde" }, arena: { pos: 0, v: 0, d: 0, sombra: 0, n: 0 }, modo: "bloco", bloco: { id: "E01", fase: 0, maior: 0, dom: {}, voltar: [], estr: {}, rec: [], lic: {}, fim: 0, avisado: 0 }, blocos: {}, visto: Date.now(), maiorFase: 0, coragem: 0, auto: { equipar: true, carta: true, forja: false } };
   }
   function juntar(base, s) { // aceita save antigo sem quebrar
     if (!s || typeof s !== "object" || s.v !== 1) return base;
     for (const k in base) if (s[k] !== undefined && s[k] !== null && typeof s[k] === typeof base[k])
       base[k] = (typeof base[k] === "object" && !Array.isArray(base[k])) ? Object.assign(base[k], s[k]) : s[k];
-    base.fase = Math.max(0, Math.min(TOTAL - 1, base.fase | 0)); base.bloco.fase = Math.max(0, Math.min(CA1.BLOCOS ? CA1.BLOCOS[0].fases.length - 1 : 0, base.bloco.fase | 0)); return base;
+    base.fase = Math.max(0, Math.min(TOTAL - 1, base.fase | 0)); if (CA1.BLOCOS) { const B = CA1.BLOCOS.find((b) => b.id === base.bloco.id) || CA1.BLOCOS[0]; base.bloco.id = B.id; base.bloco.fase = Math.max(0, Math.min(B.fases.length - 1, base.bloco.fase | 0)); base.bloco.maior = Math.max(base.bloco.fase, Math.min(B.fases.length - 1, base.bloco.maior | 0)); } return base;
   }
 
   /* ---------- números ---------- */
   const noBloco = (S) => S.sv.modo === "bloco" && !!CA1.BLOCOS, blocoDe = (S) => CA1.BLOCOS.find((b) => b.id === S.sv.bloco.id) || CA1.BLOCOS[0];
+  /* um bloco novo soma os comandos e as situações dos anteriores: é de lá que sai a revisão. "proprios" são os que ele ensina */
+  (CA1.BLOCOS || []).forEach((B, i, T) => { B.proprios = Object.keys(B.comandos); if (i) { B.comandos = Object.assign({}, T[i - 1].comandos, B.comandos); B.situacoes = Object.assign({}, T[i - 1].situacoes, B.situacoes); } });
+  const tudo = () => CA1.BLOCOS[CA1.BLOCOS.length - 1], nBloco = (id) => CA1.BLOCOS.findIndex((b) => b.id === id) + 1, licaoDe = (id) => { for (const k in CA1.ROTEIROS || {}) { const q = CA1.ROTEIROS[k].comandos.find((c) => c.id === id); if (q) return q; } return null; };
+  /* cada bloco guarda sua fase, estrelas e vitórias. O que a pessoa sabe (dom, lic, voltar) é um só para todos */
+  const DOBLOCO = ["fase", "maior", "estr", "fim"], noSave = (sv, id) => sv.bloco.id === id ? sv.bloco : (sv.blocos && sv.blocos[id]) || { fase: 0, maior: 0, estr: {}, fim: 0 };
+  const fasesVencidas = (sv) => CA1.BLOCOS.reduce((n, B) => n + Object.keys(noSave(sv, B.id).estr || {}).length, 0);
+  function poeBloco(S, id) { const b = S.sv.bloco; if (b.id === id || !nBloco(id)) return; const g = {}; DOBLOCO.forEach((k) => { g[k] = b[k]; }); S.sv.blocos = Object.assign({}, S.sv.blocos, { [b.id]: g }); const n = noSave(S.sv, id); DOBLOCO.forEach((k) => { b[k] = k === "estr" ? Object.assign({}, n[k]) : n[k] || 0; }); b.id = id; }
   /* fase global: no bloco, os monstros pequenos acompanham a força que a pessoa já tinha */
-  const fg = (S) => noBloco(S) ? Math.max(S.sv.bloco.fase, S.sv.maiorFase - 1) : (S.sv.jornada - 1) * TOTAL + S.sv.fase;
+  /* do bloco 2 em diante eles crescem mais devagar: quem não melhora as peças também chega ao fim */
+  const fgB = (S) => { const m = Math.max(S.sv.bloco.fase, S.sv.maiorFase - 1); return nBloco(S.sv.bloco.id) > 1 && m > 6 ? 6 + Math.floor((m - 6) * .45) : m; };
+  const fg = (S) => noBloco(S) ? fgB(S) : (S.sv.jornada - 1) * TOTAL + S.sv.fase;
   /* a fase em que a pessoa está, seja do bloco ou da jornada de revisão */
   function faseDe(S) { if (!noBloco(S)) { const F = FASES[S.sv.fase]; return { nome: F.nome, reg: F.reg, m: F.m, g: F.g, gn: F.gn, n: S.sv.fase, total: TOTAL }; } const B = blocoDe(S), F = B.fases[S.sv.bloco.fase]; return { nome: F.nome, reg: F.reg, lugar: F.lugar, m: F.bichos, g: F.chefe.bicho, gn: F.chefe.nome, n: S.sv.bloco.fase, total: B.fases.length, parte: F.parte, bloco: B, F }; }
   const esc = (S, r) => Math.pow(r, fg(S));
@@ -406,7 +415,7 @@
 
   /* ---------- fim de fase ---------- */
   /* ---------- bloco: pedir, conferir e guardar o que a pessoa sabe ---------- */
-  function sabidos(S) { const B = blocoDe(S), s = new Set(); for (let i = 0; i <= S.sv.bloco.fase; i++) B.fases[i].novos.forEach((c) => s.add(c)); return s; }
+  function sabidos(S) { const B = blocoDe(S), s = new Set(); CA1.BLOCOS.slice(0, nBloco(B.id) - 1).forEach((q) => q.proprios.forEach((c) => s.add(c))); for (let i = 0; i <= S.sv.bloco.fase; i++) B.fases[i].novos.forEach((c) => s.add(c)); return s; }
   function escolherSit(S, cmd, id, evita) {
     const B = blocoDe(S), b = S.sv.bloco, L = B.situacoes[cmd]; if (id && id !== "*") return L.find((q) => q.id === id);
     let V = L.filter((q) => q.id !== evita && !b.rec.includes(q.id)); if (!V.length) V = L.filter((q) => q.id !== evita); if (!V.length) V = L; return V[Math.floor(S.rng() * V.length)];
@@ -426,7 +435,7 @@
   function anota(S, p, R, apoio, volta) {
     const b = S.sv.bloco, sv = S.sv, cmd = p.cmd, d = b.dom[cmd] = b.dom[cmd] || { ok: 0, erro: 0, seq: 0, nv: 0, sits: [] }, so = R.ok && !R.ajuda && apoio >= 2, nv0 = d.nv;
     d.h = (d.h || []).concat([[R.ok ? 1 : 0, R.ms ? Math.max(1, Math.round(R.ms / 100)) : 0, R.ajuda || apoio < 2 ? 1 : 0]]).slice(-12);
-    if (R.ok) { d.ok++; sv.cont.acertos++; sv.cont.seq++; sv.cont.melhorSeq = Math.max(sv.cont.melhorSeq, sv.cont.seq); if (so) { d.seq++; if (!d.sits.includes(p.id)) d.sits.push(p.id); } d.nv = Math.max(d.nv, so ? (d.seq >= 2 && (d.sits.length >= 2 || blocoDe(S).situacoes[cmd].length === 1) ? 3 : 2) : 1); if (so || volta) b.voltar = b.voltar.filter((v) => v.cmd !== cmd); }
+    if (R.ok) { d.ok++; sv.cont.acertos++; sv.cont.seq++; sv.cont.melhorSeq = Math.max(sv.cont.melhorSeq, sv.cont.seq); if (so) { d.seq++; if (!d.sits.includes(p.id)) d.sits.push(p.id); } d.nv = Math.max(d.nv, so ? (d.seq >= 2 && (d.sits.length >= 2 || tudo().situacoes[cmd].length === 1) ? 3 : 2) : 1); if (so || volta) b.voltar = b.voltar.filter((v) => v.cmd !== cmd); }
     else { d.erro++; d.seq = 0; d.nv = Math.max(1, Math.min(d.nv, 2)); sv.cont.erros++; sv.cont.seq = 0; if (!b.voltar.some((v) => v.cmd === cmd)) b.voltar.push({ cmd }); }
     sv.cont.dominados = Object.values(b.dom).filter((q) => q.nv >= 3).length + Object.values(sv.conceitos).filter((q) => q.seq >= 2).length; return d.nv > nv0 ? d.nv : 0;
   }
@@ -440,13 +449,13 @@
     else { const K = 26 * esc(S, 1.19), d = S.vidaMax * .24 * (.55 + .45 * K / (K + A.def)); S.ev.push({ e: "contragolpe", id: o.id, v: d }); S.vida -= d; o.errSeq = (o.errSeq || 0) + 1; o.refaz = [E.p.cmd, "*", Math.max(0, E.apoio - 1)]; o.tE = -1.2; o.t = 1.6; if (S.vida <= 0) cair(S); }
   }
   function depoisDaLicao(S, pulou) { const E = S.espera; if (!E || E.tipo !== "licao") return; S.espera = null; if (E.denovo) curar(S, .5); const o = S.ini.find((q) => q.id === E.id); if (o) o.tE = .35; void pulou; }
-  function irPara(S, i) { const b = S.sv.bloco; if (i < 0 || i > b.maior || i >= blocoDe(S).fases.length) return false; b.fase = i; S.espera = null; iniciarFase(S); return true; }
+  function irPara(S, i, id) { if (id) { const g = noSave(S.sv, id); if (i < 0 || i > g.maior || !nBloco(id)) return false; poeBloco(S, id); S.sv.modo = "bloco"; } const b = S.sv.bloco; if (i < 0 || i > b.maior || i >= blocoDe(S).fases.length) return false; b.fase = i; S.espera = null; iniciarFase(S); return true; }
   function trocarModo(S, m) { S.sv.modo = m; S.espera = null; iniciarFase(S); }
 
   function fimDeFase(S) {
     if (noBloco(S)) {
       const b = S.sv.bloco, i = b.fase, B = blocoDe(S), ult = i === B.fases.length - 1, e = 1 + (S.errosF <= 2 ? 1 : 0) + (S.ajudasF === 0 && S.errosF <= 1 ? 1 : 0), novo = !b.estr[i]; b.estr[i] = Math.max(b.estr[i] || 0, e); b.maior = Math.max(b.maior, Math.min(B.fases.length - 1, i + 1)); S.sv.coragem = 0; let comp = null; if (i === 1 && !S.sv.comp.coruja) { S.sv.comp.coruja = true; comp = "coruja"; } if (ult) b.fim++;
-      const it = gerarItem(S, Math.min(3, (e === 3 ? 1 : 0) + (i === 3 || ult ? 1 : 0))); receber(S, it); S.sv.maiorFase = Math.max(S.sv.maiorFase, novo ? i + 1 : 0); S.espera = { tipo: ult ? "fimBloco" : "fim", bloco: true, fase: i, estrelas: e, erros: S.errosF, ajudas: S.ajudasF, item: it, moedas: S.ganhos.moedas, xp: S.ganhos.xp, perfeito: S.perfeito, comp, cartas: [] }; S.ev.push({ e: "fimFase" }); return;
+      const it = gerarItem(S, Math.min(3, (e === 3 ? 1 : 0) + (i === 3 || ult ? 1 : 0))); receber(S, it); S.sv.maiorFase = Math.max(S.sv.maiorFase, novo ? fasesVencidas(S.sv) : 0); S.espera = { tipo: ult ? "fimBloco" : "fim", bloco: true, fase: i, estrelas: e, erros: S.errosF, ajudas: S.ajudasF, item: it, moedas: S.ganhos.moedas, xp: S.ganhos.xp, perfeito: S.perfeito, comp, cartas: [] }; S.ev.push({ e: "fimFase" }); return;
     }
     const sv = S.sv, ult = sv.fase === TOTAL - 1; sv.coragem = 0; const novo = {};
     if (sv.fase === 3 && !sv.comp.coruja) { sv.comp.coruja = true; novo.comp = "coruja"; }
@@ -476,7 +485,7 @@
     const sv = S.sv; if (sv.dia === hoje) return null; sv.dia = hoje; sv.dias++; const k = (sv.dias - 1) % 7, m = Math.round((30 + 14 * k) * esc(S, 1.2)); moedas(S, m); let it = null; if (k % 2 === 1 || k === 6) { it = gerarItem(S, k === 6 ? 2 : 1); receber(S, it); S.ev = []; }
     return { dias: sv.dias, casa: k, moedas: m, item: it };
   }
-  Object.assign(CA1, { anota, sabidos, comPeca, JEITO, faseDe, noBloco, blocoDe, resolver, seguirDesafio, depoisDaLicao, irPara, trocarModo, usarFuria, tocar, metaAtual, presente, multForja, METAS, RARIDADES, FAMILIAS, SLOTS, SLOT_NOME, CARTAS, MONSTROS, FASES, REGIOES, MISSOES, TOTAL, semente, saveNovo, novoJogo, passo, atributos, poder, custoForja, xpPara, arma, equipar, forjar, forjarTudo,
+  Object.assign(CA1, { tudo, nBloco, licaoDe, noSave, fasesVencidas, poeBloco, anota, sabidos, comPeca, JEITO, faseDe, noBloco, blocoDe, resolver, seguirDesafio, depoisDaLicao, irPara, trocarModo, usarFuria, tocar, metaAtual, presente, multForja, METAS, RARIDADES, FAMILIAS, SLOTS, SLOT_NOME, CARTAS, MONSTROS, FASES, REGIOES, MISSOES, TOTAL, semente, saveNovo, novoJogo, passo, atributos, poder, custoForja, xpPara, arma, equipar, forjar, forjarTudo,
     responder, seguirGolpe, escolherCarta, continuar: (S) => { if (S.espera && !(S.espera.cartas && S.espera.cartas.length) && /^(fim|fimBloco|vitoria)$/.test(S.espera.tipo)) proxima(S); }, levantar, missoesProntas, pegarMissao, tesouroParado, gerarItem, receber, iniciarFase, faseGlobal: fg, formulaDe });
   if (typeof module !== "undefined") module.exports = CA1;
 })(typeof window !== "undefined" ? window : globalThis);

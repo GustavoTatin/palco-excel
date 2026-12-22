@@ -140,7 +140,7 @@
   const DONO = (q) => typeof q !== "string" ? null : /^Ctrl\+Shift/.test(q) ? "selecao" : /^Shift/.test(q) ? "estica" : /^Ctrl\+Arrow/.test(q) ? "salto" : /^(Ctrl\+(End|Home)|Home)$/.test(q) ? "extremos" : q === "F5" ? "irpara" : /^Page/.test(q) ? "pagina" : /^Ctrl\+Page/.test(q) ? "abas" : q === "Ctrl+L" ? "localizar" : q === "Ctrl+T" ? "regiao" : null;
   const botaoDe = (q) => typeof q === "string" ? q : q.ir ? "F5" : q.acha ? "Ctrl+L" : q;
   function baralho(r, p, sabe) {
-    if (p.forma === "prever" || p.forma === "qual" || p.forma === "escolha" || (p.tipo === "endereco" && p.forma === "digita")) return [];
+    if (p.forma === "prever" || p.forma === "qual" || p.forma === "escolha" || p.forma === "viu" || (p.tipo === "endereco" && p.forma === "digita")) return [];
     if (p.tipo === "ponteiro" || p.tipo === "alca") { const f = p.ideal[p.ideal.length - 1].ate, L = [{ pega: "borda", ate: f }, { pega: "borda", ate: f, ctrl: true }, { pega: "alca", ate: f }]; if (p.ideal.length > 1) L.splice(1, 0, p.ideal[0]); else L.push({ pega: "meio", ate: f }); if (p.tipo === "ponteiro") return mistura(r, L); return mistura(r, L); }
     const S = JSON.stringify, L = [], por = (q) => { if (L.length < 4 && !L.some((x) => S(x) === S(q))) L.push(q); }; p.ideal.filter((q) => q.digita === undefined).forEach((q) => por(botaoDe(q)));
     const base = BARALHO[p.tipo === "carga" && p.ideal.some((q) => q.liga) ? "conta" : p.tipo]; for (const q of base) { const d = DONO(q); if (!sabe || !d || sabe.has(d)) por(q); } for (const q of ["ArrowDown", "ArrowRight", "ArrowUp"]) por(q);
@@ -149,10 +149,10 @@
 
   /* junta o sorteio com o texto da situação */
   function montar(r, bloco, sit, apoio, sabe) {
-    if (sit.forma === "situacao") { const R = CA1.ROTEIROS && CA1.ROTEIROS[bloco.id], q = R && R.situacoes.find((x) => x.id === sit.roteiro), C = bloco.comandos[sit.cmd]; return { id: sit.id, cmd: sit.cmd, forma: "situacao", tipo: "situacao", nome: C.nome, golpe: C.golpe, cena: q.pede, pergunta: q.decidir.pergunta, dica: C.dica, porque: C.porque, apoio: 2, baralho: [], situ: q }; }
-    const f = Object.assign({ forma: sit.forma }, sit.cfg), q = TIPOS[sit.tipo](r, f), tr = (t) => String(t).replace(/\{(\w+)\}/g, (_, k) => q.troca && q.troca[k] !== undefined ? q.troca[k] : ""), cena = Array.isArray(sit.cena) ? um(r, sit.cena) : sit.cena;
+    if (sit.forma === "situacao") { const R = CA1.ROTEIROS && CA1.ROTEIROS[sit.roteiro.slice(0, 3).toUpperCase()], q = R && R.situacoes.find((x) => x.id === sit.roteiro), C = bloco.comandos[sit.cmd]; return { id: sit.id, cmd: sit.cmd, forma: "situacao", tipo: "situacao", nome: C.nome, golpe: C.golpe, cena: q.pede, pergunta: q.decidir.pergunta, dica: C.dica, porque: C.porque, apoio: 2, baralho: [], situ: q }; }
+    const f = Object.assign({ forma: sit.forma }, sit.cfg), q = TIPOS[sit.tipo](r, f), tr = (t) => String(t).replace(/\{(\w+)\}/g, (_, k) => q.troca && q.troca[k] !== undefined ? q.troca[k] : "{" + k + "}"), cena = Array.isArray(sit.cena) ? um(r, sit.cena) : sit.cena;
     const C = bloco.comandos[sit.cmd], p = Object.assign({ id: sit.id, cmd: sit.cmd, forma: sit.forma, tipo: sit.tipo, nome: C.nome, golpe: C.golpe, cena: tr(cena), pergunta: tr(sit.pergunta), dica: tr(sit.dica || C.dica), porque: tr(sit.porque || C.porque), apoio: apoio === undefined ? 2 : apoio }, q);
-    if (p.toques && p.forma === "fazer") p.toques += p.apoio === 0 && p.toques > 1 ? 1 : 0; p.par = q.toques; p.baralho = baralho(r, p, sabe); return p;
+    if (p.toques && p.forma === "fazer") p.toques += p.apoio === 0 && p.toques > 1 ? 1 : 0; p.par = q.toques; p.baralho = q.baralho || baralho(r, p, sabe); return p;
   }
     Object.assign(CA1, { TIPOS_PROBLEMA: TIPOS, montarProblema: montar });
   if (typeof module !== "undefined") module.exports = CA1;
