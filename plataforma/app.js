@@ -249,6 +249,8 @@
 
   // ------------------------------------------------------------------ MAPA
   async function carregaModulo(a) {
+    // o motor comum vem antes do encontro: assim qualquer etapa pode ser a primeira da sessão (o aquecimento do E02 dependia de uma mágica aberta antes)
+    if (!PALCO.motor) { try { var mt = await fetch(BASE + "modulos/motor.js?v=" + Date.now()).then(function (r) { return r.text(); }); if (!PALCO.motor) new Function("PALCO", mt)(PALCO); } catch (e) {} }
     if (PALCO.modulos[a.n]) return PALCO.modulos[a.n];
     var js = await fetch(BASE + "modulos/" + a.mod + "?v=" + Date.now()).then(function (r) { return r.text(); });
     new Function("PALCO", js)(PALCO);
