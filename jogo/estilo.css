@@ -319,3 +319,8 @@ kbd+u,.op u,.cmd u{margin:0 4px;text-decoration:none;font-weight:700;color:#8d74
 .ce.f-quebra,.ce.f-gira{overflow:visible;z-index:2;padding:0}.ce.f-quebra em,.ce.f-gira em{position:absolute;left:0;right:0;bottom:0;font-style:normal;background:inherit;box-shadow:inset 0 0 0 1px #cfd9d2}
 .ce.f-quebra em{padding:3px 5px;white-space:normal;font-size:12px;line-height:1.1;min-height:100%}.ce em b{font-weight:inherit}.ce.f-gira em{height:calc(var(--al)*3.8)}.ce.f-gira em b{position:absolute;left:50%;top:50%;width:calc(var(--al)*3.8 - 10px);font-size:12px;line-height:1.05;white-space:normal;text-align:left;transform:translate(-50%,-50%) rotate(-90deg)}
 .mescl{position:absolute;z-index:1;background:#e6eee9;box-shadow:inset 0 0 0 1px #cfd9d2;text-align:center;font-weight:800;font-size:14px;line-height:var(--al);color:#1d2a22;pointer-events:none}.mescl.livre{background:none;box-shadow:none}
+/* bloco 5: fórmulas */
+.rt0{color:#1f5fd0}.rt1{color:#c8281e}.rt2{color:#7a35b8}.rt3{color:#10803f}.ce.rf0{box-shadow:inset 0 0 0 2px #1f5fd0;background:#dfe9fb}.ce.rf1{box-shadow:inset 0 0 0 2px #c8281e;background:#fbe2df}.ce.rf2{box-shadow:inset 0 0 0 2px #7a35b8;background:#eee3f8}.ce.rf3{box-shadow:inset 0 0 0 2px #10803f;background:#dcf1e3}
+.ce.er{color:#b3261e;font-weight:800;font-size:12px;text-align:center;letter-spacing:-.3px}.ce.fk{text-align:left;font-size:12.5px;letter-spacing:-.2px}
+.fm{font-variant-numeric:lining-nums;white-space:nowrap}.ast{font:900 1.35em Arial,"Liberation Sans",sans-serif;line-height:0;position:relative;top:.24em;margin:0 1px}
+.barraN .fxv b[class^=rt]{background:#fff;border-radius:4px;padding:0 3px}

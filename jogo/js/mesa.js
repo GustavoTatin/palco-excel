@@ -5,7 +5,7 @@
   "use strict";
   const CA1 = raiz.CA1 = raiz.CA1 || {}, P = raiz.PlanilhaPalco;
   const SETA = { ArrowDown: [1, 0], ArrowUp: [-1, 0], ArrowRight: [0, 1], ArrowLeft: [0, -1] };
-  const NOME = { ArrowDown: "↓", ArrowUp: "↑", ArrowRight: "→", ArrowLeft: "←", PageDown: "Page Down", PageUp: "Page Up", Space: "Espaço", Menos: "-", Mais: "+", Escape: "Esc" };
+  const NOME = { ArrowDown: "↓", ArrowUp: "↑", ArrowRight: "→", ArrowLeft: "←", PageDown: "Page Down", PageUp: "Page Up", Space: "Espaço", Menos: "-", Mais: "+", Igual: "=", Aspa: "'", Escape: "Esc" };
   const nomeTecla = (t) => t.split("+").map((x) => NOME[x] || x).join(" + ");
   const end = (r, c) => P.colLetra(c + 1) + (r + 1);
   function lerEnd(t) { const m = /^\$?([A-Z]{1,3})\$?(\d{1,7})$/.exec(String(t).trim().toUpperCase()); if (!m) return null; const c = P.colNum(m[1]) - 1, r = +m[2] - 1; return r >= 0 && r < P.MAXR && c < P.MAXC ? [r, c] : null; }
@@ -14,7 +14,7 @@
 
   /* abas: [{nome, cel:{A1:valor}, tom:{A1:"trilha"}}] */
   function novaMesa(def) {
-    const p = new P.Pasta(), M = { pasta: p, abas: [], i: def.aba || 0, linhas: def.linhas || 8, toques: 0, st: { media: 1, contagem: 1, soma: 1 }, hist: [] };
+    const p = new P.Pasta(), M = { pasta: p, abas: [], i: def.aba || 0, linhas: def.linhas || 8, toques: 0, lerF: !!def.lerF, st: { media: 1, contagem: 1, soma: 1 }, hist: [] };
     def.abas.forEach((d, k) => { const a = k ? p.novaAba(d.nome) : p.abas[0]; a.nome = d.nome; for (const id in d.cel) { const q = lerEnd(id); a.escreveValor(q[0], q[1], d.cel[id]); } for (const fx in d.nf || {}) { const q = lerFaixa(fx); for (let r = q.r1; r <= q.r2; r++) for (let c = q.c1; c <= q.c2; c++) a.garante(r, c).nf = d.nf[fx]; } M.abas.push({ a, nome: d.nome, tom: Object.assign({}, d.tom), sel: { r1: 0, c1: 0, r2: 0, c2: 0, ar: 0, ac: 0, pr: 0, pc: 0 }, estreita: (d.estreitas || []).reduce((o, l) => { o[P.colNum(l) - 1] = 1; return o; }, {}) }); for (const fx in d.fmt || {}) { const q = lerFaixa(fx); for (let r = q.r1; r <= q.r2; r++) for (let c = q.c1; c <= q.c2; c++) { const x = a.garante(r, c); x.fmt = Object.assign({}, x.fmt, d.fmt[fx]); } } (d.mesclas || []).forEach((m) => { const q = lerFaixa(m); a.mesclas.push({ r1: q.r1, c1: q.c1, r2: q.r2, c2: q.c2 }); }); });
     if (def.some) { (def.some.linhas || []).forEach((i) => { M.abas[0].a.linOculta[i] = true; }); (def.some.colunas || []).forEach((i) => { M.abas[0].a.colOculta[i] = true; }); }
     p.marcaSujo(); p.garante(); if (def.antes) { if (def.cursor) por(M, ...lerEnd(def.cursor)); def.antes.forEach((q) => faz(M, q)); }

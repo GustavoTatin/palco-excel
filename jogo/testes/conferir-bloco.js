@@ -1,6 +1,6 @@
 /* Confere os problemas de um bloco: a solução indicada resolve, cabe nos toques, o caminho mais curto não é menor e o jeito ingênuo falha.
    uso: node testes/conferir-bloco.js [sorteios por situação] */
-const path = require("path"), J = path.join(__dirname, ".."); for (const f of ["motor/formula", "motor/formato", "motor/calc", "motor/planilha", "js/mesa", "js/mesa-ops", "js/problemas", "js/blocos/e01", "js/blocos/e02", "js/blocos/e03", "js/blocos/e04", "roteiros/e01", "roteiros/e02", "roteiros/e03", "roteiros/e04", "js/logica"]) require(path.join(J, f + ".js"));
+const path = require("path"), J = path.join(__dirname, ".."); for (const f of ["motor/formula", "motor/formato", "motor/calc", "motor/planilha", "js/mesa", "js/mesa-ops", "js/problemas", "js/blocos/e01", "js/blocos/e02", "js/blocos/e03", "js/blocos/e04", "js/blocos/e05", "roteiros/e01", "roteiros/e02", "roteiros/e03", "roteiros/e04", "roteiros/e05", "js/logica"]) require(path.join(J, f + ".js"));
 const C = globalThis.CA1, Me = C.mesa, N = +process.argv[2] || 200; let tot = 0, ruins = 0; const falha = (id, m, p) => { if (ruins++ < 25) console.log("FALHA", id, m, JSON.stringify(p.ideal), JSON.stringify(p.alvo), p.prever || ""); };
 for (const B of C.BLOCOS) {
   const res = {};
@@ -21,6 +21,11 @@ for (const B of C.BLOCOS) {
       if (p.chega !== undefined && vale(p.prever) !== p.chega) falha(sit.id, "em " + p.prever + " ficou " + vale(p.prever) + ", não " + p.chega, p);
       if (p.fica && vale(p.fica[0]) !== p.fica[1]) falha(sit.id, "em " + p.fica[0] + " ficou " + vale(p.fica[0]), p);
       if (p.ve) { const z = Me.lerEnd(p.ve[0]), t = globalThis.PlanilhaPalco.formata(vale(p.ve[0]), Me.at(M).a.cel(z[0], z[1]).nf || "General"); if (t !== p.ve[1]) falha(sit.id, "em " + p.ve[0] + " aparece " + t, p); }
+      const cl = (id) => { const z = Me.lerEnd(id); return Me.at(M).a.cel(z[0], z[1]) || {}; };
+      if (p.formula && globalThis.PlanilhaPalco.enParaPt(cl(p.formula[0]).f || "") !== p.formula[1]) falha(sit.id, "fórmula " + cl(p.formula[0]).f, p);
+      if (p.formulas !== undefined) { let n = 0; Me.at(M).a.m.forEach((c) => { if (c.f) n++; }); if (n !== p.formulas) falha(sit.id, "somas " + n, p); }
+      if (p.digitado && (cl(p.digitado).f || Me.at(M).a.valor(Me.lerEnd(p.digitado)[0], 1) !== p.certa)) falha(sit.id, "o digitado é outro", p);
+      if (p.solto && (cl("F3").f.includes(p.solto) || Me.at(M).a.valor(1, Me.lerEnd(p.solto)[1]) !== p.certa)) falha(sit.id, "o mês solto é outro", p);
       if (p.conta) { let n = 0; Me.at(M).a.m.forEach((c) => { if (c.v === p.conta[0]) n++; }); if (n !== p.conta[1]) falha(sit.id, "mudaram " + n, p); }
       if (p.tipo === "congela" && p.forma === "escolha") { const g = Me.at(M).a.congela, ok = p.certa.toLowerCase().includes(g.l === 1 ? "a linha 1 " : "as linhas 1 a " + g.l) && p.certa.includes(g.c === 1 ? "coluna A" : "colunas A a B"); if (!ok) falha(sit.id, "congelou outra coisa", p); }
       if (p.tipo === "mostra" && p.forma === "escolha") { const L = p.def.some.linhas.map((v) => v + 1).join(" e "); if (!p.certa.endsWith(" " + L)) falha(sit.id, "oculto " + L, p); }
