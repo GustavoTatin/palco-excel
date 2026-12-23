@@ -8,7 +8,7 @@
   const folha = (r, cab, L, cur, nf) => { const d = CA1.KIT.folha(r, cab, L, cur); d.abas[0].largas = { A: .3, B: 1.2 }; return veste(d, nf || {}); };
   /* coluna de resposta c, n linhas; em G, se houver, a lista que fica ao lado (feriados, data de hoje) */
   const col = (r, cab, L, c, nf, lado) => { const d = marca(folha(r, cab, L, c + "3", nf), ids(c, L.length)); if (lado) { const A = d.abas[0]; A.cel.F2 = lado[0]; A.tom.F2 = "cab"; lado.slice(1).forEach((v, i) => { A.cel["F" + (3 + i)] = v; A.tom["F" + (3 + i)] = "cheia"; }); veste(d, { ["F3:F" + (1 + lado.length)]: lado.nf || SD }); } return d; };
-  const S = (v) => JSON.stringify(v), acha = (gera) => { let u; for (let i = 0; i < 120; i++) { u = gera(); const V = u.F.map((f) => S(calcula(u.def, f, u.id || u.def.cursor))); if (new Set(V).size === V.length) return u; } return u; };
+  const S = (v) => JSON.stringify(v), acha = (gera) => { let u; for (let i = 0; i < 120; i++) { u = gera(); if (u.livre) return u; const V = u.F.map((f) => S(calcula(u.def, f, u.id || u.def.cursor))); if (new Set(V).size === V.length) return u; } return u; };
   /* escreve a certa contra as erradas, com a alça quando há mais linhas */
   const faz = (r, gera, x, um1) => { const u = acha(gera), o = Object.assign({ cols: 6 }, x, u.troca ? { troca: u.troca } : {}); return um1 ? escreve(r, u.def, u.F[0], u.F.slice(1), { x: o }) : escreve(r, u.def, u.F[0], u.F.slice(1, 3), { alca: 1, x: o }); };
   /* "o que aparece?": a certa e as outras duas viram datas do motor */

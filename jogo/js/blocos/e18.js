@@ -10,6 +10,7 @@
   const uma = (r, gera, x) => { const u = acha(gera); return escreve(r, u.def, u.F[0], u.F.slice(1), { x: Object.assign(u.troca ? { troca: u.troca } : {}, x) }); };
   /* "o que aparece?": as erradas são o que as outras fórmulas dariam */
   const qual = (r, gera, x) => { const u = acha(gera), id = u.def.cursor, v = (f) => { const z = calcula(u.def, f, id); return z && z.e || z; }; return quanto(r, u.def, u.F[0], u.F.slice(1).map(v), Object.assign(u.troca ? { troca: u.troca } : {}, x)); };
+  Object.assign(CA1.KIT, { folhaL: folha, leva, uma, qualF: qual });
   const sujo = (r, s) => um(r, [esp(ent(r, 1, 3)) + s, s + esp(ent(r, 1, 3)), esp(ent(r, 1, 2)) + s + esp(ent(r, 1, 2)), s.replace(" ", esp(3))]), cheios = (r, n) => { const G = nomes(r, n, GENTE), S = nomes(r, n, SOB); return G.map((g, i) => g + " " + S[i]); }, desiguais = (r) => { const c = nomes(r, 1, GENTE.filter((g) => g.length === 3))[0], l = nomes(r, 2, GENTE.filter((g) => g.length > 3)); return mistura(r, [c].concat(l)); };
 
   registra({
