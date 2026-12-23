@@ -78,3 +78,5 @@ Bloco 15 (lógica e erros): só fórmulas, sem módulo novo. `{poe:"=SOMA(C3:C6)
 Bloco 16 (análise de dados): `js/consultas.js` traz `{grade:{E2:"Mogi",F2:"ouro"}}` (escreve a pergunta na grade em um toque), `{avancado:{em,grade,para}}` (cópia parada, como no Excel) e `{subtot:{por:"A",soma:"C"}}`. Na grade, texto sem sinal quer dizer "começa com" (`P.criterioBD`, no motor).
 
 Bloco 17 (prazos e calendários): só fórmulas. As datas usam o formato "ddd dd/mm", para o aluno conferir contando, e `acha()` refaz o sorteio até a conta errada dar outra data.
+
+Bloco 18 (textos): `js/textos.js` faz o Ctrl + E: acha, entre regras prontas (pedaço por separador, trocar a ordem, iniciais, só dígitos, limpar, letras), a que explica todos os exemplos da coluna, e escreve o resto como texto parado.

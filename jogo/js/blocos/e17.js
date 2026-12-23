@@ -13,6 +13,7 @@
   const faz = (r, gera, x, um1) => { const u = acha(gera), o = Object.assign({ cols: 6 }, x, u.troca ? { troca: u.troca } : {}); return um1 ? escreve(r, u.def, u.F[0], u.F.slice(1), { x: o }) : escreve(r, u.def, u.F[0], u.F.slice(1, 3), { alca: 1, x: o }); };
   /* "o que aparece?": a certa e as outras duas viram datas do motor */
   const qual = (r, gera, nf, x) => { const u = acha(gera), id = u.def.cursor, V = u.F.map((f) => { const v = calcula(u.def, f, id); return typeof v === "number" ? P.formata(v, nf || SD) : v && v.e || String(v); }); veste(u.def, { [id]: nf || SD }); return veja(u.def, [poe(u.F[0])], mistura(r, V.slice(0, 3)), V[0], Object.assign({ ve: [id, V[0]], cols: 6, troca: u.troca || {} }, x)); };
+  Object.assign(CA1.KIT, { acha });
   const SERV = ["Pintura", "Solda", "Corte", "Montagem", "Lixa"], FEST = ["Torneio", "Baile", "Feira", "Festa"], OBRA = ["Ponte", "Torre", "Muro", "Poço"], T = (n, ...p) => "=" + n + "(" + p.join(";") + ")", DT = "DIATRABALHO", DTT = "DIATRABALHOTOTAL";
   const FOLGAS = [["sábado e domingo", "0000011"], ["segunda e terça", "1100000"], ["domingo e segunda", "1000001"], ["sexta e sábado", "0000110"], ["quarta e quinta", "0011000"]], vira = (t) => t.replace(/./g, (c) => c === "1" ? "0" : "1");
 

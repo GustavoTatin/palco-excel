@@ -339,3 +339,4 @@ kbd+u,.op u,.cmd u{margin:0 4px;text-decoration:none;font-weight:700;color:#8d74
 .segm{border-radius:6px;background:#fff;box-shadow:0 0 0 1px #8fb4c4;padding:4px 6px;font-size:13px;line-height:1.15}.segm strong{display:block;margin-bottom:3px;font-weight:900;color:#1d2a22}.segm span{display:block;margin-top:3px;padding:3px 6px;border-radius:4px;background:#eef1ef;color:#7a877f;font-weight:700}.segm span.on{background:#cfe3ec;color:#123c4f}
 .ce.livre{box-shadow:inset 0 0 0 1.5px #2e9e46}.stt .tranc b{color:#a02c1c}
 .licT h2 .cap{font-family:"Celo Sans";font-weight:900;font-size:.88em;letter-spacing:.2px}
+.ce.esp{white-space:pre}
