@@ -100,18 +100,9 @@ function diagnostico(c) {
 }
 
 // ======================================================================= OS COMANDOS DA AULA (treino.js + roteiros/e01.json)
-// Método novo (22/12/2026), no lugar da Navegação Relâmpago (12 pedidos) e das 10 mágicas: em cada comando o aluno VÊ na planilha, FAZ JUNTO com a ajuda sumindo
-// e FAZ SOZINHO em outra planilha; no fim do bloco, uma situação em que ele ESCOLHE o comando. São 14 comandos em 4 blocos, do simples ao complexo, sem segunda rodada.
-// As etapas continuam "aquec1" (até 3 estrelas) e "comando" (até 30): a nota da turma conta etapas, e o XP usa as estrelas.
-// O roteiro é o mesmo do app do celular; aqui ficam só os textos que no computador precisam ser outros.
-var AJUSTES = {
-  "e01-rodape-mais": { junto: { passos: {
-    1: { ajuda: "tudo", pede: "Ligue o Máximo e a Contagem Numérica no rodapé. Qual foi a maior venda?", teclas: [["botão direito no rodapé"], ["marcar Máximo e Contagem Numérica"], ["escrever em C13"]] } } } },
-  "e01-sit-reuniao": { passos: { 1: { pede: "Leia o Máximo no rodapé do Excel. Qual foi a maior venda?" } } }
-};
 var TREINO = {
-  aquec1: { cod: 1, etapa: "aquec1", roteiro: "e01.json", blocos: ["andar", "procurar"], titulo: "CHEGAR <span>E PROCURAR</span>", maximo: 3, proxima: "a segunda parte dos comandos", ajustes: AJUSTES },
-  comando: { cod: 1, etapa: "comando", roteiro: "e01.json", blocos: ["selecionar", "usar"], titulo: "SELECIONAR <span>E USAR</span>", maximo: 30, proxima: "a Pista Ninja", ajustes: AJUSTES }
+  aquec1: { cod: 1, etapa: "aquec1", roteiro: "e01.json", blocos: ["andar", "procurar"], titulo: "CHEGAR <span>E PROCURAR</span>", maximo: 3, proxima: "a segunda parte dos comandos" },
+  comando: { cod: 1, etapa: "comando", roteiro: "e01.json", blocos: ["selecionar", "usar"], titulo: "SELECIONAR <span>E USAR</span>", maximo: 30, proxima: "a Pista Ninja" }
 };
 function treina(id) {
   return function (c) {
