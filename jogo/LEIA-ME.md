@@ -42,6 +42,7 @@ A jornada antiga, com as perguntas de `js/perguntas.js`, continua em Mapa, como 
 ## Conferir
 
 ```
+sh testes/variaveis.sh                 # sempre antes de atualizar a página: variável sem declarar trava a luta no celular
 node testes/conferir-bloco.js 60
 node testes/simular-bloco.js
 node testes/simular-arena.js
