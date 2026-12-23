@@ -408,7 +408,7 @@
   esc("MINUTE", function (s) { s = num(s); return Math.floor(Math.round((s - Math.floor(s)) * 86400) / 60) % 60; });
   esc("SECOND", function (s) { s = num(s); return Math.round((s - Math.floor(s)) * 86400) % 60; });
   esc("TIME", function (h, m, s) { var t = (int(h) * 3600 + int(m) * 60 + int(s)) / 86400; return t - Math.floor(t); });
-  function hoje() { var d = new Date(); return P.serialData(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+  function hoje() { if (P.HOJE) return P.HOJE; var d = new Date(); return P.serialData(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
   def("TODAY", function () { return hoje(); }, { volatil: true });
   def("NOW", function () { var d = new Date(); return hoje() + (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400; }, { volatil: true });
   esc("WEEKDAY", function (s, t) { var w = dataPartes(s).sem; t = int(opc(t, 1)); if (t === 1 || t === 17) return w + 1; if (t === 2 || t === 11) return (w + 6) % 7 + 1; if (t === 3) return (w + 6) % 7; if (t >= 12 && t <= 16) return (w - (t - 10) + 7) % 7 + 1; return E.NUM; });
