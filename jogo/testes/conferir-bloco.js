@@ -1,7 +1,8 @@
 /* Confere os problemas de um bloco: a solução indicada resolve, cabe nos toques, o caminho mais curto não é menor e o jeito ingênuo falha.
    uso: node testes/conferir-bloco.js [sorteios por situação] */
-const path = require("path"), J = path.join(__dirname, ".."); for (const f of ["motor/formula", "motor/formato", "motor/calc", "motor/planilha", "js/mesa", "js/mesa-ops", "js/problemas", "js/blocos/e01", "js/blocos/e02", "js/blocos/e03", "js/blocos/e04", "js/blocos/e05", "roteiros/e01", "roteiros/e02", "roteiros/e03", "roteiros/e04", "roteiros/e05", "js/logica"]) require(path.join(J, f + ".js"));
+const path = require("path"), J = path.join(__dirname, ".."); for (const f of ["motor/formula", "motor/formato", "motor/calc", "motor/planilha", "js/mesa", "js/mesa-ops", "js/problemas", "js/blocos/e01", "js/blocos/e02", "js/blocos/e03", "js/blocos/e04", "js/blocos/e05", "js/blocos/e06", "js/blocos/e07", "roteiros/e01", "roteiros/e02", "roteiros/e03", "roteiros/e04", "roteiros/e05", "roteiros/e06", "roteiros/e07", "js/logica"]) require(path.join(J, f + ".js"));
 const C = globalThis.CA1, Me = C.mesa, N = +process.argv[2] || 200; let tot = 0, ruins = 0; const falha = (id, m, p) => { if (ruins++ < 25) console.log("FALHA", id, m, JSON.stringify(p.ideal), JSON.stringify(p.alvo), p.prever || ""); };
+{ const visto = {}; for (const B of C.BLOCOS) for (const c of B.proprios) { if (visto[c]) { ruins++; console.log("comando repetido", c, visto[c], B.id); } visto[c] = B.id; for (const s of B.situacoes[c]) if (s.tipo) { const k = "tipo " + s.tipo; if (visto[k] && visto[k] !== B.id) { ruins++; console.log("tipo repetido", s.tipo, visto[k], B.id); } visto[k] = B.id; } } }
 for (const B of C.BLOCOS) {
   const res = {};
   for (const cmd of B.proprios) for (const sit of B.situacoes[cmd]) { if (sit.forma === "situacao") { if (!C.montarProblema(C.semente(1), B, Object.assign({ cmd }, sit), 2).situ) falha(sit.id, "situação fora do roteiro", {}); continue; } const x = res[sit.id] = { min: 99, max: 0, dif: new Set() };
@@ -21,7 +22,7 @@ for (const B of C.BLOCOS) {
       if (p.chega !== undefined && vale(p.prever) !== p.chega) falha(sit.id, "em " + p.prever + " ficou " + vale(p.prever) + ", não " + p.chega, p);
       if (p.fica && vale(p.fica[0]) !== p.fica[1]) falha(sit.id, "em " + p.fica[0] + " ficou " + vale(p.fica[0]), p);
       if (p.ve) { const z = Me.lerEnd(p.ve[0]), t = globalThis.PlanilhaPalco.formata(vale(p.ve[0]), Me.at(M).a.cel(z[0], z[1]).nf || "General"); if (t !== p.ve[1]) falha(sit.id, "em " + p.ve[0] + " aparece " + t, p); }
-      const cl = (id) => { const z = Me.lerEnd(id); return Me.at(M).a.cel(z[0], z[1]) || {}; };
+      if (p.nomeRuim) p.nomeRuim.forEach((x) => { const K = nova(); if (Me.faz(K, { nomeia: x }) !== false) falha(sit.id, "nome aceito " + x, p); }); const cl = (id) => { const z = Me.lerEnd(id); return Me.at(M).a.cel(z[0], z[1]) || {}; };
       if (p.formula && globalThis.PlanilhaPalco.enParaPt(cl(p.formula[0]).f || "") !== p.formula[1]) falha(sit.id, "fórmula " + cl(p.formula[0]).f, p);
       if (p.formulas !== undefined) { let n = 0; Me.at(M).a.m.forEach((c) => { if (c.f) n++; }); if (n !== p.formulas) falha(sit.id, "somas " + n, p); }
       if (p.digitado && (cl(p.digitado).f || Me.at(M).a.valor(Me.lerEnd(p.digitado)[0], 1) !== p.certa)) falha(sit.id, "o digitado é outro", p);

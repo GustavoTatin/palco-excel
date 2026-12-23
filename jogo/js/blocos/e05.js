@@ -96,7 +96,14 @@
     }
   };
   /* tabela curta, grade curta: sobra tela para a pergunta e para os botões */
-  for (const t in TIPOS) CA1.TIPOS_PROBLEMA[t] = (r, f) => { const p = TIPOS[t](r, f); if (!p.linhas) p.linhas = Math.max(6, Math.min(8, 2 + Math.max(...Object.keys(p.def.abas[0].cel).map((id) => Me.lerEnd(id)[0])) + 1)); return p; };
+  const registra = (T) => { for (const t in T) CA1.TIPOS_PROBLEMA[t] = (r, f) => { const p = T[t](r, f); if (!p.linhas) p.linhas = Math.max(6, Math.min(8, 2 + Math.max(...p.def.abas.map((a) => Math.max(...Object.keys(a.cel).map((id) => Me.lerEnd(id)[0])))) + 1)); return p; }; };
+  registra(TIPOS);
+  /* a fórmula certa contra as que nascem de erro de verdade; com alça, a certa ainda desce */
+  const escreve = (r, def, certa, erradas, x) => { const o = x || {}, q = o.todas ? todas(certa) : poe(certa, o.no), E = erradas.map((v) => typeof v === "object" ? v : o.todas ? todas(v) : poe(v, o.no)).slice(0, o.alca ? 2 : 3); return pede(def, o.alca ? [q, ALCA] : [q], Object.assign({ baralho: mistura(r, [q].concat(E, o.alca ? [ALCA] : [])) }, o.x)); };
+  /* "quanto dá?": quem responde é o motor. As erradas vêm de contas erradas de verdade, ou são ditas */
+  const calcula = (def, f, id) => { const M = Me.nova(def), q = Me.lerEnd(id || def.cursor); Me.faz(M, typeof f === "object" ? f : poe(f)); M.pasta.garante(); const v = M.abas[0].a.valor(q[0], q[1]); return v && v.e ? v.e : v; };
+  const quanto = (r, def, f, L, x) => { const id = (x && x.em) || def.cursor, v = calcula(def, f, id), t = (y) => typeof y === "number" ? nu(Math.round(y * 1e6) / 1e6) : String(y), c = t(v); return veja(def, [typeof f === "object" ? f : poe(f)], typeof v === "number" ? tres(r, c.replace(",", "."), L.map((y) => t(y).replace(",", "."))).map((y) => y.replace(".", ",")) : tres(r, c, L), c, Object.assign({ fica: [id, v] }, x)); };
+  Object.assign(CA1.KIT, { FEIRA, LOJA, MES, em, poe, todas, ALCA, nu, tres, folha, marca, registra, escreve, calcula, quanto });
 
   CA1.BLOCOS.push({
     id: "E05", encontro: 5, nome: "Fazer a planilha calcular", titulo: "Forja das Fórmulas",
