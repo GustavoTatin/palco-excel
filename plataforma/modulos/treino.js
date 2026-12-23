@@ -701,6 +701,7 @@ function conserta(E, L, P, depois) {
       var f = faltaNa(en[j], pt[j], c);
       if (f === "usa") return "Em " + C[j] + ", a ideia aqui é usar " + c.usa.map(function (u) { return u[1]; }).join(" e ") + "."; if (f === "nao") return "A fórmula de " + C[j] + " tem " + c.nao.join(" ou ") + ", e isso não devia entrar nela.";
       if (f === "cita") { var fa = c.cita.filter(function (u) { return !cita(normF(pt[j]), u) && !cita(normF(en[j]), u); })[0]; if (/\$/.test(fa) && normF(en[j]).replace(/\$/g, "").indexOf(fa.replace(/\$/g, "")) >= 0) return "Falta o cadeado: em " + C[j] + ", " + fa.replace(/\$/g, "") + " precisa virar " + fa + ". Clique nela dentro da fórmula e aperte F4."; return depois ? null : "A fórmula de " + C[j] + " ainda não usa " + fa + "."; }
+      if (alvo && V[j] !== "" && !igual(V[j], alvo.e[j]) && andou(en, j) && igual(V[0], alvo.e[0])) return semCadeado(C, j);
       if (alvo && V[j] !== "" && !igual(V[j], alvo.e[j])) return "Em " + C[j] + " deu " + num(V[j]) + ", e ainda não é isso. Confira a conta.";
     }
     if (feitas && vazias.length) return "Falta levar a fórmula até " + C[C.length - 1] + ".";
@@ -712,11 +713,15 @@ function conserta(E, L, P, depois) {
       if (V[j] === "" || igual(V[j], ini(C[j])) || ini(C[j], true)) continue;
       if (igual(V[j], c.e[j])) { if (c.dig && eF(en[j])) return "O valor está certo, mas veio de uma fórmula. Aqui a ideia é ler e digitar o número em " + C[j] + "."; if (c.exato && typeof c.e[j] === "string" && String(V[j]) !== c.e[j]) return "Em " + C[j] + ", confira maiúsculas, acentos e espaços."; continue; }
       if (eErro(V[j])) return textoErro(C[j], V[j]); if (C.length > 8) continue;
+      if (eF(en[j]) && andou(en, j) && igual(V[0], c.e[0])) return semCadeado(C, j);
       return eF(en[j]) ? "Em " + C[j] + " deu " + num(V[j]) + ", e ainda não é isso. Confira a conta." : c.e[j] === "" ? null : "Em " + C[j] + " está " + num(V[j]) + ", e ainda não é isso." + (c.dig ? " Confira e digite por cima." : "");
     }
   }
   return null;
 }
+// a primeira conta está certa e a de baixo não: a lista desceu junto com a fórmula
+function andou(en, j) { var re = /(\$?)[A-Z]{1,3}(\$?)\d+:(\$?)[A-Z]{1,3}(\$?)\d+/g, a = j ? String(en[0]).match(re) : null, b = a && String(en[j]).match(re); return !!b && a.length === b.length && a.some(function (x, i) { return x !== b[i] && x.replace(/\d+/g, "").replace(/[A-Z]+/g, "") === b[i].replace(/\d+/g, "").replace(/[A-Z]+/g, ""); }); }
+function semCadeado(C, j) { return C[0] + " está certa, mas " + C[j] + " não: a lista andou junto com a fórmula. Trave o intervalo com $ (F4) em " + C[0] + " e copie de novo."; }
 function textoErro(e, v) { v = ERROS[v] || v; return "Em " + e + " apareceu " + (ERROPT[v] || v) + ". " + ({ "#NAME?": "O Excel não reconheceu um nome da fórmula: confira a escrita da função e as aspas nos textos.", "#VALUE!": "Entrou texto onde a conta pede número: confira para que células ela aponta.", "#REF!": "A fórmula aponta para uma célula que não existe mais.", "#DIV/0!": "A conta dividiu por zero ou por uma célula vazia.", "#N/A": "O que foi procurado não está na lista: confira o valor e o intervalo.", "#SPILL!": "Não há espaço livre para o resultado: limpe as células vizinhas.", "#NUM!": "O número não serve para esta conta: confira os valores e os sinais.", "#CALC!": "A conta não achou nada para mostrar." }[v] || "Confira a fórmula."); }
 PALCO.treinoTeste = { datas: datas, sonda: sonda, cala: cala, prepara: prepara, le: le, ok: ok, todas: todas, explica: explica, monta: monta, faz: faz, comeco: comeco, semRodape: semRodape, suf: function (n) { SUF = " E" + String(n).padStart(2, "0"); }, zera: function () { alheias = null; } };
 // ------------------------------------------------------------------ desenho do painel
