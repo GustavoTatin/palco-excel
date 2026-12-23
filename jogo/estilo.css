@@ -332,3 +332,4 @@ kbd+u,.op u,.cmd u{margin:0 4px;text-decoration:none;font-weight:700;color:#8d74
 .nq{white-space:nowrap}
 .segs.muitos button{font-size:16px}.segs.muitos button[aria-pressed=true]{flex:0 0 86px}
 .botL.doisL{grid-template-columns:repeat(2,minmax(0,1fr))}
+.graf{position:absolute;z-index:2;background:#fff;padding:3px 4px;box-sizing:border-box;pointer-events:none}.graf svg{display:block;width:100%;height:100%;border-radius:4px;box-shadow:0 0 0 1px #c3cfc7}.ce .miniG{position:absolute;left:3px;right:3px;top:3px;width:calc(100% - 6px);height:calc(100% - 6px)}
