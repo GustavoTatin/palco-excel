@@ -82,3 +82,5 @@ Bloco 17 (prazos e calendários): só fórmulas. As datas usam o formato "ddd dd
 Bloco 18 (textos): `js/textos.js` faz o Ctrl + E: acha, entre regras prontas (pedaço por separador, trocar a ordem, iniciais, só dígitos, limpar, letras), a que explica todos os exemplos da coluna, e escreve o resto como texto parado.
 
 Bloco 19 (buscas e endereços): sem motor novo. `lado()` em `js/blocos/e19.js` monta a tabela à esquerda e a pergunta à direita; `livre: 1` no sorteio dispensa a conferência de respostas diferentes na primeira linha, quando a diferença só aparece ao levar a fórmula para baixo.
+
+Bloco 20 (fórmulas que derramam): passo `{defNome:["FAHR","LAMBDA(g;g*1,8+32)"]}` cria a função no Gerenciador de Nomes; `def.nomes` aceita LAMBDA escrita em português (`Me.refDe`). O sorteio compara a planilha inteira depois da fórmula (`tudo()` em `js/blocos/e20.js`), porque a diferença pode estar em uma célula derramada.
