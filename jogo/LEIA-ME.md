@@ -76,3 +76,5 @@ Bloco 14 (tabelas, nomes e proteção): `js/tabelas.js` liga a tabela do motor �
 Bloco 15 (lógica e erros): só fórmulas, sem módulo novo. `{poe:"=SOMA(C3:C6)", circ:1}` deixa a referência circular entrar (o motor mostra 0 e a barra avisa); sem `circ` ela é recusada. O duplo clique na alça segue a região ao lado, mesmo com célula vazia no meio. No conferidor: `gira` (a célula virou circular), `primeira:[fórmula, trecho, trecho errado]` (ordem da conta) e `semF` (célula digitada).
 
 Bloco 16 (análise de dados): `js/consultas.js` traz `{grade:{E2:"Mogi",F2:"ouro"}}` (escreve a pergunta na grade em um toque), `{avancado:{em,grade,para}}` (cópia parada, como no Excel) e `{subtot:{por:"A",soma:"C"}}`. Na grade, texto sem sinal quer dizer "começa com" (`P.criterioBD`, no motor).
+
+Bloco 17 (prazos e calendários): só fórmulas. As datas usam o formato "ddd dd/mm", para o aluno conferir contando, e `acha()` refaz o sorteio até a conta errada dar outra data.
