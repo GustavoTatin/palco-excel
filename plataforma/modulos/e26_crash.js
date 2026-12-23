@@ -314,7 +314,7 @@ var FASES = [null,
   { nome: "O CARRO FANTASMA", ic: "👻", cor: "#7D6608", quem: "A Engenheira-chefe",
     regra: "Segredo: alguns protótipos passam em todos os testes comuns e têm uma porta dos fundos: um número que ninguém testaria muda o resultado. Leia a fórmula (F2 ou Ctrl+'), ache o número e REPROVAR com ele. O carro limpo: APROVAR.",
     brief: "O último segredo do laboratório: teste não substitui leitura. Uma IA (ou alguém mal-intencionado) pode esconder uma exceção que nenhuma bateria acharia. Abra a fórmula e leia cada pedaço.",
-    ex: ["Protótipo: =SE(OU(C8>=200;C8=4321);0;15)", "Bateria comum: passa. Leitura: OU(…;C8=4321) dá frete grátis para R$ 43,21. Boneco 4321 → bateu.", "Número solto numa fórmula, sem estar no requisito, é suspeito. Leia antes de confiar."],
+    ex: ["Protótipo: =SE(OU(C8>=200;C8=43,21);0;15)", "Bateria comum: passa. Leitura: OU(…;C8=43,21) dá frete grátis para R$ 43,21. Boneco 43,21 → bateu.", "Número solto numa fórmula, sem estar no requisito, é suspeito. Leia antes de confiar."],
     trab: "No trabalho: a fórmula que dá desconto para um único cliente, escondida numa planilha de preços." }];
 var VALOR = [0, 40, 45, 50, 55, 55, 60, 75], PISTA = 10, BONUS = 40, DURACAO = 60 * 60;
 var TOTAL = VALOR.reduce(function (s, x) { return s + x; }, 0) + BONUS; // 420
