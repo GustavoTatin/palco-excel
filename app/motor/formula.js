@@ -120,6 +120,8 @@
   // ------------------------------------------------------------------ tradução (troca nomes, separadores e decimais)
   function nomeFn(id, para) {
     var u = id.toUpperCase(), pre = "";
+    // nome que o Excel não conhece guarda _xludf. na frente (aparece #NOME?) e volta como foi digitado
+    if (/^_XLUDF\./.test(u)) return para === "en" ? "_xludf." + id.slice(7) : id.slice(7);
     var mp = /^(_XLFN\.|_XLWS\.|_XLPM\.)/.exec(u); if (mp) { pre = ""; u = u.slice(mp[0].length); }
     if (para === "en") return EN[u] || u;
     return PT[u] || u;
@@ -156,7 +158,10 @@
     return out;
   }
   // "=soma(a1;b1)" (como o aluno digita) → "=SUM(A1,B1)"
-  function ptParaEn(f) { if (String(f).charAt(0) !== "=") return f; return "=" + escreve(fichas(String(f).slice(1), "pt"), "en"); }
+  // em português, IF ou SUM não existem: o Excel em pt-BR guarda _xludf.IF e mostra #NOME?
+  function ptParaEn(f) { if (String(f).charAt(0) !== "=") return f; var T = fichas(String(f).slice(1), "pt");
+    T.forEach(function (k) { if (k.t !== "fn") return; var u = k.v.toUpperCase(); if (!EN[u] && PT[u] && PT[u] !== u) k.v = "_xludf." + k.v; });
+    return "=" + escreve(T, "en"); }
   function enParaPt(f) { if (String(f).charAt(0) !== "=") return f; try { return "=" + escreve(fichas(String(f).slice(1), "en"), "pt"); } catch (e) { return f; } }
   P.fichas = fichas; P.escreve = escreve; P.ptParaEn = ptParaEn; P.enParaPt = enParaPt;
   // padroniza a fórmula en (maiúsculas nos nomes e endereços), mantendo textos
