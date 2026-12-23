@@ -254,7 +254,7 @@
   def("PRODUCT", function (a) { var v = nums(a); return v.length ? v.reduce(function (s, x) { return s * x; }, 1) : 0; });
   def("SUMSQ", function (a) { return somaL(nums(a).map(function (x) { return x * x; })); });
   def("COUNT", function (a) { var n = 0; abre3d(a).forEach(function (x) { if (x instanceof Ref || ehMat(x)) plano(x).forEach(function (v) { if (typeof v === "number") n++; }); else if (typeof x === "number" || typeof x === "boolean" || (typeof x === "string" && typeof P.leDigitado(x).v === "number")) n++; }); return n; });
-  def("COUNTA", function (a) { var n = 0; abre3d(a).forEach(function (x) { if (x instanceof Ref || ehMat(x)) plano(x).forEach(function (v) { if (v !== null && v !== undefined && v !== "" || (v === "" && false)) n++; }); else if (x !== null) n++; }); return n; });
+  def("COUNTA", function (a) { var n = 0; abre3d(a).forEach(function (x) { if (x instanceof Ref || ehMat(x)) plano(x).forEach(function (v) { if (v !== null && v !== undefined) n++; /* "" vindo de fórmula conta, como no Excel */ }); else if (x !== null) n++; }); return n; });
   def("COUNTBLANK", function (a) { return plano(a[0]).filter(function (v) { return v === null || v === undefined || v === ""; }).length; });
   def("MEDIAN", function (a) { var v = nums(a).sort(function (x, y) { return x - y; }); if (!v.length) return E.NUM; var m = Math.floor(v.length / 2); return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; });
   def("MODE MODE.SNGL", function (a) { var v = nums(a), c = {}, best = null, bn = 1; v.forEach(function (x) { c[x] = (c[x] || 0) + 1; if (c[x] > bn) { bn = c[x]; best = x; } }); return best === null ? E.NA : best; });
@@ -462,7 +462,7 @@
   esc("FV", function (r, n, p, pv, t) { return fv(num(r), num(n), num(p), num(opc(pv, 0)), num(opc(t, 0))); });
   esc("PV", function (r, n, p, f, t) { r = num(r); n = num(n); p = num(p); f = num(opc(f, 0)); t = num(opc(t, 0)); if (r === 0) return -(f + p * n); var q = Math.pow(1 + r, n); return -(f + p * (1 + r * t) * (q - 1) / r) / q; });
   esc("NPER", function (r, p, pv, f, t) { r = num(r); p = num(p); pv = num(pv); f = num(opc(f, 0)); t = num(opc(t, 0)); if (r === 0) return p === 0 ? E.NUM : -(pv + f) / p; var a = p * (1 + r * t) - f * r, b = pv * r + p * (1 + r * t); if (a / b <= 0) return E.NUM; return Math.log(a / b) / Math.log(1 + r); });
-  esc("RATE", function (n, p, pv, f, t, g) { n = num(n); p = num(p); pv = num(pv); f = num(opc(f, 0)); t = num(opc(t, 0)); var r = num(opc(g, 0.1));
+  esc("RATE", function (n, p, pv, f, t, g) { n = num(n); p = num(p); pv = num(pv); f = num(opc(f, 0)); t = num(opc(t, 0)); if (Math.abs(p * n + pv + f) < 1e-9 * Math.max(1, Math.abs(pv))) return 0; /* juro zero */ var r = num(opc(g, 0.1));
     for (var i = 0; i < 200; i++) { var y = fv(r, n, p, pv, t) - f, h = 1e-7, d = (fv(r + h, n, p, pv, t) - f - y) / h; if (!isFinite(d) || d === 0) break; var nr = r - y / d; if (Math.abs(nr - r) < 1e-12) { r = nr; return r; } r = nr; }
     return Math.abs(fv(r, n, p, pv, t) - f) < 1e-6 ? r : E.NUM; });
   function ipmt(r, per, n, pv, f, t) { var p = pmt(r, n, pv, f, t); if (per === 1 && t === 1) return 0; var saldo = fv(r, per - 1, p, pv, t); var i = saldo * r; if (t === 1) i = (fv(r, per - 2, p, pv, t)) * r; return i; }

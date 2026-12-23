@@ -55,7 +55,8 @@
   Pasta.prototype.marcaSujo = function () { this.sujo = true; };
   // ------------------------------------------------------------------ recálculo
   Pasta.prototype.recalcula = function () {
-    for (var volta = 0; volta < 4; volta++) {
+    this.calculando = true; // uma fórmula que olha para um despejo não recomeça a conta do zero
+    try { for (var volta = 0; volta < 4; volta++) {
       this.gen++;
       var antes = this.abas.map(function (a) { return assinatura(a); });
       this.abas.forEach(function (a) { a.antigoDesp = a.desp; a.desp = new Map(); a.despAnc = new Map(); });
@@ -64,10 +65,11 @@
       var depois = this.abas.map(function (a) { return assinatura(a); });
       if (antes.join("|") === depois.join("|")) break;
     }
+    } finally { this.calculando = false; }
     this.sujo = false;
   };
   function assinatura(a) { var o = []; (a.despAnc || new Map()).forEach(function (v, key) { o.push(key + ":" + v[0] + "x" + v[1]); }); return o.sort().join(","); }
-  Pasta.prototype.garante = function () { if (this.sujo) this.recalcula(); };
+  Pasta.prototype.garante = function () { if (this.sujo && !this.calculando) this.recalcula(); };
 
   // ------------------------------------------------------------------ desfazer (foto das abas mexidas)
   Pasta.prototype.foto = function (abas) {
@@ -119,8 +121,9 @@
   Aba.prototype.calcula = function (x, r, c) {
     var pasta = this.pasta;
     if (x.gen === pasta.gen) return x.res;
-    if (x.calc) return 0; // referência circular
-    x.calc = true;
+    var pilha = pasta.pilha || (pasta.pilha = []);
+    if (x.calc) { for (var i = pilha.indexOf(x); i >= 0 && i < pilha.length; i++) pilha[i].circ = pasta.gen; return 0; } // referência circular: o Excel avisa e mostra 0
+    x.calc = true; pilha.push(x);
     var res;
     try {
       if (!x.ast) { try { x.ast = P.parse(x.f); } catch (e) { x.ast = { t: "err", v: "#NOME?" }; } }
@@ -135,6 +138,7 @@
       }
       if (typeof res === "number" && !isFinite(res)) res = E.NUM;
     } catch (e) { res = E.VAL; if (typeof console !== "undefined") console.warn("PALCO cálculo", this.nome, r, c, x.f, e); }
+    pilha.pop(); if (x.circ === pasta.gen) res = 0;
     x.calc = false; x.gen = pasta.gen; x.res = res;
     return res;
   };
