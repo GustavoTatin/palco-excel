@@ -530,6 +530,9 @@
   def("MINIFS", function (a) { return sesBase(a[0], pares(a, 1), function (v) { v = soNum(v); return v.length ? Math.min.apply(null, v) : 0; }); });
 
   // funções de banco de dados (BDSOMA...)
+  // na grade de critérios, texto sem operador quer dizer "começa com": Ana pega Anabela. O exato é "=Ana"
+  function criterioBD(cv) { return criterio(typeof cv === "string" && cv !== "" && !/^[<>=]/.test(cv) && isNaN(cv.replace(",", ".")) ? cv + "*" : cv); }
+  P.criterioBD = criterioBD;
   function bd(a, como) {
     var B = mat(a[0]), cab = B[0].map(function (x) { return txt(x).toLowerCase(); }), campo = um(a[1]), ci;
     if (typeof campo === "number") ci = campo - 1; else ci = cab.indexOf(txt(campo).toLowerCase());
@@ -539,7 +542,7 @@
       var passa = K.length < 2;
       for (var r = 1; r < K.length && !passa; r++) {
         var linhaOk = true, temAlgo = false;
-        for (var c = 0; c < kc.length; c++) { var cv = K[r][c]; if (cv === null || cv === "") continue; temAlgo = true; var col = cab.indexOf(kc[c]); if (col < 0) { linhaOk = false; break; } if (!criterio(cv)(B[i][col])) { linhaOk = false; break; } }
+        for (var c = 0; c < kc.length; c++) { var cv = K[r][c]; if (cv === null || cv === "") continue; temAlgo = true; var col = cab.indexOf(kc[c]); if (col < 0) { linhaOk = false; break; } if (!criterioBD(cv)(B[i][col])) { linhaOk = false; break; } }
         if (linhaOk) passa = true; if (!temAlgo) passa = true;
       }
       if (passa) v.push(ci === undefined ? null : B[i][ci]);

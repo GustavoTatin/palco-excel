@@ -55,6 +55,7 @@
   Pasta.prototype.marcaSujo = function () { this.sujo = true; };
   // ------------------------------------------------------------------ recálculo
   Pasta.prototype.recalcula = function () {
+    this.calculando = true; // uma fórmula que olha para um despejo não recomeça a conta do zero
     for (var volta = 0; volta < 4; volta++) {
       this.gen++;
       var antes = this.abas.map(function (a) { return assinatura(a); });
@@ -64,10 +65,10 @@
       var depois = this.abas.map(function (a) { return assinatura(a); });
       if (antes.join("|") === depois.join("|")) break;
     }
-    this.sujo = false;
+    this.sujo = false; this.calculando = false;
   };
   function assinatura(a) { var o = []; (a.despAnc || new Map()).forEach(function (v, key) { o.push(key + ":" + v[0] + "x" + v[1]); }); return o.sort().join(","); }
-  Pasta.prototype.garante = function () { if (this.sujo) this.recalcula(); };
+  Pasta.prototype.garante = function () { if (this.sujo && !this.calculando) this.recalcula(); };
 
   // ------------------------------------------------------------------ desfazer (foto das abas mexidas)
   Pasta.prototype.foto = function (abas) {
