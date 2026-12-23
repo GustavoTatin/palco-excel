@@ -152,15 +152,15 @@
       ],
       fronteiraI: [
         { id: "26c1", tipo: "fronteiraI", forma: "fazer", cfg: {}, cena: ["{Q} A fórmula da IA erra num valor só."], pergunta: "Escreva em {N} o valor que derruba a fórmula." },
-        { id: "26c2", tipo: "fronteiraI", forma: "escolha", cfg: {}, cena: ["Em C3 está {F}", "Vou escrever {K} em B3."], pergunta: "O que C3 mostra?" },
+        { id: "26c2", tipo: "fronteiraI", forma: "escolha", cfg: {}, cena: ["Em C3 está {F}. Vou escrever {K} em B3."], pergunta: "O que C3 mostra?" },
         { id: "26c3", tipo: "fronteiraI", forma: "fazer", cfg: { conserta: 1 }, cena: ["{Q} Com {K}, a fórmula da IA erra."], pergunta: "Conserte a fórmula." },
         { id: "26c4", forma: "situacao", roteiro: "e26-sit-aprovar" }
       ],
       vazioI: [
         { id: "26d1", tipo: "vazioI", forma: "fazer", cfg: {}, cena: ["A fórmula de D3 cuida de {N} vazio. E dos outros valores?"], pergunta: "Mexa em C3 e faça aparecer um erro." },
-        { id: "26d2", tipo: "vazioI", forma: "escolha", cfg: {}, cena: ["A NOTA {O}.", "Em D3 vai {F}"], pergunta: "O que D3 mostra?" },
+        { id: "26d2", tipo: "vazioI", forma: "escolha", cfg: {}, cena: ["A NOTA {O}. Em D3 vai {F}"], pergunta: "O que D3 mostra?" },
         { id: "26d3", tipo: "vazioI", forma: "fazer", cfg: { conserta: 1 }, cena: ["Há um zero e um vazio. Nos dois casos, o resultado tem que ser 0."], pergunta: "Escreva a fórmula e leve até o fim." },
-        { id: "26d4", tipo: "vazioI", forma: "escolha", cfg: { esconde: 1 }, cena: ["O preço foi digitado com a palavra junto: {P} reais.", "Em D3 vai {F}"], pergunta: "O que o TOTAL mostra?" }
+        { id: "26d4", tipo: "vazioI", forma: "escolha", cfg: { esconde: 1 }, cena: ["O preço foi digitado com a palavra junto: {P} reais. Em D3 vai {F}"], pergunta: "O que o TOTAL mostra?" }
       ],
       segundaI: [
         { id: "26e1", tipo: "segundaI", forma: "fazer", cfg: {}, cena: ["De um lado a conta da IA, do outro a sua."], pergunta: "Conte quantas linhas são diferentes." },
@@ -170,8 +170,8 @@
       ],
       lerI: [
         { id: "26f1", tipo: "lerI", forma: "fazer", cfg: {}, cena: ["{Q}"], pergunta: "Veja a fórmula por dentro e deixe só o que está na regra." },
-        { id: "26f2", tipo: "lerI", forma: "escolha", cfg: {}, cena: ["{Q}", "Aqui dentro está a fórmula da IA."], pergunta: "Que número não está na regra?" },
-        { id: "26f3", tipo: "lerI", forma: "fazer", cfg: { prova: 1 }, cena: ["{Q}", "A fórmula da IA é {F}"], pergunta: "Escreva em B3 um valor que prove o erro." },
+        { id: "26f2", tipo: "lerI", forma: "escolha", cfg: {}, cena: ["{Q} Aqui dentro está a fórmula da IA."], pergunta: "Que número não está na regra?" },
+        { id: "26f3", tipo: "lerI", forma: "fazer", cfg: { prova: 1 }, cena: ["{Q} A fórmula da IA é {F}"], pergunta: "Escreva em B3 um valor que prove o erro." },
         { id: "26f4", tipo: "lerI", forma: "fazer", cfg: { digitado: 1 }, cena: ["Tem menos de 5, tem que comprar. Uma das respostas foi digitada, e está errada."], pergunta: "Ache essa célula e traga a fórmula de cima." }
       ],
       testeX: [

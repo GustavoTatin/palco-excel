@@ -6,7 +6,7 @@
   const PAPEL = { cabecalho: "cab", chegada: "bandeira", alvo: "destino", destaque: "destaque", resposta: "pintada" };
   /* o botão mostra teclas quando o texto é só teclas, na certa e na errada */
   const TECLA = (() => { const k = "(?:Ctrl|Shift|Alt|Enter|Tab|Esc|Delete|Home|End|Page ?Up|Page ?Down|PgUp|PgDn|Espaço|Barra de espaço|F\\d+|[A-Z0-9→←↑↓+='[\\];:-])", c = "(?:(?:Ctrl|Shift|Alt)(?: \\+ " + k + ")+|Enter|Tab|Esc|Delete|Home|End|Page ?Up|Page ?Down|F\\d+|[→←↑↓])"; return new RegExp("^" + c + "(?:, " + c + ")*$"); })();
-  const teclas = (L) => (L || []).map((t) => t.map((k) => "<kbd>" + CA1.fm(k) + "</kbd>").join("<u>+</u>")).join("<s></s>");
+  const teclas = (L) => (L || []).map((t) => t.map((k) => "<kbd>" + CA1.fm(k).replace(/(…\)[-\/])/g, "$1<wbr>") + "</kbd>").join("<u>+</u>")).join("<s></s>");
   const rotuloRot = (t) => TECLA.test(t) ? teclas(t.split(", ").map((x) => x.split(/ \+ (?=.)/))) : /^[^=].*[A-Za-z)]\.[A-Z]/.test(t) && CA1.macro ? CA1.macro.quebra(t) : CA1.fm(t);
   /* a última coluna que os passos escrevem: o resultado não pode cair fora da tela */
   function ultimaCol(o) { let m = 0; if (o && typeof o === "object") for (const k in o) m = Math.max(m, k === "celulas" ? Math.max(0, ...Object.keys(o[k] || {}).filter((id) => /^[A-Z]+\d+$/.test(id)).map((id) => Me.lerEnd(id)[1])) : ultimaCol(o[k])); return m; }
