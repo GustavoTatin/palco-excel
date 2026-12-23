@@ -305,7 +305,9 @@ function aplicaMuda(m){if(!m)return;
 function poeNf(em,nf,nome){nome=nome||aba;for(const e of [].concat(em)){const g=faixa(e);for(let r=g.r1;r<=g.r2;r++)for(let c=g.c1;c<=g.c2;c++){const x=cel(r,c,nome)||{v:''};P[nome].c[nomeRef(r,c)]={...x,s:{...(x.s||{}),nf}};}}}
 let NOMES={},PASTA_PROT=false,CONSULTAS={};
 function nomeDaCelula(r,c){for(const[n,x]of Object.entries(NOMES)){const m=/^(?:'?(.+?)'?!)?\$?([A-Z]+)\$?(\d+)$/.exec(x);if(m&&(!m[1]||m[1]===aba)&&m[2]===letra(c)&&+m[3]===r)return n;}return null;}
-function monta(pl){
+function alcance(et,abaIni){const out=[];const anda=o=>{if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach(anda);return;}
+  for(const [k,v] of Object.entries(o)){if(k==='planilha')continue;if(k==='muda'&&v&&v[abaIni]&&v[abaIni].celulas)for(const c of Object.keys(v[abaIni].celulas))if(/^[A-Z]{1,3}\d+$/.test(c))out.push(ref(c));anda(v);}};anda(et);return out;}
+function monta(pl,et){
   NOMES={};PASTA_PROT=false;CONSULTAS={};for(const q of pl.consultas||[])CONSULTAS[q.nome]={carregada:!!q.carregada,aberta:!!q.editor};for(const x of pl.nomes||[])NOMES[x.nome]=x.ref;
   P={};ordemAbas=pl.abas.map(a=>a.nome);
   for(const a of pl.abas){const pap=a.papeis||{},faixasPap=[];
@@ -317,9 +319,11 @@ function monta(pl){
   if(pl.macros&&P[pl.aba||ordemAbas[0]]&&!P[pl.aba||ordemAbas[0]].macros)P[pl.aba||ordemAbas[0]].macros=pl.macros;
   if(pl.controles&&P[pl.aba||ordemAbas[0]]&&!P[pl.aba||ordemAbas[0]].controles)P[pl.aba||ordemAbas[0]].controles=pl.controles;
   aba=pl.aba||ordemAbas[0];const p=ref(pl.cursor);cr=p.r;cc=p.c;sel=null;sels=null;rodape=null;jan=null;recorte=null;marca2=null;
-  const j=faixa(pl.janela||'A1:F14');VC=Math.min(6,Math.max(3,j.c2-j.c1+1));left=j.c1;
+  const j=faixa(pl.janela||'A1:F14');
+  if(et){for(const p of alcance(et,pl.aba||ordemAbas[0])){if(p.c>j.c2&&p.c-j.c1+1<=6)j.c2=p.c;if(p.r>j.r2&&p.r-j.r1+1<=16)j.r2=p.r;}}
+  VC=Math.min(6,Math.max(3,j.c2-j.c1+1));left=j.c1;
   let r1=j.r1;while(r1<j.r2){let cheia=false;for(let c=j.c1;c<=j.c2;c++)if(valor(r1,c)!==''||papel(r1,c))cheia=true;if(cheia)break;r1++;}
-  top=Math.max(j.r1,r1-1);
+  if(r1>=j.r2)r1=j.r1;top=Math.max(j.r1,r1-1);if(cr<top)top=Math.max(j.r1,cr-1);
   $('abas').hidden=ordemAbas.length<2&&!usaAbas;$('rodape').hidden=!usaRodape;
   const gh=$('grade').clientHeight-28,rh=Math.max(22,Math.min(34,Math.floor(gh/(j.r2-top+1))));
   document.documentElement.style.setProperty('--rh',rh+'px');document.documentElement.style.setProperty('--fs',(rh<28?13:15)+'px');
@@ -778,7 +782,13 @@ async function faz(lista){
       const nova=x.cria||(x.copia&&x.copia[1]);if(nova&&P[nova]&&nova!==aba){P[aba].cur=nomeRef(Math.round(cr),Math.round(cc));aba=nova;const q=ref(P[aba].cur||'A1');cr=q.r;cc=q.c;sel=null;}
       abaNova=null;}
     else aplicaMuda(m);
+    await segueMuda(m);
     desenha();desenhaAbas();}}
+function visivel(r,c){const v=vista(r,c,true,true);const{fr,fc}=cong();return v.t===Math.max(top,fr)&&v.l===Math.max(left,fc);}
+async function segueMuda(m){if(!m||!m[aba]||!m[aba].celulas)return;const ps=Object.keys(m[aba].celulas).filter(k=>/^[A-Z]{1,3}\d+$/.test(k)).map(ref);
+  if(!ps.length||ps.some(p=>visivel(p.r,p.c)))return;(window.__fora=window.__fora||[]).push((NO&&NO.dados&&NO.dados.id||'')+' '+Object.keys(m[aba].celulas)[0]+' t'+top+' l'+left+' VR'+VR+' VC'+VC+' cr'+cr+' cc'+cc);
+  ps.sort((a,b)=>a.r-b.r||a.c-b.c);const p=ps[0];const v=vista(p.r,p.c,p.r>cr,p.c>cc);const t0=top,l0=left;
+  await tween(calmo?0:500,e=>{top=t0+(v.t-t0)*e;left=l0+(v.l-l0)*e;desenha();});top=v.t;left=v.l;}
 
 /* fala, teclas e botões */
 function fala(txt,sub,pose,erro){$('frase').innerHTML=esc(txt)+(sub?`<small>${esc(sub)}</small>`:'');
@@ -880,7 +890,7 @@ function abreLicao(no){NO=no;$('casa').hidden=true;$('licao').hidden=false;
   const js=JSON.stringify(no.dados);usaRodape=js.includes('"rodape"');usaAbas=temAbas(no.dados);
   if(no.sit)situacao(no.dados);else{CMD=no.dados;ver();}}
 function ver(){
-  const V=CMD.ver;trilha(3,0,'Ver');monta(V.planilha);palco(null);
+  const V=CMD.ver;trilha(3,0,'Ver');monta(V.planilha,V);palco(null);
   fala(V.prever.pergunta,'Arrisque um palpite','pensativo');
   botoes(V.prever.escolhas.map(e=>({t:e.rotulo,f:()=>{fala(e.diz,null,e.certa?'joinha':'ops');
     botoes([{t:'Ver o Celo fazer',cls:'pri',id:'b-ver',f:()=>verPasso(0)}]);}})));}
@@ -910,13 +920,13 @@ function pratica(cfg){
       botoes([{t:'Voltar e tentar de novo',id:'b-volta',f:async()=>{palco(null);ocupado=true;const s=volta(antes);
         desenhaAbas();desenhaRodape();await anda(s.cr,s.cc,true);ocupado=false;mostra();}}]);}};
   cfg.inicio?cfg.inicio(mostra,escolhe):mostra();}
-function junto(){const J=CMD.junto;trilha(3,1,'Junto');monta(J.planilha);palco(null);
+function junto(){const J=CMD.junto;trilha(3,1,'Junto');monta(J.planilha,J);palco(null);
   pratica({passos:J.passos,intro:J.pede,depois:sozinho});}
-function sozinho(){const S=CMD.sozinho;trilha(3,2,'Sozinho');monta(S.planilha);palco(null);
+function sozinho(){const S=CMD.sozinho;trilha(3,2,'Sozinho');monta(S.planilha,S);palco(null);
   pratica({passos:S.passos,intro:S.pede,ajudas:S.ajudas,depois:()=>fim(CMD.regra)});}
 
 /* situação: decidir o comando, depois fazer */
-function situacao(S){trilha(2,0,'Situação');monta(S.planilha);palco(null);
+function situacao(S){trilha(2,0,'Situação');monta(S.planilha,S);palco(null);
   const decide=()=>{fala(S.pede,S.decidir.pergunta,'pensativo');
     botoes(S.decidir.escolhas.map((e,j)=>({t:e.rotulo,id:'b-'+j,f:async()=>{
       const antes=foto();
