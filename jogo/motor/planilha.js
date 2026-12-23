@@ -119,7 +119,7 @@
   Aba.prototype.calcula = function (x, r, c) {
     var pasta = this.pasta;
     if (x.gen === pasta.gen) return x.res;
-    if (x.calc) return 0; // referência circular
+    if (x.calc) { x.circ = pasta.gen; return 0; } // referência circular
     x.calc = true;
     var res;
     try {
@@ -135,6 +135,7 @@
       }
       if (typeof res === "number" && !isFinite(res)) res = E.NUM;
     } catch (e) { res = E.VAL; if (typeof console !== "undefined") console.warn("PALCO cálculo", this.nome, r, c, x.f, e); }
+    if (x.circ === pasta.gen) res = 0; // o Excel avisa e mostra 0
     x.calc = false; x.gen = pasta.gen; x.res = res;
     return res;
   };
