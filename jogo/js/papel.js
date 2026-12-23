@@ -1,0 +1,53 @@
+/* Cavaleiro A1: a folha de papel. O papel é de treino, igual ao do método: em pé cabem 4 colunas e 8 linhas, deitado 6 e 5; margem estreita dá mais uma coluna e duas linhas.
+   A aba guarda só as escolhas (pag); as folhas são calculadas da planilha a cada desenho. Aqui também moram a nota, o link e o "salvar como". */
+(function (raiz) {
+  "use strict";
+  const CA1 = raiz.CA1 = raiz.CA1 || {}, Me = CA1.mesa, P = raiz.PlanilhaPalco, end = Me.end, at = Me.at, nao = (M, t) => { M.aviso = t; return false; };
+  const cheio = (v) => v !== null && v !== undefined && v !== "", CABE = { retrato: [4, 8], paisagem: [6, 5] }, lin = (t) => { const [a, b] = String(t).split(":"); return [a - 1, (b || a) - 1]; };
+  const PADRAO = { orientacao: "retrato", margens: "normal" }, limpa = (p) => { const o = {}; Object.keys(p || {}).sort().forEach((k) => { const v = p[k]; if (k === "folhas" || k === "reduz" || v === null || v === undefined || v === false || PADRAO[k] === v || (Array.isArray(v) && !v.length) || (v && typeof v === "object" && !Array.isArray(v) && !Object.keys(v).length)) return; o[k] = v; }); return o; };
+  function folhas(M, A) {
+    const p = Object.assign({}, PADRAO, A.pag), a = A.a, u = a.usado(), q = p.area ? Me.lerFaixa(p.area) : { r1: 0, c1: 0, r2: Math.max(0, u.r2), c2: Math.max(0, u.c2) }; let [C, L] = CABE[p.orientacao]; if (p.margens === "estreita") { C++; L += 2; } if (p.margens === "larga") { C--; L--; }
+    const t = p.titulos ? lin(p.titulos) : null, nT = t ? t[1] - t[0] + 1 : 0, nc = q.c2 - q.c1 + 1, nl = q.r2 - q.r1 + 1; let k = p.escala ? p.escala / 100 : 1; if (p.largura === 1) k = Math.min(k, C / nc); if (p.altura === 1) k = Math.min(k, L / nl);
+    const c = Math.max(1, Math.floor(C / k + 1e-9)), l = Math.max(1, Math.floor(L / k + 1e-9)), F = [], LI = []; for (let r = q.r1; r <= q.r2;) { let f = Math.min(q.r2, r + Math.max(1, t && r > t[1] ? l - nT : l) - 1); if (p.altura !== 1) (p.quebras || []).forEach((x) => { if (x - 1 > r && x - 1 <= f) f = x - 2; }); LI.push([r, f]); r = f + 1; }
+    for (let x = q.c1; x <= q.c2; x += c) LI.forEach(([r, f]) => F.push({ r1: r, r2: f, c1: x, c2: Math.min(q.c2, x + c - 1), topo: t && r > t[1] ? t : null })); const n = F.length, D = P.formata(M.hoje, "dd/mm/yyyy"), T = (o, i) => { const z = {}; for (const j in o || {}) z[j] = String(o[j]).replace(/&\[Página\]/g, i + 1).replace(/&\[Páginas\]/g, n).replace(/&\[Data\]/g, D).replace(/&\[Guia\]/g, A.nome); return z; };
+    F.forEach((f, i) => { f.em = end(f.r1, f.c1) + ":" + end(f.r2, f.c2); f.cabecalho = T(p.cabecalho, i); f.rodape = T(p.rodape, i); }); return { p, k, C: c, L: l, folhas: F };
+  }
+  /* ---- passos ---- */
+  function passo(M, p) {
+    const A = at(M), s = Me.sel(M); if (p === "Ctrl+P") { if (M.papel) return nao(M, "A visualização já está aberta."); M.papel = 1; return true; } if (typeof p === "string") return undefined;
+    const poe = (o) => { const n = limpa(Object.assign({}, A.pag, o)); if (JSON.stringify(n) === JSON.stringify(limpa(A.pag))) return nao(M, "A folha já está assim."); A.pag = n; M.papel = 1; return true; };
+    if (p.pag) return poe(p.pag); if (p.areaP) return poe({ area: end(s.r1, s.c1) + ":" + end(s.r2, s.c2) });
+    if (p.quebra) { if (s.ac > 0) return nao(M, "Fora da coluna A, a folha partiria também de lado."); if (!s.ar) return nao(M, "A primeira linha já abre a folha."); return poe({ quebras: [...new Set(((A.pag || {}).quebras || []).concat([s.ar + 1]))].sort((x, y) => x - y) }); }
+    if (p.tiraQuebra) { const L = (A.pag || {}).quebras || []; return L.includes(s.ar + 1) ? poe({ quebras: L.filter((x) => x !== s.ar + 1) }) : nao(M, "Não há quebra acima desta linha."); }
+    if (p.notaC || p.conversa) { const id = end(s.ar, s.ac), v = (p.notaC ? "" : "@") + (p.notaC || p.conversa); if ((A.notas || {})[id] === v) return nao(M, "O recado já está aí."); A.notas = Object.assign({}, A.notas, { [id]: v }); return true; }
+    if (p.ligaA) { const id = end(s.ar, s.ac); if ((A.links || {})[id] === p.ligaA) return nao(M, "O link já está aí."); A.links = Object.assign({}, A.links, { [id]: p.ligaA }); return true; }
+    if (p.clica) { const v = (A.links || {})[p.clica]; if (!v) return nao(M, "Essa célula não tem link."); const q = Me.lerEnd(v); Me.por(M, q[0], q[1]); return true; }
+    if (p.salvaC) { if (M.salvo === p.salvaC) return nao(M, "Já está salvo assim."); M.salvo = p.salvaC; return true; }
+    return undefined;
+  }
+  const NOTA = { retrato: "Orientação: Retrato", paisagem: "Orientação: Paisagem" }, SIM = { centraH: "Centralizar na horizontal", centraV: "Centralizar na vertical", gradeImprime: "Linhas de Grade: Imprimir", titulosImprime: "Títulos (A, B, 1, 2): Imprimir", pb: "Preto e branco" };
+  function mostra(p) {
+    if (p.pag) { const o = p.pag, k = Object.keys(o)[0], v = o[k]; return k === "orientacao" ? NOTA[v] : k === "margens" ? "Margens: " + v[0].toUpperCase() + v.slice(1) : k === "largura" ? "Largura: 1 página" : k === "altura" ? "Altura: 1 página" : k === "titulos" ? (/^(\d+):\1$/.test(v) ? "Repetir a linha " + v.split(":")[0] : "Repetir as linhas " + v.replace(":", " e ")) : k === "area" && !v ? "Área de Impressão: Limpar" : SIM[k] || null; }
+    return p.areaP ? "Área de Impressão: Definir" : p.quebra ? "Quebras: Inserir" : p.tiraQuebra ? "Quebras: Remover" : p.notaC ? "Nota, Shift + F2" : p.conversa ? "Comentário, Ctrl + Alt + M" : p.ligaA ? "Ctrl + K, célula " + p.ligaA : p.clica ? "Clicar no link de " + p.clica : p.salvaC ? "F12, tipo " + p.salvaC.toUpperCase() : null;
+  }
+  const estado = (M, A) => { const p = limpa(A.pag), L = []; if (Object.keys(p).length) L.push(["P", JSON.stringify(p)]); if (A.notas) L.push(["n", JSON.stringify(Object.keys(A.notas).sort().map((k) => [k, A.notas[k][0] === "@" ? 1 : 0]))]); if (A.links) L.push(["k", JSON.stringify(Object.keys(A.links).sort().map((k) => k + A.links[k]))]); return L; };
+
+  /* ---------- o desenho: cada folha é um papel, com o que sai nela ---------- */
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), n1 = (v) => +v.toFixed(2), FUNDO = { azul: "#1f4e79", amarelo: "#ffe27a", verde: "#bfe3c4", vermelho: "#f3b8ae", laranja: "#f6cfa3", cinza: "#d9dedb" };
+  const tx = (x, y, t, f, a, c, w) => '<text x="' + n1(x) + '" y="' + n1(y) + '" font-size="' + n1(f) + '" text-anchor="' + (a || "start") + '" font-weight="' + (w || 700) + '" fill="' + (c || "#26322b") + '">' + esc(t) + "</text>", ret = (x, y, w, h, c, b) => '<rect x="' + n1(x) + '" y="' + n1(y) + '" width="' + n1(w) + '" height="' + n1(h) + '" fill="' + c + '"' + (b ? ' stroke="' + b + '" stroke-width=".7"' : "") + "/>";
+  function umaFolha(M, A, Z, f, mostrado) {
+    const deit = Z.p.orientacao === "paisagem", W = deit ? 152 : 108, H = deit ? 108 : 152, m = { normal: 8, estreita: 3, larga: 17 }[Z.p.margens], topo = Math.max(m, 12), cw = (W - 2 * m) / Z.C, ch = (H - 2 * topo) / Z.L, a = A.a, pb = Z.p.pb, L = []; if (f.topo) for (let r = f.topo[0]; r <= f.topo[1]; r++) L.push(r); for (let r = f.r1; r <= f.r2; r++) L.push(r);
+    const nc = f.c2 - f.c1 + 1, k0 = Z.p.titulosImprime ? 1 : 0, dx = k0 * 7, dy = k0 * 7, lw = nc * cw, lh = L.length * ch, x0 = Z.p.centraH ? (W - lw) / 2 : m + dx, y0 = Z.p.centraV ? (H - lh) / 2 : topo + dy, fs = Math.min(ch * .74, cw * .43); let h = ret(0, 0, W, H, "#fff", "#8fa098");
+    const cel = (r, c, x, y) => { const v = a.valor(r, c), id = end(r, c), t = A.tom[id], kx = a.cel(r, c), F = kx && kx.fmt || {}, cab = t === "cab", fundo = pb ? null : F.fundo ? FUNDO[F.fundo] || "#dfe8e2" : cab ? "#cfe3d6" : null; let o = ""; if (fundo) o += ret(x, y, cw, ch, fundo); if (Z.p.gradeImprime) o += '<rect x="' + n1(x) + '" y="' + n1(y) + '" width="' + n1(cw) + '" height="' + n1(ch) + '" fill="none" stroke="#7d8c84" stroke-width=".6"/>'; if (!cheio(v)) return o; const s = String(mostrado(a, r, c, v)), fe = Math.max(fs * .62, Math.min(fs, (cw - 2) / (s.length * (s === s.toUpperCase() && /[A-Z]/.test(s) ? .68 : .53)))), mx = Math.max(2, Math.floor((cw - 1.5) / (fe * .5))), nu = typeof v === "number", cor = !pb && F.cor === "branco" ? "#fff" : "#26322b"; return o + tx(nu ? x + cw - 1.2 : x + 1.2, y + ch * .5 + fe * .36, s.length > mx ? s.slice(0, mx) : s, fe, nu ? "end" : "start", cor, cab || F.negrito ? 900 : 700); };
+    L.forEach((r, i) => { for (let c = f.c1; c <= f.c2; c++) h += cel(r, c, x0 + (c - f.c1) * cw, y0 + i * ch); }); if (k0) { L.forEach((r, i) => { h += ret(x0 - 7, y0 + i * ch, 7, ch, "#e9efeb", "#9aa69f") + tx(x0 - 3.5, y0 + i * ch + ch * .5 + 2, r + 1, 5.5, "middle"); }); for (let c = f.c1; c <= f.c2; c++) h += ret(x0 + (c - f.c1) * cw, y0 - 7, cw, 7, "#e9efeb", "#9aa69f") + tx(x0 + (c - f.c1 + .5) * cw, y0 - 1.6, P.colLetra(c + 1), 5.5, "middle"); }
+    [[f.cabecalho, 9.5], [f.rodape, H - 4]].forEach(([o, y]) => { if (o.esq) h += tx(5, y, o.esq, 8); if (o.centro) h += tx(W / 2, y, o.centro, 8, "middle"); if (o.dir) h += tx(W - 5, y, o.dir, 8, "end"); }); return { h, W, H };
+  }
+  function svg(M, A, W, H, mostrado) {
+    const Z = folhas(M, A), F = Z.folhas.slice(0, 6), D = F.map((f) => umaFolha(M, A, Z, f, mostrado)), n = D.length, g = 9, leg = 13, w0 = D[0].W, h0 = D[0].H; let melhor = null; for (let col = 1; col <= n; col++) { const li = Math.ceil(n / col), e = Math.min((W - 6 - g * (col - 1)) / (w0 * col), (H - 6 - leg * li - 4 * (li - 1)) / (h0 * li), 1.5); if (!melhor || e > melhor.e + .001) melhor = { e, col, li }; }
+    const { e, col, li } = melhor, tw = col * w0 * e + (col - 1) * g, th = li * (h0 * e + leg) + 4 * (li - 1), x0 = (W - tw) / 2, y0 = Math.max(2, (H - th) / 2); let h = ""; D.forEach((d, i) => { const x = x0 + (i % col) * (w0 * e + g), y = y0 + Math.floor(i / col) * (h0 * e + leg + 4); h += '<g transform="translate(' + n1(x) + " " + n1(y) + ") scale(" + n1(e * 100) / 100 + ')">' + d.h + "</g>" + tx(x + w0 * e / 2, y + h0 * e + 10.5, "Folha " + (i + 1) + (n > 1 ? " de " + Z.folhas.length : ""), 10.5, "middle", "#3c4a42", 800); });
+    return '<svg class="grSvg papelS" viewBox="0 0 ' + n1(W) + " " + n1(H) + '" width="' + n1(W) + '" height="' + n1(H) + '" font-family="Celo Sans,sans-serif" aria-hidden="true">' + ret(0, 0, W, H, "#dbe3de") + h + "</svg>";
+  }
+  const fala = (M, A) => { const Z = folhas(M, A); return "Visualização de impressão: " + Z.folhas.length + (Z.folhas.length > 1 ? " folhas" : " folha") + ". " + Z.folhas.map((f, i) => "Folha " + (i + 1) + ", células " + f.em).join(". "); };
+  Object.assign(CA1, { papel: { folhas, passo, mostra, estado, svg, fala, limpa } });
+  if (typeof module !== "undefined") module.exports = CA1;
+})(typeof window !== "undefined" ? window : globalThis);
