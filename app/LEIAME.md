@@ -1,5 +1,16 @@
 # PALCO no celular
 
+## Lições (app/index.html)
+Abre na lista dos encontros. Cada encontro com roteiro tem um caminho de lições curtas: o Celo mostra o comando, o aluno faz junto e depois sozinho, e cada bloco fecha com uma situação. Só botões (um ou dois por tela), nada de digitar. O progresso fica no celular (localStorage `palco-licoes-eNN`).
+- Roteiros: `licoes/roteiros/eNN.json` (formato palco-roteiro/1, cópia de metodo/roteiros). Lista dos encontros: `licoes/encontros.json`.
+- Imagens do Celo: `../plataforma/celo/`.
+- Sem internet: `sw.js` guarda as lições e a planilha livre depois da primeira visita.
+
+## Planilha livre (app/planilha.html)
+A versão anterior do app, com a planilha simulada e os 27 encontros do PALCO. Fica ligada no fim da lista de encontros.
+
+# PALCO no celular
+
 App web (PWA) para o aluno praticar o curso **Excel Completo** no Android, sem ter o Excel instalado.
 Ele roda o **PALCO de verdade** (`plataforma/app.js`, `plataforma/modulos/*.js`, sem mudanças) dentro de uma planilha simulada.
 
