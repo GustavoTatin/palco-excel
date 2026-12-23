@@ -252,7 +252,7 @@
   def("PRODUCT", function (a) { var v = nums(a); return v.length ? v.reduce(function (s, x) { return s * x; }, 1) : 0; });
   def("SUMSQ", function (a) { return somaL(nums(a).map(function (x) { return x * x; })); });
   def("COUNT", function (a) { var n = 0; abre3d(a).forEach(function (x) { if (x instanceof Ref || ehMat(x)) plano(x).forEach(function (v) { if (typeof v === "number") n++; }); else if (typeof x === "number" || typeof x === "boolean" || (typeof x === "string" && typeof P.leDigitado(x).v === "number")) n++; }); return n; });
-  def("COUNTA", function (a) { var n = 0; abre3d(a).forEach(function (x) { if (x instanceof Ref || ehMat(x)) plano(x).forEach(function (v) { if (v !== null && v !== undefined && v !== "" || (v === "" && false)) n++; }); else if (x !== null) n++; }); return n; });
+  def("COUNTA", function (a) { var n = 0; abre3d(a).forEach(function (x) { if (x instanceof Ref || ehMat(x)) plano(x).forEach(function (v) { if (v !== null && v !== undefined) n++; }); else if (x !== null) n++; }); return n; });
   def("COUNTBLANK", function (a) { return plano(a[0]).filter(function (v) { return v === null || v === undefined || v === ""; }).length; });
   def("MEDIAN", function (a) { var v = nums(a).sort(function (x, y) { return x - y; }); if (!v.length) return E.NUM; var m = Math.floor(v.length / 2); return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; });
   def("MODE MODE.SNGL", function (a) { var v = nums(a), c = {}, best = null, bn = 1; v.forEach(function (x) { c[x] = (c[x] || 0) + 1; if (c[x] > bn) { bn = c[x]; best = x; } }); return best === null ? E.NA : best; });

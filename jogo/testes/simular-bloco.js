@@ -1,8 +1,8 @@
 /* Joga o bloco inteiro com três alunos: o que acerta quase tudo, o médio e o que erra muito. uso: node testes/simular-bloco.js [E02: começa direto nesse bloco] */
-const path = require("path"), J = path.join(__dirname, ".."); for (const f of ["motor/formula", "motor/formato", "motor/calc", "motor/planilha", "js/mesa", "js/mesa-ops", "js/perguntas", "js/problemas", "js/blocos/e01", "js/blocos/e02", "js/blocos/e03", "js/blocos/e04", "js/blocos/e05", "js/blocos/e06", "js/blocos/e07", "roteiros/e01", "roteiros/e02", "roteiros/e03", "roteiros/e04", "roteiros/e05", "roteiros/e06", "roteiros/e07", "js/logica"]) require(path.join(J, f + ".js"));
+const path = require("path"), J = path.join(__dirname, ".."); for (const f of ["motor/formula", "motor/formato", "motor/calc", "motor/planilha", "js/mesa", "js/mesa-ops", "js/perguntas", "js/problemas", "js/blocos/e01", "js/blocos/e02", "js/blocos/e03", "js/blocos/e04", "js/blocos/e05", "js/blocos/e06", "js/blocos/e07", "js/blocos/e08", "roteiros/e01", "roteiros/e02", "roteiros/e03", "roteiros/e04", "roteiros/e05", "roteiros/e06", "roteiros/e07", "roteiros/e08", "js/logica"]) require(path.join(J, f + ".js"));
 const C = globalThis.CA1; for (const [nome, pOk, pAj, seg] of [["forte", .95, .02, 9], ["médio", .75, .15, 14], ["fraco", .45, .4, 20]]) for (const sem of [3, 11]) {
   const S = C.novoJogo(sem, null), r = C.semente(sem * 31); let t0 = 0, porCmd = {}, t = 0, auto = 0, pens = 0, quedas = 0, lic = 0, des = 0, ant = "", seguidas = 0; let F = []; let ini = 0; const so = process.argv[2]; if (so) C.irPara(S, 0, so);
-  while (t < 8 * 3600) { const E = S.espera;
+  while (t < 24 * 3600) { const E = S.espera;
     if (!E) { C.passo(S, 1 / 30); t += 1 / 30; auto += 1 / 30; continue; }
     if (E.tipo === "licao") { t += 55; pens += 55; lic++; C.depoisDaLicao(S); }
     else if (E.tipo === "desafio") { des++; porCmd[E.p.cmd] = 1; const k = E.p.id + JSON.stringify(E.p.def || ""); if (k === ant) seguidas++; ant = k; t += seg; pens += seg; const ok = r() < pOk + (E.apoio === 0 ? .3 : 0); C.resolver(S, { ok, ajuda: r() < pAj, mestre: ok && r() < .5 }); C.seguirDesafio(S); t += 2; }
