@@ -9,12 +9,12 @@
   function escreveLinha(M, vals, pula) {
     const A = at(M), a = A.a, t = umaT(M); let r1, c1, n; if (t) { if (t.totais) return nao(M, "Logo abaixo está a linha de totais. Use Tab na última célula."); r1 = t.r2; c1 = t.c1; n = t.c2 - t.c1 + 1; } else { const u = a.usado(), q = a.regiao(Me.sel(M).ar, Me.sel(M).ac); r1 = q.r2; c1 = q.c1; n = q.c2 - q.c1 + 1; void u; }
     const r = r1 + 1 + (pula ? 1 : 0); for (let i = 0; i < n; i++) { const c = c1 + i, k = a.cel(r1, c); if (vals[i] !== undefined && vals[i] !== null) a.escreveValor(r, c, vals[i]); else if (t && !pula && k && k.f) a.escreveFormula(r, c, P.copiaFormula(k.f, 1, 0)); if (k && k.nf) a.garante(r, c).nf = k.nf; if (!t && A.tom[end(r1, c)]) A.tom[end(r, c)] = A.tom[end(r1, c)]; }
-    if (t && !pula) t.r2 = r; Me.por(M, r, c1); sujo(M); return true;
+    if (t && !pula) t.r2 = r; /* linha digitada embaixo da lista comum */ Me.por(M, r, c1); sujo(M); return true;
   }
   /* com a linha de totais ligada, Tab na última célula empurra o total e abre a linha nova */
   function tabNova(M, vals) { const A = at(M), a = A.a, t = umaT(M); if (!t) return nao(M, "Tab só abre linha nova dentro de uma tabela."); if (!t.totais) return escreveLinha(M, vals); const r = t.r2; for (let c = t.c1; c <= t.c2; c++) { const k = a.cel(r, c), f = k && k.f, v = a.valor(r, c), nf = k && k.nf; if (f) a.escreveFormula(r + 1, c, f); else a.escreveValor(r + 1, c, v); if (nf) a.garante(r + 1, c).nf = nf; const x = a.cel(r - 1, c); if (vals[c - t.c1] !== undefined && vals[c - t.c1] !== null) a.escreveValor(r, c, vals[c - t.c1]); else if (x && x.f) a.escreveFormula(r, c, P.copiaFormula(x.f, 1, 0)); else a.escreveValor(r, c, null); } t.r2++; Me.por(M, r, t.c1); sujo(M); return true; }
   function filtraSeg(M, A, g) { const t = M.pasta.tabela(g.tabela), a = A.a, c = t.c1 + t.colIdx(g.coluna); for (let r = t.r1 + 1; r <= t.fimDados(); r++) { if (g.so && !g.so.includes(String(a.valor(r, c)))) a.linOculta[r] = true; else delete a.linOculta[r]; } sujo(M); }
-  const itens = (M, g) => { const t = M.pasta.tabela(g.tabela); if (!t) return g.itens || []; const c = t.c1 + t.colIdx(g.coluna), L = []; for (let r = t.r1 + 1; r <= t.fimDados(); r++) { const v = t.aba.valor(r, c); if (cheio(v) && !L.includes(String(v))) L.push(String(v)); } return L.sort((x, y) => x.localeCompare(y, "pt")); };
+  const itens = (M, g) => { if (g.dinamica && g.itens) return g.itens; const t = M.pasta.tabela(g.tabela); if (!t) return g.itens || []; const c = t.c1 + t.colIdx(g.coluna), L = []; for (let r = t.r1 + 1; r <= t.fimDados(); r++) { const v = t.aba.valor(r, c); if (cheio(v) && !L.includes(String(v))) L.push(String(v)); } return L.sort((x, y) => x.localeCompare(y, "pt")); };
   const trancada = (a, r, c) => { const k = a.cel(r, c); return a.protegida && !(k && k.livre); };
   /* planilha protegida: o que tentaria escrever numa célula trancada é recusado */
   function barra(M, p) {
