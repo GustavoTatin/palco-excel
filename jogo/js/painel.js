@@ -16,7 +16,15 @@
     if (/rolagem|rotacao/.test(k.tipo)) { if (v < 0) return nao(M, "O controle não chega a número negativo."); v = Math.max(k.min, Math.min(k.max, v)); } else if (/opcoes|combinacao|listagem/.test(k.tipo)) { const T = k.tipo === "opcoes" ? k.opcoes : itens(M, A, k); if (typeof v === "string") v = T.indexOf(v) + 1; if (v < 1 || v > T.length) return nao(M, "Essa opção não está no controle."); }
     if (cel(M, A, k.vinculo) === v) return nao(M, "O controle já está aí."); const q = Me.lerEnd(k.vinculo); A.a.escreveValor(q[0], q[1], v); sujo(M); return true;
   }
-  const passo = (M, p) => !p ? undefined : p.ctl ? cria(M, p.ctl) : p.usa ? usa(M, p.usa) : undefined, mostra = (p) => p.ctl ? NOME[p.ctl.tipo] || "Formatar Controle" : p.usa ? "Levar o controle a " + p.usa.valor : null;
+  /* caixa de seleção dentro da célula: é um VERDADEIRO ou FALSO que se marca com espaço */
+  function caixinha(M, p) {
+    if (!p.caixinha && p !== "Space" && p !== "Delete") return undefined; const x = Me.at(M), s = Me.sel(M), L = []; for (let r = s.r1; r <= Math.min(s.r2, 60); r++) for (let c = s.c1; c <= Math.min(s.c2, 20); c++) L.push([r, c]); const eh = ([r, c]) => { const k = x.a.cel(r, c); return k && k.fmt && k.fmt.caixa; }, sujo = () => { M.pasta.marcaSujo(); M.pasta.garante(); return true; };
+    if (p.caixinha) { if (L.every(eh)) return nao(M, "Já há caixas aqui."); L.forEach(([r, c]) => { const v = x.a.valor(r, c); if (typeof v !== "boolean") x.a.escreveValor(r, c, false); const k = x.a.garante(r, c); k.fmt = Object.assign({}, k.fmt, { caixa: true }); }); return sujo(); }
+    if (!L.some(eh)) return p === "Space" ? nao(M, "Espaço só marca caixas. Aqui não há nenhuma.") : undefined; const C = L.filter(eh);
+    if (p === "Space") { const v = !C.every((q) => x.a.valor(...q) === true); C.forEach(([r, c]) => x.a.escreveValor(r, c, v)); return sujo(); }
+    if (C.some((q) => x.a.valor(...q) === true)) C.forEach(([r, c]) => x.a.escreveValor(r, c, false)); else C.forEach(([r, c]) => { x.a.escreveValor(r, c, null); const k = x.a.garante(r, c); k.fmt = Object.assign({}, k.fmt); delete k.fmt.caixa; }); return sujo();
+  }
+  const passo = (M, p) => !p ? undefined : p.ctl ? cria(M, p.ctl) : p.usa ? usa(M, p.usa) : caixinha(M, p), mostra = (p) => p.ctl ? NOME[p.ctl.tipo] || "Formatar Controle" : p.usa ? "Levar o controle a " + p.usa.valor : p.caixinha ? "Inserir Caixa de Seleção" : null;
   const estado = (M, x) => (x.ctl || []).length ? [["K"].concat(x.ctl.map((k) => S(["id", "tipo", "min", "max", "passo", "vinculo", "rotulo", "opcoes", "entrada"].map((z) => k[z] === undefined ? null : k[z]))).sort())] : [], foto = (M) => M.abas.map((x) => [x, x.ctl]), volta = (M, f) => f.forEach(([x, c]) => { x.ctl = c; });
   /* ---- o controle desenhado ---- */
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), seta = (d) => '<svg viewBox="0 0 10 10"><path d="' + { e: "M7 1L3 5l4 4z", d: "M3 1l4 4-4 4z", c: "M1 7l4-4 4 4z", b: "M1 3l4 4 4-4z" }[d] + '"/></svg>';
