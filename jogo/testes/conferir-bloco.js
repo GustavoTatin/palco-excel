@@ -1,6 +1,6 @@
 /* Confere os problemas de um bloco: a solução indicada resolve, cabe nos toques, o caminho mais curto não é menor e o jeito ingênuo falha.
    uso: node testes/conferir-bloco.js [sorteios por situação] */
-const path = require("path"), J = path.join(__dirname, ".."); for (const f of ["motor/formula", "motor/formato", "motor/calc", "motor/planilha", "js/mesa", "js/mesa-ops", "js/problemas", "js/blocos/e01", "js/blocos/e02", "js/blocos/e03", "roteiros/e01", "roteiros/e02", "roteiros/e03", "js/logica"]) require(path.join(J, f + ".js"));
+const path = require("path"), J = path.join(__dirname, ".."); for (const f of ["motor/formula", "motor/formato", "motor/calc", "motor/planilha", "js/mesa", "js/mesa-ops", "js/problemas", "js/blocos/e01", "js/blocos/e02", "js/blocos/e03", "js/blocos/e04", "roteiros/e01", "roteiros/e02", "roteiros/e03", "roteiros/e04", "js/logica"]) require(path.join(J, f + ".js"));
 const C = globalThis.CA1, Me = C.mesa, N = +process.argv[2] || 200; let tot = 0, ruins = 0; const falha = (id, m, p) => { if (ruins++ < 25) console.log("FALHA", id, m, JSON.stringify(p.ideal), JSON.stringify(p.alvo), p.prever || ""); };
 for (const B of C.BLOCOS) {
   const res = {};
@@ -17,9 +17,10 @@ for (const B of C.BLOCOS) {
       if (p.prever && !p.apostou && aq !== p.prever) falha(sit.id, "previsão errada: " + aq, p);
       if (p.alvo && (p.alvo.estado || p.alvo.areas)) { /* nenhum outro caminho mais curto com os mesmos botões */
         const op = p.baralho.reduce((L, q) => L.concat(q === "Ctrl+U" ? p.trocas.map((x) => ({ troca: x })) : q.op === "nome" ? p.nomes.map((x) => ({ renomeia: x })) : [q]), []); let F = [[]], curto = 0; for (let n = 1; n < p.ideal.length && n < 3 && !curto && i < 40; n++) { const N = []; for (const c of F) for (const q of op) { const K = nova(); let ok = true; for (const z of c.concat([q])) if (Me.faz(K, z) === false) { ok = false; break; } if (!ok) continue; if (Me.chegou(K, p.alvo)) { curto = 1; falha(sit.id, "caminho menor " + JSON.stringify(c.concat([q])), p); break; } N.push(c.concat([q])); } F = N; } }
-      const vale = (id) => { const z = Me.lerEnd(id), v = Me.at(M).a.valor(z[0], z[1]); return v && v.e ? v.e : v; };
+      M.pasta.garante(); const vale = (id) => { const z = Me.lerEnd(id), v = Me.at(M).a.valor(z[0], z[1]); return v && v.e ? v.e : v; };
       if (p.chega !== undefined && vale(p.prever) !== p.chega) falha(sit.id, "em " + p.prever + " ficou " + vale(p.prever) + ", não " + p.chega, p);
       if (p.fica && vale(p.fica[0]) !== p.fica[1]) falha(sit.id, "em " + p.fica[0] + " ficou " + vale(p.fica[0]), p);
+      if (p.ve) { const z = Me.lerEnd(p.ve[0]), t = globalThis.PlanilhaPalco.formata(vale(p.ve[0]), Me.at(M).a.cel(z[0], z[1]).nf || "General"); if (t !== p.ve[1]) falha(sit.id, "em " + p.ve[0] + " aparece " + t, p); }
       if (p.conta) { let n = 0; Me.at(M).a.m.forEach((c) => { if (c.v === p.conta[0]) n++; }); if (n !== p.conta[1]) falha(sit.id, "mudaram " + n, p); }
       if (p.tipo === "congela" && p.forma === "escolha") { const g = Me.at(M).a.congela, ok = p.certa.toLowerCase().includes(g.l === 1 ? "a linha 1 " : "as linhas 1 a " + g.l) && p.certa.includes(g.c === 1 ? "coluna A" : "colunas A a B"); if (!ok) falha(sit.id, "congelou outra coisa", p); }
       if (p.tipo === "mostra" && p.forma === "escolha") { const L = p.def.some.linhas.map((v) => v + 1).join(" e "); if (!p.certa.endsWith(" " + L)) falha(sit.id, "oculto " + L, p); }

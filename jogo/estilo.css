@@ -311,3 +311,11 @@ kbd+u,.op u,.cmd u{margin:0 4px;text-decoration:none;font-weight:700;color:#8d74
 .ce.flt::after{content:"";position:absolute;right:2px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:3px;background:#fff linear-gradient(#4d5f54,#4d5f54) center/0 0 no-repeat;box-shadow:0 0 0 1px #9fb0a5;clip-path:none}
 .ce.flt::before{content:"";position:absolute;z-index:1;right:5px;top:50%;margin-top:-2px;border:4px solid transparent;border-top-color:#4d5f54;border-bottom:0}
 .ce.flt.ligado::after{background:#107c41;box-shadow:none}.ce.flt.ligado::before{border-top-color:#fff}
+
+/* bloco 4: aparência da célula */
+.ce.f-negrito,.mescl.f-negrito{font-weight:900}.ce.f-italico{font-style:italic}.ce.f-sublinhado{text-decoration:underline;text-underline-offset:2px}.ce.f-tachado{text-decoration:line-through}.ce.f-sublinhado.f-tachado{text-decoration:underline line-through}
+.ce.f-borda{box-shadow:inset 0 0 0 1px #33463a,0 0 0 .5px #33463a}.ce.f-centro{text-align:center}.ce.f-mini{font-size:8.5px}
+.bg-amarelo{background:#ffe45c}.bg-verde{background:#bfe6c8}.bg-azul{background:#2a62b0}.bg-cinza{background:#d3dae0}.bg-amarelo.sl{background:#e6e07a}.bg-verde.sl{background:#a5d9b2}.bg-azul.sl{background:#3f74bb}.c-branco{color:#fff}.c-vermelho{color:#c8281e}.c-azul{color:#1a5fd0}
+.ce.f-quebra,.ce.f-gira{overflow:visible;z-index:2;padding:0}.ce.f-quebra em,.ce.f-gira em{position:absolute;left:0;right:0;bottom:0;font-style:normal;background:inherit;box-shadow:inset 0 0 0 1px #cfd9d2}
+.ce.f-quebra em{padding:3px 5px;white-space:normal;font-size:12px;line-height:1.1;min-height:100%}.ce em b{font-weight:inherit}.ce.f-gira em{height:calc(var(--al)*3.8)}.ce.f-gira em b{position:absolute;left:50%;top:50%;width:calc(var(--al)*3.8 - 10px);font-size:12px;line-height:1.05;white-space:normal;text-align:left;transform:translate(-50%,-50%) rotate(-90deg)}
+.mescl{position:absolute;z-index:1;background:#e6eee9;box-shadow:inset 0 0 0 1px #cfd9d2;text-align:center;font-weight:800;font-size:14px;line-height:var(--al);color:#1d2a22;pointer-events:none}.mescl.livre{background:none;box-shadow:none}
