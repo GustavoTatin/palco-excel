@@ -145,7 +145,7 @@
     iniciarFase(S); return S;
   }
   function iniciarFase(S) {
-    const F = faseDe(S), r = S.rng; S.folego = 0; S.errosF = 0; S.ajudasF = 0; S.x = 0; S.v = 0; S.pausa = 0; S.combo = 0; S.comboT = 0; S.furiaT = 0; S.prontaT = 0; S.toqueT = 0; S.briga = false; S.fonte = null; S.pedra = null; S.ini = []; S.fundo = 0; S.comboSoma = 0; S.macroT = 5; S.compT = 2; S.caiu = 0; S.seerro = false; S.desfez = 0; S.ganhos = { moedas: 0, itens: [], xp: 0 };
+    const F = faseDe(S), r = S.rng; S.folego = 0; S.errosF = 0; S.ajudasF = 0; S.x = 0; S.v = 0; S.pausa = 0; S.combo = 0; S.comboT = 0; S.furiaT = 0; S.prontaT = 0; S.toqueT = 0; S.briga = false; S.fonte = null; S.pedra = null; S.obs = []; S.pulo = null; S.ini = []; S.fundo = 0; S.comboSoma = 0; S.macroT = 5; S.compT = 2; S.caiu = 0; S.seerro = false; S.desfez = 0; S.ganhos = { moedas: 0, itens: [], xp: 0 };
     S.estado = "anda"; S.tAtk = .3; S.golpe = null; S.vida = atributos(S).vida; S.vidaMax = S.vida; S.bau = null; S.guardiao = null; S.fimT = 0; S.perfeito = true;
     /* roteiro da fase: grupos curtos, um prêmio no meio, fonte de vida e guardião no fim */
     if (noBloco(S)) { roteiroBloco(S, F); return; }
@@ -161,10 +161,12 @@
     S.ev.push({ e: "fase", fase: S.sv.fase, reg: F.reg });
   }
   /* fase do bloco: entre um escudo e outro, uma luta curta que anda sozinha. O escudo só cai com o comando certo */
+  /* coisas no caminho, conforme o lugar: umas o Celo quebra, outras ele pula */
+  const OBST = [["barril", "cerca", "caixote", "cogumelo"], ["caixote", "cerca", "barril", "pedra"], ["barril", "lapide", "caixote", "pedra"], ["barril", "pedra", "caixote", "lapide"], ["barril", "cogumelo", "caixote", "arbusto"], ["feno", "cerca", "barril", "cogumelo"], ["livros", "cogumelo", "caixote", "cerca"], ["barril", "pedra", "caixote", "cerca"], ["caixote", "pedra", "barril", "cerca"], ["barril", "arbusto", "caixote", "pedra"]], QUEBRA = { barril: 1, caixote: 1, feno: 1, livros: 1 };
   function roteiroBloco(S, F) {
     const b = S.sv.bloco, r = S.rng, L = F.F.lutas.map((q) => q.slice()), vem = b.voltar.filter((v) => !F.F.novos.includes(v.cmd)).slice(0, 2); vem.forEach((v, i) => { L.splice(Math.min(L.length, 2 + i * 2), 0, [v.cmd, "*", 1, "volta"]); });
     let x = 260; S.roteiro = []; if (!S.sv.equip.arma) { S.roteiro.push({ x: 170, tipo: "pedra" }); x = 430; }
-    L.forEach((q, i) => { const n = i ? 1 + (r() < .55 ? 1 : 0) : 1; S.roteiro.push({ x, tipo: "grupo", l: Array.from({ length: n }, (_, k) => F.m[(i + k) % F.m.length]) }); x += 230; S.roteiro.push({ x, tipo: "escudo", q }); x += 250; if (i === Math.floor(L.length / 2) - 1) { S.roteiro.push({ x, tipo: "bau", trancado: false }); x += 200; } });
+    L.forEach((q, i) => { const n = i ? 1 + (r() < .55 ? 1 : 0) : 1; S.roteiro.push({ x, tipo: "grupo", l: Array.from({ length: n }, (_, k) => F.m[(i + k) % F.m.length]) }); x += 230; S.roteiro.push({ x, tipo: "escudo", q }); x += 250; if (i === Math.floor(L.length / 2) - 1) { S.roteiro.push({ x, tipo: "bau", trancado: false }); x += 200; } else if (i < L.length - 1) { const O = OBST[F.lugar || F.reg || 0] || OBST[0], k = O[(S.sv.bloco.fase + i) % O.length]; S.roteiro.push({ x: x + 34, tipo: "obst", k, q: !!QUEBRA[k] }); x += QUEBRA[k] ? 130 : 190; } });
     S.roteiro.push({ x: x - 30, tipo: "fonte" }); x += 170; S.roteiro.push({ x, tipo: "guardiao" }); S.total = x; S.passoR = 0; S.ev.push({ e: "fase", fase: S.sv.bloco.fase, reg: F.reg });
   }
   function criar(S, tipo, x, op) {
@@ -194,6 +196,7 @@
       else if (p.tipo === "escudo") { const C = F0.bloco.comandos[p.q[0]], rod = S.rodaV || (S.rodaV = {}), nv = [[C.bicho, C.vilao]].concat(C.outros || []), V = nv[(rod[p.q[0]] = (rod[p.q[0]] === undefined ? 0 : rod[p.q[0]] + 1)) % nv.length], o = criar(S, V[0], p.x + 190, { escudo: true, q: p.q, escala: 1.22, nome: F0.F.semNome ? "Escudo sem marca" : V[1], casca: 0, tE: 0 }); o.larg *= 1.18; o.vida = o.vidaMax *= 2; }
       else if (p.tipo === "bau") S.bau = { x: p.x, trancado: p.trancado, aberto: false, sorte: S.rng() }, S.bau.cor = p.trancado ? 2 : S.bau.sorte < .22 + .02 * S.sv.fase ? 1 : 0; /* a cor do baú já conta o que vem dentro */
       else if (p.tipo === "fonte") S.fonte = { x: p.x, usada: false };
+      else if (p.tipo === "obst") S.obs.push({ x: p.x, k: p.k, q: p.q, fim: 0, pego: 0 });
       else if (p.tipo === "pedra") S.pedra = { x: p.x, usada: false };
       else {
         const F = F0, drag = F.g === "dragao";
@@ -216,16 +219,20 @@
     }
     if (S.fonte && !S.fonte.usada && S.x > S.fonte.x - 30) { S.fonte.usada = true; const falta = 1 - S.vida / S.vidaMax; curar(S, .4); S.ev.push({ e: "fonte", x: S.fonte.x, cura: falta > .02 }); }
     /* andar ou bater: arranca e freia com peso, e só para quando a arma alcança */
-    const folga = S.briga ? 30 : 0, lutando = !!alvo && perto <= J.alc + folga; S.briga = lutando;
-    if (S.fimT > 0) { S.fimT -= dt; S.estado = "festa"; S.v = Math.max(0, S.v - FREIO * dt); if (S.fimT <= 0) fimDeFase(S); }
+    const folga = S.briga ? 30 : 0, lutando = !!alvo && perto <= J.alc + folga && !S.pulo; S.briga = lutando;
+    S.obs = S.obs.filter((o) => o.x > S.x - 420); const ob = S.obs.find((o) => !o.fim), poeMoeda = 1.6 * esc(S, 1.2);
+    if (ob && !S.pulo && !ob.q && S.v > 20 && S.x > ob.x - 64) { ob.fim = 1; const alto = ob.k === "cogumelo"; S.pulo = { t: 0, d: alto ? .84 : .62, x0: S.x, x1: ob.x + (alto ? 84 : 66), alto, ob }; S.golpe = null; S.ev.push({ e: "pula", x: ob.x, alto }); }
+    if (ob && ob.q && !S.golpe && !lutando && S.x > ob.x - 66) { const b = J.bate / (furia ? 1.5 : 1); S.golpe = { t: b, ob }; S.tAtk = Math.max(.2, 1 / J.vel - b); S.nGolpe = (S.nGolpe || 0) + 1; S.ev.push({ e: "prepara", arma: arma(S), bate: b, dur: 1 / J.vel, alvo: -1, n: S.nGolpe % 2, voo: 0 }); }
+    if (S.pulo) { const q = S.pulo; q.t += dt; const k = Math.min(1, q.t / q.d), x = q.x0 + (q.x1 - q.x0) * k; S.v = (q.x1 - q.x0) / q.d; S.x = Math.max(S.x, x); S.estado = "anda"; const n = Math.floor(k * 6); while (q.ob.pego < Math.min(5, n)) { q.ob.pego++; const m = Math.max(1, Math.round(poeMoeda)); moedas(S, m); S.ev.push({ e: "pega", n: q.ob.pego, moedas: m }); } if (k >= 1) { S.pulo = null; S.v = VMAX; S.ev.push({ e: "pousa", alto: q.alto }); } }
+    else if (S.fimT > 0) { S.fimT -= dt; S.estado = "festa"; S.v = Math.max(0, S.v - FREIO * dt); if (S.fimT <= 0) fimDeFase(S); }
     else {
-      let quer = VMAX * (furia ? 1.3 : 1); const parada = Math.min(alvo ? perto - J.alc + 4 : 1e9, S.pedra && !S.pedra.usada ? S.pedra.x - 58 - S.x : 1e9, S.bau && !S.bau.aberto ? S.bau.x - 80 - S.x : 1e9);
+      let quer = VMAX * (furia ? 1.3 : 1); const parada = Math.min(alvo ? perto - J.alc + 4 : 1e9, S.pedra && !S.pedra.usada ? S.pedra.x - 58 - S.x : 1e9, S.bau && !S.bau.aberto ? S.bau.x - 80 - S.x : 1e9, ob && ob.q ? ob.x - 54 - S.x : 1e9);
       quer = Math.min(quer, Math.sqrt(2 * FREIO * .7 * Math.max(0, parada))); if (lutando) quer = 0;
       S.v += Math.max(-FREIO * dt, Math.min((furia ? 700 : 430) * dt, quer - S.v)); if (S.v < 3 && quer < 3) S.v = 0; S.x += S.v * dt; S.estado = lutando ? "luta" : "anda";
       const vel = J.vel * (furia ? 1.75 : 1);
       if (!S.golpe) S.tAtk -= dt; if (lutando && S.tAtk <= 0 && !S.golpe) { const voo = arma(S) === "arco" ? Math.max(.05, perto / 1500) : 0, b = J.bate / (furia ? 1.5 : 1); S.golpe = { t: b + voo, alvo: alvo.id }; S.tAtk = Math.max(.06, 1 / vel - b); S.nGolpe = (S.nGolpe || 0) + 1; S.ev.push({ e: "prepara", arma: arma(S), bate: b, dur: 1 / vel, alvo: alvo.id, n: arma(S) === "espada" ? S.comboSoma : S.nGolpe, voo }); }
     }
-    if (S.golpe) { S.golpe.t -= dt; if (S.golpe.t <= 0) { const g = S.golpe; S.golpe = null; let o = S.ini.find((q) => q.id === g.alvo && q.est !== "morto") || alvo; if (o && o.x - o.larg / 2 - S.x > J.alc + 34) o = null; acertar(S, o, J, A); } }
+    if (S.golpe) { S.golpe.t -= dt; if (S.golpe.t <= 0) { const g = S.golpe; S.golpe = null; if (g.ob) { g.ob.fim = 1; const m = Math.max(1, Math.round(4 * poeMoeda)); moedas(S, m); S.ev.push({ e: "quebraObj", x: g.ob.x, k: g.ob.k, moedas: m }); for (const q of S.ini) if (q.est !== "morto" && !q.guard && !q.escudo && q.x - g.ob.x < 170) { q.kx = Math.max(q.kx, 190); ferir(S, q, A.atk * .5, false, "respingo"); } return tira(S); } let o = S.ini.find((q) => q.id === g.alvo && q.est !== "morto") || alvo; if (o && o.x - o.larg / 2 - S.x > J.alc + 34) o = null; acertar(S, o, J, A); } }
     /* fúria: enche com derrotas; sai no toque ou sozinha */
     if (S.sv.furia >= 1 && !furia) { if (lutando) S.prontaT += dt; if (S.prontaT > 6) usarFuria(S); }
     /* macro e companheiros */
@@ -249,6 +256,8 @@
           else if (o.t <= 0) { o.est = "anda"; o.t = o.cad * (.85 + r() * .3); atacar(S, o, A); if (S.espera) return tira(S); }
         } else if (o.est === "ataca" && (o.t -= dt) <= 0) { o.est = "anda"; o.t = o.cad * .5; }
       }
+      /* o que está no caminho também segura os monstros, até o Celo passar */
+      if (ob && !ob.fim && o.x > ob.x) { const lim = ob.x + (ob.q ? 36 : 210) + meia; if (o.x < lim) { o.x = lim; o.andando = 0; } }
       if (o.x - meia < frente) { o.x = frente + meia; if (o.kx < 0) o.kx = 0; }
       frente = o.x + meia + 5;
       if (o.tipo === "bruxa" && !o.trava) { o.cura -= dt; if (o.cura <= 0) { o.cura = 2.4; const c = o.vidaMax * (o.guard ? .03 : .09); if (o.vida < o.vidaMax && !o.carregando) { o.vida = Math.min(o.vidaMax, o.vida + c); S.ev.push({ e: "cura", id: o.id, v: c }); } } }
@@ -443,16 +452,18 @@
   function anota(S, p, R, apoio, volta) {
     const b = S.sv.bloco, sv = S.sv, cmd = p.cmd, d = b.dom[cmd] = b.dom[cmd] || { ok: 0, erro: 0, seq: 0, nv: 0, sits: [] }, so = R.ok && !R.ajuda && apoio >= 2, nv0 = d.nv;
     d.h = (d.h || []).concat([[R.ok ? 1 : 0, R.ms ? Math.max(1, Math.round(R.ms / 100)) : 0, R.ajuda || apoio < 2 ? 1 : 0]]).slice(-12);
-    if (R.ok) { d.ok++; sv.cont.acertos++; sv.cont.seq++; sv.cont.melhorSeq = Math.max(sv.cont.melhorSeq, sv.cont.seq); if (so) { d.seq += decisoes(p); if (!d.sits.includes(p.id)) d.sits.push(p.id); } d.nv = Math.max(d.nv, so ? (d.seq >= 3 && (d.sits.length >= 2 || tudo().situacoes[cmd].length === 1) ? 3 : 2) : 1); if (so || volta) b.voltar = b.voltar.filter((v) => v.cmd !== cmd); }
+    if (R.ok) { d.ok++; sv.cont.acertos++; if (!R.ajuda) sv.cont.seq++; /* com ajuda a sequência não cresce, mas também não quebra */ sv.cont.melhorSeq = Math.max(sv.cont.melhorSeq, sv.cont.seq); if (so) { d.seq += decisoes(p); if (!d.sits.includes(p.id)) d.sits.push(p.id); } d.nv = Math.max(d.nv, so ? (d.seq >= 3 && (d.sits.length >= 2 || tudo().situacoes[cmd].length === 1) ? 3 : 2) : 1); if (so || volta) b.voltar = b.voltar.filter((v) => v.cmd !== cmd); }
     else { d.erro++; d.seq = 0; d.nv = Math.max(1, Math.min(d.nv, 2)); sv.cont.erros++; sv.cont.seq = 0; if (!b.voltar.some((v) => v.cmd === cmd)) b.voltar.push({ cmd }); }
     sv.cont.dominados = Object.values(b.dom).filter((q) => q.nv >= 3).length + Object.values(sv.conceitos).filter((q) => q.seq >= 2).length; return d.nv > nv0 ? d.nv : 0;
   }
   /* o que mudaria nos números com outra peça ou mais uma melhoria, sem mexer no jogo */
   function comPeca(S, it, mais) { const sv = S.sv, e = Object.assign({}, sv.equip), f = Object.assign({}, sv.forja); if (it) e[it.slot] = it; if (mais) f[mais]++; return atributos({ sv: Object.assign({}, sv, { equip: e, forja: f }) }); }
+  /* o que resolveu a luta, para brilhar no golpe: a fórmula escrita ou a tecla */
+  function passoMaior(p) { if (p.forma !== "fazer" || !p.ideal) return ""; const f = p.ideal.find((q) => q && typeof q.poe === "string"); if (f) return f.poe; const L = p.ideal.filter((q) => typeof q === "string"); return L.length ? raiz.CA1.mesa.nomeTecla(L[L.length - 1]) : ""; }
   function seguirDesafio(S) {
     const E = S.espera; if (!E || !E.res) return; const R = E.res, o = S.ini.find((q) => q.id === E.id), A = atributos(S); S.espera = null; if (!o) return; const C = blocoDe(S).comandos[E.p.cmd];
-    if (R.ok) { o.refaz = null; o.errSeq = 0; o.reviu = false; o.feitas = (o.feitas || 0) + 1; const fim = !o.lista || o.feitas >= o.rodadas, alvoV = fim ? 0 : o.vidaMax * (1 - o.feitas / o.rodadas); S.ev.push({ e: "decisivo", id: o.id, v: Math.max(o.vida - alvoV, A.atk * 7), fim, rapido: R.mestre, golpe: C.golpe, formula: C.golpe[2] || (C.teclas.length > 18 ? C.teclas.split(", ").pop() : C.teclas), seq: S.sv.cont.seq });
-      const m = Math.round(9 * esc(S, 1.2) * (R.mestre ? 2 : 1) * Math.min(5, S.sv.cont.seq)); moedas(S, m); S.ev.push({ e: "premio", moedas: m, seq: S.sv.cont.seq, rapido: R.mestre }); S.sv.furia = Math.min(1, S.sv.furia + .12);
+    if (R.ok) { o.refaz = null; o.errSeq = 0; o.reviu = false; o.feitas = (o.feitas || 0) + 1; const fim = !o.lista || o.feitas >= o.rodadas, alvoV = fim ? 0 : o.vidaMax * (1 - o.feitas / o.rodadas); S.ev.push({ e: "decisivo", id: o.id, v: Math.max(o.vida - alvoV, A.atk * 7), fim, rapido: R.mestre, golpe: C.golpe, formula: passoMaior(E.p) || C.golpe[2] || (C.teclas.length > 18 ? C.teclas.split(", ").pop() : C.teclas), seq: S.sv.cont.seq });
+      const m = Math.round(9 * esc(S, 1.2) * (R.mestre ? 2 : 1) * Math.max(1, Math.min(5, S.sv.cont.seq))); moedas(S, m); S.ev.push({ e: "premio", moedas: m, seq: S.sv.cont.seq, rapido: R.mestre }); if (!R.ajuda && S.sv.cont.seq > 0 && S.sv.cont.seq % 5 === 0) receber(S, gerarItem(S, S.rng() < .3 ? 1 : 0), S.x + 40); /* cinco certas seguidas dão uma peça */ S.sv.furia = Math.min(1, S.sv.furia + .12);
       if (fim) { o.vida = 0; morrer(S, o, true); } else { o.vida = alvoV; o.t = 1.2; o.tE = -1.4; curar(S, .12); } }
     else { const K = 26 * esc(S, 1.19), d = S.vidaMax * .24 * (.55 + .45 * K / (K + A.def)); S.ev.push({ e: "contragolpe", id: o.id, v: d }); S.vida -= d; o.errSeq = (o.errSeq || 0) + 1; o.refaz = [E.p.cmd, "*", Math.max(0, E.apoio - 1)]; o.tE = -1.2; o.t = 1.6; if (S.vida <= 0) cair(S); }
   }

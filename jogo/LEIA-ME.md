@@ -41,6 +41,12 @@ A jornada antiga, com as perguntas de `js/perguntas.js`, continua em Mapa, como 
 
 `sh fonte/viloes.sh PASTA_DAS_PECAS` traz do projeto visual o `boneco.js`, o `rig.json` e as folhas de cada vilão (`arte/rig.js` e `arte/v_*.webp`). Personagem que não estiver lá usa as peças antigas.
 
+## Duas respostas por vez
+Toda luta mostra no máximo dois botões. `js/duas.js` escolhe, a cada toque, o botão certo e o errado mais parecido, e confere no motor que o errado não resolve. O botão errado age na planilha e vira golpe; em tarefas de três toques ou mais dá para voltar um toque, uma vez. Ao errar, `CA1.lado` (em `js/folhinha.js`) põe os dois botões lado a lado com a diferença marcada.
+
+## Estrada e sequência
+`OBST` em `js/logica.js` diz os obstáculos de cada cenário (pular, quebrar ou quicar); monstros esperam atrás deles. `sv.cont.seq` conta as certas seguidas sem ajuda: aumenta as moedas, acende a arma a partir de três e dá uma peça a cada cinco.
+
 ## Conferir
 
 ```

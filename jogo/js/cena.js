@@ -49,7 +49,7 @@
     let calmo = !!op.calmo; // prefere menos movimento
     let W = 390, K = 1, dpr = 1, cw = 390, ch = 420;
     const img = op.imagens || {}, A = CA1.ARTE;
-    const C = { t: 0, cam: 0, camV: 0, tremor: 0, zoom: 1, zoomA: 1, foco: 0, escuro: 0, escuroA: 0, clarao: 0, claraoCor: "255,255,255", lento: 1, parada: 0, vis: new Map(), part: [], num: [], moeda: [], proj: [], arcos: [], faixas: [], anel: [], cine: null, pend: [], voo: null, celo: null, tema: 0, comp: { x: 0, y: 0, t: 0 }, bauT: 0, fala: null };
+    const C = { t: 0, cam: 0, camV: 0, tremor: 0, zoom: 1, zoomA: 1, foco: 0, escuro: 0, escuroA: 0, clarao: 0, claraoCor: "255,255,255", lento: 1, parada: 0, vis: new Map(), part: [], caco: [], num: [], moeda: [], proj: [], arcos: [], faixas: [], anel: [], cine: null, pend: [], voo: null, celo: null, tema: 0, comp: { x: 0, y: 0, t: 0 }, bauT: 0, fala: null };
     CA1.cenaEstado = C;
 
     /* ---------- quadros dos atlas ---------- */
@@ -78,6 +78,7 @@
 
     /* ---------- cenário pré-pintado ---------- */
     const cache = {};
+    const mixH = (a, b, k) => { const p = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16); return "#" + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * k).toString(16).padStart(2, "0")).join(""); };
     function pintaTema(i) {
       if (cache[i]) return cache[i]; const T = TEMAS[i], o = {}, r = CA1.semente(31 + i * 7);
       /* céu */
@@ -93,6 +94,12 @@
       o.laje = [0, 1, 2].map((v) => img.lajotas ? lajePintada(T, v + (i % 2)) : laje(T, v, r)); o.buraco = buraco(T);
       o.grama = img.capim ? capimPintado(T) : tufo(T, r);
       o.nuvem = [0, 1].map(() => { const n = novoCanvas(220, 90), z = n.getContext("2d"); z.fillStyle = T.nuvem; for (let k = 0; k < 6; k++) { z.beginPath(); z.ellipse(50 + k * 24 + r() * 10, 58 - Math.sin(k / 5 * PI) * 22, 26 + r() * 12, 18 + r() * 8, 0, 0, TAU); z.fill(); } z.globalCompositeOperation = "destination-out"; z.fillRect(0, 66, 220, 40); return n; });
+      /* nuvens fofas, com luz por cima e sombra por baixo, na cor de cada lugar */
+      const F0 = FUNDO[i], noite = !!T.estrelas, claro = parseInt(F0[0].slice(3, 5), 16) > 150, luzN = noite ? mixH(F0[0], "#aeb8ec", .42) : claro ? mixH(F0[0], "#ffffff", .86) : mixH(mixH(F0[0], T.ceu[2], .5), "#ffffff", .22), somN = mixH(F0[0], T.ceu[1], .55), sorteN = CA1.semente(77 + i * 13);
+      o.fofa = [0, 1, 2].map((v) => { const L = 420, Hn = 170, n = novoCanvas(L, Hn), z = n.getContext("2d"), N = 13 + v * 2, B = []; for (let k = 0; k < N; k++) { const u = k / (N - 1), R = 20 + 40 * Math.sin(u * PI) * (.7 + sorteN() * .5); B.push([52 + u * (L - 104) + (sorteN() - .5) * 18, Hn - 46 - R * (.35 + sorteN() * .55) * Math.sin(u * PI), R]); }
+        for (const [cor, dy, al, m] of [[somN, 7, .9, 1], [luzN, -3, .95, .9]]) for (const [x, y, R] of B) { const rr = R * m, g = z.createRadialGradient(x - rr * .2, y + dy - rr * .3, rr * .1, x, y + dy, rr); g.addColorStop(0, cor); g.addColorStop(.62, cor + "d8"); g.addColorStop(1, cor + "00"); z.globalAlpha = al; z.fillStyle = g; z.beginPath(); z.arc(x, y + dy, rr, 0, TAU); z.fill(); }
+        z.globalAlpha = 1; z.globalCompositeOperation = "destination-out"; const b = z.createLinearGradient(0, Hn - 62, 0, Hn - 16); b.addColorStop(0, "rgba(0,0,0,0)"); b.addColorStop(1, "rgba(0,0,0,1)"); z.fillStyle = b; z.fillRect(0, Hn - 62, L, 62); return n; });
+      { const c = o.alto = novoCanvas(8, 256), z = c.getContext("2d"), g = z.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, mixH(F0[0], T.ceu[0], .8)); g.addColorStop(.55, mixH(F0[0], T.ceu[0], .38)); g.addColorStop(1, F0[0]); z.fillStyle = g; z.fillRect(0, 0, 8, 256); }
       /* luz da borda: vinheta */
       const vg = o.vinheta = novoCanvas(256, 256), z = vg.getContext("2d"), rg = z.createRadialGradient(128, 118, 60, 128, 128, 190); rg.addColorStop(0, "rgba(0,0,0,0)"); rg.addColorStop(1, i === 0 || i === 4 || i === 5 ? "rgba(20,40,30,.2)" : "rgba(12,4,24,.38)"); z.fillStyle = rg; z.fillRect(0, 0, 256, 256);
       /* peças bem perto da câmera: escuras e fora de foco, para dar fundura */
@@ -144,7 +151,7 @@
     function evento(e, S) {
       const v = e.id !== undefined ? v2(e.id) : null;
       switch (e.e) {
-        case "fase": { const F = CA1.faseDe(S); C.tema = F.lugar || e.reg; } C.vis.clear(); C.part.length = C.moeda.length = C.proj.length = C.arcos.length = 0; C.cam = 0; C.celo.x = 0; C.celo.est = "anda"; C.cortina = 1; C.bauT = 0; C.consertado = false; C.final = null; C.capa = null; pintaTema(C.tema); break;
+        case "fase": { const F = CA1.faseDe(S); C.tema = F.lugar || e.reg; } C.vis.clear(); C.caco.length = C.part.length = C.moeda.length = C.proj.length = C.arcos.length = 0; C.cam = 0; C.celo.x = 0; C.celo.est = "anda"; C.cortina = 1; C.bauT = 0; C.consertado = false; C.final = null; C.capa = null; pintaTema(C.tema); break;
         case "prepara": { const a = S.ini.find((o) => o.id === e.alvo), gap = a ? a.x - a.larg / 2 - S.x : 78; C.celo.atk = { t: 0, bate: e.bate, d: e.dur, arma: e.arma, n: e.n, voo: e.voo, alvo: e.alvo, passo: cl(gap - 60, 2, 20), de: Object.assign({}, C.celo.pose) }; som(e.arma === "martelo" ? "zunido2" : e.arma === "arco" ? "corda" : "zunido"); break; }
         case "dano": {
           if (!v) break; const y = CHAO - v.y - alturaDe(v) * .5, topo = CHAO - v.y - Math.min(192, alturaDe(v) + (v.guard ? 16 : 42)), forte = e.crit || e.forte; v.dor = e.bloqueado || (v.guard && !forte) ? v.dor || 0 : .17;
@@ -175,6 +182,10 @@
         case "fonte": C.part.push({ k: "cor", x: e.x, y: CHAO - 66, vx: 0, vy: 0, g: 0, t: 0, d: .35, s: 20 }); if (e.cura) numero(C.celo.sx, CHAO - 118, "Vida!", { s: 21, cor: "#ff9fb0" }); C.anel.push({ x: C.celo.sx, y: CHAO - 44, t: 0, d: .6, r: 100, cor: "255,140,160" }); som("cura"); break;
         case "pedraSome": cels(e.x, CHAO - 14, 14, ["#8792a6", "#aab4c6", "#6a748a"], .8); poeira(e.x, CHAO, 6); som("barril"); break;
         case "errou": som("vento"); break;
+        case "pula": C.celo.sqV = (C.celo.sqV || 0) - 3.2; poeira(C.celo.sx - 6, CHAO, 5); { const o = S.obs.find((z) => z.x === e.x); if (o) o.t0 = C.t; } som(e.alto ? "salto" : "zunido"); break;
+        case "pousa": C.celo.sqV = (C.celo.sqV || 0) - (e.alto ? 5 : 3.4); poeira(C.celo.sx - 10, CHAO, e.alto ? 9 : 5); poeira(C.celo.sx + 14, CHAO, 3); som("passo"); if (e.alto) treme(3); break;
+        case "pega": { const q = S.pulo, y = CHAO - 58 - (q ? alturaP(q) : 40); faisca(C.celo.sx + 8, y, 4, "#ffe27a", 150); moedas(C.celo.sx + 8, y, 1, e.moedas); break; }
+        case "quebraObj": estilhaca("ce_" + e.k, e.x); poeira(e.x, CHAO, 7); moedas(e.x, CHAO - 30, 4, e.moedas); C.anel.push({ x: e.x, y: CHAO - 26, t: 0, d: .28, r: 62, cor: "255,230,170" }); C.parada = Math.max(C.parada, .06); treme(4); som("barril"); break;
         case "divide": if (v) { numero(v.x, CHAO - alturaDe(v) - 8, "÷ 2", { s: 26, cor: "#ffd34d", crit: 1 }); C.anel.push({ x: v.x, y: CHAO - 40, t: 0, d: .35, r: 70, cor: "255,211,77" }); som("divide"); } break;
         case "cura": if (v && !(v.curaT > C.t - .9)) { v.curaT = C.t; numero(v.x + v.larg * .62, CHAO - alturaDe(v) * .5 - v.y, "+" + curto(e.v), { s: 15, cor: "#9fe66b", vx: 10 }); v.anelC = .7; } break;
         case "trava": if (v) { numero(v.x, CHAO - alturaDe(v) - 6, "$ travado", { s: 18, cor: "#ffd34d" }); } break;
@@ -228,7 +239,7 @@
       for (const o of S.ini) { L.add(o.id); let v = C.vis.get(o.id);
         if (!v && o.est === "morto") continue; if (!v) { v = { id: o.id, tipo: o.tipo, x: o.x, y: o.y, larg: o.larg, nasce: 0, ft: Math.random() * 3, alt: 74, escala: o.escala, guard: o.guard, nome: o.nome, vida: 1, vidaM: 1 }; C.vis.set(o.id, v); v.alt = CA1.MONSTROS[o.tipo].alt || { morcego: 62, diabrete: 92, dragao: 222 }[o.tipo] || 80; }
         if (v.preso) continue; v.x = o.x; v.escala = o.escala; v.y = o.y; v.vida = Math.max(0, o.vida / o.vidaMax); v.trava = o.trava; v.casca = o.casca; v.escudo = o.escudo; v.anda = !!o.andando; v.pas = o.pas; v.larg = o.larg; }
-      for (const [id, v] of C.vis) { if (!L.has(id) && !v.morto && !v.calmo && !v.preso && !v.filtro) C.vis.delete(id); if (v.calmo && v.tipo !== "dragao" && v.x < C.cam - 170) C.vis.delete(id); if (v.morto > .6 || (v.filtro !== undefined && v.filtro <= 0)) C.vis.delete(id); }
+      for (const [id, v] of C.vis) { if (!L.has(id) && !v.morto && !v.calmo && !v.preso && !v.filtro) C.vis.delete(id); if (v.calmo && v.tipo !== "dragao" && v.x < C.cam - 170) C.vis.delete(id); if (v.calmo > (v.guard ? 3.2 : 1.5) && v.tipo !== "dragao") C.vis.delete(id); if (v.morto > .6 || (v.filtro !== undefined && v.filtro <= 0)) C.vis.delete(id); }
     }
     function atualizar(S, dtReal) {
       Sref = S; if (!C.celo) eventos([], S); let dt = dtReal; const dtM = dt; if (C.parada > 0) { C.parada -= dtReal; dt = dtReal * .08; } C.t += dt; const c = C.celo;
@@ -238,7 +249,7 @@
       /* celo */
       c.est = S.estado; c.x = S.x; const v = S.v || 0, V = 138, ac = dt > 0 ? (v - (c.vAnt || 0)) / dt : 0; c.vAnt = v; const an = c.anda = mix(c.anda || 0, cl(v / V, 0, 1), 1 - Math.exp(-dt * 22));
       /* passada presa ao chão: o pé apoiado anda para trás exatamente o que o corpo anda para a frente */
-      const anda0 = Math.abs(S.x - c.ux); c.ux = S.x; c.A = 6 + 12 * Math.sqrt(an); const antes = Math.floor(c.fase / PI); if (anda0 < 60) c.fase += anda0 / (4 * c.A) * TAU; if (Math.floor(c.fase / PI) !== antes && an > .25) { c.sqV = (c.sqV || 0) - 1.1 * an; poeira(c.sx + c.A * .6, CHAO, an > .8 ? 2 : 1); som("passo"); }
+      const anda0 = Math.abs(S.x - c.ux); c.ux = S.x; c.A = 6 + 12 * Math.sqrt(an); const antes = Math.floor(c.fase / PI); if (anda0 < 60) c.fase += anda0 / (4 * c.A) * TAU; if (Math.floor(c.fase / PI) !== antes && an > .25 && !S.pulo) { c.sqV = (c.sqV || 0) - 1.1 * an; poeira(c.sx + c.A * .6, CHAO, an > .8 ? 2 : 1); som("passo"); }
       if (ac < -260 && v > 20 && Math.random() < .5) poeira(c.sx + 14, CHAO, 1);
       const alvoP = poseDe(S), ps = c.pose = c.atk ? alvoP : Object.assign({}, alvoP, mistura(c.pose, alvoP, 1 - Math.exp(-dt * 20))); spr(c, "incl", ps.lean + .1 * an + cl(ac / 520, -1, 1) * .09, 210, 19, dt); spr(c, "sq", 0, 420, 17, dt); spr(c, "emp", 0, 160, 21, dt);
             if (c.atk) { const a = c.atk; a.t += dt; if (a.arma === "arco" && !a.solto && a.t >= a.bate) { a.solto = 1; const al = v2(a.alvo); if (al) C.proj.push({ k: "flecha", x: c.sx + 40, y: CHAO - 40, a: al, t: 0, d: Math.max(.05, a.voo) }); som("solta"); } if (a.t >= a.d + .05 || S.estado === "festa") c.atk = null; } c.dor = Math.max(0, c.dor - dt); c.giro = Math.max(0, c.giro - dt); c.brilho = Math.max(0, (c.brilho || 0) - dt); if (c.voltar) c.voltar = Math.max(0, c.voltar - dt); if (c.queda) { c.queda += dt; if (!S.espera) c.queda = 0; }
@@ -258,11 +269,14 @@
       const q0 = C.comp; q0.x = mix(q0.x || 0, S.x - C.cam - 58, 1 - Math.exp(-dt * 4)); q0.y = CHAO - 128 + Math.sin(C.t * 2.2) * 7;
       /* física simples */
       for (const p of C.part) { p.t += dtM; p.vy += (p.g || 0) * dtM; p.x += p.vx * dtM; p.y += p.vy * dtM; if (p.k === "cel") { p.r += p.vr * dtM; if (p.y > CHAO + 14 && p.vy > 0) { p.vy *= -.42; p.vx *= .6; p.y = CHAO + 14; } } } C.part = C.part.filter((p) => p.t < p.d);
+      for (const p of C.caco) { p.t += dtM; p.vy += 900 * dtM; p.x += p.vx * dtM; p.y += p.vy * dtM; p.r += p.vr * dtM; if (p.y > CHAO - 3 && p.vy > 0) { p.vy *= -.35; p.vx *= .6; p.vr *= .5; p.y = CHAO - 3; } } C.caco = C.caco.filter((p) => p.t < p.d);
       for (const n of C.num) { n.t += dtM; if (n.t < 0) continue; n.y -= dtM * (n.crit ? 34 : 46) * (1 - n.t / n.d); n.x += n.vx * dtM; } C.num = C.num.filter((n) => n.t < n.d);
       for (const m of C.moeda) { m.t += dtM; if (m.t < 0) continue; if (!m.fase) { m.vy += 1050 * dtM; m.x += m.vx * dtM; m.y += m.vy * dtM; if (m.y > m.chao && m.vy > 0) { m.vy *= -.5; m.vx *= .62; m.y = m.chao; } if (m.t > .8 + m.r * .035) { m.fase = 1; m.tx = m.x - C.cam; m.ty = m.y; m.f = 0; } } else { m.f += dtReal * 2.3; if (m.f >= 1) { m.fim = 1; if (op.moedaChegou) op.moedaChegou(m.v); som("moeda"); } } } C.moeda = C.moeda.filter((m) => !m.fim);
       for (const p of C.proj) { p.t += dtM; } C.proj = C.proj.filter((p) => { if (p.t < p.d) return true; if (p.k !== "flecha") faisca(p.a.x, CHAO - p.a.y - alturaDe(p.a) * .5, 7, p.k === "fogo" ? "#ff9a3d" : "#c9b2ff"); return false; });
       for (const a of C.arcos) a.t += dtM; C.arcos = C.arcos.filter((a) => a.t < a.d); for (const a of C.anel) a.t += dtReal; C.anel = C.anel.filter((a) => a.t < a.d); for (const f of C.faixas) f.t += dtReal; C.faixas = C.faixas.filter((f) => f.t < f.d);
       if (C.voo) { C.voo.t += dtReal; if (C.voo.t > 1.9) C.voo = null; } if (C.bauT) C.bauT += dt; if (C.bauTr) C.bauTr = Math.max(0, C.bauTr - dt); if (C.pedraT) { const a = C.pedraT; C.pedraT += dt; if (a < 1.05 && C.pedraT >= 1.05) { C.anel.push({ x: C.pedraX, y: CHAO - 50, t: 0, d: .6, r: 170, cor: "255,230,150" }); faisca(C.pedraX, CHAO - 50, 22, "#ffe27a", 380); treme(6); c.sqV = 3; som("espada"); } if (C.pedraT > 1.7) C.pedraT = 0; } if (C.furia && !calmo && Math.random() < dt * 40) C.part.push({ k: "chama", x: c.sx + rnd(-34, 30), y: CHAO - rnd(4, 60), vx: rnd(-50, -10), vy: rnd(-90, -40), g: -60, t: 0, d: rnd(.25, .5), s: rnd(5, 11) }); if (C.final) C.final.t += dt;
+      /* três certas seguidas acendem a arma; quanto maior a sequência, mais fogo */
+      { const sq = S.sv.cont.seq || 0; if (sq >= 3 && !calmo && !C.arena && !c.queda && Math.random() < dt * Math.min(46, 12 + sq * 3)) { const h = S.pulo ? alturaP(S.pulo) : 0; C.part.push({ k: "chama", x: c.sx - 38 + rnd(-6, 8), y: CHAO - h - rnd(62, 104), vx: rnd(-34, 4), vy: rnd(-70, -26), g: -40, t: 0, d: rnd(.22, .42), s: rnd(4, 6 + Math.min(5, sq * .5)) }); } }
       /* folhas, vaga-lumes, brasas */
       const T = TEMAS[C.tema]; if (!calmo && Math.random() < dt * (T.brilho ? 5 : 4)) C.part.push({ k: T.brilho ? "luz" : "folha", x: C.cam + rnd(0, W + 80), y: T.brilho ? rnd(150, CHAO + 20) : rnd(topoY(), 160), vx: T.brilho ? rnd(-14, 14) : rnd(-60, -20), vy: T.brilho ? rnd(-34, -8) : rnd(18, 42), g: 0, t: 0, d: rnd(2.2, 4.6), s: rnd(2, 5), r: rnd(0, 6), vr: rnd(-3, 3), cor: T.folhas[Math.random() * T.folhas.length | 0] });
       capa(dt);
@@ -278,7 +292,7 @@
       const T = TEMAS[C.tema], P = pintaTema(C.tema), tY = topoY(), aL = altura(); ctx.setTransform(dpr * K, 0, 0, dpr * K, 0, -tY * dpr * K); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "medium";
       ctx.drawImage(P.ceu, 0, 0, 64, 512, 0, tY - 2, W, aL + 4);
       ctx.save(); const z = C.zoom, fx = W * .5, fy = CHAO - 60; const tr = C.tremor; ctx.translate(fx + (tr ? rnd(-tr, tr) : 0), fy + (tr ? rnd(-tr, tr) * .7 : 0)); ctx.scale(z, z); ctx.translate(-fx + (z - 1) * W * .2, -fy); const cam = C.cam, camF = cam + S.sv.fase * 900;
-      const painel = img["fundo_" + C.tema]; if (painel) panorama(painel, FUNDO[C.tema], camF, tY); else {
+      const painel = img["fundo_" + C.tema]; if (painel) panorama(painel, FUNDO[C.tema], camF, tY, T, P); else {
       /* astro */
       const as = T.astro, ax = W * as[1] - cam * .01 % 30, g = ctx.createRadialGradient(ax, as[2], as[3] * .6, ax, as[2], as[3] * 4.2); g.addColorStop(0, T.estrelas ? "rgba(200,215,255,.42)" : "rgba(255,240,190,.62)"); g.addColorStop(1, "rgba(255,240,190,0)");
       if (T.estrelas) { ctx.fillStyle = "#fff"; for (let i = 0; i < 46; i++) { const x = (i * 97.3) % (W + 60) - 30, y = tY + (i * 53.7) % 190; ctx.globalAlpha = .35 + .5 * Math.abs(Math.sin(C.t * 1.3 + i * 2.1)); ctx.fillRect(x, y, i % 5 ? 1.5 : 2.4, i % 5 ? 1.5 : 2.4); } ctx.globalAlpha = 1; }
@@ -294,7 +308,7 @@
       fila(T.perto.length, camF * .78, T.vao || 150, (i, x) => { const n = T.perto[i % T.perto.length], e = { casa: 31, casa2: 31, arvore2: 30, torre: 34, muro: 27, barraca: 26, arvore_seca: 29, cristal: 24, ouro: 20, lapide: 20, tocha: 22, placa: 19, cerca: 22, cogumelo: 16, pedra: 17, arbusto: 21, sebe: 28, sebe_o: 28, sebe_arco: 34, arco_o: 34, topiaria: 26, topiaria_o: 26, celeiro: 38, feno: 24, carroca: 25, espantalho: 26, trigo: 27, estante: 31, livros: 21, coluna: 28, lampiao: 28, muralha: 32, estandarte: 29, barril: 24, engrenagem: 27, forja: 31, bigorna: 23, caixote: 25 }[n] || 24, y = CHAO - 20 - pe("ce_" + n) * e;
         ctx.fillStyle = T.sombra; ctx.beginPath(); ctx.ellipse(x, CHAO - 21, e * 1.5, 6, 0, 0, TAU); ctx.fill(); q("ce_" + n, x, y, e); if (n === "lampiao" || n === "forja") brilho(x, n === "forja" ? CHAO - 44 : y - 1.15 * e, n === "forja" ? 52 : 46, i); if (n === "tocha") fogo(x, y - .72 * e, e * .55, i); });
       /* um véu da cor do céu separa o cenário de quem luta */
-      if (painel) { const v = ctx.createLinearGradient(0, CHAO - 170, 0, CHAO - 20), cv = FUNDO[C.tema][0]; v.addColorStop(0, cv + "00"); v.addColorStop(.4, cv + "38"); v.addColorStop(1, cv + "4c"); ctx.fillStyle = v; ctx.fillRect(-90, CHAO - 170, W + 180, 152); }
+      if (painel) { const v = ctx.createLinearGradient(0, CHAO - 170, 0, CHAO - 20), cv = FUNDO[C.tema][0]; v.addColorStop(0, cv + "00"); v.addColorStop(.4, cv + "26"); v.addColorStop(1, cv + "34"); ctx.fillStyle = v; ctx.fillRect(-90, CHAO - 170, W + 180, 152); }
       if (T.raios && !calmo) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (let i = 0; i < 4; i++) { const x = ((i * 137 - camF * .1) % (W + 240) + W + 240) % (W + 240) - 60, a = .1 + .07 * Math.sin(C.t * .6 + i * 1.7), g2 = ctx.createLinearGradient(0, tY, 0, CHAO); g2.addColorStop(0, T.raios); g2.addColorStop(1, "rgba(255,255,255,0)"); ctx.globalAlpha = a * 2.2; ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(x + 70, tY - 10); ctx.lineTo(x + 112 + i * 8, tY - 10); ctx.lineTo(x - 20 + i * 14, CHAO); ctx.lineTo(x - 96, CHAO); ctx.fill(); } ctx.restore(); }
       /* estrada de células */ ctx.fillStyle = T.grama[2]; ctx.fillRect(-90, CHAO + 22, W + 180, 160);
       if (C.arena) plateia(T, camF);
@@ -302,13 +316,13 @@
       /* luz ambiente */
       ctx.fillStyle = T.luz; ctx.fillRect(-80, tY - 40, W + 160, aL + 80);
       ctx.save(); ctx.translate(-cam, 0);
-      if (!C.arena) { if (S.bau && S.bau.x - cam < W + 120 && S.bau.x - cam > -140) bau(S); if (S.pedra && S.pedra.x - cam > -120) pedra(S); if (S.fonte && !S.fonte.usada && S.fonte.x - cam < W + 80) fonte(S); }
+      if (!C.arena) { if (S.bau && S.bau.x - cam < W + 120 && S.bau.x - cam > -140) bau(S); if (S.pedra && S.pedra.x - cam > -120) pedra(S); if (S.fonte && !S.fonte.usada && S.fonte.x - cam < W + 80) fonte(S); obstaculos(S); }
       if (C.escuro > .01) { ctx.fillStyle = "rgba(14,4,34," + C.escuro + ")"; ctx.fillRect(cam - 90, tY - 60, W + 180, aL + 120); }
       const L = [...C.vis.values()].sort((a, b) => b.x - a.x); const cine = C.cine && C.cine.tipo === "decisivo";
       for (const v of L) if (v.calmo) monstro(v, S); for (const v of L) if (!v.guard && !v.calmo) monstro(v, S); for (const v of L) if (v.guard && !v.calmo) monstro(v, S);
       ctx.restore(); if (!C.arena) companheiros(S); ctx.save(); ctx.translate(-cam, 0); moedasMundo(); if (cine) riscoCine(); if (C.arena) lutadores(); else { cor = (S.sv.visual && S.sv.visual.cor) || null; celo(S); cor = null; } ctx.restore();
       /* efeitos na frente */
-      ctx.save(); ctx.translate(-cam, 0); arcos(); projeteis(); particulas(); if (C.final) reencontro(); for (const v of L) barra(v); if (op.convida && op.convida() && S.briga && !C.cine) { const v = L.filter((o) => !o.morto && !o.calmo).pop(); if (v) { const k = C.t * 1.1 % 1; ctx.lineWidth = 4 * (1 - k) + 1; for (const [cor, e] of [["rgba(20,40,30,.55)", 2], ["#ffffff", 0]]) { ctx.strokeStyle = cor; ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.arc(v.x, CHAO - v.y - alturaDe(v) * .45, 16 + 30 * k + e, 0, TAU); ctx.stroke(); } ctx.globalAlpha = 1; } } numeros(); ctx.restore();
+      ctx.save(); ctx.translate(-cam, 0); cacos(); arcos(); projeteis(); particulas(); if (C.final) reencontro(); for (const v of L) barra(v); if (op.convida && op.convida() && S.briga && !C.cine) { const v = L.filter((o) => !o.morto && !o.calmo).pop(); if (v) { const k = C.t * 1.1 % 1; ctx.lineWidth = 4 * (1 - k) + 1; for (const [cor, e] of [["rgba(20,40,30,.55)", 2], ["#ffffff", 0]]) { ctx.strokeStyle = cor; ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.arc(v.x, CHAO - v.y - alturaDe(v) * .45, 16 + 30 * k + e, 0, TAU); ctx.stroke(); } ctx.globalAlpha = 1; } } numeros(); ctx.restore();
       /* primeiro plano desfocado pela velocidade */
       if (P.frente && P.frente.length) fila(P.frente.length, camF * 1.35, 330, (i, x) => { const [c, f] = P.frente[i], e = 58; ctx.drawImage(c, x + f[5] * e, CHAO + 46, f[3] / f[7] * e, f[4] / f[7] * e); }); faixaRep(P.grama, camF * 1.35, CHAO + (painel ? 27 : 40), 768, 130, 1.1);
       ctx.restore();
@@ -319,10 +333,16 @@
     }
     const col = (i) => { let s = ""; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - 1 - m) / 26; } return s; };
     /* o fundo pintado: emenda sozinho, anda devagar e continua para cima com a cor do céu */
-    function panorama(im, cor, camF, tY) {
-      const h = 312, L = im.width / im.height * h, y = CHAO - 18 - h, d = camF * .12; ctx.fillStyle = cor[0]; ctx.fillRect(-90, tY - 60, W + 180, y - tY + 62);
+    function panorama(im, cor, camF, tY, T, P) {
+      const h = 372, L = im.width / im.height * h, y = CHAO - 14 - h, d = camF * .15, sol = !T.estrelas; ctx.drawImage(P.alto, 0, 0, 8, 256, -90, tY - 60, W + 180, y - tY + 62);
       for (let x = -(((d % L) + L) % L); x < W + 90; x += L - .5) if (x + L > -90) ctx.drawImage(im, x, y, L, h);
       if (d % L < 90 || d < 0) ctx.drawImage(im, -(((d % L) + L) % L) - L + .5, y, L, h);
+      /* por cima da pintura, só no céu: estrelas, nuvens em duas distâncias e um bando de aves */
+      const teto = tY + 56, faixa = Math.max(60, CHAO - 215 - teto);
+      if (!sol) { ctx.fillStyle = "#fff"; for (let i = 0; i < 40; i++) { const x = (i * 97.3) % (W + 60) - 30, k = (i * 53.7) % (faixa + 40); ctx.globalAlpha = (.25 + .5 * Math.abs(Math.sin(C.t * 1.3 + i * 2.1))) * (1 - k / (faixa + 60)); ctx.beginPath(); ctx.arc(x, tY + 20 + k, i % 5 ? .8 : 1.3, 0, TAU); ctx.fill(); } }
+      for (let i = 0; i < 6; i++) { const perto = i % 2, v = W + 460, e = (perto ? .66 : .4) + (i % 3) * .07, x = ((i * 233 - camF * (perto ? .07 : .035) - C.t * (perto ? 5 : 2.6)) % v + v) % v - 320, yy = teto + (perto ? .06 : .42) * faixa + ((i * 61) % 100) / 100 * faixa * .4; ctx.globalAlpha = (perto ? .85 : .55) * (sol ? 1 : .6); ctx.drawImage(P.fofa[i % 3], x, yy, 420 * e, 170 * e); }
+      if (!calmo) { const v = W + 700, x0 = ((C.t * 26 + 200) % v) - 120, y0 = teto + faixa * .35; ctx.strokeStyle = sol ? "rgba(50,40,60,.55)" : "rgba(220,225,255,.45)"; ctx.lineWidth = 1.7; ctx.lineCap = "round"; ctx.globalAlpha = 1; for (let i = 0; i < 5; i++) { const x = x0 - Math.abs(i - 1.5) * 17 - i * 3, yb = y0 + (i - 1.5) * 9 + Math.sin(C.t * 1.1 + i) * 3, a = 3.2 * Math.sin(C.t * (8 + i % 2) + i * 1.7), s = 5.5; ctx.beginPath(); ctx.moveTo(x - s, yb - a); ctx.quadraticCurveTo(x - s * .4, yb - 1.4, x, yb); ctx.quadraticCurveTo(x + s * .4, yb - 1.4, x + s, yb - a); ctx.stroke(); } }
+      ctx.globalAlpha = 1;
     }
     function serra(c, d, y) { const L = 1024 * .8, h = 260 * .8; for (let x = -(((d % L) + L) % L) - 60; x < W + 80; x += L - .5) ctx.drawImage(c, x, y, L, h); }
     function faixaRep(c, d, y, l, h, e) { l = c.larg || l; const L = l * e; for (let x = -(((d % L) + L) % L) - 90; x < W + 100; x += L - .6) ctx.drawImage(c, x, y, L, h * e); }
@@ -355,7 +375,7 @@
     function monstro(v, S) {
       const n = v.tipo, drag = n === "dragao", e = (drag ? 42 : U * 1.12) * v.escala, M = v.morto || 0, bt = v.bt || .36; let quadro;
       if (v.calmo) quadro = qd(n, "calmo", v.ft * 7); else if (M || (v.dor > .02 && v.anim !== "atk")) quadro = n + "_dor_00"; else if (v.carga) quadro = qd(n, "atk", (drag ? 2 : 1) + Math.floor(C.t * 9) % 2); else if (v.anim === "atk") { const N = quadros(n, "atk"), k = v.at < bt ? v.at / bt * .56 : .56 + (v.at - bt) / .3 * .44; quadro = qd(n, "atk", Math.min(N - 1, k * N)); } else quadro = qd(n, "idle", v.ft * (drag ? 11 : 13));
-      const b = pe(n + "_idle_00"), nasce = v.nasce < 1 ? elast(v.nasce) : 1, ar = Math.max(0, Math.sin(v.pas || 0)), pula = rig(n) ? 0 : { diabrete: 10 }[n] || 0, no = v.anda || (v.pas && Math.sin(v.pas) > .05 && pula > 3); let a = 1, sx = nasce, sy = nasce, dx = v.bote || 0, y = CHAO - v.y - (no ? ar * pula * Math.sqrt(v.escala) : 0) + (v.dy || 0), rot = v.rot || 0; const cons = v.calmo && !drag ? suave(cl(v.calmo / .55, 0, 1)) : 0; if (cons) { y -= 15 * cons + Math.sin(cons * PI) * 22; sx *= 1 - .13 * cons; sy *= 1 - .13 * cons; }
+      const b = pe(n + "_idle_00"), nasce = v.nasce < 1 ? elast(v.nasce) : 1, ar = Math.max(0, Math.sin(v.pas || 0)), pula = rig(n) ? 0 : { diabrete: 10 }[n] || 0, no = v.anda || (v.pas && Math.sin(v.pas) > .05 && pula > 3); let a = 1, sx = nasce, sy = nasce, dx = v.bote || 0, y = CHAO - v.y - (no ? ar * pula * Math.sqrt(v.escala) : 0) + (v.dy || 0), rot = v.rot || 0; const cons = v.calmo && !drag ? suave(cl(v.calmo / .55, 0, 1)) : 0; if (cons) { const vai = suave(cl((v.calmo - (v.guard ? 2.6 : .95)) / .5, 0, 1)); /* resolvido: comemora atrás da estrada e vai embora, sem ficar no caminho */ y -= (v.guard ? 15 : 27) * cons + Math.sin(cons * PI) * 22 + 20 * Math.sin(vai * PI); const m = 1 - (v.guard ? .13 : .22) * cons - .3 * vai; sx *= m; sy *= m; a *= 1 - vai; }
       const sq = cl(v.sq || 0, -.4, .4); sy *= 1 + sq; sx *= 1 - sq * .75; if (no && pula > 3) { const k = Math.sin(v.pas) > 0 ? .07 * ar : -.13 * Math.max(0, -Math.sin(v.pas)); sy *= 1 + k; sx *= 1 - k; } if (n === "ogro" && v.anda && !rig(n)) rot += .075 * Math.sin(v.pas); if (n === "morcego" && v.anim === "atk") { const k = v.at < bt ? v.at / bt : 1 - cl((v.at - bt) / .28, 0, 1); y += 34 * k * k; }
       if (v.carga) dx += rnd(-1.5, 1.5); if (v.trem > 0) dx += Math.sin(v.trem * 190) * 26 * Math.min(.12, v.trem) * (drag ? .5 : 1); if (v.some) a = .3; if (v.filtro !== undefined) { const k = cl(v.filtro / .5, 0, 1); sy *= k; a *= k; } if (v.largo) sx *= 1 + .28 * Math.sin(v.largo / .5 * PI);
       if (M) { const k = cl(M / .5, 0, 1), k2 = Math.max(0, (k - .35) / .65); a = 1 - k2 * k2; if (n === "gosma") { sy *= 1 - .8 * sai(k * 1.6); sx *= 1 + .75 * sai(k * 1.6); } else if (n === "ogro") { rot += 1.25 * k * k; y += 8 * k; } else if (n === "diabrete") { rot += k * 7; sx *= 1 - k * .8; sy *= 1 - k * .8; y -= 26 * Math.sin(k * PI); } else if (n === "fantasma") { y -= 74 * k; sx *= 1 + .3 * k; sy *= 1 + .3 * k; a = 1 - k; } else if (n === "morcego") { rot += k * 2.6; y = Math.min(CHAO, y + 190 * k * k); } else if (n === "bruxa") { sx *= Math.cos(k * 14) * (1 - k * .5); sy *= 1 + .25 * k; y -= 30 * k; } if (k >= 1) return; }
@@ -397,6 +417,7 @@
       const c = C.celo, eq = vestido(S.sv), e = U, an = c.anda || 0, f = c.fase, ps = c.pose; let x = c.sx, y = CHAO, rot = 0, pulo = ps.dy || 0; const arma = eq.arma ? eq.arma.familia : null;
       let cineK = -1; if (C.cine && C.cine.tipo === "decisivo") { const k = C.cine, alvo = (k.v ? k.v.x - k.v.larg * .5 : c.sx + 90) - 52; cineK = k.t; if (k.t < .22) { x = c.sx; pulo = 0; } else if (k.t < .86) { const p = (k.t - .22) / .64; x = mix(c.sx, Math.max(c.sx, alvo), suave(p)); pulo = Math.sin(Math.min(1, p) * PI) * 96; rot = p < .55 ? -.38 * Math.sin(p / .55 * PI / 2) : mix(-.38, .22, suave((p - .55) / .45)); } else { const p = cl((k.t - 1.1) / .6, 0, 1); x = mix(Math.max(c.sx, alvo), c.sx, suave(p)); pulo = Math.sin(p * PI) * 24; rot = mix(.22, 0, cl((k.t - .86) / .25, 0, 1)); } }
       if (S.estado === "festa" && !C.final) pulo = Math.abs(Math.sin(C.t * 6)) * 20; if (c.queda) { const k = cl(c.queda * 1.7, 0, 1); rot = -1.4 * k * k * (3 - 2 * k); y += 9 * k; pulo = Math.sin(k * PI) * 16; } if (c.giro) rot += (1 - c.giro / .5) * TAU;
+      if (S.pulo && cineK < 0) { const q = S.pulo, k = cl(q.t / q.d, 0, 1); pulo = alturaP(q); rot = q.alto ? suave(cl((k - .12) / .76, 0, 1)) * TAU : mix(-.16, .14, k) * Math.sin(k * PI) * 1.4; }
       x += cineK < 0 ? ps.dx || 0 : 0; let sq = cl(c.sq || 0, -.22, .22); if (cineK >= 0) sq += cineK < .22 ? -.16 * Math.sin(cineK / .22 * PI) : cineK < .7 ? .08 : cineK < .98 ? -.14 * Math.sin((cineK - .86) / .12 * PI / 2) * (cineK > .86) : 0;
       const bob = Math.abs(Math.cos(f)) * 5 * an + Math.sin(C.t * 2.6) * 1.2 * (1 - an);
       sombra(x, 31 * (1 - pulo / 240) * (1 + .1 * an), 1 - pulo / 220);
@@ -438,6 +459,16 @@
       }
       ctx.restore();
     }
+    const alturaP = (q) => Math.sin(cl(q.t / q.d, 0, 1) * PI) * (q.alto ? 104 : 62);
+    /* coisas no caminho: a sombra, a peça e as moedas do salto */
+    const TAM = { barril: 21, caixote: 22, feno: 21, livros: 21, cerca: 19, pedra: 23, lapide: 25, arbusto: 23, cogumelo: 31 };
+    function obstaculos(S) {
+      for (const o of S.obs || []) { const e = TAM[o.k] || 20, n = "ce_" + o.k, f = A[n]; if (!f || (o.q && o.fim) || o.x - C.cam > W + 90 || o.x - C.cam < -90) continue; const u = o.t0 !== undefined ? C.t - o.t0 : 9, am = o.k === "cogumelo" && u < .7 ? Math.sin(u * 20) * .3 * (1 - u / .7) : 0; sombra(o.x, e * 1.25); ctx.save(); ctx.translate(o.x, CHAO + 3); ctx.scale(1 + am * .7, 1 - am); q(n, 0, -pe(n) * e, e); ctx.restore();
+        if (!o.q) { const alto = o.k === "cogumelo", d = alto ? 148 : 130, h = alto ? 104 : 62; for (let i = o.pego + 1; i <= 5; i++) { const k = i / 6; moedaEm({ t: C.t * .55 + i * .12, r: 0 }, o.x - 64 + d * k, CHAO - 58 - Math.sin(k * PI) * h + Math.sin(C.t * 3 + i) * 2, 8.5); } } }
+    }
+    /* a peça se parte nos pedaços do próprio desenho */
+    function estilhaca(n, x) { const f = A[n], e = TAM[n.slice(3)] || 20; if (!f) return; const s = e / f[7], w = f[3] / 3, h = f[4] / 3; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C.caco.push({ f, sx: f[1] + i * w, sy: f[2] + j * h, w, h, s, x: x + (i - 1) * w * s, y: CHAO + 3 - (2.5 - j) * h * s, vx: rnd(60, 250) + (i - 1) * 40, vy: rnd(-330, -120) - (2 - j) * 40, r: 0, vr: rnd(-9, 9), t: 0, d: rnd(.75, 1.15) }); }
+    function cacos() { for (const p of C.caco) { ctx.save(); ctx.globalAlpha = cl((p.d - p.t) / .3, 0, 1); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.drawImage(img[p.f[0]], p.sx, p.sy, p.w, p.h, -p.w * p.s / 2, -p.h * p.s / 2, p.w * p.s, p.h * p.s); ctx.restore(); } }
     const corRastro = (sv, eq) => rastroV || (sv.visual && sv.visual.rastro && RASTROS[sv.visual.rastro][1]) || (eq.arma ? RCOR[eq.arma.rar] : "#fff");
     function desenhaCapa(R) { const P = C.capa; if (!P || !R) return; const [, a, b, fio] = R; ctx.beginPath(); ctx.moveTo(P[0].x + 16, P[0].y - 6); for (let i = 1; i < 7; i++) { const w = 5 + i * 2.5, dx = P[i].x - P[i - 1].x, dy = P[i].y - P[i - 1].y, d = Math.hypot(dx, dy) || 1; ctx.lineTo(P[i].x - dy / d * w, P[i].y + dx / d * w); } for (let i = 6; i > 0; i--) { const w = 5 + i * 2.5, dx = P[i].x - P[i - 1].x, dy = P[i].y - P[i - 1].y, d = Math.hypot(dx, dy) || 1; ctx.lineTo(P[i].x + dy / d * w, P[i].y - dx / d * w); } ctx.closePath(); const g = ctx.createLinearGradient(P[0].x, 0, P[6].x, 0); g.addColorStop(0, b); g.addColorStop(.6, a); g.addColorStop(1, b); ctx.lineJoin = "round"; ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = fio || "rgba(255,255,255,.28)"; ctx.lineWidth = fio ? 2.2 : 1.4; ctx.stroke(); }
     function companheiros(S) { const c = S.sv.comp, k = C.comp; if (c.coruja) q("coruja_idle_" + Math.floor(C.t * 11) % 8, k.x, k.y, 13); if (c.filhote) q("filhote_idle_" + Math.floor(C.t * 11 + 3) % 8, k.x - (c.coruja ? 40 : 0), k.y + 24 + Math.sin(C.t * 2.6 + 2) * 5, 14); }
@@ -461,7 +492,7 @@
       if (k.estilo === "trava" && t > .5) { const p = cl((t - .5) / .36, 0, 1), s = t > 1.15 ? 1 - cl((t - 1.15) / .3, 0, 1) : 1, R = Math.min(58, v.larg * .5) * (1 + .25 * (1 - p)); ctx.save(); ctx.globalAlpha = s; ctx.translate(v.x, mix(tY - 80, y - 4, p * p * p)); ctx.rotate((1 - p) * 1.2); const g = ctx.createRadialGradient(-R * .3, -R * .3, R * .1, 0, 0, R); g.addColorStop(0, "#fff3b0"); g.addColorStop(.6, "#ffc83d"); g.addColorStop(1, "#c9820f"); ctx.fillStyle = "#8a5208"; ctx.beginPath(); ctx.arc(0, 5, R, 0, TAU); ctx.fill(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill(); ctx.strokeStyle = "#8a5208"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, R * .8, 0, TAU); ctx.stroke(); texto("$", 0, R * .42, R * 1.25, "#8a5208", "rgba(255,243,176,.8)"); ctx.restore(); }
       if (k.estilo === "corte" && t > .74 && t < 1.4) { const p = cl((t - .74) / .16, 0, 1), s = 1 - cl((t - 1.0) / .36, 0, 1); ctx.save(); ctx.translate(x, y); ctx.rotate(-.62); ctx.globalAlpha = s; const L = 330 * sai(p), g = ctx.createLinearGradient(-L / 2, 0, L / 2, 0); g.addColorStop(0, "rgba(255,226,122,0)"); g.addColorStop(.5, "#fffbe6"); g.addColorStop(1, "rgba(255,226,122,0)"); ctx.fillStyle = g; const h = 26 * s; ctx.beginPath(); ctx.moveTo(-L / 2, 0); ctx.quadraticCurveTo(0, -h, L / 2, 0); ctx.quadraticCurveTo(0, h, -L / 2, 0); ctx.fill(); ctx.restore(); }
       const a = cl((t - .08) / .15, 0, 1) * (1 - cl((t - 1.4) / .3, 0, 1)); if (a <= 0) return; const cx = C.cam + W * .5 - W * .2 * (C.zoom - 1), lim = W * .8 / C.zoom, cabe = (tx, s, f, p) => { ctx.font = p + " " + s + "px " + f; const w = ctx.measureText(tx).width; return w > lim ? s * lim / w : s; };
-      ctx.globalAlpha = a; texto(k.nome, cx, tY + 122 + (1 - a) * 16, cabe(k.nome, 34, TITULO, 700), "#ffd34d", "#5a2408", TITULO); if (k.ev.formula) texto(k.ev.formula, cx, tY + 150 + (1 - a) * 16, cabe(k.ev.formula, 21, FONTE, 800), "#9dffc4", "#0c3b26"); ctx.globalAlpha = 1; }
+      ctx.globalAlpha = a; texto(k.nome, cx, tY + 122 + (1 - a) * 16, cabe(k.nome, 34, TITULO, 700), "#ffd34d", "#5a2408", TITULO); if (k.ev.formula && k.ev.formula !== k.nome) texto(k.ev.formula, cx, tY + 150 + (1 - a) * 16, cabe(k.ev.formula, 21, FONTE, 800), "#9dffc4", "#0c3b26"); ctx.globalAlpha = 1; }
     function moedaEm(m, x, y, e) { const g = Math.abs(Math.cos(m.t * 9 + m.r)); ctx.save(); ctx.translate(x, y); ctx.scale(Math.max(.18, g), 1); q("ce_moeda", 0, 0, e); ctx.restore(); }
     function moedasMundo() { for (const m of C.moeda) if (m.t >= 0 && !m.fase) { if (m.y < m.chao - 4) { ctx.fillStyle = TEMAS[C.tema].sombra; ctx.beginPath(); ctx.ellipse(m.x, m.chao + 6, 6, 2, 0, 0, TAU); ctx.fill(); } moedaEm(m, m.x, m.y, 7.2); } }
     function moedasVoando() { const alvo = op.bolso ? op.bolso() : [40, 20]; for (const m of C.moeda) { if (!m.fase) continue; const k = m.f * m.f * m.f, bx = alvo[0] / K, by = alvo[1] / K + topoY(); moedaEm(m, mix(m.tx, bx, k) - Math.sin(m.f * PI) * 26, mix(m.ty, by, k), mix(7.2, 5.4, k)); } }
