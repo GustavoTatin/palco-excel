@@ -102,7 +102,7 @@ var OBST = [
     ["H4:H5", [["TARIFA/km"], [TAR]], "H5"], { nf: [["H5", "0.00"]] }),
   ob(7, "LET COM DOIS NOMES: K5 = a passagem MÉDIA: dentro do LET, preco = km × tarifa (H5) + taxa (I5), e o resultado é MÉDIA(preco).", ["=LET(", "preco;F5:F12*H5+I5;", "MÉDIA(preco))"], [[media(PREC)]], ["LET", "AVERAGE"], null,
     ["H4:I5", [["TARIFA/km", "TAXA"], [TAR, TX]]], { nf: [["H5:I5", "0.00"]] }),
-  ob(7, "A SUA FUNÇÃO: K5 = PASSAGEM(F5:F12;H5;I5). Se o nome PASSAGEM (LAMBDA) ainda não existir, crie com Ctrl+F3.", ["?"], col(PREC), [], "PASSAGEM\\(",
+  ob(7, "A SUA FUNÇÃO: K5 = PASSAGEM(F5:F12;H5;I5). Crie o nome PASSAGEM com Ctrl+F3: =LAMBDA(km;tarifa;taxa;km*tarifa+taxa).", ["?"], col(PREC), [], "PASSAGEM\\(",
     ["H4:I5", [["TARIFA/km", "TAXA"], [TAR, TX]]], { nf: [["H5:I5", "0.00"]], extra: async function (H, ctx) { var f = await lePassagem(ctx); return !!f && u.temFn(f, "LAMBDA"); } })
 ];
 if (PALCO.teste) PALCO.teste.pista20 = { OBST: OBST, P: P };
