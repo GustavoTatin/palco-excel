@@ -48,7 +48,7 @@ for (const m of CA1.MODELOS) for (let k = 0; k < N; k++) {
   uso[m.id] = 1; const certa = p.tipo === "opcoes" ? p.opcoes[p.certa] : p.certa;
   if (!p.pergunta || !p.porque || !p.cena || !c || !CA1.CONCEITOS[p.conceito]) F("campo faltando");
   if (/undefined|NaN|null/.test([p.pergunta, p.porque, p.cena, p.formula, ...(p.opcoes || [])].join())) F("texto quebrado");
-  if (p.tipo === "opcoes") { if (p.opcoes.length !== 3 || new Set(p.opcoes).size !== 3 || p.certa < 0) F("cartas repetidas ou faltando"); for (const o of p.opcoes) maior[m.id] = Math.max(maior[m.id] || 0, String(o).length); }
+  if (p.tipo === "opcoes") { if (p.opcoes.length !== 2 || new Set(p.opcoes).size !== 2 || p.certa < 0) F("cartas repetidas ou faltando"); for (const o of p.opcoes) maior[m.id] = Math.max(maior[m.id] || 0, String(o).length); }
   if (p.tipo === "celula" && (!p.grade.tocar.includes(p.certa) || cel[p.certa] === undefined)) F("célula certa não pode ser tocada");
   if (c.alvo !== undefined && !c.semCirculo) p.opcoes.forEach((o, i) => { const v = calcula(o, cel), ig = typeof v === "number" && Math.abs(v - c.alvo) < 1e-9; if (ig !== (i === p.certa)) F("opção " + o + " dá " + v + ", alvo " + c.alvo); });
   if (c.formula) { const v = calcula(c.formula, cel); if (p.tipo === "celula") { const mesmos = p.grade.tocar.filter((x) => cel[x] === v); if (cel[p.certa] !== v || (mesmos.length > 1 && m.conceito !== "procv")) F("célula devolve " + v); } else if (mostra(v) !== certa) F("deu " + mostra(v) + " e a certa é " + certa); }

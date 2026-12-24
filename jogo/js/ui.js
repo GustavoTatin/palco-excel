@@ -202,8 +202,6 @@
     let ops = ""; if (p.tipo === "opcoes") ops = '<div class="ops' + (longa ? "" : " curtas") + '">' + p.opcoes.map((o, i) => '<button class="op' + (o.length < 3 && /^\W+$/.test(o) ? " sinal" : p.teclas ? " tecla" : /^[=]/.test(o) ? " form" : "") + '" data-r="' + i + '">' + quebra(o) + "</button>").join("") + "</div>";
     else if (p.tipo === "parte") ops = '<div class="partes">' + p.partes.map((o, i) => /[A-Z]/.test(o) ? '<button class="op" data-r="' + i + '">' + o + "</button>" : '<span class="op fixo">' + o + "</span>").join("") + "</div>";
     h += '<div class="corpo' + (p.grade && longa ? " lado" : "") + '">' + (p.grade ? tabela(p.grade) : "") + ops + '</div><div class="volta" id="volta" hidden></div>'; abre(h);
-    /* na terceira tentativa, uma carta errada sai da mesa */
-    if (E.tentativa >= 2 && p.tipo === "opcoes") { const r = p.opcoes.findIndex((_, i) => i !== p.certa), b = folha.querySelector('[data-r="' + r + '"]'); b.disabled = true; b.classList.add("fora"); }
     const seg = (p.seg + (S.sv.cont.acertos + S.sv.cont.erros < 2 ? 12 : 4)) * (E.tentativa ? 1.4 : 1); if (!aj.calmo) rel = { t: seg, total: seg, barra: folha.firstElementChild, fim: () => responde(E, null, 0) };
     const t0 = performance.now(); folha.onclick = (e) => { const b = e.target.closest("[data-r]"); if (b && !b.disabled && !E.res) responde(E, p.tipo === "celula" ? b.dataset.r : +b.dataset.r, rel ? rel.t / rel.total : 1 - (performance.now() - t0) / 1000 / seg); };
   }

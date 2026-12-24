@@ -61,7 +61,7 @@
     repeteQ(r, f) {
       const G = nomes(r, 2, GENTE), h = () => ent(r, 6, 9) + "h", a = [G[0], "seg", h()], b = [G[1], "seg", h()], c = [G[0], "ter", h()], C = ["NOME", "DIA", "ENTRADA"];
       if (f.forma === "escolha") { const L = mistura(r, [a, a, b, c]); return ve(r, ed("Ponto", C, L, { marca: f.tudo ? C : ["NOME"] }), [R("duplicatas")], f.tudo ? 3 : 2, [f.tudo ? 2 : 3, 4], { nLin: f.tudo ? 3 : 2 }); }
-      if (f.vazia) { const L = mistura(r, [a, a, b, c]).concat([["", "", ""]]); L.splice(ent(r, 1, 3), 0, L.pop()); return faz(r, ed("Malote", C, L, { marca: C }), [R("vazias"), R("duplicatas")], [mq("NOME"), R("remove")]); }
+      if (f.vazia) { const L = mistura(r, [a, a, b, c]).concat([["", "", ""]]); L.splice(ent(r, 1, 2), 0, L.pop()); return faz(r, ed("Malote", C, L, { marca: C }), [R("vazias"), R("duplicatas")], [mq("NOME"), R("remove")]); }
       return faz(r, ed("Ponto", C, mistura(r, [a, a, b, c])), [mq("tudo"), R("duplicatas")].map((p) => p.marcaQ ? { marcaQ: "tudo" } : p), [mq("NOME"), R("vazias")]);
     },
     cortaQ(r, f) {

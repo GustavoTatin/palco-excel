@@ -1,6 +1,6 @@
 /* Cavaleiro A1: situações do Golpe Decisivo.
    Cada modelo sorteia dados novos e devolve uma pergunta de um toque só:
-     tipo "opcoes"  -> 3 cartas, uma certa
+     tipo "opcoes"  -> 2 cartas, uma certa
      tipo "celula"  -> tocar numa célula da planilha
      tipo "parte"   -> tocar num pedaço da fórmula
    O campo "conf" existe só para o teste automático conferir a resposta por outro caminho. */
@@ -378,13 +378,19 @@
   CA1.CONCEITOS = CONCEITOS;
   CA1.MODELOS = M;
   CA1.CONTEUDO_FASES = FASES;
+  /* sobram duas respostas: a certa e uma parecida com ela */
+  function duas(p, rng) {
+    const perto = CA1.duas ? CA1.duas.parecido : () => 0;
+    if (p.opcoes && p.opcoes.length > 2) { const c = p.opcoes[p.certa], E = p.opcoes.filter((_, i) => i !== p.certa).sort((a, b) => perto(b, c) - perto(a, c)), e = rng() < .65 ? E[0] : E[1]; p.opcoes = rng() < .5 ? [c, e] : [e, c]; p.certa = p.opcoes.indexOf(c); }
+    if (p.tipo === "celula" && p.grade.tocar.length > 2) { const val = (id) => { let v = p.grade.linhas[+id.slice(1) - 1][p.grade.cols.indexOf(id[0])]; if (v && typeof v === "object") v = v.v; return typeof v === "number" ? v : NaN; }, c = p.certa, d = (id) => (id[0] === c[0] ? 0 : 1e6) + (Math.abs(val(id) - val(c)) || 0) + rng() * .5; p.grade.tocar = [c, p.grade.tocar.filter((x) => x !== c).map((x) => [d(x), x]).sort((a, b) => a[0] - b[0])[0][1]]; }
+  }
   CA1.sortearPergunta = function (rng, alvo, evitar) {
     const [conceito, so] = alvo.split(":"); const ids = so ? so.split(",") : null;
     let v = M.filter((m) => m.conceito === conceito && (!ids || ids.includes(m.id)));
     const w = v.filter((m) => !(evitar || []).includes(m.id)); if (w.length) v = w;
     const m = v[Math.floor(rng() * v.length)];
     let p; do p = m.faz(ferramentas(rng)); while (p.opcoes && new Set(p.opcoes).size < p.opcoes.length); // nunca duas cartas iguais
-    p.id = m.id; p.conceito = conceito; p.alvo = alvo; p.seg = m.seg; return p;
+    duas(p, rng); p.id = m.id; p.conceito = conceito; p.alvo = alvo; p.seg = m.seg; return p;
   };
   if (typeof module !== "undefined") module.exports = CA1;
 })(typeof window !== "undefined" ? window : globalThis);

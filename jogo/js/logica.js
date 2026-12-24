@@ -434,6 +434,8 @@
     S.ev.push({ e: "carrega", id: o.id }); S.espera = { tipo: "desafio", p, id: o.id, apoio: q[2], volta: q[3] === "volta", rodada: o.lista ? o.feitas + 1 : 0, rodadas: o.lista ? o.rodadas : 0 };
   }
   /* nível de cada comando: 1 fez com ajuda, 2 fez sozinho, 3 fez sozinho de novo em outra situação */
+  /* com duas respostas, uma escolha sozinha pode sair no chute. Tarefa de dois passos ou mais vale por duas */
+  const decisoes = (p) => p.forma === "situacao" ? 2 : p.forma === "fazer" || p.forma === "digita" ? Math.min(2, Math.max(1, (p.ideal || []).filter((q) => !q.em || p.forma === "fazer").length)) : 1;
   function resolver(S, R) {
     const E = S.espera; if (!E || E.tipo !== "desafio" || E.res) return null; E.res = R; E.subiu = anota(S, E.p, R, E.apoio, E.volta); if (R.ajuda) S.ajudasF++; if (R.ok) { if (R.mestre) S.sv.cont.rapidos++; meta(S, "acertos", 1); } else { S.errosF++; S.perfeito = false; } return E;
   }
@@ -441,7 +443,7 @@
   function anota(S, p, R, apoio, volta) {
     const b = S.sv.bloco, sv = S.sv, cmd = p.cmd, d = b.dom[cmd] = b.dom[cmd] || { ok: 0, erro: 0, seq: 0, nv: 0, sits: [] }, so = R.ok && !R.ajuda && apoio >= 2, nv0 = d.nv;
     d.h = (d.h || []).concat([[R.ok ? 1 : 0, R.ms ? Math.max(1, Math.round(R.ms / 100)) : 0, R.ajuda || apoio < 2 ? 1 : 0]]).slice(-12);
-    if (R.ok) { d.ok++; sv.cont.acertos++; sv.cont.seq++; sv.cont.melhorSeq = Math.max(sv.cont.melhorSeq, sv.cont.seq); if (so) { d.seq++; if (!d.sits.includes(p.id)) d.sits.push(p.id); } d.nv = Math.max(d.nv, so ? (d.seq >= 2 && (d.sits.length >= 2 || tudo().situacoes[cmd].length === 1) ? 3 : 2) : 1); if (so || volta) b.voltar = b.voltar.filter((v) => v.cmd !== cmd); }
+    if (R.ok) { d.ok++; sv.cont.acertos++; sv.cont.seq++; sv.cont.melhorSeq = Math.max(sv.cont.melhorSeq, sv.cont.seq); if (so) { d.seq += decisoes(p); if (!d.sits.includes(p.id)) d.sits.push(p.id); } d.nv = Math.max(d.nv, so ? (d.seq >= 3 && (d.sits.length >= 2 || tudo().situacoes[cmd].length === 1) ? 3 : 2) : 1); if (so || volta) b.voltar = b.voltar.filter((v) => v.cmd !== cmd); }
     else { d.erro++; d.seq = 0; d.nv = Math.max(1, Math.min(d.nv, 2)); sv.cont.erros++; sv.cont.seq = 0; if (!b.voltar.some((v) => v.cmd === cmd)) b.voltar.push({ cmd }); }
     sv.cont.dominados = Object.values(b.dom).filter((q) => q.nv >= 3).length + Object.values(sv.conceitos).filter((q) => q.seq >= 2).length; return d.nv > nv0 ? d.nv : 0;
   }

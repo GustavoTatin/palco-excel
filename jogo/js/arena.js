@@ -6,8 +6,8 @@
   const CA1 = raiz.CA1 = raiz.CA1 || {};
   /* do mais fácil ao mais difícil. f: quanto demora (1 = ritmo de um aluno médio), a: chance de acertar, p: poder, pecas: [família, raridade] */
   const RIVAIS = [
-    { id: "B2", jeito: "Distraído: demora e erra bastante.",       f: 1.75, a: .42, p: 60,   cor: "amarelo",  capa: "",         pecas: { arma: ["espada", 0] } },
-    { id: "C5", jeito: "Apressado: responde rápido, sem ler.",     f: 1.05, a: .4,  p: 110,  cor: "laranja",  capa: "ferrugem", pecas: { arma: ["martelo", 0], elmo: ["elmo_minimo", 0] } },
+    { id: "B2", jeito: "Distraído: demora e erra bastante.",       f: 1.75, a: .38, p: 60,   cor: "amarelo",  capa: "",         pecas: { arma: ["espada", 0] } },
+    { id: "C5", jeito: "Apressado: responde rápido, sem ler.",     f: 1.05, a: .34, p: 110,  cor: "laranja",  capa: "ferrugem", pecas: { arma: ["martelo", 0], elmo: ["elmo_minimo", 0] } },
     { id: "D8", jeito: "Cuidadoso: acerta mais, sem pressa.",      f: 1.7,  a: .62, p: 180,  cor: "azul",     capa: "ferrugem", pecas: { arma: ["arco", 0], escudo: ["escudo_seerro", 0] } },
     { id: "F3", jeito: "Ainda troca a coluna pela linha.",         f: 1.35, a: .6,  p: 290,  cor: "rosa",     capa: "azul",     pecas: { arma: ["espada", 1], escudo: ["escudo_se", 1], elmo: ["elmo_maximo", 0] } },
     { id: "G12", jeito: "Pratica todo dia, um pouquinho.",         f: 1.25, a: .7,  p: 460,  cor: "roxo",     capa: "azul",     pecas: { arma: ["martelo", 1], armadura: ["armadura_contse", 1], elmo: ["elmo_minimo", 1] } },
@@ -45,7 +45,7 @@
   /* R: {ok, ms}. Devolve quem bate e com que força */
   function julga(S, D, R) {
     const q = D.rival, t = R.ms / 1000, antes = t <= q.t, razao = Math.log2(Math.max(20, CA1.poder(S)) / Math.max(20, poderDe(D.r, S))), g = Math.max(-.1, Math.min(.1, razao * .04)); let eu = 0, ele = 0;
-    if (R.ok && (!q.ok || antes)) eu = 30; else if (R.ok) { eu = 9; ele = 24; } else if (q.ok) ele = 34;
+    if (R.ok && (!q.ok || antes)) eu = 27; else if (R.ok) { eu = 9; ele = 24; } else ele = q.ok ? 44 : 22; /* errar sempre custa: chutar rápido não é caminho */
     if (R.ok && R.ajuda) eu = Math.round(eu * .6); eu = Math.round(eu * (1 + g)); ele = Math.round(ele * (1 - g));
     D.vida[1] = Math.max(0, D.vida[1] - eu); D.vida[0] = Math.max(0, D.vida[0] - ele); const J = { cmd: D.p.cmd, id: D.p.id, ok: R.ok, t, rt: q.t, rok: q.ok, eu, ele, antes: R.ok && antes }; D.log.push(J);
     if (D.vida[0] <= 0 || D.vida[1] <= 0 || (D.n >= RODADAS && D.vida[0] !== D.vida[1]) || D.n >= MAX) D.fim = { ganhou: D.vida[0] > D.vida[1] }; return J;

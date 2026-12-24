@@ -28,7 +28,7 @@
   const comF = (T) => { for (const t in T) { const g = T[t]; T[t] = (r, f) => { const p = g(r, f), q = p.ideal && p.ideal[0]; if (q && typeof q.poe === "string" && q.poe[0] === "=" && !(p.troca && p.troca.F)) p.troca = Object.assign({ F: q.poe }, p.troca); return p; }; } registra(T); };
   comF({
     traduzI(r, f) {
-      const X = um(r, IAS(r)), d = lado(r, ["ITEM", "QTD"], lista4(r), "RESPOSTA"); d.ia = X.en;
+      const X = um(r, f.cola ? IAS(r).filter((x) => /[A-Z]\d+,|,(?!\d)/.test(x.en.replace(/"[^"]*"/g, "T"))) : IAS(r)), d = lado(r, ["ITEM", "QTD"], lista4(r), "RESPOSTA"); d.ia = X.en;
       if (f.forma === "escolha") {
         if (f.cola) { const s = r() < .5; if (s) { const m = um(r, ["MAX", "MIN", "SUM"]); d.ia = "=" + m + "(C3:C6)"; return quanto(r, d, d.ia, [calcula(d, "=" + { MAX: "MÁXIMO", MIN: "MÍNIMO", SUM: "SOMA" }[m] + "(C3:C6)"), "O Excel recusa"], T5); } const R = "O Excel recusa"; return veja(d, [], mistura(r, [R, "Traduz sozinho e calcula", "Mostra 0"]), R, Object.assign({ recusa: poe(X.en) }, T5)); }
         return veja(d, [poe(X.pt)], troca3(r, X.p, X.outros), X.p, Object.assign({ fica: ["E3", calcula(d, X.pt)], troca: { E: X.e } }, T5));
