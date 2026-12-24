@@ -93,7 +93,8 @@
   // values/formulas: o Excel trata o texto como se fosse digitado ("'0042" fica texto, "0042" vira 42, "=..." vira fórmula)
   function escreveComoExcel(a, r, c, x) {
     if (typeof x === "string") {
-      if (x.charAt(0) === "'") { a.escreveValor(r, c, x.slice(1)); var q = a.cel(r, c); if (q) q.apos = true; return; }
+      // apóstrofo na frente: o Excel guarda o resto como TEXTO ('120 continua "120", '=A1 continua "=A1")
+      if (x.charAt(0) === "'") { var q = a.garante(r, c); q.v = x.length > 1 ? x.slice(1) : null; q.f = null; q.ast = null; q.gen = 0; q.apos = true; a.pasta.marcaSujo(); return; }
       if (x.charAt(0) === "=" && x.length > 1) { a.escreveFormula(r, c, x); return; }
       if (/^\s*-?\d+\s*$/.test(x) && x.trim().length < 16) { a.escreveValor(r, c, +x.trim()); return; }
     }
